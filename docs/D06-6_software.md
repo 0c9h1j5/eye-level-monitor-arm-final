@@ -1,8 +1,8 @@
 # D06-6 소프트웨어 구조 — 눈높이 자동 모니터암
 
-D06-6 · 소프트웨어 구조 · 작성 최현준 · 검토 최현준 · 상태 작성 · v1.13
+D06-6 · 소프트웨어 구조 · 작성 최현준 · 검토 최현준 · 상태 작성 · v1.14
 
-9일차 산출물(교안 `software.md`). 개발 기준 D03 v1.20 · D06 v0.17 · D06-5 v1.15 · D06-3 v0.11([D09](D09_development.md)). `src/`의 틀은 이 표대로 만들었고 본문은 `raise NotImplementedError`다(`judge.py`, `motion.time_profile`, `fsm.py`의 기대기 출발 순서와 숙이기 경고 전이, `posture.LeanDetector`는 구현).
+9일차 산출물(교안 `software.md`). 개발 기준 D03 v1.21 · D06 v0.17 · D06-5 v1.15 · D06-3 v0.11([D09](D09_development.md)). `src/`의 틀은 이 표대로 만들었고 본문은 `raise NotImplementedError`다(`judge.py`, `motion.time_profile`, `fsm.py`의 기대기 출발 순서와 숙이기 경고 전이, `posture.LeanDetector`는 구현).
 
 ## 흐름
 
@@ -44,7 +44,7 @@ flowchart LR
 | 모듈 | 파일 · 함수 | 입력 → 출력 | 단위 | 근거 |
 |---|---|---|---|---|
 | 인식 | `perception.py` · `read_person(model, data, inputs)` | 장면, 시험 입력(손바닥·버튼) → 사람 상태 | m, s | D06 인터페이스 ①② |
-| 숙이기 | `posture.py` · `LeanDetector(seated).update(person, t)` | 등록한 앉기와 현재 어깨(m, 앞뒤 y와 높이 z), 시각(s) → `PostureEvents.shoulder_forward`(어깨 높이가 앉은 높이 ±`SEATED_Z_TOL` 안일 때만) | m, s | R-13 |
+| 숙이기 | `posture.py` · `LeanDetector(seated).update(person, t)` | 등록한 앉기와 현재 어깨(m, 앞뒤 y와 높이 z), 시각(s) → `PostureEvents.shoulder_forward`(어깨 높이가 앉은 높이보다 `SEATED_Z_ABOVE`(150 mm, 제안값) 넘게 높지 않을 때만) | m, s | R-13 |
 | 자세 판단 | `posture.py` · `PostureMonitor.__init__(reference)` | 기준 어깨·눈 → 객체 | m | D03 ②③ |
 | 자세 판단 | `posture.py` · `PostureMonitor.update(person, t)` | 사람 상태, 시각 → 자세 변화·고개 내밂·자리 비움 | m, s | R-04, R-06, D06-5 |
 | 자세 판단 | `posture.py` · `PostureMonitor.set_reference(person)` | 도착한 때의 사람 상태 → 기준 자세 교체, 억제 해제 | m | D06-5 TR-20 |
@@ -107,3 +107,4 @@ flowchart LR
 - v1.11 (2026-12-15): 등록한 앉기 기준 판정과 경고음 요청 필드를 더했다.
 - v1.12 (2026-12-15): 승인. R-09 삭제: `time_profile`에서 벽 간격 인자와 벽 감속을 없애 인자 없는 4.0 s minimum jerk로 줄였고(`src/motion.py`, 코드도 같이 바꿈), `clearances`·`gap_violation`·`Clearances`(`wall_m` 필드 삭제)에서 뒷벽을 뺐다.
 - v1.13 (2026-12-15): 외부 검토 반영: 문서 간 불일치 정리. 확정한 요구·수치는 바꾸지 않았다. `plan_move` 결과에서 "거리 줄임"을 뺐고 `LeanDetector`에 앉은 높이 조건(`SEATED_Z_TOL`)을 적었다. 개발 기준 판을 현재 판으로 맞췄다.
+- v1.14 (2026-12-15): `LeanDetector` 앉은 높이 조건을 `SEATED_Z_ABOVE`(앉은 높이 +150 mm 초과 제외, 아래쪽 제한 없음, 제안값)로 바꿨다.
