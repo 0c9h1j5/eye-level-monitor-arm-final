@@ -6,24 +6,24 @@ D02-1 · 산출물 목록 · 작성 최현준 · 검토 최현준 · 상태 작�
 
 <table>
 <tr><th width="60" align="left">ID</th><th width="140" align="left">산출물</th><th width="220" align="left">실무 명칭</th><th width="80" align="left">스테이지</th><th width="100" align="left">작성</th><th width="100" align="left">검토</th><th width="90" align="left">상태</th><th width="90" align="left">버전</th></tr>
-<tr><td>D01</td><td>문제 정의서</td><td>Problem Statement</td><td>01</td><td>최현준</td><td>최현준</td><td>검토</td><td>v2.13</td></tr>
+<tr><td>D01</td><td>문제 정의서</td><td>Problem Statement</td><td>01</td><td>최현준</td><td>최현준</td><td>검토</td><td>v2.14</td></tr>
 <tr><td>D02</td><td>팀 차터</td><td>Project Charter</td><td>01</td><td>최현준</td><td>최현준</td><td>승인</td><td>v2.5</td></tr>
 <tr><td>D02-1</td><td>산출물 목록</td><td>Deliverables Register</td><td>01</td><td>최현준</td><td>최현준</td><td>작성</td><td>v1.14</td></tr>
 <tr><td>D01-1</td><td>외형 참고·외형 전용 모델</td><td>Look Reference</td><td>01</td><td>최현준</td><td>최현준</td><td>작성</td><td>v0.2</td></tr>
-<tr><td>D03</td><td>요구사항 명세</td><td>PRD / SRS</td><td>02</td><td>최현준</td><td>최현준</td><td>검토</td><td>v1.21</td></tr>
-<tr><td>D04</td><td>요구사항 추적표</td><td>Traceability Matrix</td><td>02</td><td>최현준</td><td>최현준</td><td>작성</td><td>v1.12</td></tr>
-<tr><td>D05</td><td>계획·WBS·위험 목록</td><td>Project Plan / Risk Register</td><td>02</td><td>최현준</td><td>최현준</td><td>승인</td><td>v1.12</td></tr>
-<tr><td>D06</td><td>시스템 구조</td><td>System Architecture / ICD</td><td>03</td><td>최현준</td><td>최현준</td><td>초안</td><td>v0.17</td></tr>
+<tr><td>D03</td><td>요구사항 명세</td><td>PRD / SRS</td><td>02</td><td>최현준</td><td>최현준</td><td>검토</td><td>v1.22</td></tr>
+<tr><td>D04</td><td>요구사항 추적표</td><td>Traceability Matrix</td><td>02</td><td>최현준</td><td>최현준</td><td>작성</td><td>v1.13</td></tr>
+<tr><td>D05</td><td>계획·WBS·위험 목록</td><td>Project Plan / Risk Register</td><td>02</td><td>최현준</td><td>최현준</td><td>승인</td><td>v1.13</td></tr>
+<tr><td>D06</td><td>시스템 구조</td><td>System Architecture / ICD</td><td>03</td><td>최현준</td><td>최현준</td><td>초안</td><td>v0.18</td></tr>
 <tr><td>D07</td><td>장면 구성표</td><td>BOM 대응</td><td>03</td><td>최현준</td><td>최현준</td><td>초안</td><td>v0.14</td></tr>
-<tr><td>D08</td><td>안전 개념·위험성 평가</td><td>Safety Concept / Risk Assessment</td><td>03</td><td>최현준</td><td>최현준</td><td>승인</td><td>v1.12</td></tr>
-<tr><td>D09</td><td>구조 설계와 개발 기준</td><td>Development Baseline</td><td>03</td><td>최현준</td><td>최현준</td><td>초안</td><td>v0.4</td></tr>
-<tr><td>D06-4</td><td>구동·센서·BOM 설계서</td><td>Drive / Sensor / BOM</td><td>03</td><td>최현준</td><td>최현준</td><td>승인</td><td>v1.8</td></tr>
-<tr><td>D06-5</td><td>동작 설계서</td><td>Behavior Design</td><td>03</td><td>최현준</td><td>최현준</td><td>승인</td><td>v1.15</td></tr>
-<tr><td>D06-6</td><td>소프트웨어 구조서</td><td>Software Architecture</td><td>03</td><td>최현준</td><td>최현준</td><td>작성</td><td>v1.14</td></tr>
+<tr><td>D08</td><td>안전 개념·위험성 평가</td><td>Safety Concept / Risk Assessment</td><td>03</td><td>최현준</td><td>최현준</td><td>승인</td><td>v1.13</td></tr>
+<tr><td>D09</td><td>구조 설계와 개발 기준</td><td>Development Baseline</td><td>03</td><td>최현준</td><td>최현준</td><td>초안</td><td>v0.5</td></tr>
+<tr><td>D06-4</td><td>구동·센서·BOM 설계서</td><td>Drive / Sensor / BOM</td><td>03</td><td>최현준</td><td>최현준</td><td>승인</td><td>v1.9</td></tr>
+<tr><td>D06-5</td><td>동작 설계서</td><td>Behavior Design</td><td>03</td><td>최현준</td><td>최현준</td><td>승인</td><td>v1.16</td></tr>
+<tr><td>D06-6</td><td>소프트웨어 구조서</td><td>Software Architecture</td><td>03</td><td>최현준</td><td>최현준</td><td>작성</td><td>v1.15</td></tr>
 <tr><td>D06-1</td><td>기능 분해서</td><td>Functional Decomposition</td><td>03</td><td>최현준</td><td>최현준</td><td>작성</td><td>v0.16</td></tr>
 <tr><td>D06-2</td><td>개념 설계서</td><td>Concept Design / Trade-off</td><td>03</td><td>최현준</td><td>최현준</td><td>작성</td><td>v0.6</td></tr>
 <tr><td>D02-2</td><td>개발 환경 명세</td><td>Development Environment</td><td>03</td><td>최현준</td><td>최현준</td><td>작성</td><td>v0.2</td></tr>
-<tr><td>D06-3</td><td>기구 설계서</td><td>Mechanical Design</td><td>03</td><td>최현준</td><td>최현준</td><td>작성</td><td>v0.11</td></tr>
+<tr><td>D06-3</td><td>기구 설계서</td><td>Mechanical Design</td><td>03</td><td>최현준</td><td>최현준</td><td>작성</td><td>v0.12</td></tr>
 </table>
 
 상태: 작성 → 검토 → 승인. 초안 = 아직 근거가 다 갖춰지지 않아 고칠 것이 예정된 문서(4일차 D06·D07·D08은 6·7·8·9일차에 설계 결과로 고친다).
@@ -47,3 +47,4 @@ D02-1·D02-2·D06-1~3은 교안에 번호가 없는 문서에 우리가 붙인 �
 - v1.12 (2026-12-15): D07을 v0.10으로 올렸다(장면 그림 외형 4차 갱신, 카메라 가시성 표). 등록 줄의 D07 판을 v0.7에서 v0.10으로 맞췄다.
 - v1.13 (2026-12-15): 외부 검토 반영(문서 간 불일치 정리). 표의 판 번호를 각 문서 머리말과 맞췄다(이전 표는 D01·D02·D03 등 여러 줄이 낡아 있었다). D01 v2.13, D01-1 v0.2, D02 v2.5, D03 v1.20, D04·D05 v1.11, D06 v0.17, D06-1 v0.16, D06-2 v0.6, D06-3 v0.11, D06-4 v1.8, D06-5 v1.15, D06-6 v1.13, D07 v0.14, D08 v1.12, D09 v0.3. 산출물 목록 판 v1.11·v1.12는 건너뛰었다(표만 고쳤고 기록은 이 줄로 합쳤다).
 - v1.14 (2026-12-15): 숙이기 제외 높이 조건 변경(앉은 높이 +150 mm 초과 제외, 제안값)에 맞춰 D03 v1.21, D04·D05 v1.12, D06-6 v1.14, D09 v0.4를 등록했다.
+- v1.15 (2026-12-15): 승인. 안전 대책(R-20 잠금 감지, R-21 제어 루프 watchdog, J2 소프트 한계 검토)과 외장 전원(GST220A24-R7B)에 맞춰 D03 v1.22, D04 v1.13, D05 v1.13, D01 v2.14, D06 v0.18, D06-3 v0.12, D06-4 v1.9, D06-5 v1.16, D06-6 v1.15, D08 v1.13, D09 v0.5를 등록했다.

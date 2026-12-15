@@ -202,8 +202,8 @@ def main():
             tot = (BASE_USD[bi] + add_b + g) * KRW / 1e4
             print(f"  브레이크 모터 2개 +${add_b:.2f} + {lab} ${g:.0f}: {bn} → {tot:.1f}만 ({tot - BUDGET:+.1f}만)")
     print(f"  브레이크만(가스 제외): BOM 낮음 {(BASE_USD[0] + add_b) * KRW / 1e4:.1f}만({(BASE_USD[0] + add_b) * KRW / 1e4 - BUDGET:+.1f}), 높음 {(BASE_USD[1] + add_b) * KRW / 1e4:.1f}만({(BASE_USD[1] + add_b) * KRW / 1e4 - BUDGET:+.1f})")
-    watts = sum(ct.power_estimate(ct.analyze(h.MODEL))) + 2 * 4.5
-    print(f"  전원: {watts:.0f} W / {ct.PSU_W} W = {watts / ct.PSU_W:.0%}(브레이크 2개 4.5 W 가정)")
+    watts = sum(ct.power_estimate(ct.analyze(h.MODEL))) + 2 * ct.BRAKE_W
+    print(f"  전원: {watts:.2f} W / {ct.PSU_W:.0f} W = {watts / ct.PSU_W:.1%}(브레이크 2개 {ct.BRAKE_W} W, GST220A24-R7B, 구동기 효율·동시 피크 확인 전)")
 
 
 if __name__ == "__main__":
