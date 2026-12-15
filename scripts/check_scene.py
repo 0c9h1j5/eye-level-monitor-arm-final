@@ -1,7 +1,7 @@
 """D07 장면 확인 코드. 작성 최현준.
 
 사용: uv run python scripts/check_scene.py [scenes/desk.xml]
-첫 줄 기대 출력: 4 3.15 1 1 5.0
+첫 줄 기대 출력: 4 3.15 1 2 5.0   (물건 수, 질량 합 kg, 사람 대역 수, 카메라 수(cam_base·cam_monitor), 모니터 질량 kg)
 """
 import sys
 
@@ -15,7 +15,7 @@ m = mujoco.MjModel.from_xml_path(path)                      # 1 장면 읽기(�
 
 ITEMS = {"item_mug": 0.35, "item_laptop": 1.40, "item_speaker": 0.80, "item_keyboard": 0.60}
 PEOPLE = {"person_user"}
-CAMS = {"cam_base"}
+CAMS = {"cam_base", "cam_monitor"}   # 외형 4차: 받침 카메라 + 모니터 위 카메라 2대(D07, D06-4)
 SITES = {"user_eye", "user_shoulder_l", "user_shoulder_r", "monitor_screen_center"}
 KEYS = ["sit", "lean", "recline", "stand", "head_forward"]
 

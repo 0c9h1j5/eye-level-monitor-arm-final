@@ -1,4 +1,4 @@
-"""전원이 꺼졌을 때 스프링·가스 스프링·끝 멈춤만으로 모니터가 떨어지지 않는지 본다(2026-12-09 팀: "hydraulic or spring must hold it").
+"""전원이 꺼졌을 때 스프링·가스 스프링·끝 멈춤만으로 모니터가 떨어지지 않는지 본다(2026-12-09: "hydraulic or spring must hold it").
 
 사용: uv run python scripts/check_hold.py
 - 감속기·모터·관절의 마찰은 넣지 않는다(측정 안 함). 점성 감쇠는 도착 위치를 바꾸지 않는다.
@@ -72,7 +72,7 @@ def fit_gas(j):
 
 
 GAS = {j: fit_gas(j) for j in (1, 2)}
-MIXED = {1: "gas", 2: "coil"}   # 팀 결정(2026-12-09): J2는 가스 스프링, J3는 지금 설계(코일 등가)
+MIXED = {1: "gas", 2: "coil"}   # 2026-12-09 구성(J2 가스 스프링, J3 코일 등가). 2026-12-14에 가스 스프링 2개(A: J2·J3, B: J2, D06-3)로 대체됐고 이 값은 앞 구성의 이력이다
 
 
 def support(kind, j, setting, q):

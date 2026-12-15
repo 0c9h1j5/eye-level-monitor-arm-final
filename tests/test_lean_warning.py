@@ -12,8 +12,8 @@ from interfaces import Observation, PersonState, PostureEvents
 from posture import LeanDetector
 
 
-def person(y, t=0.0, palm=False):
-    return PersonState(True, t, (0, 0, 1.2), (0, 1, 0), (-0.2, y, 1), (0.2, y, 1),
+def person(y, t=0.0, palm=False, z=1.0):
+    return PersonState(True, t, (0, 0, z + 0.2), (0, 1, 0), (-0.2, y, z), (0.2, y, z),
                        palm, False, False, False)
 
 
@@ -24,6 +24,41 @@ def test_threshold_and_interrupted_lean():
         assert not detector.update(person(y), t)
     assert detector.update(person(-0.419), 11)
     assert not detector.update(person(-0.50), 11.1)
+
+
+def test_standing_forward_80mm_for_3s_gives_no_warning():
+    """서서(어깨 높이 1.36 m, 등록한 앉은 높이 1.00 m) 80 mm 넘게 앞으로 기울여도 숙이기가 아니다. 같은 움직임을 앉아서 하면 경고가 난다."""
+    seated = person(-0.50)
+    standing = LeanDetector(seated)
+    sitting = LeanDetector(seated)
+    stand_warns, sit_warns = [], []
+    for step in range(0, 61):                      # 10 Hz, 6 s 동안 어깨가 앞으로 120 mm
+        t = step / 10
+        stand_warns.append(standing.update(person(-0.38, z=1.36), t))
+        sit_warns.append(sitting.update(person(-0.38, z=1.00), t))
+    assert not any(stand_warns)
+    assert sit_warns[29] is False and sit_warns[30] is True and all(sit_warns[30:])
+    f = Fsm()
+    f.state = "S1"
+    cmds = [f.step(observe(person(-0.38, t=s / 10, z=1.36), standing.update(person(-0.38, z=1.36), s / 10))) for s in range(61, 100)]
+    assert all(not c.message and not c.warning_sound for c in cmds)
+
+
+def test_seated_height_band_and_standing_up_midway_resets_timer():
+    d = LeanDetector(person(-0.50))
+    lim = LeanDetector.SEATED_Z_TOL
+    assert not d.update(person(-0.38, z=1.0), 0)
+    assert not d.update(person(-0.38, z=1.0), 2.9)
+    assert not d.update(person(-0.38, z=1.0 + lim + 0.01), 3.0)     # 일어서면 시간이 사라진다
+    assert not d.update(person(-0.38, z=1.0), 3.1)
+    assert not d.update(person(-0.38, z=1.0), 6.0)                  # 3.1부터 다시 세어 2.9 s
+    assert d.update(person(-0.38, z=1.0), 6.1)
+    d2 = LeanDetector(person(-0.50))
+    for t in (0, 1, 2, 3):                                           # 앉은 높이 한계 안(숙이며 어깨 -50 mm, 한계 -100 mm)은 숙이기
+        res = d2.update(person(-0.38, z=1.0 - lim), t)
+    assert res
+    d3 = LeanDetector(person(-0.50))
+    assert not any(d3.update(person(-0.38, z=1.0 - lim - 0.01), t) for t in (0, 1, 2, 3, 4))
 
 
 def observe(p, lean, changed=False, **kw):

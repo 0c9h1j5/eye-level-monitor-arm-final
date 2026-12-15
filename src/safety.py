@@ -107,7 +107,7 @@ def hold_command(model, data) -> np.ndarray:
 
 
 def brake_command(state, joint_speed, still_s, probe) -> tuple:
-    """상태, 관절 속도, 속도 0이 이어진 시간, S0 탐침 요청 → J2·J3 풀기(True)·걸기(False) 2개 (2026-12-09 팀 확정: J4·J5에는 브레이크 없음)
+    """상태, 관절 속도, 속도 0이 이어진 시간, S0 탐침 요청 → J2·J3 풀기(True)·걸기(False) 2개 (2026-12-09 확정: J4·J5에는 브레이크 없음)
 
     Args:
         state: 지금 상태 이름("S0"·"S1"·...).

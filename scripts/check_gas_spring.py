@@ -1,4 +1,4 @@
-"""J2 중력 보상용 상용 가스 스프링 두 개 설계 계산(2026-12-14 팀 결정: 상용 가스 스프링 + 약 90% 보상). check_torque_paths.py의 Study를 그대로 쓴다.
+"""J2 중력 보상용 상용 가스 스프링 두 개 설계 계산(2026-12-14 결정: 상용 가스 스프링 + 약 90% 보상). check_torque_paths.py의 Study를 그대로 쓴다.
 
 실행: uv run --frozen python scripts/check_gas_spring.py
 

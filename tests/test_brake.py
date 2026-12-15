@@ -51,4 +51,4 @@ def test_brake_mass_keeps_j3_within_rule_for_j2_to_j5():
 def test_budget_overrun_with_brake_motors():
     add = 4 * b.BRAKE23[2]
     assert (b.BASE_USD[0] + add) * b.KRW / 1e4 > b.BUDGET_MAN
-    assert (b.BASE_USD[0] + add) * b.KRW / 1e4 == pytest.approx(90.6, abs=0.1)
+    assert (b.BASE_USD[0] + add) * b.KRW / 1e4 == pytest.approx(88.2, abs=0.1)   # 뒤 ToF 제외 뒤 현행(옛 90.6)

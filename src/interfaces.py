@@ -25,7 +25,7 @@ class PostureEvents:
     posture_changed: bool
     head_forward: bool
     absent: bool
-    shoulder_forward: bool  # LeanDetector: 등록한 앉기보다 앞으로 80 mm 초과 3 s(R-13)
+    shoulder_forward: bool  # LeanDetector: 앉은 상태에서 등록한 앉기보다 앞으로 80 mm 초과 3 s(R-13)
 
 
 @dataclass
@@ -36,7 +36,7 @@ class Clearances:
 
 @dataclass
 class MovePlan:
-    result: str  # "ok" | "no_solution" | "torque" | "blocked" | "limited"
+    result: str  # "ok" | "no_solution" | "torque" | "blocked"
     q_goal: tuple[float, ...] | None
     blocked_item: str | None = None
 
@@ -67,6 +67,6 @@ class Command:
     state: str  # "S0" | "S1" | "S2" | "S3" | "S4" | "S6" | "S7" | "S8" | "S9" | "S10"
     action: str  # "none" | "plan" | "move" | "hold" | "retreat"
     message: str | None = None
-    brake_release: tuple[bool, bool] | None = None  # J2·J3 풀기(True). 2026-12-09 팀 확정(J4·J5는 브레이크 없음)
+    brake_release: tuple[bool, bool] | None = None  # J2·J3 풀기(True). 2026-12-09 확정(J4·J5는 브레이크 없음)
     torque_limit: tuple[float, ...] | None = None  # S0 설치 중 관절 6개 구동 상한(N·m), 설계 토크 이하
     warning_sound: bool = False  # R-17 PC 경고음 요청

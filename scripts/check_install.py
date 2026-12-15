@@ -1,8 +1,8 @@
 """설치 물리 값(순서는 2026-12-14 9단계로 대체됨, D06-5 v1.11; 앞 순서 2026-12-09: 전원 먼저 → 모니터 달기 → 나사로 균형. 아래 숫자는 순서와 무관)과 J2·J3 브레이크 + J2 가스 스프링 구성의 숫자.
 
 사용: uv run python scripts/check_install.py
-- 구성(팀 확정): J2·J3만 걸림형 브레이크(브레이크 모터 23HS30-2804D-B200, 출력 유지력 30 N·m), J2는 가스 스프링, J3은 지금 설계(코일 등가, 연구에서 필요 없다고 나옴). J4·J5는 브레이크 없음(처짐을 받아들임).
-- 마찰은 0, 질량은 가정값. 제안 값(출하 자세 sit, 끝 멈춤, 설치 한도)은 팀 확정 전.
+- 구성(2026-12-09 확정, 가스 스프링은 2026-12-14에 2개(A: J2·J3 공동, B: J2, D06-3)로 대체돼 아래 "J2 가스 + J3 코일" 숫자는 앞 구성의 값이다): J2·J3만 걸림형 브레이크(브레이크 모터 23HS30-2804D-B200, 출력 유지력 30 N·m), J2는 가스 스프링, J3은 지금 설계(코일 등가, 연구에서 필요 없다고 나옴). J4·J5는 브레이크 없음(처짐을 받아들임).
+- 마찰은 0, 질량은 가정값. 제안 값(출하 자세 sit, 끝 멈춤, 설치 한도)은 확정 전.
 """
 import numpy as np
 import mujoco
@@ -16,7 +16,7 @@ BRAKE_J23 = {1: cb.out_rating(1, cb.BRAKE23[1]), 2: cb.out_rating(2, cb.BRAKE23[
 INSTALL_POSE = "sit"            # 출하 자세(제안): 화면 가운데 높이 1.20 m(책상 위 0.48 m), 손이 닿는 높이
 P = ct.poses()
 SIGMA = {3: 0.505, 4: 0.405, 0: 0.585, 1: 0.645, 2: 1.01, 5: 0.115}   # 토크 추정 잡음 표준편차 N·m(모델 trq_j 값, 한도의 5%)
-GAS_PRICE_USD = (15.0, 75.0)    # 확인 필요: Camloc 650 N 한 쌍 A$224.95(개당 약 A$112), 환율 가정 0.65
+GAS_PRICE_USD = (15.0, 75.0)    # 가스 스프링 한 개 값. 2026-12-14 결정은 2개(합 $30~$150). 확인 필요: Camloc 650 N 한 쌍 A$224.95(개당 약 A$112), 환율 가정 0.65
 BASE_USD = cb.BASE_USD
 KRW = cb.KRW
 BUDGET = cb.BUDGET_MAN
@@ -197,8 +197,8 @@ def main():
 
     print("\n== 7. BOM (부품 80만 원 상한, 환율 1,335) ==")
     add_b = 2 * cb.BRAKE23[2]
-    for lab, g in (("가스 스프링 낮음", GAS_PRICE_USD[0]), ("가스 스프링 높음", GAS_PRICE_USD[1])):
-        for bi, bn in enumerate(("BOM 낮음 77.4만", "BOM 높음 86.3만")):
+    for lab, g in (("가스 스프링 2개 낮음", 2 * GAS_PRICE_USD[0]), ("가스 스프링 2개 높음", 2 * GAS_PRICE_USD[1])):
+        for bi, bn in enumerate(("BOM 낮음 75.0만", "BOM 높음 83.3만")):
             tot = (BASE_USD[bi] + add_b + g) * KRW / 1e4
             print(f"  브레이크 모터 2개 +${add_b:.2f} + {lab} ${g:.0f}: {bn} → {tot:.1f}만 ({tot - BUDGET:+.1f}만)")
     print(f"  브레이크만(가스 제외): BOM 낮음 {(BASE_USD[0] + add_b) * KRW / 1e4:.1f}만({(BASE_USD[0] + add_b) * KRW / 1e4 - BUDGET:+.1f}), 높음 {(BASE_USD[1] + add_b) * KRW / 1e4:.1f}만({(BASE_USD[1] + add_b) * KRW / 1e4 - BUDGET:+.1f})")

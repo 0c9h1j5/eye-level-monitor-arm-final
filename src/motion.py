@@ -18,7 +18,7 @@ DT = 0.002                      # s. 제어 주기
 def time_profile() -> tuple:
     """이동 한 번의 시간 계획 → (시각, 진행률) 표본
 
-    4.0 s minimum jerk(진행률 s = 10u³ − 15u⁴ + 6u⁵, u = t / 4.0 s). 뒷벽이 없는 책상이 기본 전제라(2026-12-14 팀 결정)
+    4.0 s minimum jerk(진행률 s = 10u³ − 15u⁴ + 6u⁵, u = t / 4.0 s). 뒷벽이 없는 책상이 기본 전제라(2026-12-14 결정)
     벽 가까이에서 속도를 낮추는 계획은 없다. 사람 쪽 일찍 감지(R-10)로 멈추는 것은 safety.gap_violation이 맡는다.
 
     Returns:
@@ -32,7 +32,7 @@ def time_profile() -> tuple:
 
 
 def plan_move(model, data, q_from, eye, gaze) -> MovePlan:
-    """현재 관절각, 눈, 시선 → 목표 관절각과 결과(ok·해 없음·토크 초과·길 막힘·거리 줄임)
+    """현재 관절각, 눈, 시선 → 목표 관절각과 결과(ok·해 없음·토크 초과·길 막힘)
 
     Args:
         model: MuJoCo 모델(mujoco.MjModel).
@@ -42,7 +42,7 @@ def plan_move(model, data, q_from, eye, gaze) -> MovePlan:
         gaze: 시선 방향 단위벡터.
 
     Returns:
-        목표 관절각과 결과(ok·해 없음·토크 초과·길 막힘·거리 줄임).
+        목표 관절각과 결과(ok·해 없음·토크 초과·길 막힘).
 
     단위: m, rad. 근거: D06-5 TR-15·16·19, R-08·R-10, R-13.
     """

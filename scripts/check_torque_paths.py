@@ -1,4 +1,4 @@
-"""외형 4차 토크 재확인(전환 경로 전체): J2·J3 중력 보상 방식 × 정지 시간. opah `scripts/check_torque_options.py`(docs/exterior_v4/torque2·3.md)를 milkfish 모델로 옮긴 것.
+"""외형 4차 토크 재확인(전환 경로 전체): J2·J3 중력 보상 방식 × 정지 시간. 외형 4차 원본 `scripts/check_torque_options.py`(docs/exterior_v4/torque2·3.md)를 이 저장소 모델로 옮긴 것.
 
 실행: uv run --frozen python scripts/check_torque_paths.py
 - 자세: 전환 11개 + 기대기에서 떠나는 승인 순서 5개(recline_leave.py)의 실제 경로(출발·경유·도착을 선형 보간, 0.5° 간격). 경유·후퇴 자세는 models/exterior_v4/overrides.json.
