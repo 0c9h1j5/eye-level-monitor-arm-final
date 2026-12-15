@@ -63,13 +63,6 @@ def test_j4_j5_sag_when_unpowered_with_j2_j3_braked(stops, lo, hi):
         assert lo < low < hi
 
 
-@pytest.mark.wall_option   # 벽 있는 설치용 옵션: 기본 전제(벽 없음)에서는 벽 접촉이 아니라 처짐 값(위 시험)만 의미가 있다
-def test_j4_j5_sag_reaches_wall():
-    # 접촉을 끈 계산에서 뒷벽을 파고든다 = 실제로는 벽에 닿는다
-    r = ci.j45_sag(7.0, "lean", True)
-    assert r[4] < 0
-
-
 def test_design_torque_j2_gas_j3_coil_with_brake_mass_at_v4():
     withb, _ = ci.design_mixed({1: ci.cb.BRAKE23[3], 2: ci.cb.BRAKE23[3]})
     lim = ci.ct.RULE * ci.ct.available(ci.ct.NEMA23_EG23)

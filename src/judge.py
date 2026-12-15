@@ -13,7 +13,7 @@ def judge_episode(eye_screen_m, height_err_mm, settle_s, collisions,
 
     - height_err_mm: R-02 오차(mm): 시선이 위로 기울면 화면 가운데가 시선 선에서 벗어난 거리, 그 밖에는 화면 가운데 높이 − 눈 높이.
     - 충돌이 있으면(collisions != 0) 언제나 "fail".
-    - clearance_violation이 True면(시험 중 간격 R-08 40 mm·R-09 30 mm·R-10 50 mm를 한 번이라도
+    - clearance_violation이 True면(시험 중 간격 R-08 40 mm·R-10 50 mm를 한 번이라도
       어겼으면. 접촉이 없어도) 언제나 "fail". 안전 중단이어도 마찬가지다.
     - safety_stop이 True면 R-01~R-03은 보지 않고 "safety_stop"을 돌려준다.
     - 아니면 R-01(0.50~0.70 m), R-02(-30~+30 mm), R-03(0 이상 5.0초 이내)을

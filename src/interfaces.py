@@ -31,7 +31,6 @@ class PostureEvents:
 @dataclass
 class Clearances:
     item_m: float
-    wall_m: float
     person_m: float
 
 

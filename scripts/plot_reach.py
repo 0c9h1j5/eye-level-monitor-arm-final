@@ -1,7 +1,7 @@
 """닿는지 확인 그림(옆에서 본 y–z). 작성 최현준.
 
 두 모델(첫째 빨간 테두리 칸, 둘째 청록 채운 칸. 인자 파일 이름의 vN이 범례): x = 0 면(사람 앞 가운데)의 y–z 격자점(40 mm 간격)마다 화면이 사람 쪽을 똑바로 보는 자세(위쪽 +z)로 역기구학을 풀어,
-모니터·모니터암과 책상·물건 40 mm(R-08)·뒷벽 30 mm(R-09)·팔-모니터 겹침 조건(check_reach와 같은 조건)을 지키며 실제로 닿는 점만 칸으로 칠한다(볼록 껍질로 메우지 않는다).
+모니터·모니터암과 책상·물건 40 mm(R-08)·팔-모니터 겹침 조건(check_reach와 같은 조건)을 지키며 실제로 닿는 점만 칸으로 칠한다(볼록 껍질로 메우지 않는다).
 노란 X = 목표 5곳, 빨간 별 = 첫째 모델이 눈–화면 0.60 m에 못 닿은 곳(check_reach 결과), 청록 원 = 둘째 모델도 못 닿은 곳.
 사용: uv run python scripts/plot_reach.py models/monitor_arm_v1.xml models/monitor_arm_v3.xml docs/img/reach_v1_v3.png
 """
@@ -22,7 +22,7 @@ FONT = "/System/Library/Fonts/AppleSDGothicNeo.ttc"
 
 
 def region(model_path, seed=0):
-    """x = 0 면의 격자점마다 역기구학(화면이 사람 쪽을 똑바로 봄)을 풀어, 간격 조건(R-08·R-09·겹침)을 지키며 닿는 격자점 목록(y, z)."""
+    """x = 0 면의 격자점마다 역기구학(화면이 사람 쪽을 똑바로 봄)을 풀어, 간격 조건(R-08·겹침)을 지키며 닿는 격자점 목록(y, z)."""
     r = cr.Reach(model_path)
     r.set_person("sit")
     rng = np.random.default_rng(seed)
@@ -37,7 +37,7 @@ def region(model_path, seed=0):
                 q, ep, ang = r.solve(s, tg, Rt, iters=200)
                 if ep < cr.POS_TOL and ang < cr.ROT_TOL:
                     c = r.clearances(q)
-                    if not r.violation({k: c[k] for k in ("R-08", "R-09", "겹침")}):
+                    if not r.violation({k: c[k] for k in ("R-08", "겹침")}):
                         pts.append((y, z))
                         q_last = q
                         break
@@ -62,14 +62,9 @@ def main(v1, v2, out):
     for y in np.arange(-0.8, 0.61, 0.2):
         dr.line([P(y, Z0), P(y, 1.85)], fill=(230, 230, 230))
         dr.text((P(y, Z0)[0] - 14, H - 52), f"{y:+.1f}".replace("-0.0", "0.0").replace("+0.0", "0.0"), font=fs, fill=(120, 120, 120))
-    dr.text((W // 2 - 60, H - 28), "y (m)  → 벽 쪽", font=fs, fill=(80, 80, 80))
+    dr.text((W // 2 - 60, H - 28), "y (m)  → 화면 쪽", font=fs, fill=(80, 80, 80))
     dr.text((6, 24), "z (m)", font=fs, fill=(80, 80, 80))
-    # 뒷벽, 30 mm 선, 책상, 물건
-    dr.rectangle([P(0.40, 1.85), P(0.47, Z0)], fill=(215, 210, 200))
-    dr.line([P(0.40, Z0), P(0.40, 1.85)], fill=(120, 110, 100), width=3)
-    dr.line([P(0.37, Z0), P(0.37, 1.85)], fill=(220, 120, 60), width=2)
-    dr.text((P(0.40, 1.80)[0] + 4, P(0.4, 1.8)[1]), "뒷벽", font=f, fill=(90, 80, 70))
-    dr.text((P(0.37, 1.70)[0] - 150, P(0.37, 1.7)[1]), "벽 30 mm 선", font=fs, fill=(200, 100, 40))
+    # 책상, 물건
     dr.rectangle([P(-0.35, 0.72), P(0.35, 0.69)], fill=(184, 140, 92))
     dr.text((P(-0.33, 0.70)[0], P(-0.33, 0.69)[1] + 4), "책상", font=fs, fill=(120, 90, 60))
     for name, (y0, y1, z1) in {"머그": (0.06, 0.14, 0.84), "노트북": (-0.08, 0.14, 0.74), "스피커": (0.16, 0.24, 0.87), "키보드": (-0.215, -0.085, 0.75)}.items():

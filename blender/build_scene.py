@@ -141,7 +141,6 @@ def make_material(
 def create_materials():
     return {
         "desk": make_material("mat_desk_wood", (0.40, 0.23, 0.10), roughness=0.62),
-        "wall": make_material("mat_wall_gray", (0.40, 0.41, 0.43), roughness=0.88),
         "floor": make_material("mat_floor_light", (0.54, 0.55, 0.57), roughness=0.85),
         "arm_link": make_material("mat_arm_dark", (0.055, 0.065, 0.08), roughness=0.38, metallic=0.35),
         "arm_joint": make_material("mat_arm_joint", (0.14, 0.16, 0.20), roughness=0.32, metallic=0.55),
@@ -185,8 +184,6 @@ def pick_material_key(geom):
     body = geom["body"]
     if name == "floor":
         return "floor"
-    if name == "wall_back_geom":
-        return "wall"
     if name == "clamp_mark":
         return "clamp_mark"
     if body == "desk":
@@ -220,7 +217,7 @@ def pick_material_key(geom):
 
 def pick_collection_key(geom):
     body = geom["body"]
-    if body in ("world", "desk", "wall_back"):
+    if body in ("world", "desk"):
         return "Environment"
     if body.startswith("item_"):
         return "Desk_Items"
@@ -402,7 +399,7 @@ def setup_world_and_lights(scene, col):
 
 
 def setup_cameras(col):
-    # 옆(+x 쪽에서): 벽(y=0.40) 앞쪽에서 전체 자세(앉기~서기)와 간격이 한눈에 보이게
+    # 옆(+x 쪽에서): 전체 자세(앉기~서기)와 간격이 한눈에 보이게
     cam_side_data = bpy.data.cameras.new("cam_side")
     cam_side_data.lens = 42.0
     cam_side_data.clip_start = 0.05

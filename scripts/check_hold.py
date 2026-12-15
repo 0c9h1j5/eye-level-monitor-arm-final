@@ -155,22 +155,21 @@ _REACH = Reach(ct.ROOT / "models/monitor_arm_v4.xml")
 
 
 def clearance(q):
-    """그 자세의 간격(mm): 책상·물건, 뒷벽."""
+    """그 자세의 간격(mm): 책상·물건."""
     r = _REACH
     r.set_person("sit")
     r.d.qpos[:6] = q
     mujoco.mj_forward(r.m, r.d)
-    return tuple(1000 * min(mujoco.mj_geomDistance(r.m, r.d, i, j, 1.0, None) for i in a for j in b)
-                 for a, b in ((r.moving, r.under_mon), (r.robot, r.wall)))
+    return 1000 * min(mujoco.mj_geomDistance(r.m, r.d, i, j, 1.0, None) for i in r.moving for j in r.under_mon)
 
 
 def rest_report(kind, settings):
     """놓은 뒤 6 s 동안(접촉 끔) 지나는 자세의 최소 간격. 2·7 kg, 목표 5곳에서 놓음."""
-    worst = [9e9, 9e9]
+    worst = 9e9
     for kg in (2.0, 7.0):
         for start in ct.TARGETS:
             for q in unpowered_drop(kind, settings, kg, start)[2]:
-                worst = [min(a, b) for a, b in zip(worst, clearance(q))]
+                worst = min(worst, clearance(q))
     return worst
 
 
@@ -185,9 +184,9 @@ def main():
         cases = [("출고 가운데(4.5 kg 균형)", {j: setting_for(kind, j, 4.5, "mid") for j in (1, 2)}),
                  ("출고 최대(7 kg도 위로)", {j: setting_for(kind, j, 7.0, "up") for j in (1, 2)})]
         for title, s in cases:
-            desk, wall = rest_report(kind, s)
+            desk = rest_report(kind, s)
             need = " · ".join(f"J{j + 1} {s[j]:.0f} N·m" for j in (1, 2)) if kind == "gas" else " · ".join(f"J{j + 1} springref {s[j]:+.2f} rad" for j in (1, 2))
-            print(f" {title} — 나사 {need} · 놓은 뒤 지나는 자세의 최소 간격: 책상·물건 {desk:.0f} mm(≥40), 뒷벽 {wall:.0f} mm(≥30)")
+            print(f" {title} — 나사 {need} · 놓은 뒤 지나는 자세의 최소 간격: 책상·물건 {desk:.0f} mm(≥40)")
             for kg in LOADS:
                 cells = []
                 for j in (1, 2):
@@ -196,8 +195,8 @@ def main():
                 drop = [unpowered_drop(kind, s, kg, p)[1] for p in ("stand", "sit")]
                 print(f"  {kg:3.1f} kg  " + "  ".join(cells) + f"  놓았을 때 최저 stand {drop[0]:+5.0f} / sit {drop[1]:+5.0f} mm")
         for mode, title in (("mid", "무게에 맞게 균형"), ("up", "무게에 맞게 살짝 위로(처지지 않는 가장 약한 조임)")):
-            desk, wall = rest_report(kind, {j: setting_for(kind, j, ct.MAX_KG, mode) for j in (1, 2)})
-            print(f" {title} — 7 kg 조임으로 놓은 뒤 최소 간격: 책상·물건 {desk:.0f} mm, 뒷벽 {wall:.0f} mm")
+            desk = rest_report(kind, {j: setting_for(kind, j, ct.MAX_KG, mode) for j in (1, 2)})
+            print(f" {title} — 7 kg 조임으로 놓은 뒤 최소 간격: 책상·물건 {desk:.0f} mm")
             for kg in LOADS[1:]:
                 s = {j: setting_for(kind, j, kg, mode) for j in (1, 2)}
                 cells = []

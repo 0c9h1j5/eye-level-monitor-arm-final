@@ -17,6 +17,3 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
-markers = [
-    "wall_option: 벽 있는 설치용 옵션 시험(2026-12-14 팀 결정: 기본 전제는 벽 없는 책상). 기본 실행에는 포함되며, 벽 없는 전제만 보려면 -m \"not wall_option\".",
-]

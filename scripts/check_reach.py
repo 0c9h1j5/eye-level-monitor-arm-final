@@ -10,11 +10,9 @@
 기본 실행은 확정 자세 그대로의 점검이다(역기구학 없음): 키프레임 관절각에서 눈–화면 거리·시선 벗어난 거리·화면 기울기·수직 오차와 간격을 잰다.
 --ik는 옛 방식(시작점 여러 개 감쇠 최소제곱 + 간격 벌점 풀이)으로 같은 목표를 다시 풀어 닿는 해가 있는지·간격을 지키는지 본다(오래 걸림).
 
-간격 조건: R-08 모니터·모니터암(받침과 J1 윗부분처럼 책상에 붙어 고정된 부분은 뺌)–책상면·책상 위 물건 40 mm, R-09 팔·모니터–뒷벽 30 mm,
+간격 조건: R-08 모니터·모니터암(받침과 J1 윗부분처럼 책상에 붙어 고정된 부분은 뺌)–책상면·책상 위 물건 40 mm,
   R-10 팔·모니터–사람 50 mm. 사람은 PERSON_BODIES(머리·목·몸통·팔·손·골반)만 본다. 책상 아래 다리(허벅지·정강이·발)는 R-10 대상(머리·몸·팔·손)이 아니라 뺀다.
   그 밖에 몸이 서로 뚫지 않는지도 본다: 겹침 0 mm(윗팔·앞팔·손목이 모니터 몸체와, 이어져 있지 않은 팔 부분끼리 겹치지 않음), 받침 0 mm(베이스·J1이 책상 위 물건과 겹치지 않음).
-[2026-12-14 팀 결정: 기본 전제는 벽 없는 책상이다. 아래 R-09 뒷벽 계산은 "벽 있는 설치용 옵션"으로만 남겼다.]
-뒷벽(앞면 y 0.40, D03 ② 책상 뒤 끝에서 50 mm)은 외형 4차 팔이 책상 뒤로 171~251 mm 나가 뚫는다: R-09는 모든 자세에서 음수(위반)로 나온다. 장면의 벽은 접촉을 끄고 간격만 잰다.
 
 사용: uv run python scripts/check_reach.py [models/monitor_arm_v4.xml] [--ik]
 """
@@ -33,9 +31,9 @@ TARGET = {"sit": (0.530, 0.0), "lean": (0.516, 0.040),   # 숙이기 516 mm는 �
            "recline": (0.580, 0.0), "stand": (0.599, 0.0), "head_forward": (0.507, 0.0)}   # (기준 방향 눈–화면 거리 m, 화면 올림 m). 외형 4차 확정값
 D_SCREEN = 0.60                        # 옛 일률 거리(v3). --ik의 기본 거리 인자로만 남김
 POS_TOL, ROT_TOL = 1e-3, 1e-2          # 닿음 기준: 위치 1 mm, 자세 0.01 rad
-LIMITS = {"R-08": 0.040, "R-09": 0.030, "R-10": 0.050, "겹침": 0.0, "받침": 0.0}   # 간격 기준(m)
+LIMITS = {"R-08": 0.040, "R-10": 0.050, "겹침": 0.0, "받침": 0.0}   # 간격 기준(m)
 NAMES = tuple(LIMITS)
-REQ = ("R-08", "R-09", "R-10")         # 요구사항 간격. 여유 계산은 이 셋만 쓴다(겹침·받침은 몸이 뚫지 않는지 보는 조건)
+REQ = ("R-08", "R-10")                 # 요구사항 간격. 여유 계산은 이 둘만 쓴다(겹침·받침은 몸이 뚫지 않는지 보는 조건)
 PERSON_BODIES = ("person_user", "person_user_head")   # R-10 사람 몸 범위. check_scene.py도 같은 값을 쓴다. 다리(person_user_thigh·shin)는 책상 아래라 뺀다
 ROT_W = 1.0                            # 간격을 지키며 푸는 벌점 풀이에서 자세 오차(rad)에 곱하는 길이(m). 결과는 자세 오차 ROT_TOL 안인 해만 쓴다
 ITEMS = ["item_mug_geom", "item_laptop_geom", "item_speaker_geom", "item_keyboard_geom"]
@@ -77,7 +75,6 @@ class Reach:
         self.robot = [g for g in range(m.ngeom) if m.geom_bodyid[g] in under and m.geom_contype[g] != 0]
         bname = lambda g: m.body(m.geom_bodyid[g]).name
         self.person = [g for g in range(m.ngeom) if bname(g) in PERSON_BODIES]
-        self.wall = [gid("wall_back_geom")]
         self.monitor = [gid("mm_panel"), gid("mm_hump")]     # 모니터 몸체(외형 4차 충돌 형상: 패널·뒤 혹)
         self.items = [gid(n) for n in ITEMS]
         self.under_mon = self.items + [gid("desk_top")]
@@ -196,7 +193,6 @@ class Reach:
         mujoco.mj_comPos(self.m, self.d)
         selfmin = min((mujoco.mj_geomDistance(self.m, self.d, a, b, 0.5, None) for a, b in self.self_pairs), default=9.0)
         return {"R-08": self._min(self.moving, self.under_mon),
-                "R-09": self._min(self.robot, self.wall),
                 "R-10": self._min(self.robot, self.person),
                 "겹침": min(self._min(self.far_arm, self.monitor), selfmin),
                 "받침": self._min(self.fixed, self.items)}

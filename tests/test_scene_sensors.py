@@ -43,12 +43,11 @@ def test_v4_link_lengths_and_joint_limits(model):
                    "j4_wrist_roll": (-175, 175), "j5_wrist_pitch": (-100, 14.5), "j6_screen_roll": (-175, 175)}
 
 
-def test_no_clamp_mark_and_wall_is_distance_only(model):
-    """클램프 표식(v3 clamp_mark·clamp_site)은 없다: 받침(280 mm)이 클램프 판을 포함한다. 뒷벽은 겹침 계산에서 빼고 거리만 잰다(D03 ②와 v4 비호환)."""
+def test_no_clamp_mark_and_no_wall(model):
+    """클램프 표식(v3 clamp_mark·clamp_site)은 없다: 받침(280 mm)이 클램프 판을 포함한다. 장면에 뒷벽은 없다(벽 없는 책상이 기본 전제)."""
     names = {model.geom(i).name for i in range(model.ngeom)}
     assert "clamp_mark" not in names
-    g = model.geom("wall_back_geom")
-    assert g.contype == 0 and g.conaffinity == 0
+    assert not any("wall" in n for n in names)
 
 
 def test_keyframes_are_exterior_v4_poses(model):
@@ -117,17 +116,8 @@ def test_static_torque_within_actuator_limit_all_keys(model, key, kg):
     assert np.all(ratio < 1.0), (key, kg, np.round(ratio, 2))
 
 
-@pytest.mark.wall_option   # 벽 있는 설치용 옵션: 책상 뒤 50 mm 벽을 두면 R-09 위반(-112.4 mm). 기본 전제는 벽 없는 책상
-def test_head_forward_wall_gap_if_wall_installed():
-    import check_reach as cr
-    R = cr.Reach(str(ROOT / "models/monitor_arm_v4.xml"))
-    q = np.array(json.load(open(ROOT / "models/exterior_v4/overrides.json"))["pose_q_rad"]["head_forward"])
-    R.set_person("head_forward")
-    assert R.clearances(q)["R-09"] == pytest.approx(-0.1124, abs=0.002)
-
-
 def test_head_forward_keeps_clearances_and_distance():
-    """head_forward 확정 자세는 R-08(물건)·R-10(사람)·겹침을 지키고 눈–화면 507 mm다(벽과 무관)."""
+    """head_forward 확정 자세는 R-08(물건)·R-10(사람)·겹침을 지키고 눈–화면 507 mm다."""
     import check_reach as cr
     R = cr.Reach(str(ROOT / "models/monitor_arm_v4.xml"))
     q = np.array(json.load(open(ROOT / "models/exterior_v4/overrides.json"))["pose_q_rad"]["head_forward"])
@@ -159,13 +149,14 @@ def test_tof_sensors_are_not_on_monitor_body(model):
     assert m.body(m.cam_bodyid[m.camera("cam_base").id]).name == "arm_base"
 
 
-def test_tof_wall_matches_geometry(model):
+def test_tof_back_sees_nothing_without_wall(model):
+    """벽이 없어 뒤 ToF(tof_wall)는 맞는 것이 없다(-1). 센서 자체는 모델에 남아 있다."""
     m, d = model, mujoco.MjData(model)
     for k in KEYS:
         mujoco.mj_resetDataKeyframe(m, d, m.key(k).id)
         mujoco.mj_forward(m, d)
-        wall, true_wall, item = cb.tof_readings(m, d)
-        assert wall == pytest.approx(true_wall, abs=0.001), k
+        back, _ = cb.tof_readings(m, d)
+        assert back == -1, k
 
 
 def test_tof_item_sees_desk_in_sit(model):

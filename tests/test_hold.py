@@ -36,13 +36,7 @@ def test_never_sag_setting_exceeds_motor_rule_at_7kg(kind):
     assert max(h.motor_design(kind, j, h.setting_for(kind, j, 7.0, "up"), 7.0, stop) for j in (1, 2)) > lim
 
 
-@pytest.mark.wall_option   # 벽 있는 설치용 옵션: 벽 감속 시간 계획(헛정지 없음)과 R-09 30 mm. 벽 후퇴 220 mm 가정 위의 값
-def test_early_detection_keeps_wall_gap():
-    out = subprocess.run([sys.executable, str(ROOT / "scripts/check_paths.py")], capture_output=True, text=True, check=True).stdout
-    assert out.count("헛정지 없음") == 2
-    assert "정지 1.0 s에서 선 뒤 최소 R-09: 30.0 mm" in out
-
-
 def test_early_detection_keeps_person_gap():
     out = subprocess.run([sys.executable, str(ROOT / "scripts/check_paths.py")], capture_output=True, text=True, check=True).stdout
+    assert out.count("헛정지 없음") == 1
     assert "정지 1.0 s에서 선 뒤 최소 R-10: 50.0 mm" in out

@@ -11,16 +11,16 @@ if TYPE_CHECKING:
 
 
 def clearances(model, data) -> Clearances:
-    """장면 상태 → 물건·책상, 뒷벽, 사람 최단 거리
+    """장면 상태 → 물건·책상, 사람 최단 거리
 
     Args:
         model: MuJoCo 모델(mujoco.MjModel).
         data: MuJoCo 상태(mujoco.MjData).
 
     Returns:
-        물건·책상, 뒷벽, 사람 최단 거리.
+        물건·책상, 사람 최단 거리.
 
-    단위: m. 근거: R-08~R-10, D08.
+    단위: m. 근거: R-08, R-10, D08.
     """
     raise NotImplementedError
 
@@ -43,7 +43,7 @@ def path_clearances(model, data, q_from, q_to) -> Clearances:
 
 
 def gap_violation(clearance, previous, dt) -> bool:
-    """지금·직전 간격, 그 사이 시간 → 간격 − 다가가는 속도 × 0.60 s가 뒷벽 30 mm·사람 50 mm 미만
+    """지금·직전 간격, 그 사이 시간 → 간격 − 다가가는 속도 × 0.60 s가 사람 50 mm 미만
 
     Args:
         clearance: 지금 최단 거리 묶음(Clearances, m).
@@ -51,10 +51,10 @@ def gap_violation(clearance, previous, dt) -> bool:
         dt: 두 값 사이 시간(s).
 
     Returns:
-        지금 서도 R-09·R-10을 못 지키면 True. 멀어지는 속도는 0으로 본다.
+        지금 서도 R-10을 못 지키면 True. 멀어지는 속도는 0으로 본다.
 
     0.60 s = 감지 지연 상한 0.1 s + R-11 버튼 한도 1 s의 절반(등감속). 실제 정지가 0.6 s여도 같은 값을 쓴다(2026-12-11 확정).
-    센서가 그 거리(외형 4차 속도에서 약 420 mm)를 보는지는 확인 필요. 단위: m, s. 근거: R-09, R-10, D06-5.
+    센서가 그 거리(외형 4차 속도에서 약 420 mm)를 보는지는 확인 필요. 단위: m, s. 근거: R-10, D06-5.
     """
     raise NotImplementedError
 

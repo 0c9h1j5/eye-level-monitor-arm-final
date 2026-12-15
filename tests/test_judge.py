@@ -61,6 +61,6 @@ def test_negative_settle_is_fail():  # R-03 맞춘 시간은 0 이상
     assert run(settle_s=-0.1) == "fail"
 
 
-def test_clearance_violation_without_contact_is_fail():  # 뒷벽 20 mm(R-09 기준 30 mm 위반), 접촉 0, 나머지는 모두 기준 안
+def test_clearance_violation_without_contact_is_fail():  # 물건과 간격 20 mm(R-08 기준 40 mm 위반), 접촉 0, 나머지는 모두 기준 안
     assert run(eye_screen_m=0.60, height_err_mm=0.0, settle_s=3.0, collisions=0,
                clearance_violation=True) == "fail"
