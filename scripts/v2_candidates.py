@@ -45,11 +45,11 @@ def evaluate(label, text, seeds=60):
         r = cr.Reach(f)
         res = [r.check(k, seeds=seeds) for k in cr.KEYS]
     ok = all(x["status"] == "닿음" for x in res)
-    # 간격 여유 = 닿은 해들의 요구 간격(R-08·R-09·R-10) 남는 양 중 가장 작은 값, 조건별로도
+    # 간격 여유 = 닿은 해들의 요구 간격(R-08·R-10) 남는 양 중 가장 작은 값, 조건별로도
     per = {k: min((x["clear"][k] - cr.LIMITS[k]) for x in res) * 1000 for k in cr.REQ}
     status = " ".join(f"{x['key']}:{x['status']}" + (f"(최대 {cr.D_SCREEN - x['short']:.3f}m)" if x["status"] != "닿음" else "") for x in res)
     slack = min(per.values())
-    print(f"{label:<28} | {status} | 여유 R-08 {per['R-08']:.1f} R-09 {per['R-09']:.1f} R-10 {per['R-10']:.1f} 최소 {slack:.1f} mm", flush=True)
+    print(f"{label:<28} | {status} | 여유 R-08 {per['R-08']:.1f} R-10 {per['R-10']:.1f} 최소 {slack:.1f} mm", flush=True)
     return ok, slack, res
 
 

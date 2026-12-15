@@ -2,7 +2,7 @@
 
 사용: uv run python scripts/render_scene.py [scenes/desk.xml]
 결과: docs/img/scene_v0_<keyframe 이름>.png 5장, docs/img/scene_v0_cam_base.png·scene_v0_cam_monitor.png 각 1장,
-      docs/img/scene_v0_<keyframe 이름>_arm.png 5장(모니터암이 보이는 카메라 view_arm, 벽은 투명)
+      docs/img/scene_v0_<keyframe 이름>_arm.png 5장(모니터암이 보이는 카메라 view_arm)
 """
 import struct
 import sys
@@ -47,7 +47,6 @@ cam.azimuth = 145.0
 cam.elevation = -18.0
 
 opt = mujoco.MjvOption()
-WALL = m.geom("wall_back_geom").id
 with mujoco.Renderer(m, H, W) as r:
     for i in range(m.nkey):
         name = m.key(i).name
@@ -56,12 +55,10 @@ with mujoco.Renderer(m, H, W) as r:
         r.update_scene(d, camera=cam, scene_option=opt)
         write_png(OUT / f"scene_v0_{name}.png", r.render())
         print("저장:", OUT / f"scene_v0_{name}.png")
-        # 모니터암이 보이는 각도(벽 쪽 위): 카메라가 벽 뒤에 있어 벽을 투명하게 그린다
-        m.geom_rgba[WALL, 3] = 0.0
+        # 모니터암이 보이는 각도(책상 뒤쪽 위)
         r.update_scene(d, camera="view_arm", scene_option=opt)
         write_png(OUT / f"scene_v0_{name}_arm.png", r.render())
         print("저장:", OUT / f"scene_v0_{name}_arm.png")
-        m.geom_rgba[WALL, 3] = 1.0
         if i == 0:  # 앉기 자세의 카메라 2대 그림(외형 4차 장면). 화면 비율은 사양대로: cam_base 수평 110°(1280×720), cam_monitor 78°×50°(1280×737)
             for cam_name, (cw, ch) in {"cam_base": (1280, 720), "cam_monitor": (1280, 737)}.items():
                 with mujoco.Renderer(m, ch, cw) as rc:

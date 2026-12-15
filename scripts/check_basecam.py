@@ -4,7 +4,7 @@
  1. cam_base에서 눈 2점(user_eyeball_l·r)과 어깨 2점(user_shoulder_l·r)까지 mj_ray를 쏴, 처음 닿는 것이 사람 몸이면 "보임",
     팔·모니터·물건 등이면 "가려짐"으로 센다(사람 자기 몸에 가려지는 것은 보임으로 본다: 옆에서 봐도 반대쪽 어깨는 앞에서 보이는 위치다).
  2. 네 점이 카메라 시야(fovy, 화면 비율 기본 640×480) 안에 드는 여유 각도를 잰다.
- 3. ToF 둘(tof_wall, tof_item)의 값을 읽어 벽 거리(센서→벽 앞면 y 0.40)와 비교한다.
+ 3. 물건 ToF(tof_item)의 값을 읽는다. 뒤 ToF는 2026-12-15 R-09 삭제와 함께 뺐다(ToF는 물건용 1개).
 사용: uv run python scripts/check_basecam.py [scenes/desk.xml] [가로 픽셀 세로 픽셀]
 종료 코드 0 = 5개 자세 모두 가려짐 없음·시야 안, 1 = 하나라도 어긋남.
 """
@@ -16,7 +16,6 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 KEYS = ["sit", "lean", "recline", "stand", "head_forward"]
-WALL_Y = 0.40          # 뒷벽 앞면(desk.xml wall_back)
 
 
 def person_geoms(m):
@@ -53,13 +52,8 @@ def fov_margin(m, d, cam_id, point, w, h):
 
 
 def tof_readings(m, d):
-    """(벽 ToF 값, 벽 ToF 센서에서 벽 앞면까지 실제 거리, 물건 ToF 값). 값이 -1이면 맞은 것이 없음."""
-    wall = float(d.sensor("tof_wall").data[0])
-    site = d.site("tof_wall_site")
-    direction = site.xmat.reshape(3, 3)[:, 2]
-    true_wall = (WALL_Y - site.xpos[1]) / direction[1] if direction[1] > 1e-6 else float("nan")
-    item = float(d.sensor("tof_item").data[0])
-    return wall, true_wall, item
+    """물건 ToF 값(m). 값이 -1이면 맞은 것이 없음."""
+    return float(d.sensor("tof_item").data[0])
 
 
 def main(argv):
@@ -84,8 +78,8 @@ def main(argv):
             blocked += (not ok)
             parts.append(f"{name} {'보임' if ok else '가려짐(' + by + ')'} 여유 {mg:+.1f}°")
         print(f"{k:<13} " + " | ".join(parts))
-        wall, true_wall, item = tof_readings(m, d)
-        print(f"{'':<13} ToF 벽 {wall * 1000:.0f} mm (실제 센서→벽 {true_wall * 1000:.0f} mm) · 물건 {'맞은 것 없음' if item < 0 else f'{item * 1000:.0f} mm'}")
+        item = tof_readings(m, d)
+        print(f"{'':<13} ToF 물건 {'맞은 것 없음' if item < 0 else f'{item * 1000:.0f} mm'}")
     ok = blocked == 0 and worst > 0
     print(f"가려짐 {blocked}점 · 시야 최소 여유 {worst:+.1f}° → " + ("5개 자세 모두 눈·어깨가 보임" if ok else "어긋남 있음"))
     return 0 if ok else 1

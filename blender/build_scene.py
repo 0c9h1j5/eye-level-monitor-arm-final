@@ -141,7 +141,6 @@ def make_material(
 def create_materials():
     return {
         "desk": make_material("mat_desk_wood", (0.40, 0.23, 0.10), roughness=0.62),
-        "wall": make_material("mat_wall_gray", (0.40, 0.41, 0.43), roughness=0.88),
         "floor": make_material("mat_floor_light", (0.54, 0.55, 0.57), roughness=0.85),
         "arm_link": make_material("mat_arm_dark", (0.055, 0.065, 0.08), roughness=0.38, metallic=0.35),
         "arm_joint": make_material("mat_arm_joint", (0.14, 0.16, 0.20), roughness=0.32, metallic=0.55),
@@ -155,7 +154,6 @@ def create_materials():
         ),
         "sensor": make_material("mat_sensor_teal", (0.05, 0.55, 0.60), roughness=0.30, metallic=0.2, emission_color=(0.1, 0.9, 0.95), emission_strength=0.6),
         "spring": make_material("mat_spring_orange", (0.95, 0.45, 0.05), roughness=0.35, metallic=0.4, emission_color=(1.0, 0.5, 0.1), emission_strength=1.2),
-        "ray_wall": make_material("mat_ray_wall", (0.1, 0.9, 1.0), emission_color=(0.1, 0.9, 1.0), emission_strength=6.0),
         "ray_item": make_material("mat_ray_item", (1.0, 0.85, 0.1), emission_color=(1.0, 0.85, 0.1), emission_strength=6.0),
         "person": make_material(
             "mat_person_translucent",
@@ -185,8 +183,6 @@ def pick_material_key(geom):
     body = geom["body"]
     if name == "floor":
         return "floor"
-    if name == "wall_back_geom":
-        return "wall"
     if name == "clamp_mark":
         return "clamp_mark"
     if body == "desk":
@@ -220,7 +216,7 @@ def pick_material_key(geom):
 
 def pick_collection_key(geom):
     body = geom["body"]
-    if body in ("world", "desk", "wall_back"):
+    if body in ("world", "desk"):
         return "Environment"
     if body.startswith("item_"):
         return "Desk_Items"
@@ -402,7 +398,7 @@ def setup_world_and_lights(scene, col):
 
 
 def setup_cameras(col):
-    # 옆(+x 쪽에서): 벽(y=0.40) 앞쪽에서 전체 자세(앉기~서기)와 간격이 한눈에 보이게
+    # 옆(+x 쪽에서): 전체 자세(앉기~서기)와 간격이 한눈에 보이게
     cam_side_data = bpy.data.cameras.new("cam_side")
     cam_side_data.lens = 42.0
     cam_side_data.clip_start = 0.05
@@ -547,10 +543,10 @@ def unit_cylinder_mesh(name, radius):
 
 
 def add_sensor_and_spring_objects(data, poses, collections, materials):
-    """D06-4 PR-C: MuJoCo geom에 없는 표시물을 더한다. ToF 광선 2개(자세마다 길이·방향), 베이스 카메라 표시(원뿔), J2·J3 균형 스프링 고리(조절형 스프링 등가)."""
+    """D06-4 PR-C: MuJoCo geom에 없는 표시물을 더한다. ToF 광선 1개(물건)(자세마다 길이·방향), 베이스 카메라 표시(원뿔), J2·J3 균형 스프링 고리(조절형 스프링 등가)."""
     col = collections["Sensors"]
     # ToF 광선
-    for rname, mkey in (("tof_wall", "ray_wall"), ("tof_item", "ray_item")):
+    for rname, mkey in (("tof_item", "ray_item"),):
         obj = bpy.data.objects.new(f"ray_{rname}", unit_cylinder_mesh(f"ray_{rname}", 0.004))
         obj.data.materials.append(materials[mkey])
         col.objects.link(obj)

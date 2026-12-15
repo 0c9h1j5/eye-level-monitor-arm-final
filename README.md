@@ -18,7 +18,7 @@
 - [외형 4차 DH 표와 정기구학](docs/D06-3_mechanism.md#dh-파라미터와-정기구학) 확인: `uv run --frozen python scripts/check_fk_dh.py`
 - 외형 4차 값 대조표(옛 v3 → 4차, 계산 결과·미검증): [docs/exterior_v4_alignment.md](docs/exterior_v4_alignment.md)
 - 설치·초기 세팅 9단계(2026-12-14 팀 승인 A안, D01 To-Be·D06-5): 배송·개봉 → 책상 고정·전원 연결(빈 팔이 장착 위치로 천천히 이동 뒤 브레이크 고정) → 모니터 원터치 체결(2중 잠금) → 센서·PC 연결(VESA 판 단자 → 짧은 USB-C → 암 → USB 하나) → 초기 세팅(부하 읽기·가스 스프링 장력 나사) → 자리에 앉기 → 기본 자세 등록 → 손바닥 신호 연습 → 첫 맞춤·평소 사용. 이전 순서(전원 → 모니터 달기 → 나사 균형)는 대체했다. 잠금 감지·무게 읽기 정확도는 미설계·미충족.
-- 설계 전제(2026-12-14 팀 결정): 뒷벽이 없는 책상을 기본으로 한다. 벽 있는 설치용 시험·계산은 `wall_option` 표시(`uv run --frozen python -m pytest -q -m "not wall_option"`로 벽 없는 전제만 실행). J2 토크는 상용 가스 스프링 2개 + 약 90% 보상 + 정지 1.0 s(D06-3, 부품 규격·가격은 확인 전 추정).
+- 설계 전제(2026-12-14 팀 결정, 2026-12-15 승인): 뒷벽이 없는 책상이 전제이고 벽 설치 옵션·R-09는 삭제했다(번호 유지). 설치 주의: 책상 뒤 가장자리 뒤로 팔이 최대 252 mm 나오므로 그만큼 비워 둔다(R-16). J2 토크는 상용 가스 스프링 2개 + 약 90% 보상 + 정지 1.0 s(D06-3, 부품 규격·가격은 확인 전 추정).
 - D06-4 구동·센서·BOM 설계서(7일차, 확정): [docs/D06-4_drive_sensor_bom_plan.md](docs/D06-4_drive_sensor_bom_plan.md) · 한 장 요약 [docs/D06-4_summary.html](docs/D06-4_summary.html)
 - 판정 시험: [tests/test_judge.py](tests/test_judge.py) (`uv run pytest -q`)
 - 다음 단계(백로그): [D03 맨 아래](docs/D03_requirements.md#다음-단계백로그)

@@ -92,11 +92,10 @@ def j45_sag(kg, start, stops):
         h.STOPS.clear()
         h.STOPS.update(saved)
     q0, q1 = path[0], path[-1]
-    desk = wall = 9e9
+    desk = 9e9
     for q in path:
-        a, b = h.clearance(q)
-        desk, wall = min(desk, a), min(wall, b)
-    return low, np.degrees(q1[3] - q0[3]), np.degrees(q1[4] - q0[4]), desk, wall
+        desk = min(desk, h.clearance(q))
+    return low, np.degrees(q1[3] - q0[3]), np.degrees(q1[4] - q0[4]), desk
 
 
 def main():
@@ -176,7 +175,7 @@ def main():
     print("  브레이크 탐침(균형 읽기): J2 가운데 조임 7 kg 기준 50 ms 풀면 화면 약 1.7 mm 처짐(걸림 시간 가정, D06-4 1-6)")
 
     print("\n== 5. J4·J5 브레이크 없음: 전원이 꺼졌을 때 처짐(J2·J3 브레이크 걸림, 6 s) ==")
-    print("  끝 멈춤 있음(제안: J4 -1.65~-1.45, J5 -0.60~+0.22 rad) / 없음(±150°). 화면 높이 변화 mm · J4 · J5 구른 각 deg · 최소 간격 책상 / 뒷벽 mm")
+    print("  끝 멈춤 있음(제안: J4 -1.65~-1.45, J5 -0.60~+0.22 rad) / 없음(±150°). 화면 높이 변화 mm · J4 · J5 구른 각 deg · 최소 간격 책상 mm")
     for stops in (True, False):
         for kg in (2.0, 7.0):
             worst = None
@@ -186,7 +185,7 @@ def main():
                 if worst is None or key < worst[0]:
                     worst = (key, st, r)
             _, st, r = worst
-            print(f"  끝 멈춤 {'있음' if stops else '없음'} {kg:.0f} kg (최악 시작 {st}): 화면 {r[0]:+6.1f} mm · J4 {r[1]:+6.1f}° · J5 {r[2]:+6.1f}° · 간격 {r[3]:.0f} / {r[4]:.0f} mm")
+            print(f"  끝 멈춤 {'있음' if stops else '없음'} {kg:.0f} kg (최악 시작 {st}): 화면 {r[0]:+6.1f} mm · J4 {r[1]:+6.1f}° · J5 {r[2]:+6.1f}° · 책상 간격 {r[3]:.0f} mm")
 
     print(f"\n== 6. 설계 토크(check_torque와 같은 방식, 7 kg·{ct.T_STOP} s·×1.35): J2 가스 + J3 코일 + J2·J3 브레이크 질량 ==")
     lim = ct.RULE * ct.available(ct.NEMA23_EG23)

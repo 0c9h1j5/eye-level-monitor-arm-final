@@ -1,10 +1,9 @@
 """모니터암 움직임 데모(보기용. 판정·요구사항 아님).
 
-사람 자세 sit → lean → sit → recline → sit → stand → sit 를 따라, 화면 가운데가 눈에서 +y로 0.60 m,
-눈 높이에 오고 화면이 눈을 보도록 모니터암 관절각을 역기구학(감쇠 최소제곱)으로 풀어 움직인다.
+사람 자세 sit → lean → sit → recline → sit → stand → sit 를 따라, 화면이 눈을 보는 자세별 확정 관절각
+(외형 4차 keyframe, 눈–화면 거리 sit 530·lean 516·recline 580·stand 599·head_forward 507 mm)으로 움직인다.
 사람은 keyframe 값 사이를 1초 동안 옮기고, 그다음 모니터암이 4초 동안 minimum jerk로 옮겨 간다.
-모니터 아래 끝이 책상 물건 위 40 mm 안으로 들어가는 목표면 그 위 40 mm에서 멈추고 "아래에 물건이 있어요"를 띄운다(R-08 모양만).
-뒷벽 35 mm 안으로 들어가는 목표는 눈–화면 거리를 줄여 멈추고 "뒷벽이 가까워요"를 띄운다.
+모니터 아래 끝이 책상 물건 위 40 mm 안이면 "아래에 물건이 있어요"를 띄운다(R-08 모양만).
 장면(keyframe 값)은 바꾸지 않는다.
 
 사용: uv run python scripts/demo_motion.py [--no-video] [--no-gravity-ff]
@@ -30,7 +29,6 @@ ITEM_MARGIN = 0.04  # 모니터 아래 끝–물건 윗면 최소 간격(m)
 ORDER = ["sit", "lean", "sit", "recline", "sit", "stand", "sit"]
 PERSON_T, ARM_T, HOLD_T = 1.0, 4.0, 0.5
 MSG = "아래에 물건이 있어요"
-MSG_WALL = "뒷벽이 가까워요"
 
 m = mujoco.MjModel.from_xml_path(str(ROOT / "scenes/desk.xml"))
 d = mujoco.MjData(m)
@@ -41,6 +39,7 @@ EYE = m.site("user_eye").id
 LIM = m.jnt_range[:6].copy()
 ITEMS = ["item_mug_geom", "item_laptop_geom", "item_speaker_geom", "item_keyboard_geom"]
 GID = lambda n: m.geom(n).id
+MONITOR_GEOMS = [GID("mm_panel"), GID("mm_hump")]   # 모니터 몸체(외형 4차 충돌 형상)
 
 
 def body_under(root_name):
@@ -59,7 +58,7 @@ def body_under(root_name):
 ROBOT_BODIES = body_under("arm_base")
 ROBOT_GEOMS = [g for g in range(m.ngeom) if m.geom_bodyid[g] in ROBOT_BODIES and m.geom_contype[g] != 0]
 PERSON_GEOMS = [g for g in range(m.ngeom) if m.body(m.geom_bodyid[g]).name.startswith("person_user")]
-GROUPS = {"뒷벽": [GID("wall_back_geom")], "사람": PERSON_GEOMS, "물건": [GID(n) for n in ITEMS]}
+GROUPS = {"사람": PERSON_GEOMS, "물건": [GID(n) for n in ITEMS]}
 
 
 def min_dist(data, geoms_a, geoms_b):
@@ -115,39 +114,28 @@ def item_gap(q):
     """모니터 아래 끝(모니터 몸체)과 책상 물건 사이 최단 거리."""
     ik.qpos[:6] = q
     mujoco.mj_forward(m, ik)
-    return min_dist(ik, [GID("monitor_body")], GROUPS["물건"])
+    return min_dist(ik, MONITOR_GEOMS, GROUPS["물건"])
 
 
 def clearances(q):
-    """(뒷벽, 사람) 간격(m). 사람 자세는 ik 데이터에 놓인 것을 쓴다."""
+    """사람 간격(m). 사람 자세는 ik 데이터에 놓인 것을 쓴다."""
     ik.qpos[:6] = q
     mujoco.mj_forward(m, ik)
-    return min_dist(ik, ROBOT_GEOMS, GROUPS["뒷벽"]), min_dist(ik, ROBOT_GEOMS, GROUPS["사람"])
-
-
-def path_ok(q_a, q_b, n=15):
-    """q_a에서 q_b로 minimum jerk로 가는 동안 뒷벽과 30 mm 넘게 떨어지는가."""
-    for s in np.linspace(0, 1, n):
-        ik.qpos[:6] = q_a + (q_b - q_a) * minjerk(s)
-        mujoco.mj_forward(m, ik)
-        if min_dist(ik, ROBOT_GEOMS, GROUPS["뒷벽"]) < 0.03:
-            return False
-    return True
+    return min_dist(ik, ROBOT_GEOMS, GROUPS["사람"])
 
 
 def best_ik(q_prev, target, Rt, rng):
-    """여러 시작점에서 역기구학을 풀어, 뒷벽 35 mm·사람 100 mm 넘게 떨어지고 가는 길도 안전한 해 중 q_prev와 가장 가까운 것."""
+    """여러 시작점에서 역기구학을 풀어, 사람 100 mm 넘게 떨어지는 해 중 q_prev와 가장 가까운 것."""
     seeds = [q_prev] + [np.clip(q_prev + rng.normal(0, 0.7, 6), LIM[:, 0], LIM[:, 1]) for _ in range(40)]
     best, best_cost = None, 1e9
     for sd in seeds:
         q = solve_ik(sd, target, Rt)
         if np.linalg.norm(target - ik.site_xpos[SITE]) > 1e-3:
             continue
-        cw, cp = clearances(q)
-        if cw < 0.035 or cp < 0.10:
+        if clearances(q) < 0.10:
             continue
         cost = np.linalg.norm(q - q_prev)
-        if cost < best_cost and path_ok(q_prev, q):
+        if cost < best_cost:
             best, best_cost = q, cost
     if best is None:
         raise RuntimeError(f"조건을 지키는 모니터암 관절각을 찾지 못함: 목표 {target.round(3)}")
@@ -157,33 +145,12 @@ def best_ik(q_prev, target, Rt, rng):
 def plan(name, q_prev, eye, rng):
     """한 자세의 모니터암 관절각과 화면 글자(msg).
 
-    - 눈에서 0.60 m에 놓으면 뒷벽 35 mm 안으로 들어가면, 거리를 10 mm씩 줄여 처음 되는 곳에서 멈춘다(msg = 뒷벽 경고).
-    - 모니터 아래 끝이 물건 위 40 mm 안으로 들어가면 목표를 올려 그 위 40 mm에서 멈춘다(msg = 물건 경고, R-08 모양).
+    외형 4차는 자세마다 확정 관절각이 keyframe(`models/exterior_v4/overrides.json`)에 있어 그 값을 쓴다(옛 v3용 역기구학 0.60 m 목표는
+    4차 자세별 거리 507~599 mm와 달라 풀리지 않는다). 모니터 아래 끝이 물건 위 40 mm 안이면 msg에 물건 경고를 띄운다(R-08 모양만).
     """
+    q = m.key_qpos[KEYS[name]][:6].copy()
     eye_at(name)  # ik 데이터에 사람 자세를 놓는다
-    msg = ""
-    dist = D_SCREEN
-    while True:
-        target = eye + np.array([0.0, dist, 0.0])
-        try:
-            q = best_ik(q_prev, target, target_rot(eye, target), rng)
-            break
-        except RuntimeError:
-            dist -= 0.01
-            msg = MSG_WALL
-    if item_gap(q) < ITEM_MARGIN:
-        msg = MSG
-        lo, hi = 0.0, 0.5            # 목표 높이를 올려 간격이 40 mm가 되는 점을 찾는다
-        for _ in range(25):
-            mid = (lo + hi) / 2
-            t2 = target + np.array([0, 0, mid])
-            q2 = solve_ik(q, t2, target_rot(eye, t2))
-            if item_gap(q2) < ITEM_MARGIN:
-                lo = mid
-            else:
-                hi = mid
-        t2 = target + np.array([0, 0, hi])
-        q = solve_ik(q, t2, target_rot(eye, t2))
+    msg = MSG if item_gap(q) < ITEM_MARGIN else ""
     return q, msg
 
 
@@ -233,7 +200,6 @@ try:
 except OSError:
     FONT = FONT_BIG = ImageFont.load_default()
 
-WALL = GID("wall_back_geom")
 opt = mujoco.MjvOption()
 back_cam = mujoco.MjvCamera()
 back_cam.type = mujoco.mjtCamera.mjCAMERA_FREE
@@ -294,9 +260,7 @@ def run_segment(label, k_from, k_to, q_from, q_to, warn):
             msg = warn if t >= PERSON_T else ""
             for view in ("back", "arm"):
                 if view == "arm":
-                    m.geom_rgba[WALL, 3] = 0.0
                     rend.update_scene(d, camera="view_arm", scene_option=opt)
-                    m.geom_rgba[WALL, 3] = 1.0
                 else:
                     rend.update_scene(d, camera=back_cam, scene_option=opt)
                 frames[view].append(overlay(rend.render(), title, msg))
@@ -309,7 +273,7 @@ def run_segment(label, k_from, k_to, q_from, q_to, warn):
     mujoco.mj_kinematics(m, gff)
     sag = float(np.linalg.norm(d.site_xpos[SITE] - gff.site_xpos[SITE]) * 1000)
     sags.append(sag)
-    rows.append((ORDER[k_to], dist, herr, warn, min_dist(d, [GID("monitor_body")], GROUPS["물건"]), sag))
+    rows.append((ORDER[k_to], dist, herr, warn, min_dist(d, MONITOR_GEOMS, GROUPS["물건"]), sag))
 
 
 # 처음 0.5초는 그대로 둔다(첫 구간에 포함하지 않고 sit 상태를 한 번 보여 줌)

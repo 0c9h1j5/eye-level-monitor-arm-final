@@ -35,7 +35,7 @@ uv run python scripts/export_blender.py
 - 프레임 4 `stand`: 수평 기준, 시선 0.0°, 눈–화면 0.600 m (닿음)
 - 프레임 5 `head_forward`: 참고점(수평 기준), 시선 -15.0°, 눈–화면 0.586 m (R-09 30.1 mm)
 
-재질은 구분용 단순 재질로 넣었다(책상 나무색, 벽 회색, 팔 짙은 회색, 모니터 검정·화면 파랑, 센서(카메라 기둥·ToF 받침) 청록, 균형 스프링 고리 주황, ToF 광선 하늘색·노랑, 사람 반투명). `scenes/desk.xml`의 `clamp_mark`(x = -0.45 m)도 장면 XML 값 그대로 들어 있고 v3 팔 받침 중심과 같은 x = -0.45 m, y = 0.27 m다. D06-4 PR-C부터 MuJoCo geom에 없는 표시물(ToF 광선 2개·끝점, 베이스 카메라 원뿔, J2·J3 균형 스프링 고리)을 `Sensors` 컬렉션에 더했다. head_forward는 J1 +1.72 rad 해다. 한 장 요약은 `docs/D06-4_summary.html`.
+재질은 구분용 단순 재질로 넣었다(책상 나무색, 팔 짙은 회색, 모니터 검정·화면 파랑, 센서(카메라 기둥·ToF 받침) 청록, 균형 스프링 고리 주황, ToF 광선 하늘색·노랑, 사람 반투명). `scenes/desk.xml`의 `clamp_mark`(x = -0.45 m)도 장면 XML 값 그대로 들어 있고 v3 팔 받침 중심과 같은 x = -0.45 m, y = 0.27 m다. D06-4 PR-C부터 MuJoCo geom에 없는 표시물(ToF 광선 2개·끝점, 베이스 카메라 원뿔, J2·J3 균형 스프링 고리)을 `Sensors` 컬렉션에 더했다. head_forward는 J1 +1.72 rad 해다. 한 장 요약은 `docs/D06-4_summary.html`.
 
 ## 외형 전용 모델 v4 (2026-12-09 팀 결정, D01-1)
 
