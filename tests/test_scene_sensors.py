@@ -132,7 +132,7 @@ def test_head_forward_keeps_clearances_and_distance():
 
 def test_sensors_exist_with_noise(model):
     m = model
-    for n in [f"enc_j{i}" for i in range(1, 7)] + [f"trq_j{i}" for i in range(1, 7)] + ["tof_wall", "tof_item"]:
+    for n in [f"enc_j{i}" for i in range(1, 7)] + [f"trq_j{i}" for i in range(1, 7)] + ["tof_item"]:
         assert m.sensor(n).id >= 0
         assert m.sensor_noise[m.sensor(n).id] > 0, n
     # 토크 추정 잡음 = 구동기 한도의 5%(임시)
@@ -142,21 +142,18 @@ def test_sensors_exist_with_noise(model):
 
 def test_tof_sensors_are_not_on_monitor_body(model):
     m = model
-    for s in ("tof_wall_site", "tof_item_site"):
+    for s in ("tof_item_site",):
         assert m.body(m.site_bodyid[m.site(s).id]).name == "monitor_mount"
     assert m.body("monitor").id >= 0
     assert not any(m.site_bodyid[i] == m.body("monitor").id and "tof" in m.site(i).name for i in range(m.nsite))
     assert m.body(m.cam_bodyid[m.camera("cam_base").id]).name == "arm_base"
 
 
-def test_tof_back_sees_nothing_without_wall(model):
-    """벽이 없어 뒤 ToF(tof_wall)는 맞는 것이 없다(-1). 센서 자체는 모델에 남아 있다."""
-    m, d = model, mujoco.MjData(model)
-    for k in KEYS:
-        mujoco.mj_resetDataKeyframe(m, d, m.key(k).id)
-        mujoco.mj_forward(m, d)
-        back, _ = cb.tof_readings(m, d)
-        assert back == -1, k
+def test_no_back_tof_after_r09_deleted(model):
+    """뒤 ToF(tof_wall)는 R-09 삭제와 함께 뺐다. ToF는 물건용 1개만 남는다."""
+    m = model
+    assert [m.sensor(i).name for i in range(m.nsensor) if "tof" in m.sensor(i).name] == ["tof_item"]
+    assert not any("tof_wall" in m.site(i).name for i in range(m.nsite))
 
 
 def test_tof_item_sees_desk_in_sit(model):

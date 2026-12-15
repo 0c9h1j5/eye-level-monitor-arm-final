@@ -154,7 +154,6 @@ def create_materials():
         ),
         "sensor": make_material("mat_sensor_teal", (0.05, 0.55, 0.60), roughness=0.30, metallic=0.2, emission_color=(0.1, 0.9, 0.95), emission_strength=0.6),
         "spring": make_material("mat_spring_orange", (0.95, 0.45, 0.05), roughness=0.35, metallic=0.4, emission_color=(1.0, 0.5, 0.1), emission_strength=1.2),
-        "ray_wall": make_material("mat_ray_wall", (0.1, 0.9, 1.0), emission_color=(0.1, 0.9, 1.0), emission_strength=6.0),
         "ray_item": make_material("mat_ray_item", (1.0, 0.85, 0.1), emission_color=(1.0, 0.85, 0.1), emission_strength=6.0),
         "person": make_material(
             "mat_person_translucent",
@@ -544,10 +543,10 @@ def unit_cylinder_mesh(name, radius):
 
 
 def add_sensor_and_spring_objects(data, poses, collections, materials):
-    """D06-4 PR-C: MuJoCo geom에 없는 표시물을 더한다. ToF 광선 2개(자세마다 길이·방향), 베이스 카메라 표시(원뿔), J2·J3 균형 스프링 고리(조절형 스프링 등가)."""
+    """D06-4 PR-C: MuJoCo geom에 없는 표시물을 더한다. ToF 광선 1개(물건)(자세마다 길이·방향), 베이스 카메라 표시(원뿔), J2·J3 균형 스프링 고리(조절형 스프링 등가)."""
     col = collections["Sensors"]
     # ToF 광선
-    for rname, mkey in (("tof_wall", "ray_wall"), ("tof_item", "ray_item")):
+    for rname, mkey in (("tof_item", "ray_item"),):
         obj = bpy.data.objects.new(f"ray_{rname}", unit_cylinder_mesh(f"ray_{rname}", 0.004))
         obj.data.materials.append(materials[mkey])
         col.objects.link(obj)

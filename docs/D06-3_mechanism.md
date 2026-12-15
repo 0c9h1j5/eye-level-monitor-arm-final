@@ -168,7 +168,7 @@ v2에서 손목 → J6 피벗 위치(뒤, 앞팔 축 방향)만 바꾼 후보를
 
 ![닿는 범위 v1·v3](img/reach_v1_v3.png)
 
-그림(`docs/img/reach_v1_v3.png`, `uv run python scripts/plot_reach.py models/monitor_arm_v1.xml models/monitor_arm_v3.xml docs/img/reach_v1_v3.png`)은 수평 정면 자세(위쪽 +z)에서 x = 0 격자점(40 mm 간격)의 닿는 범위 참고 그림이다. 5개 자세(기대기만 화면 기울기 포함)의 실제 배치와 간격은 Blender 렌더(`docs/img/blender_v3_grid.png`)에서 확인한다.
+그림(`docs/img/reach_v1_v3.png`, `uv run python scripts/plot_reach.py models/monitor_arm_v1.xml models/monitor_arm_v3.xml docs/img/reach_v1_v3.png`)은 수평 정면 자세(위쪽 +z)에서 x = 0 격자점(40 mm 간격)의 닿는 범위 참고 그림이다(2026-12-15 R-09 삭제에 맞춰 뒷벽과 벽 30 mm 선 없이 R-08·겹침 조건만으로 다시 그렸다. v3는 벽에 막히던 앞쪽(+y) 칸이 늘었다. 눈 점·목표 X·별은 지금 장면(외형 4차 keyframe 사람 자세)에서 읽으므로 이전 그림의 눈 위치와 다르고, 자세별 "최대 거리" 문구는 사라졌다). 5개 자세(기대기만 화면 기울기 포함)의 실제 배치와 간격은 Blender 렌더(`docs/img/blender_v3_grid.png`)에서 확인한다.
 
 ## 결정
 

@@ -75,7 +75,9 @@ class Reach:
         self.robot = [g for g in range(m.ngeom) if m.geom_bodyid[g] in under and m.geom_contype[g] != 0]
         bname = lambda g: m.body(m.geom_bodyid[g]).name
         self.person = [g for g in range(m.ngeom) if bname(g) in PERSON_BODIES]
-        self.monitor = [gid("mm_panel"), gid("mm_hump")]     # 모니터 몸체(외형 4차 충돌 형상: 패널·뒤 혹)
+        # 모니터 몸체: 외형 4차는 충돌 형상(패널·뒤 혹), 옛 모델(v1·v3, 도달 범위 그림)은 monitor_body 하나
+        names = [n for n in ("mm_panel", "mm_hump") if mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, n) >= 0] or ["monitor_body"]
+        self.monitor = [gid(n) for n in names]
         self.items = [gid(n) for n in ITEMS]
         self.under_mon = self.items + [gid("desk_top")]
         # R-08: 모니터와 모니터암의 움직이는 부분(J2 이후). 받침(arm_base)·J1은 책상에 붙어 고정이라 뺀다

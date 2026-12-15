@@ -46,7 +46,6 @@ TRACKED_SITES = (
     "monitor_corner_bl",
     "monitor_corner_br",
     "user_eye",
-    "tof_wall_site",
     "tof_item_site",
 )
 
@@ -162,7 +161,7 @@ def export(model_path, out_path):
 
         # 센서 표시용(PR-C): 베이스 카메라 위치·방향, ToF 광선(시작점·방향·읽은 거리, 맞은 것이 없으면 1.0 m로 그림)
         rays = {}
-        for sname, site_name in (("tof_wall", "tof_wall_site"), ("tof_item", "tof_item_site")):
+        for sname, site_name in (("tof_item", "tof_item_site"),):
             val = float(d.sensor(sname).data[0])
             sid = m.site(site_name).id
             rays[sname] = {

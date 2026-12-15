@@ -1,6 +1,6 @@
 # D07 장면 구성표 — 눈높이 자동 모니터암
 
-D07 · 장면 구성표 · 작성 최현준 · 검토 최현준 · 상태 초안 · v0.11 · 파일 scenes/desk.xml
+D07 · 장면 구성표 · 작성 최현준 · 검토 최현준 · 상태 초안 · v0.13 · 파일 scenes/desk.xml
 
 장면 v0은 움직임 없이 무대만 놓는다. 사람을 따라 움직이기, 인식, 안전 감시 같은 동작 코드는 04 Development 단계부터 만든다.
 
@@ -22,7 +22,7 @@ D07 · 장면 구성표 · 작성 최현준 · 검토 최현준 · 상태 초안
 <tr><td>사람 대역</td><td>사람 대역은 1명이고 mocap 몸체 4개로 이뤄진다: <code>person_user</code>(골반·몸통·위팔·아래팔·손), <code>person_user_head</code>(머리·목·눈. 몸통과 따로 움직여 고개만 내미는 자세도 만든다), <code>person_user_thigh</code>(허벅지), <code>person_user_shin</code>(정강이·발. 서기 자세에서 다리를 곧게 펴려고 따로 둔 D07 밖 보조 몸체). 표시점 <code>user_eye</code>(두 눈 가운데, 머리에), <code>user_shoulder_l</code>·<code>user_shoulder_r</code>(몸통에). 장면 전체의 mocap 몸체는 의자 둘을 합해 6개다(keyframe <code>mpos</code>·<code>mquat</code> 순서: <code>chair</code>, <code>chair_back</code>, <code>person_user</code>, <code>person_user_head</code>, <code>person_user_thigh</code>, <code>person_user_shin</code>). R-10 사람 몸 범위는 <code>person_user</code>와 <code>person_user_head</code> 둘이다(머리·몸·팔·손). 다리는 책상 아래라 뺀다(<code>check_scene.py</code>·<code>check_reach.py</code>가 같은 값을 쓴다)</td></tr>
 <tr><td>충돌 설정</td><td>접촉은 contype·conaffinity 비트로 가른다(두 geom의 <code>contype &amp; conaffinity</code>를 서로 맞대 0이 아니면 접촉). 월드(책상·물건·의자·바닥)는 기본값 1/1, 모니터암·모니터는 contype 2 / conaffinity 5(월드 1과 사람 4에 부딪히고 팔끼리는 안 부딪힘), 사람 몸 geom은 contype 4 / conaffinity 0(모니터암·모니터에만 접촉이 잡히고 책상·물건·의자와는 안 부딪힘). 눈·눈동자·화면 면·표시용 geom은 접촉 없음(0/0). 접촉이 없는 간격 위반(예: 물건과 20 mm)은 접촉이 아니라 최단 거리로 잰다(D06 인터페이스 ⑥·⑧)</td></tr>
 <tr><td>사람 자세(keyframe)</td><td>이름과 순서: 0 <code>sit</code>(앉기, 기본), 1 <code>lean</code>(숙이기), 2 <code>recline</code>(기대기), 3 <code>stand</code>(서기), 4 <code>head_forward</code>(고개 내밀기). 눈·어깨 위치는 아래 표. 앉기를 먼저 확인한 뒤 나머지를 더한다</td></tr>
-<tr><td>센서</td><td>카메라 2대(외형 4차): 받침 카메라 <code>cam_base</code>(<code>arm_base</code>에 고정, 회전하지 않음, 위 15°, 가로 110°, fovy 77.55°(16:9 가정, 왜곡 없는 렌즈 가정)), 모니터 위 카메라 <code>cam_monitor</code>(<code>monitor_mount</code>, 아래 7°, 78° × 50°, fovy 50°). 받침 카메라는 sit·lean·recline·head_forward에서 눈 2점·어깨 2점이 시야 안이고(최소 여유 +12.6°), <b>stand의 눈은 시야 밖(-1.1°)</b>이다(<code>scripts/check_basecam.py</code>). 뒤 ToF <code>tof_wall</code>(VESA 판 뒤 +y, 벽이 없어 맞는 것이 없고 값은 -1. 센서 유지 여부는 BOM 결정 필요)와 물건 ToF <code>tof_item</code>(VESA 판에서 내려온 받침, 앞·아래 45°)는 <code>rangefinder</code>이고 잡음 ±5 mm는 임시다(데이터시트 확인 필요). 관절 엔코더 <code>enc_j1~6</code>(<code>jointpos</code>, 12비트 양자화)와 토크 추정 <code>trq_j1~6</code>(<code>actuatorfrc</code> + 잡음, 한도의 5%는 임시값). 정지 버튼은 입력값. 감지 0.60 s는 현 센서로 미충족(D08 H-02)</td></tr>
+<tr><td>센서</td><td>카메라 2대(외형 4차): 받침 카메라 <code>cam_base</code>(<code>arm_base</code>에 고정, 회전하지 않음, 위 15°, 가로 110°, fovy 77.55°(16:9 가정, 왜곡 없는 렌즈 가정)), 모니터 위 카메라 <code>cam_monitor</code>(<code>monitor_mount</code>, 아래 7°, 78° × 50°, fovy 50°). 받침 카메라는 sit·lean·recline·head_forward에서 눈 2점·어깨 2점이 시야 안이고(최소 여유 +12.6°), <b>stand의 눈은 시야 밖(-1.1°)</b>이다(<code>scripts/check_basecam.py</code>). 물건 ToF <code>tof_item</code>(뒤 ToF <code>tof_wall</code>은 2026-12-15 R-09 삭제로 모델에서 뺐다)(VESA 판에서 내려온 받침, 앞·아래 45°)는 <code>rangefinder</code>이고 잡음 ±5 mm는 임시다(데이터시트 확인 필요). 관절 엔코더 <code>enc_j1~6</code>(<code>jointpos</code>, 12비트 양자화)와 토크 추정 <code>trq_j1~6</code>(<code>actuatorfrc</code> + 잡음, 한도의 5%는 임시값). 정지 버튼은 입력값. 감지 0.60 s는 현 센서로 미충족(D08 H-02)</td></tr>
 <tr><td>무작위로 바꿀 값</td><td>사람 키: 눈 높이 z ±50 mm. 책상 위 물건 위치: x·y 각 ±50 mm, 서로 겹치지 않게, 받침(J1 근처)과 띄우기</td></tr>
 </table>
 
@@ -122,9 +122,9 @@ keyframe에 넣는 값
 
 - 구조물이 화면을 가리는 비율은 `cam_base` 기대기(모니터 6.2%)를 빼면 모든 경우 0.3% 이하다.
 
-Blender 재렌더(팔 관절·기둥·ToF 광선·스프링 고리·사람 몸 전체)와 한 장 요약: [D06-4_summary.html](D06-4_summary.html), [img/blender_v3_grid.png](img/blender_v3_grid.png)(**v3 시점의 기록**이다. 외형 4차로 다시 렌더하지 않았고 4차 모양과 다르다).
+Blender 재렌더(팔 관절·기둥·ToF 광선·스프링 고리·사람 몸 전체)와 한 장 요약: [D06-4_summary.html](D06-4_summary.html), [img/blender_v3_grid.png](img/blender_v3_grid.png)(**v3 시점의 기록**이다. 외형 4차로 다시 렌더하지 않았고 4차 모양과 다르다. 2026-12-15에 삭제한 뒷벽·뒤 ToF 광선이 그려져 있으며 Partner 결정으로 다시 그리지 않는다).
 
-모니터암이 움직이는 모습은 `docs/media/demo_motion_back.gif`, `docs/media/demo_motion_arm.gif`(보기용 데모, 판정 아님)에 있다.
+모니터암이 움직이는 모습은 `docs/media/demo_motion_back.gif`, `docs/media/demo_motion_arm.gif`(보기용 데모, 판정 아님. 2026-12-15에 벽 없는 장면·외형 4차 자세별 확정 관절각으로 다시 만들었다)에 있다.
 
 ## 알아 둘 점
 
@@ -149,4 +149,6 @@ Blender 재렌더(팔 관절·기둥·ToF 광선·스프링 고리·사람 몸 �
 - 2026-12-14 외형 4차 정렬(팀 지시): 로봇 모델 줄을 v3(윗팔 450·아래팔 300, x -0.45)에서 외형 4차(385·302, J1 (0, 0.174, 0.72), 받침 280 mm)로, 작업 물체 줄을 4차 충돌 형상으로, 고정물 줄의 클램프 표시를 없애고, 센서 줄을 카메라 2대(받침 위 15°·110°, 모니터 아래 7°·78°×50°)로, 자세 표를 4차 눈 위치·눈–화면 거리(530/516/580/599/507 mm)·기대기 32°로 고쳤다. 지운 문장: "클램프(베이스 축)는 책상 뒤 끝에서 80 mm 안쪽, x = -0.45 m", "베이스 카메라 cam_base: 팔 받침 옆(x -0.15 m)의 짧은 기둥(높이 0.15 m) 위 … fovy 75° … 최소 여유 +17.7°", 기대기 눈 (-0.62, 0.99)·뒤로 14°.
 - 2026-12-14 v0.9 팀 결정(벽 없는 책상): 벽을 옵션용으로 표시했다(v0.11에서 삭제).
 - 2026-12-15 v0.10 장면 그림 v4 갱신: 5자세 × 2장(`scene_v0_*`)과 앉기 `cam_base` 그림을 외형 4차 장면으로 다시 그리고 `cam_monitor` 앉기 그림을 더했다. 5자세 카메라 가시성 표(`scripts/check_cam_visibility.py`)를 더했다. `scene_v0_cam_webcam.png`는 v3 이력으로 표시, `blender_v3_grid.png`와 `D06-4_summary.html`은 재렌더 없이 v3 시점 기록으로 표시했다. 장면 파일·카메라 위치는 그대로다.
-- 2026-12-15 v0.11 팀 승인: 장면에서 `wall_back`(뒷벽 몸체·재질 `wall_mat`)을 지우고(`scenes/desk.xml`) 고정물·충돌 설정·센서·확인 코드 줄의 벽 문구를 정리했다. `view_arm` 그림을 만들 때 벽을 투명하게 하던 처리도 뺐다. 책상 뒤로 팔이 나오는 최대 거리 252 mm를 적었다. 장면 그림 재생성은 Partner 확인 뒤(아래 그림 주석 참고).
+- 2026-12-15 v0.11 팀 승인: 장면에서 `wall_back`(뒷벽 몸체·재질 `wall_mat`)을 지우고(`scenes/desk.xml`) 고정물·충돌 설정·센서·확인 코드 줄의 벽 문구를 정리했다. `view_arm` 그림을 만들 때 벽을 투명하게 하던 처리도 뺐다. 책상 뒤로 팔이 나오는 최대 거리 252 mm를 적었다. 장면 그림 재생성은 v0.13에 적었다.
+- 2026-12-15 v0.12 Partner 결정: 뒤 ToF `tof_wall` 사이트·센서를 모델에서 뺐다(물건 ToF `tof_item`만 남음).
+- 2026-12-15 v0.13 Partner 결정: 벽이 없는 장면으로 `scene_v0_*`(5자세 × 2장)와 `demo_motion_{back,arm}.{mp4,gif}`를 다시 만들었다(`render_scene.py`, `demo_motion.py`). `demo_motion.py`는 옛 `monitor_body` geom과 v3용 0.60 m 역기구학 때문에 4차 장면에서 이미 돌지 않았으므로 모니터 충돌 geom(`mm_panel`·`mm_hump`)과 자세별 확정 관절각(keyframe)을 쓰게 고쳤다. `scene_v0_cam_base`·`scene_v0_cam_monitor` 그림은 벽이 안 보여 그대로다. 옛 Blender v3 그림과 D06-4_summary는 v3 시점 기록(벽·뒤 ToF 광선 포함)으로 두었다.

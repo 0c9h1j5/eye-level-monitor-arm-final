@@ -1,9 +1,9 @@
 """모니터암 움직임 데모(보기용. 판정·요구사항 아님).
 
-사람 자세 sit → lean → sit → recline → sit → stand → sit 를 따라, 화면 가운데가 눈에서 +y로 0.60 m,
-눈 높이에 오고 화면이 눈을 보도록 모니터암 관절각을 역기구학(감쇠 최소제곱)으로 풀어 움직인다.
+사람 자세 sit → lean → sit → recline → sit → stand → sit 를 따라, 화면이 눈을 보는 자세별 확정 관절각
+(외형 4차 keyframe, 눈–화면 거리 sit 530·lean 516·recline 580·stand 599·head_forward 507 mm)으로 움직인다.
 사람은 keyframe 값 사이를 1초 동안 옮기고, 그다음 모니터암이 4초 동안 minimum jerk로 옮겨 간다.
-모니터 아래 끝이 책상 물건 위 40 mm 안으로 들어가는 목표면 그 위 40 mm에서 멈추고 "아래에 물건이 있어요"를 띄운다(R-08 모양만).
+모니터 아래 끝이 책상 물건 위 40 mm 안이면 "아래에 물건이 있어요"를 띄운다(R-08 모양만).
 장면(keyframe 값)은 바꾸지 않는다.
 
 사용: uv run python scripts/demo_motion.py [--no-video] [--no-gravity-ff]
@@ -39,6 +39,7 @@ EYE = m.site("user_eye").id
 LIM = m.jnt_range[:6].copy()
 ITEMS = ["item_mug_geom", "item_laptop_geom", "item_speaker_geom", "item_keyboard_geom"]
 GID = lambda n: m.geom(n).id
+MONITOR_GEOMS = [GID("mm_panel"), GID("mm_hump")]   # 모니터 몸체(외형 4차 충돌 형상)
 
 
 def body_under(root_name):
@@ -113,7 +114,7 @@ def item_gap(q):
     """모니터 아래 끝(모니터 몸체)과 책상 물건 사이 최단 거리."""
     ik.qpos[:6] = q
     mujoco.mj_forward(m, ik)
-    return min_dist(ik, [GID("monitor_body")], GROUPS["물건"])
+    return min_dist(ik, MONITOR_GEOMS, GROUPS["물건"])
 
 
 def clearances(q):
@@ -144,25 +145,12 @@ def best_ik(q_prev, target, Rt, rng):
 def plan(name, q_prev, eye, rng):
     """한 자세의 모니터암 관절각과 화면 글자(msg).
 
-    - 모니터 아래 끝이 물건 위 40 mm 안으로 들어가면 목표를 올려 그 위 40 mm에서 멈춘다(msg = 물건 경고, R-08 모양).
+    외형 4차는 자세마다 확정 관절각이 keyframe(`models/exterior_v4/overrides.json`)에 있어 그 값을 쓴다(옛 v3용 역기구학 0.60 m 목표는
+    4차 자세별 거리 507~599 mm와 달라 풀리지 않는다). 모니터 아래 끝이 물건 위 40 mm 안이면 msg에 물건 경고를 띄운다(R-08 모양만).
     """
+    q = m.key_qpos[KEYS[name]][:6].copy()
     eye_at(name)  # ik 데이터에 사람 자세를 놓는다
-    msg = ""
-    target = eye + np.array([0.0, D_SCREEN, 0.0])
-    q = best_ik(q_prev, target, target_rot(eye, target), rng)
-    if item_gap(q) < ITEM_MARGIN:
-        msg = MSG
-        lo, hi = 0.0, 0.5            # 목표 높이를 올려 간격이 40 mm가 되는 점을 찾는다
-        for _ in range(25):
-            mid = (lo + hi) / 2
-            t2 = target + np.array([0, 0, mid])
-            q2 = solve_ik(q, t2, target_rot(eye, t2))
-            if item_gap(q2) < ITEM_MARGIN:
-                lo = mid
-            else:
-                hi = mid
-        t2 = target + np.array([0, 0, hi])
-        q = solve_ik(q, t2, target_rot(eye, t2))
+    msg = MSG if item_gap(q) < ITEM_MARGIN else ""
     return q, msg
 
 
@@ -285,7 +273,7 @@ def run_segment(label, k_from, k_to, q_from, q_to, warn):
     mujoco.mj_kinematics(m, gff)
     sag = float(np.linalg.norm(d.site_xpos[SITE] - gff.site_xpos[SITE]) * 1000)
     sags.append(sag)
-    rows.append((ORDER[k_to], dist, herr, warn, min_dist(d, [GID("monitor_body")], GROUPS["물건"]), sag))
+    rows.append((ORDER[k_to], dist, herr, warn, min_dist(d, MONITOR_GEOMS, GROUPS["물건"]), sag))
 
 
 # 처음 0.5초는 그대로 둔다(첫 구간에 포함하지 않고 sit 상태를 한 번 보여 줌)

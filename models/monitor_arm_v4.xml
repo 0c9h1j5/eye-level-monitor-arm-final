@@ -2,7 +2,7 @@
      기구(링크 길이·관절 위치·관절 제한·충돌 형상·메시)는 `models/exterior_v4`(외형 4차 인계, Fusion '새싹_모니터암_외형전용_4차' v10)와 `monitor_arm_exterior_v4.xml` 그대로다
      (위팔 385·아래팔 302 mm, J1 (0, 0.174, 0.72), 받침 280 mm, 관절 J1 ±170° J2 ±100° J3 ±150° J4 ±175° J5 -100°~+14.5° J6 ±175°).
      바꾼 것: ① 충돌 비트를 v3 규칙(contype 2 / conaffinity 5: 월드·사람과만 접촉, 팔끼리 안 부딪힘)으로 ② 질량·관성은 D06-4 가정값(`torque_exterior_v4.xml`과 같음, 길이가 바뀌어도 질량은 그대로, 무게중심만 새 치수를 따름)
-     ③ 구동기·J2·J3 균형 스프링 등가·엔코더·토크 추정·ToF 2개 ④ 카메라 2개: 받침 `cam_base`(위 15°, 수평 110° = fovy 77.55°, 16:9 가정)·모니터 상단 `cam_monitor`(아래 7°, 78°×50°).
+     ③ 구동기·J2·J3 균형 스프링 등가·엔코더·토크 추정·ToF 1개(물건) ④ 카메라 2개: 받침 `cam_base`(위 15°, 수평 110° = fovy 77.55°, 16:9 가정)·모니터 상단 `cam_monitor`(아래 7°, 78°×50°).
      group 2 = 보이기용 메시, group 3 = 충돌 형상. 모니터는 `monitor` 몸체가 하중 기준(5.0 kg 잠정, check_torque.set_payload가 바꾼다). 장면에는 `<include file="../models/monitor_arm_v4.xml"/>`로 넣는다. -->
 <mujoco model="monitor_arm">
   <compiler angle="radian" autolimits="true"/>
@@ -164,8 +164,6 @@
                     <inertial pos="0 0 0" mass="0.06" diaginertia="0.0000016 0.0000252 0.0000254"/>
                   </body>
                   <camera name="cam_monitor" quat="0 0 0.66262 0.748956" pos="0 -0.071 0.175905" fovy="50"/>
-                  <!-- 뒤쪽 거리 ToF(R-09 삭제, 벽 없는 전제에서는 -1): 모니터 뒤(+y, 손목 쪽)를 보되 J5 플레어·허브(반지름 32 mm) 바깥(x 0.05)에서 쏜다. MuJoCo rangefinder는 사이트 +z 방향으로 잰다 -->
-                  <site name="tof_wall_site" pos="0.05 -0.004 0.03" zaxis="0 1 0" size="0.004" rgba="0.1 0.8 0.9 1"/>
                   <!-- 물건 ToF(R-08): 모니터 아래 끝(z -0.1836) 밑에서 앞·아래 45°로 쏜다 -->
                   <geom name="tof_item_bracket" type="box" pos="0 -0.012 -0.1275" size="0.012 0.008 0.0725" rgba="0.28 0.31 0.36 1" contype="0" conaffinity="0" group="1"/>
                   <site name="tof_item_site" pos="0 -0.012 -0.200" zaxis="0 -0.7071 -0.7071" size="0.004" rgba="0.9 0.8 0.1 1"/>
@@ -206,7 +204,6 @@
     <actuatorfrc name="trq_j4" actuator="a_j4" noise="0.315"/>
     <actuatorfrc name="trq_j5" actuator="a_j5" noise="0.62"/>
     <actuatorfrc name="trq_j6" actuator="a_j6" noise="0.025"/>
-    <rangefinder name="tof_wall" site="tof_wall_site" noise="0.005"/>
     <rangefinder name="tof_item" site="tof_item_site" noise="0.005"/>
   </sensor>
 </mujoco>
