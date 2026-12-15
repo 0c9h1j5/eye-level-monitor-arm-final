@@ -164,7 +164,7 @@
                     <inertial pos="0 0 0" mass="0.06" diaginertia="0.0000016 0.0000252 0.0000254"/>
                   </body>
                   <camera name="cam_monitor" quat="0 0 0.66262 0.748956" pos="0 -0.071 0.175905" fovy="50"/>
-                  <!-- 벽 거리 ToF(R-09): 모니터 뒤(+y, 손목 쪽)를 보되 J5 플레어·허브(반지름 32 mm) 바깥(x 0.05)에서 쏜다. MuJoCo rangefinder는 사이트 +z 방향으로 잰다 -->
+                  <!-- 뒤쪽 거리 ToF(R-09 삭제, 벽 없는 전제에서는 -1): 모니터 뒤(+y, 손목 쪽)를 보되 J5 플레어·허브(반지름 32 mm) 바깥(x 0.05)에서 쏜다. MuJoCo rangefinder는 사이트 +z 방향으로 잰다 -->
                   <site name="tof_wall_site" pos="0.05 -0.004 0.03" zaxis="0 1 0" size="0.004" rgba="0.1 0.8 0.9 1"/>
                   <!-- 물건 ToF(R-08): 모니터 아래 끝(z -0.1836) 밑에서 앞·아래 45°로 쏜다 -->
                   <geom name="tof_item_bracket" type="box" pos="0 -0.012 -0.1275" size="0.012 0.008 0.0725" rgba="0.28 0.31 0.36 1" contype="0" conaffinity="0" group="1"/>
