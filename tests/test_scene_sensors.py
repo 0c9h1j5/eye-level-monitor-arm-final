@@ -72,7 +72,7 @@ def test_make_keyframes_check_passes():
 
 
 def test_exterior_v4_reference_models_share_kinematics():
-    """우리 모델(monitor_arm_v4.xml)과 opah 외형 전용 모델(monitor_arm_exterior_v4.xml)은 같은 관절각에서 화면 가운데가 같다."""
+    """우리 모델(monitor_arm_v4.xml)과 외형 4차 원본 외형 전용 모델(monitor_arm_exterior_v4.xml)은 같은 관절각에서 화면 가운데가 같다."""
     mine = mujoco.MjModel.from_xml_path(str(ROOT / "models/monitor_arm_v4.xml"))
     ref = mujoco.MjModel.from_xml_path(str(ROOT / "models/monitor_arm_exterior_v4.xml"))
     poses = json.load(open(ROOT / "models/exterior_v4/overrides.json"))["pose_q_rad"]
@@ -170,7 +170,7 @@ def test_tof_item_sees_desk_in_sit(model):
 
 
 def test_basecam_sees_eyes_except_stand_at_v4(capsys):
-    """받침 카메라(위 15°, 가로 110°)는 sit·lean·recline·head_forward에서 눈·어깨가 보인다. stand의 눈은 -1.1°로 시야 밖이다(미충족, opah safety.md와 같은 결과)."""
+    """받침 카메라(위 15°, 가로 110°)는 sit·lean·recline·head_forward에서 눈·어깨가 보인다. stand의 눈은 -1.1°로 시야 밖이다(미충족, 외형 4차 원본 safety.md와 같은 결과)."""
     rc = cb.main([SCENE])
     out = capsys.readouterr().out
     assert rc == 1                                       # 어긋남 있음
@@ -181,4 +181,4 @@ def test_basecam_sees_eyes_except_stand_at_v4(capsys):
 def test_check_scene_still_passes():
     out = subprocess.run([sys.executable, str(ROOT / "scripts/check_scene.py")], cwd=ROOT, capture_output=True, text=True)
     assert out.returncode == 0, out.stderr[-500:]
-    assert out.stdout.splitlines()[0] == "4 3.15 1 1 5.0"   # 확인 값: check_scene.py 첫 줄
+    assert out.stdout.splitlines()[0] == "4 3.15 1 2 5.0"   # 확인 값: check_scene.py 첫 줄(카메라 2대: cam_base·cam_monitor)

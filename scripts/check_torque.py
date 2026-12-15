@@ -3,12 +3,12 @@
 사용: uv run python scripts/check_torque.py [모델 파일, 기본 models/monitor_arm_v4.xml] [--strict] [--fit]
 
 - 자세: models/exterior_v4/overrides.json의 pose_q_rad 다섯 개(sit·lean·recline·stand·head_forward, 외형 4차 확정 자세). 외형 4차는 head_forward도 다른 자세와
-  같은 쪽 해라(v3는 J1이 반대쪽으로 도는 거울 해여서 뺐다) 균형 스프링 계산·정적·정지 토크에 모두 넣는다(opah `docs/exterior_v4/torque.md`와 같은 구성).
+  같은 쪽 해라(v3는 J1이 반대쪽으로 도는 거울 해여서 뺐다) 균형 스프링 계산·정적·정지 토크에 모두 넣는다(외형 4차 원본 `docs/exterior_v4/torque.md`와 같은 구성).
   이 파일은 자세 사이를 목표 간 최대 이동량으로 본다. 전환 경로(경유 포함)·기대기 후퇴 순서까지 훑는 계산은 check_torque_paths.py.
 - 정적 토크: 모니터 질량 2·5·7 kg마다 중력 토크(MuJoCo qfrc_bias)에서 수동 힘(균형 스프링 qfrc_passive)을 뺀 값 = 구동기가 내야 할 토크.
 - 동적 토크(R-11): 목표 5곳 사이 최대 이동량을 4.0 s 삼각 속도로 가다 0.6 s에 멈출 때 `최대 관성 × 최대 각속도 / 0.6 s`. 요구는 버튼 1 s 안(R-11)·USB 판정 0.4 + 정지 0.6 s(R-18)라 둘 다 지키는 0.6 s 하나를 쓴다(버튼을 1 s에 세우면 토크는 더 작다).
-- 설계 토크 = (7 kg 정적 최댓값 + 정지 동적) × MARGIN(1.35, 팀 허용). J2·J3는 **조절형 스프링**: 질량마다 springref만 다시 맞춘 상태(사용자가 나사로 균형을 맞춘 상태)의 정적 토크를 쓴다. 무게는 입력받지 않는다. 출고 때 조임은 2~7 kg의 가운데(4.5 kg)이고, 맞추기 전의 토크는 따로 출력한다. --fixed이면 XML에 적힌 고정 springref.
-- 후보 비교: DRIVES 표의 사용 가능 토크 = min(모터 토크 × 감속비 × 효율, 감속기 최대 허용 토크). 판정은 팀 규칙대로 `설계 토크 ≤ 0.7 × 사용 가능 토크`(RULE)다. 값이 확인되지 않은 칸은 None(확인 필요)이라 판정하지 않는다.
+- 설계 토크 = (7 kg 정적 최댓값 + 정지 동적) × MARGIN(1.35, 허용). J2·J3는 **조절형 스프링**: 질량마다 springref만 다시 맞춘 상태(사용자가 나사로 균형을 맞춘 상태)의 정적 토크를 쓴다. 무게는 입력받지 않는다. 출고 때 조임은 2~7 kg의 가운데(4.5 kg)이고, 맞추기 전의 토크는 따로 출력한다. --fixed이면 XML에 적힌 고정 springref.
+- 후보 비교: DRIVES 표의 사용 가능 토크 = min(모터 토크 × 감속비 × 효율, 감속기 최대 허용 토크). 판정은 정한 규칙대로 `설계 토크 ≤ 0.7 × 사용 가능 토크`(RULE)다. 값이 확인되지 않은 칸은 None(확인 필요)이라 판정하지 않는다.
 - 백래시: 후보의 백래시(arcmin) × 관절축에서 화면 가운데까지 수직 거리(목표 5곳 최댓값)를 팔끝 위치 오차(mm)로 환산해 R-02 15 mm 몫과 비교한다(출력축 엔코더 폐루프로 줄어들 수 있으나 여기서는 최악으로 더한다).
 - --fit: 4 kg 기준(부품 강성, 7 kg 확장 뒤에도 그대로)으로 J2·J3 균형 스프링 stiffness·springref를 맞춰 출력하고, 스프링을 달았을 때 잔여·설계 토크를 (고정 스프링 / 나사로 springref만 조절)로 비교한다.
 - --strict: 판정이 FAIL인 후보가 있으면 종료 코드 1.
@@ -30,8 +30,8 @@ MAX_KG = 7.0                    # kg. D03 R-15: 27인치 모니터 2~7 kg
 PAYLOADS = (2.0, 5.0, MAX_KG)   # 장면 기본 5 kg
 FACTORY_KG = 4.5                # 2~7 kg 가운데 조임(앞 출고안; 지금 제안은 최대 조임, check_hold.py)
 T_MOVE, T_STOP = 4.0, 0.6       # s. R-03 이동 4.0 s, 정지 0.6 s(R-18 배분. R-11 버튼 1 s 안도 지킨다)
-MARGIN = 1.35                   # 설계 여유(가정). 팀 결정: 1.5 → 1.4 → 1.35(J3 3% 초과 해소)
-RULE = 0.7                      # 팀 규칙: 설계 토크가 부품 사용 가능 토크의 70% 이하
+MARGIN = 1.35                   # 설계 여유(가정). 결정: 1.5 → 1.4 → 1.35(J3 3% 초과 해소)
+RULE = 0.7                      # 정한 규칙: 설계 토크가 부품 사용 가능 토크의 70% 이하
 R02_MM = 15.0                   # D03 R-02 중 모니터암이 화면을 놓는 오차 몫
 JOINTS = ["J1", "J2", "J3", "J4", "J5", "J6"]
 
@@ -239,7 +239,9 @@ def main(argv):
     r = analyze(model, adjustable=adjustable)
     lev = lever_mm(model)
     mm = r["model"]
-    print(f"팔 질량(모니터 제외 {r['arm_mass'] - mm.body_mass[mm.body('monitor').id]:.2f} kg, 가정값) · gravcomp 합 {r['gravcomp']:.0f}")
+    # arm_mass는 받침·링크·손목·마운트·상단 카메라의 합이고 모니터 몸체(`monitor`)는 들어 있지 않다. 앞 판은 여기서 모니터 질량을 한 번 더 빼
+    # "모니터 제외 6.85 kg"(7 kg 하중일 때)처럼 틀리게 적었다. 토크 계산은 모델을 그대로 써서 영향이 없다.
+    print(f"팔·받침 질량(모니터 제외 {r['arm_mass']:.2f} kg = 받침 {mm.body_mass[mm.body('arm_base').id]:.2f} + 가동부 {r['arm_mass'] - mm.body_mass[mm.body('arm_base').id]:.2f}, `models/monitor_arm_v4.xml` 가정값) · gravcomp 합 {r['gravcomp']:.0f}")
     print("정적 필요 토크(N·m, 목표 5곳 최댓값, " + ("J2·J3 springref를 하중마다 조절" if adjustable else "XML에 적힌 고정 springref") + ")")
     for kg in PAYLOADS:
         print(f"  {kg:.0f} kg  " + "  ".join(f"{j} {v:6.1f}" for j, v in zip(JOINTS, r["static_max"][kg])))
@@ -251,7 +253,7 @@ def main(argv):
     # 스프링 안전여유: 스프링이 지탱하는 비율(스프링 없을 때 대비 설계 토크 감소)과 MARGIN
     for j, name in ((1, "J2"), (2, "J3")):
         s = spring_study(model, j)
-        print(f"{name} 스프링 k {s['k']:.2f} N·m/rad · 7 kg 스프링 없음 최대 {s['nospring'][MAX_KG]:.1f} → 조절 후 잔여 ±{s['matched'][MAX_KG]:.1f} N·m · 안전여유 {MARGIN} (팀 허용, 1.5→1.35)")
+        print(f"{name} 스프링 k {s['k']:.2f} N·m/rad · 7 kg 스프링 없음 최대 {s['nospring'][MAX_KG]:.1f} → 조절 후 잔여 ±{s['matched'][MAX_KG]:.1f} N·m · 안전여유 {MARGIN} (허용, 1.5→1.35)")
     for j, f in factory_study(model).items():
         print(f"{JOINTS[j]} 가운데 조임({FACTORY_KG} kg) springref {f['ref'][FACTORY_KG]:+.3f} rad · 맞추기 전 최대 토크 2 kg {f['worst'][2.0]:.1f} / 7 kg {f['worst'][MAX_KG]:.1f} N·m"
               f"(모델 한도 {r['forcerange'][j]:.1f}, 부품 70% {RULE * available(NEMA23_EG23):.1f}) · 조절 범위 {f['ref'][2.0]:+.3f}~{f['ref'][MAX_KG]:+.3f} rad")

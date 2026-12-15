@@ -1,8 +1,8 @@
 # D06-6 소프트웨어 구조 — 눈높이 자동 모니터암
 
-D06-6 · 소프트웨어 구조 · 작성 최현준 · 검토 최현준 · 상태 작성 · v1.12
+D06-6 · 소프트웨어 구조 · 작성 최현준 · 검토 최현준 · 상태 작성 · v1.13
 
-9일차 산출물(교안 `software.md`). 개발 기준 D03 v1.17 · D06 v0.14 · D06-5 v1.12 · D06-3 v0.8([D09](D09_development.md)). `src/`의 틀은 이 표대로 만들었고 본문은 `raise NotImplementedError`다(`judge.py`, `motion.time_profile`, `fsm.py`의 기대기 출발 순서와 숙이기 경고 전이, `posture.LeanDetector`는 구현).
+9일차 산출물(교안 `software.md`). 개발 기준 D03 v1.20 · D06 v0.17 · D06-5 v1.15 · D06-3 v0.11([D09](D09_development.md)). `src/`의 틀은 이 표대로 만들었고 본문은 `raise NotImplementedError`다(`judge.py`, `motion.time_profile`, `fsm.py`의 기대기 출발 순서와 숙이기 경고 전이, `posture.LeanDetector`는 구현).
 
 ## 흐름
 
@@ -44,14 +44,14 @@ flowchart LR
 | 모듈 | 파일 · 함수 | 입력 → 출력 | 단위 | 근거 |
 |---|---|---|---|---|
 | 인식 | `perception.py` · `read_person(model, data, inputs)` | 장면, 시험 입력(손바닥·버튼) → 사람 상태 | m, s | D06 인터페이스 ①② |
-| 숙이기 | `posture.py` · `LeanDetector(seated).update(person, t)` | 등록한 앉기와 현재 어깨(m), 시각(s) → `PostureEvents.shoulder_forward` | m, s | R-13 |
+| 숙이기 | `posture.py` · `LeanDetector(seated).update(person, t)` | 등록한 앉기와 현재 어깨(m, 앞뒤 y와 높이 z), 시각(s) → `PostureEvents.shoulder_forward`(어깨 높이가 앉은 높이 ±`SEATED_Z_TOL` 안일 때만) | m, s | R-13 |
 | 자세 판단 | `posture.py` · `PostureMonitor.__init__(reference)` | 기준 어깨·눈 → 객체 | m | D03 ②③ |
 | 자세 판단 | `posture.py` · `PostureMonitor.update(person, t)` | 사람 상태, 시각 → 자세 변화·고개 내밂·자리 비움 | m, s | R-04, R-06, D06-5 |
 | 자세 판단 | `posture.py` · `PostureMonitor.set_reference(person)` | 도착한 때의 사람 상태 → 기준 자세 교체, 억제 해제 | m | D06-5 TR-20 |
 | 자세 판단 | `posture.py` · `PostureMonitor.suppress(person)` | 무응답·시간 초과 때의 어깨 → 30 mm 안에서는 다시 묻지 않음 | m | D06-5(같은 자세) |
 | 목표 | `target.py` · `screen_target(eye, gaze, distance)` | 눈 위치, 시선 방향, 눈–화면 거리 → (화면 가운데 위치, 회전행렬 3×3) | m | R-01, R-02, R-14, D03 ② |
 | 역기구학 | `ik.py` · `solve(model, data, position, rotation, q0)` | 화면 목표, 시작 관절각 → 관절각 6개 또는 해 없음 | m → rad | D06-3 |
-| 이동 | `motion.py` · `plan_move(model, data, q_from, eye, gaze)` | 현재 관절각, 눈, 시선 → 목표 관절각과 결과(ok·해 없음·토크 초과·길 막힘·거리 줄임) | m, rad | D06-5 TR-22·25, R-08~R-10 |
+| 이동 | `motion.py` · `plan_move(model, data, q_from, eye, gaze)` | 현재 관절각, 눈, 시선 → 목표 관절각과 결과(ok·해 없음·토크 초과·길 막힘) | m, rad | D06-5 TR-22·25, R-08, R-10 |
 | 이동 | `motion.py` · `time_profile()` | 인자 없음 → (시각, 진행률). 4.0 s minimum jerk(2026-12-15: 벽이 없어 벽 감속은 없앰) | s | R-03, D06-5 |
 | 이동 | `motion.py` · `joint_command(model, data, q_from, q_goal, t)` | 이동 시작·목표, 경과 시간 → data.ctrl(`time_profile`의 시간 계획 + 중력 보상 + 남은 오차 적분) | rad, s | R-03, D08-D09 기획안 5절 |
 | 이동 | `motion.py` · `alignment_error(model, data, eye, gaze)` | 장면 상태 → (눈–화면 거리 m, 기준선 오차 mm, 화면 면 오차 deg) | m, mm, deg | R-01, R-02, R-14 |
@@ -96,13 +96,14 @@ flowchart LR
 
 - v1.1: install을 부하 읽기·나사 안내로 바꾸고 notify·link_alive, 실행 위치 표를 더했다(2026-12-08).
 - v1.2: `gap_violation`에 직전 간격·시간, `balance_advice`에 `left_stop`을 더했다. `link_alive`의 제한 시간은 0.8 s(R-18)다(2026-12-09).
-- v1.3: `brake_command`·`brake_holds`를 더했다(브레이크 제안, 팀 확정 전). 이 둘은 확정 전이라 시험 U-19·U-20도 제안이다.
-- v1.4: 2026-12-09(280번 팀 결정). `monitor_state`·`install_limits`·`install_pinch`를 더하고 `balance_advice`에서 `left_stop`을 뺐다(출고 최대 조임 철회). `brake_command`·`brake_holds`는 J2·J3 2개로 확정. `Observation`에 `monitor`·`pinched`, `Command`에 `torque_limit`을 더했다. 함수 28 → 31개.
+- v1.3: `brake_command`·`brake_holds`를 더했다(브레이크 제안, 확정 전). 이 둘은 확정 전이라 시험 U-19·U-20도 제안이다.
+- v1.4: 2026-12-09. `monitor_state`·`install_limits`·`install_pinch`를 더하고 `balance_advice`에서 `left_stop`을 뺐다(출고 최대 조임 철회). `brake_command`·`brake_holds`는 J2·J3 2개로 확정. `Observation`에 `monitor`·`pinched`, `Command`에 `torque_limit`을 더했다. 함수 28 → 31개.
 - v1.6: 2026-12-11. `time_profile`을 더했다(함수 31 → 32개). 앞의 "4.0 s minimum jerk"에서 달라진 점: lean으로 가는 길 3개(sit·recline·stand → lean)는 같은 관절 직선 길을 벽 감속 시간 계획으로 간다(3.0~3.97 s, 가속 0.83~1.6 /s² 계단, jerk 제한 없음). **(2026-12-15 삭제: 벽이 없어 이 벽 감속 계획과 인자는 없앴다. D06-5)** `Fsm`에 S10 후퇴, `Observation.at_recline`, `Command.action="retreat"`를 더했다.
 - v1.5: 2026-12-11. `gap_violation` 0.16 → 0.60 s, `link_alive` 제한 시간 0.8 → 0.4 s(위 v1.2 줄은 당시 값).
 - v1.7: 2026-12-14 외형 4차 정렬. 웹캠을 카메라 2대로 고쳤다.
-- v1.8: 2026-12-14 팀 결정(벽 없는 책상). `time_profile`·`gap_violation` 설명을 옵션으로 고쳤다(v1.12에서 삭제).
-- v1.9: 2026-12-14 팀 승인(A안): 설치 9단계 개편에 맞춰 install 모듈의 설명 순서(장착 위치 이동 → 달림 감지 → 센서 인식 → 균형)를 D06-5 v1.11로 맞췄다. 함수 표·코드는 그대로(`install.py`는 빈 틀, 새 전이 TR-59·60도 코드 없음, `install.py` 머리말만 새 순서로).
+- v1.8: 2026-12-14 결정(벽 없는 책상). `time_profile`·`gap_violation` 설명을 옵션으로 고쳤다(v1.12에서 삭제).
+- v1.9: 2026-12-14 승인(A안): 설치 9단계 개편에 맞춰 install 모듈의 설명 순서(장착 위치 이동 → 달림 감지 → 센서 인식 → 균형)를 D06-5 v1.11로 맞췄다. 함수 표·코드는 그대로(`install.py`는 빈 틀, 새 전이 TR-59·60도 코드 없음, `install.py` 머리말만 새 순서로).
 - v1.10: D09 개발 기준을 반영하고 상태 기계가 따를 전이표에 TR-59·60을 포함했다.
 - v1.11 (2026-12-15): 등록한 앉기 기준 판정과 경고음 요청 필드를 더했다.
-- v1.12 (2026-12-15): 팀 승인. R-09 삭제: `time_profile`에서 벽 간격 인자와 벽 감속을 없애 인자 없는 4.0 s minimum jerk로 줄였고(`src/motion.py`, 코드도 같이 바꿈), `clearances`·`gap_violation`·`Clearances`(`wall_m` 필드 삭제)에서 뒷벽을 뺐다.
+- v1.12 (2026-12-15): 승인. R-09 삭제: `time_profile`에서 벽 간격 인자와 벽 감속을 없애 인자 없는 4.0 s minimum jerk로 줄였고(`src/motion.py`, 코드도 같이 바꿈), `clearances`·`gap_violation`·`Clearances`(`wall_m` 필드 삭제)에서 뒷벽을 뺐다.
+- v1.13 (2026-12-15): 외부 검토 반영: 문서 간 불일치 정리. 확정한 요구·수치는 바꾸지 않았다. `plan_move` 결과에서 "거리 줄임"을 뺐고 `LeanDetector`에 앉은 높이 조건(`SEATED_Z_TOL`)을 적었다. 개발 기준 판을 현재 판으로 맞췄다.

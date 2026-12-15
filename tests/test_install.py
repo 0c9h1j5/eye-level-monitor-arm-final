@@ -75,5 +75,5 @@ def test_bom_overrun_brakes_plus_gas():
     add = 2 * ci.cb.BRAKE23[2]
     low = (ci.BASE_USD[0] + add) * ci.KRW / 1e4
     high = (ci.BASE_USD[1] + add) * ci.KRW / 1e4
-    assert low == pytest.approx(84.0, abs=0.1) and low - ci.BUDGET == pytest.approx(4.0, abs=0.1)
-    assert high == pytest.approx(92.9, abs=0.1)
+    assert low == pytest.approx(81.6, abs=0.1) and low - ci.BUDGET == pytest.approx(1.6, abs=0.1)   # 뒤 ToF 제외 뒤 현행(옛 84.0·+4.0)
+    assert high == pytest.approx(89.8, abs=0.1)
