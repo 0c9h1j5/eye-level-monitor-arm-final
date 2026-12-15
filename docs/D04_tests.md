@@ -1,6 +1,6 @@
 # D04 시험 목록 v2 · 요구사항 추적 — 눈높이 자동 모니터암
 
-D04 · 시험 목록·추적표 · 작성 최현준 · 검토 최현준 · 상태 작성 · 2026-12-14 설치 9단계 개편 반영 · v1.13
+D04 · 시험 목록·추적표 · 작성 최현준 · 검토 최현준 · 상태 작성 · 2026-12-14 설치 9단계 개편 반영 · v1.14
 
 9일차 산출물(교안 `tests.md`). 시험 코드는 10일차에 구현보다 먼저 쓰고, 구현 담당은 시험을 고치지 않는다. 지금 코드가 있는 시험은 `tests/test_judge.py`(U-16), `tests/test_torque.py`, `tests/test_scene_sensors.py`(장면·구동 모델 회귀), `tests/test_hold.py`·`tests/test_brake.py`·`tests/test_install.py`(전원 꺼짐·브레이크·설치 순서 회귀)다.
 
@@ -41,7 +41,7 @@ D04 · 시험 목록·추적표 · 작성 최현준 · 검토 최현준 · 상�
 | U-22 | install.install_limits·install_pinch | none이면 J1·J6 정격의 20%·J4·J5 1.0 N·m, attached면 J4·J5 정적 토크 × 1.35(설계 이하), 설치 상한에 붙고 오차가 임계 넘으면 관절 번호, 모니터 무게로 설명되면 빼기 | R-16, D08 H-18 |
 | U-23 | safety.lock_state | 판독 신선(0.1 s 안)·닫힘이면 locked, 열림이면 unlocked, 0.1 s 넘게 판독 없음·판독 불가·이력 없음이면 unknown(`tests/test_mount_lock.py`) | R-20 |
 | U-24 | safety.LoopWatchdog | 네 단계가 순서대로 끝난 걸음만 먹이로 인정, 멈추면 timeout 0.05 s + 핀 지연 0.01 s 안에 enable 차단(마지막 완주 걸음부터 0.10 s 이하), 차단은 `restart` 전까지 유지, 일부 단계만 끝난 먹이는 멈춤을 가리지 못함(`tests/test_loop_watchdog.py`). **하드웨어 watchdog·핀이 아니라 논리 모델이다** | R-21 |
-| U-25 | scripts/check_j2_soft_limit.py | J1 기둥–위팔 틈 25 mm 경계 \|J2\| ≤ 59.49°, 다섯 자세 중 lean(−83.74°, 12.4 mm)·head_forward(−67.39°, 20.4 mm)가 밖, 한계로 줄이면 lean 닿지 않음(최대 383 mm)이라 **각도 제한은 적용하지 않음**(`tests/test_j2_soft_limit.py`) | D06-3 끼임 25 mm |
+| U-25 | scripts/check_j2_soft_limit.py | J1 기둥–위팔 틈 25 mm 경계 \|J2\| ≤ 59.49°(적용값 59.4845°), 숙이기·고개 내밀기는 이동 목표가 아닌 참고점(−83.74°·−67.39°), 실제 이동 경로 8개(sit·recline·stand 사이, 기대기→후퇴→목표, 전원 켠 뒤 장착 위치)의 최대 \|J2\| ≤ 59.318°·기둥–위팔 틈 ≥ 25.10 mm이므로 **한계 적용**(모델 J2 ±100° 그대로). 충돌 geom 기준이며 STL 메시·추종 오차는 미검증(`tests/test_j2_soft_limit.py`) | D06-3 끼임 25 mm |
 | U-16 | judge.judge_episode | 있음: tests/test_judge.py | R-01~R-03 |
 
 ## 전이 S
@@ -222,3 +222,4 @@ D06-5 전이표 60줄에 하나씩이다(S-번호 = TR-번호). 각 시험은 `F
 - v1.11 (2026-12-15): 외부 검토 반영: 문서 간 불일치 정리. 확정한 요구·수치는 바꾸지 않았다. U-05·U-06·T-01의 옛 4자세·"거리 줄임"을 3자세·4가지 결과로, T-13·S-21에 서서 기울인 경우 경고 없음을 더하고(`tests/test_lean_warning.py`), 가스 스프링 나사 표현을 D06-3 기준으로 맞췄다.
 - v1.12 (2026-12-15): T-13 서기 제외 조건을 "앉은 높이 +150 mm 초과(제안값)"로 바꾸고 시험 셋(서기 +360 mm·앞 100 mm 무경고, -150 mm 경고, 기대기 무경고)을 적었다.
 - v1.13 (2026-12-15): 승인. R-20·R-21에 맞춰 U-23·U-24·U-25, S-61~63, I-09, T-25·T-26과 추적표 줄을 더했다. 코드 시험은 `tests/test_mount_lock.py`·`tests/test_loop_watchdog.py`·`tests/test_j2_soft_limit.py`·`tests/test_power.py`가 늘었다. 약화한 시험은 없다.
+- v1.14 (2026-12-15): 승인. U-25를 J2 소프트 한계 적용 결과(이동 경로 8개 모두 한계 안, 숙이기·고개 내밀기는 참고점)로 고쳤다. `tests/test_j2_soft_limit.py`가 경로별 최대 |J2|·틈·적용 상태·참고점 구분을 단언한다. 약화한 시험은 없다(옛 "lean 닿지 않아 미적용" 단언은 참고점 구분으로 대체).

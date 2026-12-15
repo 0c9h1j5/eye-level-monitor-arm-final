@@ -124,6 +124,18 @@ def brake_command(state, joint_speed, still_s, probe) -> tuple:
 
 
 
+J2_SOFT_LIMIT_RAD = 1.0382      # |J2| 소프트 한계(59.4845°): J1 기둥–위팔 틈 25 mm 경계 59.4898°를 소수 넷째 자리 내림. models/exterior_v4/overrides.json:j2_soft_limit.rad와 같은 값(시험이 확인)
+
+
+def j2_within_soft_limit(q_goal) -> bool:
+    """이동 목표(관절각 6개, rad)의 J2가 소프트 한계 안인가. 이동 목표와 길(경유점 포함)에만 쓴다.
+
+    숙이기(R-13)·고개 내밀기(R-06)는 화면을 옮기지 않는 경고 자세라 이동 목표가 아니므로 이 검사 대상이 아니다.
+    관절 범위(±100°)와 구동 한계는 그대로고, 이 검사는 명령에 거는 한계다. 단위: rad. 근거: D06-3 끼임 25 mm, `scripts/check_j2_soft_limit.py`.
+    """
+    return abs(float(q_goal[1])) <= J2_SOFT_LIMIT_RAD
+
+
 LOCK_SIGNAL_TIMEOUT_S = 0.1     # 잠금 신호가 이 시간 넘게 안 오면 "unknown"(제안값, 확인 필요)
 
 

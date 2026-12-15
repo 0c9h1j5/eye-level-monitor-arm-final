@@ -17,6 +17,7 @@
 사용: uv run python scripts/check_reach.py [models/monitor_arm_v4.xml] [--ik]
 """
 import sys
+import json
 import re
 import tempfile
 from pathlib import Path
@@ -26,7 +27,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 KEYS = ["sit", "lean", "recline", "stand", "head_forward"]
-REFERENCE_KEYS = ("head_forward",)      # 화면을 옮기지 않는 R-06 알림 자세(외형 4차는 다섯 자세에 넣어 푼다)
+REFERENCE_KEYS = ("lean", "head_forward")   # 화면을 옮기지 않는 R-13 숙이기 경고·R-06 알림 자세(외형 4차는 다섯 자세에 넣어 푼다). 이동 목표가 아니라 참고점
+J2_SOFT_LIMIT_RAD = json.loads((ROOT / "models/exterior_v4/overrides.json").read_text(encoding="utf8"))["j2_soft_limit"]["rad"]
+# J2 소프트 한계(J1 기둥–위팔 틈 25 mm, 2026-12-15 적용): 이동 목표를 푸는 `check`는 J2를 ±이 값으로 줄여 푼다. 참고점과 모델의 관절 범위(±100°)는 그대로다
 TARGET = {"sit": (0.530, 0.0), "lean": (0.516, 0.040),   # 숙이기 516 mm는 기준 방향(수평) 거리이고 화면은 그 위 40 mm라 3차원 거리는 518 mm
            "recline": (0.580, 0.0), "stand": (0.599, 0.0), "head_forward": (0.507, 0.0)}   # (기준 방향 눈–화면 거리 m, 화면 올림 m). 외형 4차 확정값
 D_SCREEN = 0.60                        # 옛 일률 거리(v3). --ik의 기본 거리 인자로만 남김
@@ -273,6 +276,16 @@ class Reach:
         return q, c
 
     def check(self, key, dist=None, seeds=60):
+        """한 키프레임 목표. 이동 목표(참고점이 아닌 자세)는 J2를 소프트 한계 ±J2_SOFT_LIMIT_RAD로 줄여 푼다. 결과는 `_check`와 같다."""
+        saved = self.lim[1].copy()
+        if key not in REFERENCE_KEYS:
+            self.lim[1] = (-J2_SOFT_LIMIT_RAD, J2_SOFT_LIMIT_RAD)
+        try:
+            return self._check(key, dist, seeds)
+        finally:
+            self.lim[1] = saved
+
+    def _check(self, key, dist=None, seeds=60):
         """한 키프레임 목표. 결과 딕셔너리: status(닿음·간격 위반·모자람), clear(간격 m), short(눈–화면 거리를 이만큼(m) 줄이면 닿음), q."""
         dist, up = (dist, 0.0) if dist is not None else TARGET[key]
         eye = self.set_person(key)

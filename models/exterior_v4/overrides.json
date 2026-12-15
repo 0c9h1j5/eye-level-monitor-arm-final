@@ -6,6 +6,11 @@
    0.2530727415391778
   ]
  },
+ "j2_soft_limit": {
+  "rad": 1.0382,
+  "reason": "승인(2026-12-15). J1 기둥-위팔 틈 25 mm 경계 |J2| ≤ 59.4898°(59.49°)를 소수 넷째 자리 내림한 값(59.486°). 모델의 J2 관절 범위(±100°)·형상은 그대로 두고 명령에 거는 소프트 한계다. 적용 대상은 이동 목표(sit·recline·stand·후퇴·장착 위치)와 그 길이고, 숙이기(lean)·고개 내밀기(head_forward)는 화면을 옮기지 않는 경고 자세라 참고점으로만 둔다(scripts/check_j2_soft_limit.py).",
+  "reference_poses": ["lean", "head_forward"]
+ },
  "pose_q_rad": {
   "sit": [
    1.04244,
