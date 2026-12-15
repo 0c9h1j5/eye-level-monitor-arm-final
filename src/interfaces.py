@@ -60,11 +60,14 @@ class Observation:
     monitor: str = "none"  # S0: "none" | "reading" | "attached" (J4·J5 토크로 읽은 모니터, TR-48·49)
     pinched: bool = False  # S0: 설치 상한에 붙은 채 밀림(손·모니터 끼임 의심, TR-50)
     at_recline: bool = False  # 화면이 기대기 자리에 있음(TR-51·52). 판정 방법은 확인 필요
+    # VESA 퀵릴리즈 잠금 감지(R-20): "locked" | "unlocked" | "unknown"(신호 상실·판독 불가, safety.lock_state가 만든다).
+    # 기본값 "locked"는 이 필드가 없던 기존 시험 때문에 둔 것이다. 실제 입력 쪽은 센서 값을 늘 채워야 하고 못 읽으면 "unknown"이다.
+    mount_lock: str = "locked"
 
 
 @dataclass
 class Command:
-    state: str  # "S0" | "S1" | "S2" | "S3" | "S4" | "S6" | "S7" | "S8" | "S9" | "S10"
+    state: str  # "S0" | "S1" | "S2" | "S3" | "S4" | "S6" | "S7" | "S8" | "S9" | "S10" | "S11"(정지: 잠금 미확인)
     action: str  # "none" | "plan" | "move" | "hold" | "retreat"
     message: str | None = None
     brake_release: tuple[bool, bool] | None = None  # J2·J3 풀기(True). 2026-12-09 확정(J4·J5는 브레이크 없음)

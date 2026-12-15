@@ -57,7 +57,8 @@ DRIVES = {
 
 # 전원 용량 추정용 코일 값(판매처 표기). 구동기 평균 전류·정지 전류 감소 기능은 확인 필요라 최악(모든 축이 정격 전류로 동시 유지)으로 본다.
 COIL = {"NEMA23": (2.8, 1.1), "NEMA17": (1.68, 1.8)}     # (A/상, Ω/상). NEMA17 저항은 1.65~1.8 표기 상충 → 큰 값
-PSU_W = 154.8                                              # Mean Well LRS-150-24 6.5 A × 24 V(RS 표기 154.8 W)
+PSU_W = 221.0                                              # Mean Well GST220A24-R7B 24 V 9.2 A 외장 어댑터(2026-12-15 결정, 221 W 표기, 24×9.2=220.8 W). 앞 판: 받침 안 LRS-150-24 154.8 W(삭제)
+BRAKE_W = 11.5                                             # 브레이크 1개 전력(주인 제시값 2026-12-15, 확인 전). 앞 가정 4.5 W
 
 
 def load(model_path):
@@ -277,7 +278,7 @@ def main(argv):
             print(f"  {j} {c[0]}: {verdict}{bl}" + (f" — {c[5]}" if c[5] else ""))
     copper, mech = power_estimate(r)
     tot = copper + mech
-    print(f"전원 추정(최악): 코일 손실 {copper:.0f} W + 이동 기계 출력 {mech:.0f} W = {tot:.0f} W / LRS-150-24 {PSU_W} W = {tot / PSU_W:.0%} (구동기 효율·정지 전류 감소 확인 필요)")
+    print(f"전원 추정(최악): 코일 손실 {copper:.0f} W + 이동 기계 출력 {mech:.0f} W = {tot:.0f} W / GST220A24-R7B {PSU_W:.0f} W = {tot / PSU_W:.0%} (구동기 효율·정지 전류 감소 확인 필요)")
     print(f"FAIL {fails}곳(각 축 1순위 후보 기준)")
     return 1 if ("--strict" in argv and fails) else 0
 

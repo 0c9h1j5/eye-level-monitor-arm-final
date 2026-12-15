@@ -1,8 +1,8 @@
 # D06-6 소프트웨어 구조 — 눈높이 자동 모니터암
 
-D06-6 · 소프트웨어 구조 · 작성 최현준 · 검토 최현준 · 상태 작성 · v1.14
+D06-6 · 소프트웨어 구조 · 작성 최현준 · 검토 최현준 · 상태 작성 · v1.15
 
-9일차 산출물(교안 `software.md`). 개발 기준 D03 v1.21 · D06 v0.17 · D06-5 v1.15 · D06-3 v0.11([D09](D09_development.md)). `src/`의 틀은 이 표대로 만들었고 본문은 `raise NotImplementedError`다(`judge.py`, `motion.time_profile`, `fsm.py`의 기대기 출발 순서와 숙이기 경고 전이, `posture.LeanDetector`는 구현).
+9일차 산출물(교안 `software.md`). 개발 기준 D03 v1.22 · D06 v0.18 · D06-5 v1.16 · D06-3 v0.12([D09](D09_development.md)). `src/`의 틀은 이 표대로 만들었고 본문은 `raise NotImplementedError`다(`judge.py`, `motion.time_profile`, `fsm.py`의 기대기 출발 순서와 숙이기 경고 전이, `posture.LeanDetector`는 구현).
 
 ## 흐름
 
@@ -34,7 +34,7 @@ flowchart LR
 
 | 위치 | 모듈 | 이유 |
 |---|---|---|
-| 팔 제어 보드(ESP32-S3) | fsm, motion(명령), safety, install | PC가 꺼져도 정지·유지가 되어야 한다 |
+| 팔 제어 보드(ESP32-S3) | fsm, motion(명령), safety, install | PC가 꺼져도 정지·유지가 되어야 한다. 제어 루프 멈춤 감시(R-21)도 여기서 도는 코드만으로는 보장하지 못한다: 루프가 멈추면 그 코드도 멈추므로 **루프와 독립인 차단 장치가 필요하다**(미설계, D08 H-24) |
 | PC(USB 하나: 팔 + 카메라 2대) | perception, posture, notify, logger, judge, target·ik·경로 계산 | 카메라 인식과 계산량, 팝업 |
 
 시뮬레이션에서는 모두 한 프로세스에서 돌고, USB 끊김은 `link_ok` 입력으로 흉내 낸다. USB 한 가닥으로 팔 보드와 카메라(받침·모니터 위 2대)를 함께 쓰려면 받침에 USB 허브가 필요하다(BOM에 없음, 확인 필요).
@@ -67,6 +67,8 @@ flowchart LR
 | 안전 | `safety.py` · `gap_violation(clearance, previous, dt)` | 지금·직전 간격, 그 사이 시간 → 간격 − 다가가는 속도 × 0.60 s가 사람 50 mm 미만 | m, s | R-10, D06-5 |
 | 안전 | `safety.py` · `encoder_fault(q_command, q_encoder, limit_rad)` | 명령 관절각, 엔코더 값, 임계(확인 필요) → 고장 | rad | D08 H-05 |
 | 안전 | `safety.py` · `link_alive(last_heartbeat_s, t, timeout_s)` | PC 신호를 마지막으로 받은 시각 → 연결 정상인가 | s | R-18, D06-5 S6 |
+| 안전 | `safety.py` · `lock_state(closed, last_valid_s, t, timeout_s)` | 잠금 접점 판독, 마지막 유효 판독 시각, 지금 → locked·unlocked·unknown(0.1 s 넘게 판독 없음이면 unknown). 구현·시험 있음 | s | R-20, D08 H-21 |
+| 안전 | `safety.py` · `LoopWatchdog(timeout_s, pin_delay_s)` · `kick(t, stages)` · `poll(t)` · `driver_enable(t)` · `restart(t)` | 안전 감시·정지 적용·상태 기계·제어 네 단계가 순서대로 끝난 걸음만 먹이 → 0.05 s 넘게 없으면 걸려 핀 지연 0.01 s 뒤 드라이버 enable 차단, `restart` 전까지 유지. **시뮬레이션 논리 모델이고 하드웨어 watchdog·핀 보장이 아니다**(D08 H-24). 구현·시험 있음 | s | R-21 |
 | 안전 | `safety.py` · `hold_command(model, data)` | 지금 자세 → 그 자세를 유지하는 data.ctrl(0으로 보내지 않음) | rad | R-11 |
 | 안전 | `safety.py` · `brake_command(state, joint_speed, still_s, probe)` | 상태, 관절 속도, 속도 0 지속 시간, S0 탐침 요청 → J2·J3 풀기·걸기 2개(확정, J4·J5 브레이크 없음) | rad/s, s | R-19, D06-5 브레이크 |
 | 상태 기계 | `fsm.py` · `Fsm.__init__()` | — → S0 설치·등록 상태 | — | D06-5 상태 |
@@ -108,3 +110,4 @@ flowchart LR
 - v1.12 (2026-12-15): 승인. R-09 삭제: `time_profile`에서 벽 간격 인자와 벽 감속을 없애 인자 없는 4.0 s minimum jerk로 줄였고(`src/motion.py`, 코드도 같이 바꿈), `clearances`·`gap_violation`·`Clearances`(`wall_m` 필드 삭제)에서 뒷벽을 뺐다.
 - v1.13 (2026-12-15): 외부 검토 반영: 문서 간 불일치 정리. 확정한 요구·수치는 바꾸지 않았다. `plan_move` 결과에서 "거리 줄임"을 뺐고 `LeanDetector`에 앉은 높이 조건(`SEATED_Z_TOL`)을 적었다. 개발 기준 판을 현재 판으로 맞췄다.
 - v1.14 (2026-12-15): `LeanDetector` 앉은 높이 조건을 `SEATED_Z_ABOVE`(앉은 높이 +150 mm 초과 제외, 아래쪽 제한 없음, 제안값)로 바꿨다.
+- v1.15 (2026-12-15): 승인. `Observation.mount_lock`(locked·unlocked·unknown, 기본 locked는 기존 시험용), `Command.state`에 S11, `safety.lock_state`·`safety.LoopWatchdog`, `Fsm`의 TR-61~63을 더했다(구현·시험 있음).
