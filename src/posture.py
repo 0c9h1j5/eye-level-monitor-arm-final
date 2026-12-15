@@ -61,15 +61,15 @@ class PostureMonitor:
 class LeanDetector:
     """R-13. 등록한 앉기 어깨 가운데의 월드 y(m)와 높이 z(m)는 맞춤 뒤에도 바꾸지 않는다.
 
-    앉은 상태에서만 판정한다: 어깨 가운데 높이가 등록한 앉은 높이에서 SEATED_Z_TOL 넘게 벗어나면(서 있거나 크게 젖힘)
-    80 mm 앞으로 나와도 숙이기로 보지 않고 3 s 시간도 처음부터 다시 센다.
+    앉은 상태에서만 판정한다: 어깨 가운데 높이가 등록한 앉은 높이보다 SEATED_Z_ABOVE 넘게 높으면(서 있음)
+    80 mm 앞으로 나와도 숙이기로 보지 않고 3 s 시간도 처음부터 다시 센다. 아래쪽 제한은 없다(숙이거나 젖힌 경우는 앞으로 나온 뒤에만 경고).
     """
 
     FORWARD_M = 0.080
     HOLD_S = 3.0
-    # 앉은 높이 허용 폭(임시값, 확인 필요). 근거: 장면 keyframe의 어깨 높이가 sit 1.00 m에서 lean 0.95 m(-50 mm, 숙이기는 이 안),
-    # stand 1.36 m(+360 mm), recline 0.715 m(-285 mm)라 그 사이의 값으로 잡았다. 요구사항이 정한 값이 아니다(D03 R-13 비고).
-    SEATED_Z_TOL = 0.100
+    # 제안값(실측 전, 확인 필요): 등록한 앉은 높이보다 150 mm 넘게 높으면 서 있다고 본다. 요구사항이 정한 값이 아니다(D03 R-13 비고).
+    # 장면 keyframe 어깨 높이는 sit 1.00 m, lean 0.95 m, stand 1.36 m(+360 mm), recline 0.715 m. 아래쪽 제한은 두지 않는다.
+    SEATED_Z_ABOVE = 0.150
 
     def __init__(self, seated: PersonState) -> None:
         self._limit = (seated.shoulder_l[1] + seated.shoulder_r[1]) / 2 + self.FORWARD_M
@@ -77,10 +77,10 @@ class LeanDetector:
         self._since = None
 
     def update(self, person: PersonState, t: float) -> bool:
-        """10 Hz 관측에서 앉은 높이 안에서 80 mm 초과가 3 s 이어지는 동안 True."""
+        """10 Hz 관측에서 앉은 높이 기준 위로 150 mm 이내에서 80 mm 초과가 3 s 이어지는 동안 True."""
         y = (person.shoulder_l[1] + person.shoulder_r[1]) / 2
         z = (person.shoulder_l[2] + person.shoulder_r[2]) / 2
-        seated = abs(z - self._seated_z) <= self.SEATED_Z_TOL + 1e-9
+        seated = z - self._seated_z <= self.SEATED_Z_ABOVE + 1e-9
         if not person.face_visible or y <= self._limit or not seated:
             self._since = None
             return False

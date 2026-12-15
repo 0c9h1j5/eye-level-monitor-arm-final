@@ -44,9 +44,32 @@ def test_standing_forward_80mm_for_3s_gives_no_warning():
     assert all(not c.message and not c.warning_sound for c in cmds)
 
 
-def test_seated_height_band_and_standing_up_midway_resets_timer():
+def test_standing_plus_360mm_forward_100mm_3s_gives_no_warning():
     d = LeanDetector(person(-0.50))
-    lim = LeanDetector.SEATED_Z_TOL
+    assert not any(d.update(person(-0.40, z=1.36), t / 10) for t in range(0, 61))
+
+
+def test_seated_minus_150mm_forward_100mm_3s_warns():
+    d = LeanDetector(person(-0.50))
+    res = [d.update(person(-0.40, z=1.0 - 0.150), t / 10) for t in range(0, 61)]
+    assert not any(res[:30]) and all(res[30:])
+
+
+def test_no_lower_height_limit():
+    d = LeanDetector(person(-0.50))
+    assert any(d.update(person(-0.40, z=0.50), t / 10) for t in range(0, 61))
+
+
+def test_recline_gives_no_warning():
+    # 기대기: 어깨가 뒤로(y -0.318 쪽) 가고 낮아진다. 앞으로 나온 것이 아니므로 경고 없음.
+    d = LeanDetector(person(-0.50))
+    assert not any(d.update(person(-0.70, z=0.715), t / 10) for t in range(0, 61))
+
+
+def test_upper_limit_boundary_and_standing_up_midway_resets_timer():
+    lim = LeanDetector.SEATED_Z_ABOVE
+    assert lim == 0.150
+    d = LeanDetector(person(-0.50))
     assert not d.update(person(-0.38, z=1.0), 0)
     assert not d.update(person(-0.38, z=1.0), 2.9)
     assert not d.update(person(-0.38, z=1.0 + lim + 0.01), 3.0)     # 일어서면 시간이 사라진다
@@ -54,11 +77,9 @@ def test_seated_height_band_and_standing_up_midway_resets_timer():
     assert not d.update(person(-0.38, z=1.0), 6.0)                  # 3.1부터 다시 세어 2.9 s
     assert d.update(person(-0.38, z=1.0), 6.1)
     d2 = LeanDetector(person(-0.50))
-    for t in (0, 1, 2, 3):                                           # 앉은 높이 한계 안(숙이며 어깨 -50 mm, 한계 -100 mm)은 숙이기
-        res = d2.update(person(-0.38, z=1.0 - lim), t)
+    for t in (0, 1, 2, 3):                                           # 위 한계 딱 +150 mm는 앉은 상태
+        res = d2.update(person(-0.38, z=1.0 + lim), t)
     assert res
-    d3 = LeanDetector(person(-0.50))
-    assert not any(d3.update(person(-0.38, z=1.0 - lim - 0.01), t) for t in (0, 1, 2, 3, 4))
 
 
 def observe(p, lean, changed=False, **kw):
