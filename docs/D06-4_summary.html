@@ -21,15 +21,15 @@ figcaption{margin-top:6px} small{color:var(--mut)}
 @media(max-width:700px){figure img{width:100%;margin-bottom:6px}}
 </style></head><body><main>
 <h1>D06-4 구동·센서·BOM — 한 장 요약</h1>
-<p class="sub"><b>v3 시점의 기록</b>: 아래 Blender 그림·카메라 시야 설명은 v3 모델(2026-12-07) 기준이며 외형 4차로 다시 렌더하지 않았다. 이 그림에는 2026-12-15에 삭제한 뒷벽과 뒤 ToF 광선이 그려져 있다(결정: 다시 그리지 않고 v3 시점 기록으로 둔다). 외형 4차 장면 그림은 <a href="D07_scene.md">D07_scene.md</a>의 장면 그림 절을 본다.</p>
-<p class="sub">눈높이 자동 모니터암 · 2026-12-14 외형 4차 정렬(7 kg·계산 정지 0.6 s, 버튼 요구 1 s 안 · 윗팔 385·아래팔 302 mm · 값 대조 <a href="exterior_v4_alignment.md">exterior_v4_alignment.md</a>) · 상태: 로컬 구현 완료(PR-A·B·C, 미병합) · 상세: <a href="D06-4_drive_sensor_bom_plan.md">D06-4_drive_sensor_bom_plan.md</a></p>
+<p class="sub"><b>2026-12-16 확정 사양 반영(계산 모델 기준·실물 검증 전)</b>: E110 관절 직결(J2 eRob110·J3 eRob90, 브레이크·스프링 없음) · 일체형 24인치 2.8~3.3 kg · C 1단 받침 365×170×100 mm·케이블 숨김 · 최대 240 W + 예비 전원(정전 8초 내려앉기, 약 14회 분량) · 반응 4초 안 · 상세: <a href="D06-4_drive_sensor_bom_plan.md">D06-4_drive_sensor_bom_plan.md</a></p>
+<p class="sub"><b>이력 안내</b>: 아래 Blender 그림은 v3 모델(2026-12-07, 뒷벽·뒤 ToF 포함) 기준, 하단 스텝모터 토크 표는 현재 저장소 시뮬레이션 모델(외형 4차 v10·27인치 7 kg) 기준 기록이다. 외형 4차 장면 그림은 <a href="D07_scene.md">D07_scene.md</a>를 본다.</p>
 
 <div class="cards">
-<div class="card">토크 규칙(70%)<b class="n warn">J2 실패 198%</b>J3 91%·나머지 통과(코일 모델 기준). 가스 스프링 2개안의 J2 67%는 이상화 값(실부품 113%). 2026-12-16 결정: 외형 4차 유지, 보상 기구는 남은 과제(혼합안 계산상 J2 71%·J3 91%, 4차에는 안 들어감, 실물 검증 안 함) · 안전여유 1.35 · 7 kg</div>
-<div class="card"><b class="warn">일체형 전제에서 재검토 필요</b>(2026-12-16 모니터 일체형). 아래 값은 27인치 7 kg·가스 2개안 전제, 혼합안 부품값 미추정.</div>
-<div class="card">부품비<b class="n warn">93.2~116.6만 원</b>목표 80만 이하를 <span class="warn">넘는다</span>(추정). 기본 BOM(전원 GST220A24-R7B $69.50 추정 반영) 82.6/90.0만 + 브레이크 모터 2개 + 가스 스프링 2개($30~150): 낮음 93.2~109.2만·높음 100.6~116.6만. 구조·조절 기구·카메라·배송·관세 제외 · 표는 D06-4 "현행 값 한 표"</div>
-<div class="card">전원<b class="n warn">167.52 W / 221 W</b>외장 어댑터 GST220A24-R7B, 브레이크 11.5 W × 2 포함 75.8%. 구동기 효율·동시 피크·KC 인증·DIN4 결선은 <span class="warn">확인 전</span></div>
-<div class="card">센서 시야<b class="n warn">서기 눈 시야 밖 -1.1°</b>받침 카메라(위 15°·110°)는 4자세에서 눈·어깨 보임(최소 +12.6°), 서기는 모니터 카메라(아래 7°) 몫 · pytest 167개 통과(J2 198%·브레이크 유지 토크·감지 0.60 s 등 실패는 실패 그대로 단언한 시험이라 합격 수가 아니다)</div>
+<div class="card">구동·토크(70% 규칙)<b class="n ok">E110 직결 통과</b>일체형 24인치 2.8~3.3 kg, 정지 1 s(회전자 관성 포함): 기준 J2 55%·J3 79~80%·J5 80%, 무거움 J2 59%·J3 85~86%·J5 85~88%. 4 kg 초과 시 J3·J5 부족. 이전 가스 스프링 2개안(이상화 67%·실부품 113%)·혼합안(71%·외형 4차 미수납)은 검토 기록으로 마감</div>
+<div class="card">형태·관절 한계<b class="n ok">C 1단 365×170×100</b>케이블 숨김(내부 Ø16 통로). J2 −74°~+10°(−60°보다 뒤면 J3 ≥ 35° 소프트 조건), J5 −100°~+11°(J3 > 105° 위 한계 하향 소프트 조건). 이동 경로 7개 간격 모두 통과(계산 모델 기준)</div>
+<div class="card">부품비(근거 추정)<b class="n warn">765~1,194만 원</b>E110 근거 합계($5,734~8,943, 1,335원/USD, 구조·가공·배송·세금 제외). <span class="warn">재산정 필요:</span> 받침 카메라 2대·VL53L1X급 4개 변경분·관절 힘 센서·예비 배터리 차액 미포함. 이전 스텝모터 80만/93~116만 안은 검토 기록</div>
+<div class="card">전원·정전 내려앉기<b class="n warn">최대 240 W + 예비 전원</b>48 V 어댑터(최대 90 W + 충전 20 W = 110 W, 46%, DC-DC 손실 미반영). 브레이크 없이 8초 천천히 내려앉기(약 14회 분량, 1.44 Wh 가정). <span class="warn">잔여 위험 수용:</span> 예비 전원까지 끊기면 최대 약 2.1 m/s 낙하</div>
+<div class="card">감지·PC<b class="n ok">카메라 3 + 거리 4 + 힘 센서</b>받침 내장 PC(필요 없으면 PC 프로그램). 위 베젤 HDR+3D 깊이 카메라, 받침 윗면 앞 모서리 카메라 2대, 모니터 아래 거리 센서 4개(VL53L1X급 가정, 24인치 시야 재계산 필요), 관절 힘 센서(밀기·당기기·충돌 정지)</div>
 </div>
 
 <h2>자세 5개 렌더 (Blender, 옛 v3 시점)</h2>
@@ -38,7 +38,8 @@ figcaption{margin-top:6px} small{color:var(--mut)}
 <figure><a href="img/blender_v3_sit_persp.png"><img src="img/blender_v3_sit_persp.png" alt="sit 비스듬히" loading="lazy"></a><a href="img/blender_v3_sit_close.png"><img src="img/blender_v3_sit_close.png" alt="sit 가까이" loading="lazy"></a><figcaption><b>1. sit</b> (앉기) — 0.600 m · 수평 기준 · 닿음<br><small>왼쪽 비스듬히(사람 전체) · 오른쪽 가까이(관절·기둥·ToF·스프링) · <a href="img/blender_v3_sit_side.png">옆</a></small></figcaption></figure><figure><a href="img/blender_v3_lean_persp.png"><img src="img/blender_v3_lean_persp.png" alt="lean 비스듬히" loading="lazy"></a><a href="img/blender_v3_lean_close.png"><img src="img/blender_v3_lean_close.png" alt="lean 가까이" loading="lazy"></a><figcaption><b>2. lean</b> (숙이기) — 0.505 m · R-09 31.3 mm (간격 지키는 최대 거리)<br><small>왼쪽 비스듬히(사람 전체) · 오른쪽 가까이(관절·기둥·ToF·스프링) · <a href="img/blender_v3_lean_side.png">옆</a></small></figcaption></figure><figure><a href="img/blender_v3_recline_persp.png"><img src="img/blender_v3_recline_persp.png" alt="recline 비스듬히" loading="lazy"></a><a href="img/blender_v3_recline_close.png"><img src="img/blender_v3_recline_close.png" alt="recline 가까이" loading="lazy"></a><figcaption><b>3. recline</b> (기대기) — 0.600 m · 시선 기준 +14° · 닿음<br><small>왼쪽 비스듬히(사람 전체) · 오른쪽 가까이(관절·기둥·ToF·스프링) · <a href="img/blender_v3_recline_side.png">옆</a></small></figcaption></figure><figure><a href="img/blender_v3_stand_persp.png"><img src="img/blender_v3_stand_persp.png" alt="stand 비스듬히" loading="lazy"></a><a href="img/blender_v3_stand_close.png"><img src="img/blender_v3_stand_close.png" alt="stand 가까이" loading="lazy"></a><figcaption><b>4. stand</b> (서기) — 0.600 m · 닿음<br><small>왼쪽 비스듬히(사람 전체) · 오른쪽 가까이(관절·기둥·ToF·스프링) · <a href="img/blender_v3_stand_side.png">옆</a></small></figcaption></figure><figure><a href="img/blender_v3_head_forward_persp.png"><img src="img/blender_v3_head_forward_persp.png" alt="head_forward 비스듬히" loading="lazy"></a><a href="img/blender_v3_head_forward_close.png"><img src="img/blender_v3_head_forward_close.png" alt="head_forward 가까이" loading="lazy"></a><figcaption><b>5. head_forward</b> (고개 내밀기) — 0.586 m · R-09 30.1 mm · J1 +1.72 rad 해<br><small>왼쪽 비스듬히(사람 전체) · 오른쪽 가까이(관절·기둥·ToF·스프링) · <a href="img/blender_v3_head_forward_side.png">옆</a></small></figcaption></figure>
 <p>모음 그림(5자세 × 비스듬히·옆): <a href="img/blender_v3_grid.png">img/blender_v3_grid.png</a> · Blender 파일: <code>blender/monitor_arm_v3.blend</code></p>
 
-<h2>축별 구동 부품과 토크 (7 kg, 정지 0.6 s, 안전여유 1.35, 외형 4차 치수, 다섯 자세)</h2>
+<h2>축별 구동 부품과 토크 — 이전 스텝모터·외형 4차 기록 (7 kg, 정지 0.6 s, 현행 저장소 모델 기준)</h2>
+<p><small>아래 표는 현재 저장소 모델(<code>models/monitor_arm_v4.xml</code>, 27인치 7 kg·NEMA23+EG23) 기준 이력이다. 2026-12-16 확정 사양(E110 직결, 일체형 24인치 2.8~3.3 kg)의 토크 표는 <a href="D06-4_drive_sensor_bom_plan.md">D06-4 맨 앞 절</a>을 본다.</small></p>
 <div class="scroll"><table>
 <tr><th>축</th><th>구동 부품</th><th>설계 토크 N·m</th><th>70% 한도 N·m</th><th>한도 대비</th><th>모델 구동기 한도</th></tr>
 <tr><td>J1 베이스 요</td><td>NEMA23 + EG23-G20(20:1)</td><td>1.8</td><td>21.0</td><td>9%</td><td>1.9</td></tr>
@@ -50,23 +51,23 @@ figcaption{margin-top:6px} small{color:var(--mut)}
 </table></div>
 <p><small>모델 구동기 한도는 4차 설계 토크와 같게 두었다(J2 41.7은 부품 한도 21.0을 넘는 설계 토크이지 가능하다는 뜻이 아니다). J2는 경로 전체에서 이상적 보상 90%를 가정하면 정지 0.6 s에 93%, 1.0 s에 70%이고, 가스 스프링 2개(`check_gas_spring.py`)의 정지 1.0 s 7 kg 67%·5 kg 72%는 이상화 값이고 실부품으로는 J2 113%다(2026-12-16). J6 NEMA17 + 14:1 소형 유성(PG14)은 0.6 s에서 4차 값 19%로 통과한다. 선정은 EG17-G20 그대로이고, PG14를 안 쓰는 남은 이유는 백래시(약 1°~3° 상충, EG17은 20′ 이하)와 사양 확인 상태다(D06-4 1-3). 질량·효율은 가정값 또는 확인 필요.</small></p>
 
-<h2>이번에 정한 것·고친 것</h2>
+<h2>확정 사양(2026-12-16) 요약과 저장소 모델 차이</h2>
 <div class="scroll"><table>
-<tr><th>항목</th><th>결과</th></tr>
-<tr><td>장면 교체</td><td><code>scenes/desk.xml</code>이 외형 4차 팔(<code>models/monitor_arm_v4.xml</code>)을 불러오고 keyframe은 <code>make_keyframes.py</code>가 확정 자세에서 만든다. 클램프 표시는 없앴다(받침 280 mm가 클램프 판 포함). J1 (0, 0.174, 0.72)</td></tr>
-<tr><td>head_forward</td><td>4차 확정 자세: 눈–화면 507 mm, 관절각 72.9·-67.4·131.1·34.7·-59.0·30.7°. 책상 뒤 가장자리 뒤로 팔이 219 mm 나온다(R-09는 2026-12-15 삭제, 설치 주의 R-16)</td></tr>
-<tr><td>센서</td><td>카메라 2대: 받침 <code>cam_base</code>(위 15°·110°) + 모니터 위 <code>cam_monitor</code>(아래 7°·78°×50°) · 뒤 ToF는 2026-12-15에 제거 · 물건 ToF · 관절 엔코더 6 · 토크 추정(구동기 힘 + 잡음). 기둥 카메라는 없다</td></tr>
-<tr><td>데모 중력 보상</td><td><code>demo_motion.py</code> 처짐 최대 12.25 mm → 0.23 mm</td></tr>
-<tr><td>BOM</td><td>구동 52.2만 + 구동기·전원·센서 → 기본 75.0만(USD 562.02, 높음 83.3만, 뒤 ToF 제외), 브레이크 2개 +6.6만, 가스 스프링 2개(이상화 2개안 전제) +4.0~+20.0만 → 현행 합계 낮음 85.6~101.6만·높음 93.8~109.9만(1,335원/USD, 배송·관세 제외). 앞 판의 77.4만은 v0.5 값</td></tr><tr><td>클램프·넘어짐</td><td>이 저장소 질량(받침 3.10 + 가동부 10.75 kg)에 7 kg 모니터·브레이크를 넣으면 기대기 580에서 클램프 당김 약 163 N, 넘어짐 여유 −171 mm(외형 4차 원본 질량 가정의 60.1 N·−92.7 mm와 다름, <code>scripts/check_clamp.py</code>, 정적·강도 미확인)</td></tr>
+<tr><th>항목</th><th>확정 사양 (2026-12-16, 계산 모델 기준·실물 검증 전)</th></tr>
+<tr><td>모니터·형태</td><td>일체형 24인치 경량급 2.8~3.3 kg(4 kg 초과 시 J3·J5 부족), C 1단 받침 365×170×100 mm, 케이블 숨김, 벽 없는 책상(R-09 삭제)</td></tr>
+<tr><td>구동·한계</td><td>E110 직결(J1 eRob70I·J2 eRob110I·J3 eRob90I·J4·J5 RMD-X4·J6 AK45), 브레이크·스프링 없음. J2 −74°~+10°(−60°보다 뒤면 J3 ≥ 35°), J5 −100°~+11°(J3 > 105° 위 한계 하향). 이전 가스·혼합안은 검토 기록</td></tr>
+<tr><td>전원·정전</td><td>최대 240 W(48 V 어댑터) + 예비 전원. 정전 시 8초 천천히 내려앉기(약 14회 분량), 예비 전원까지 끊기면 최대 약 2.1 m/s 낙하 위험 수용</td></tr>
+<tr><td>감지·센서·PC</td><td>받침 내장 PC(필요 없으면 PC 프로그램), 위 베젤 HDR + 3D 깊이 카메라, 받침 윗면 앞 모서리 카메라 2대, 모니터 아래 거리 센서 4개(VL53L1X급 가정), 관절 힘 센서(부딪히면 정지·밀기·당기기 감지), 반응 4초 안(R-03)</td></tr>
+<tr><td>부품비</td><td>E110 근거 추정 765~1,194만 원($5,734~8,943, 1,335원/USD, 구조·가공·배송·세금 제외). 받침 카메라 2대·VL53L1X 4개 변경분·관절 힘 센서·예비 배터리 차액은 재산정 필요</td></tr>
+<tr><td>저장소 모델 차이</td><td>현재 저장소 <code>scenes/desk.xml</code>·<code>models/monitor_arm_v4.xml</code>·<code>tests/</code>(170 passed)는 이전 외형 4차(27인치 7 kg·스텝모터·브레이크·5.0초·J2 ±59.49°·J5 +14.5°) 기준이라 후속 갱신 필요</td></tr>
 </table></div>
 
 <h2>알려진 한계·확인 필요</h2>
 <ul>
-<li>토크 값은 외형 4차 치수 기준이다. 링크·모터 질량은 판매처 총중량 기준 가정값(<b class="warn">확인 필요</b>). <b class="warn">결정(2026-12-14)</b>: ① 벽 없는 책상을 기본 전제로(R-09는 2026-12-15 삭제, 번호 유지), ② J2 상용 가스 스프링 2개 + 약 90% 보상 + 정지 1.0 s(이상화 계산이라 2026-12-16에 남은 과제로 돌림, 외형 4차 유지. BOM +4.0~+20.0만 추정, 현행 합계 낮음 85.6~101.6만·높음 93.8~109.9만). 브레이크 유지 토크(7 kg·sit J2 119%·J3 169%)·감지 0.60 s·서기 눈 시야는 현 센서·설계로 <b class="warn">미충족</b>.</li>
-<li>물건 ToF는 광선 1개라 중앙선 밖 물건을 못 본다. 잡음 ±5 mm·토크 추정 잡음(한도의 5%)은 임시값(<b class="warn">확인 필요</b>).</li>
-<li>카메라 화각(받침 110°·모니터 78°×50°)은 가정이다(실제 사양 <b class="warn">확인 필요</b>).</li>
-<li>구조·가스 스프링 조절 기구·배선·배송·관세 가격은 없다(<b class="warn">확인 필요</b>). 총액 85~95만 원 판정은 이 값을 얻은 뒤.</li>
-<li>원터치 VESA 판·VESA 판 단자·짧은 USB-C 커넥터(설치 9단계, 2026-12-14, 가격·규격 없음, 잠금 감지는 미설계), 나사 조절 기구, USB 허브, 무전원 때 손으로 움직일 수 있는지·낙하 위험, 나사를 맞추기 전 J2 토크(4차: 7 kg 최대 28.5 N·m)는 <b class="warn">확인 필요</b>.</li>
-<li>비상정지 최저가 부품($8.49)의 접점 정격·인증은 <b class="warn">확인 필요</b>(안전 항목).</li>
+<li>모든 수치는 계산 모델 기준이며 <b class="warn">실물 검증 전</b>이다. 실제 24인치 일체형 모니터 무게(4 kg 미만 필수)·무게중심·외형 치수는 미정이다.</li>
+<li>모니터 아래 거리 센서 4개(VL53L1X급 가정)는 앉기·숙임에서 사각지대가 넓고(머그 높이 23~29%) 24인치 화면 기준 시야 재계산은 미완료다.</li>
+<li>J6(AK45-36) 가용 깊이가 18 mm 부족해 일체형 화면 뒤판 매립(추천) 또는 목 +18 mm 연장(J5 97% 주의) 상세 설계가 필요하다.</li>
+<li>관절 힘 센서 사양·배치, RMD-X4/AK45 통신 끊김 동작(R-21), 구동기 연속 발열·방열, 예비 전원 용량 진단 회로(R-23), C 1단·E110 기준 클램프 당김력 재계산이 필요하다.</li>
+<li>E110 근거 부품비(765~1,194만 원)에 빠진 받침 카메라 2대·VL53L1X 4개 변경분·관절 힘 센서·구조물·가공·배송·세금은 별도 견적이 필요하다.</li>
 </ul>
 </main></body></html>
