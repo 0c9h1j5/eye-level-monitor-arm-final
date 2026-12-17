@@ -4,7 +4,7 @@ import math
 import pytest
 
 from eye_level_arm.decision.fsm import Fsm  # noqa: E402
-from eye_level_arm.interfaces import MovePlan, Observation, PersonState, PostureEvents  # noqa: E402
+from eye_level_arm.interfaces import MovePlan, Observation, PersonState, PostureEvents, SelfCheck  # noqa: E402
 
 
 def obs(t, *, palm=False, at_recline=False, changed=False, absent=False, **kw):
@@ -17,6 +17,9 @@ def obs(t, *, palm=False, at_recline=False, changed=False, absent=False, **kw):
 
 def in_state(state):
     f = Fsm()
+    f.step(obs(-3, checks=SelfCheck(True, True, True)))
+    f.step(obs(-2, registered=True))
+    f.step(obs(-1, absent=True))
     f.state = state
     return f
 
@@ -98,6 +101,50 @@ def test_low_reserve_prevents_retreat():
 def test_low_reserve_prevents_recline():
     c = in_state("S2").step(obs(0, to_recline=True, palm=True, reserve_ok=False))
     assert c.action == "hold" and c.message
+
+
+@pytest.mark.parametrize("started", [False, True])
+def test_low_reserve_stops_approved_recline(started):
+    # R-23: 부족하면 경고하고 기대기·후퇴를 금지한다.
+    f = in_state("S2")
+    assert f.step(obs(0, palm=True, to_recline=True)).action == "plan"
+    plan = MovePlan("ok", (0.0,) * 6)
+    if started:
+        assert f.step(obs(0.1, plan=plan)).action == "move"
+    c = f.step(obs(0.2, plan=plan, reserve_ok=False))
+    assert (c.state, c.action) == ("S1", "hold")
+    assert c.message and c.warning_sound
+    assert f.step(obs(0.3, plan=plan, reserve_ok=True)).action == "hold"
+
+
+def test_low_reserve_stops_retreat_in_progress():
+    # R-23: 부족하면 경고하고 기대기·후퇴를 금지한다.
+    f = retreating()
+    c = f.step(obs(10.5, reserve_ok=False))
+    assert (c.state, c.action) == ("S1", "hold")
+    assert c.message and c.warning_sound
+    assert f.step(obs(11, reserve_ok=True)).action == "hold"
+
+
+def test_low_reserve_does_not_block_non_recline_plan():
+    # R-23: 부족하면 경고하고 기대기·후퇴를 금지한다.
+    f = in_state("S2")
+    assert f.step(obs(0, palm=True, reserve_ok=False)).action == "plan"
+    plan = MovePlan("ok", (0.0,) * 6)
+    assert f.step(obs(0.1, plan=plan, reserve_ok=False)).action == "move"
+
+
+def test_j3_j5_cap_boundary_in_radian_plan():
+    # D06-3: J3 +105°까지 J5 상한 +11°, 다음 구간에는 +120° 검산점의 상한 -12°를 쓴다.
+    j3, j5 = math.radians(105), math.radians(11)
+    for angle, cap, action in (
+        (j3, j5, "move"),
+        (math.nextafter(j3, math.inf), j5, "hold"),
+        (math.nextafter(j3, math.inf), math.radians(-12), "move"),
+        (j3, math.nextafter(j5, math.inf), "hold"),
+    ):
+        plan = MovePlan("ok", (0, 0, angle, 0, cap, 0))
+        assert in_state("S3").step(obs(1, plan=plan)).action == action
 
 
 @pytest.mark.parametrize("angles,action", [

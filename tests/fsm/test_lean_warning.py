@@ -7,6 +7,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 from eye_level_arm.decision.fsm import Fsm
+from eye_level_arm.config import load_config
 from eye_level_arm.interfaces import Observation, PersonState, PostureEvents
 from eye_level_arm.perception.posture import LeanDetector
 
@@ -14,6 +15,15 @@ from eye_level_arm.perception.posture import LeanDetector
 def person(y, t=0.0, palm=False, z=1.0):
     return PersonState(True, t, (0, 0, z + 0.2), (0, 1, 0), (-0.2, y, z), (0.2, y, z),
                        palm, False, False, False)
+
+
+def test_lean_limits_follow_config():
+    # R-13: 앉은 어깨가 앞으로 80 mm 넘게 나온 채 3초 지나면 화면을 유지하고 팝업과 경고음으로 알린다.
+    # 앉은 높이보다 150 mm 넘게 높으면 제외하는 조건은 제안이다.
+    posture = load_config()["posture"]
+    assert LeanDetector.FORWARD_M == posture["lean_forward_m"] == 0.080
+    assert LeanDetector.HOLD_S == posture["lean_hold_s"] == 3.0
+    assert LeanDetector.SEATED_Z_ABOVE == posture["seated_z_above_m"] == 0.150
 
 
 def test_threshold_and_interrupted_lean():

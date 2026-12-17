@@ -72,17 +72,41 @@ def test_blocked_descent_stops_and_warns(sample, block, external):
     assert step(12, **{block: True}).action == "hold"
 
 
-def test_blocked_time_is_not_descent_time(sample):
+@pytest.mark.parametrize("external", [False, True])
+def test_descent_waits_for_new_approval_after_obstacle_removal(sample, external):
+    # R-08: 경로가 막히면 멈춰 경고한다. 물건 제거 후 새 승인을 받는다.
+    # R-19: 두 하강 모두 막히면 멈춰 모터로 버티며 경고한다.
     f = Fsm()
     f.state = "S3"
     def step(t, **kw):
-        return f.step(sample(t, external_power=False, **kw))
+        if external and t < 24:
+            kw.setdefault("last_heartbeat_s", None)
+        return f.step(sample(t, external_power=external, **kw))
     step(0)
-    step(1)
-    step(3, gap_violation=True)
-    c = step(23)
-    assert (c.action, c.remaining_s) == ("descend", 6)
-    assert step(29, at_rest=True).action == "power_off"
+    assert step(1).action == "descend"
+    assert step(3, gap_violation=True, palm=True).warning_sound
+    assert step(23, palm=True).action == "hold"  # 제거 확인 전
+    assert step(23.5, gap_recovered=True, palm=external).action == "hold"
+    assert step(24, palm=external).action == "hold"  # PC 재연결 순간의 신호는 무시
+    assert step(25, stopped=False, palm=True).action == "hold"
+    c = step(26, palm=True)
+    assert (c.action, c.power, c.remaining_s) == (
+        "descend", "external" if external else "reserve", None if external else 6,
+    )
+    if not external:
+        assert step(31.999, at_rest=True).action == "hold"
+        assert step(32, at_rest=True).action == "power_off"
+
+
+def test_obstacle_stop_survives_switch_from_pc_loss_to_outage(sample):
+    # R-08: 물건 제거 후 새 승인을 받는다.
+    f = Fsm()
+    f.state = "S3"
+    assert f.step(sample(0, last_heartbeat_s=None, gap_violation=True)).warning_sound
+    assert f.step(sample(1, external_power=False)).action == "hold"
+    assert f.step(sample(2, external_power=False, gap_recovered=True)).action == "hold"
+    c = f.step(sample(3, external_power=False, palm=True))
+    assert (c.action, c.remaining_s) == ("descend", 8)
 
 
 def test_outage_during_safe_mode_and_loss_of_both_supplies(arm, sample):
