@@ -22,6 +22,10 @@ class Fsm:
         self._button_latched = False
         self._connected = False
         self._resume = "S1"
+        self._registered = False
+        self._recline_move = False
+        self._obstacle_stop = False
+        self._obstacle_cleared = False
         self._waiting_stop = False
         self._descending_since = None
         self._elapsed = 0.0
@@ -39,14 +43,20 @@ class Fsm:
 
         connected = link_alive(obs.last_heartbeat_s, obs.t)
         was_connected, self._connected = self._connected, connected
+        approved = connected and was_connected and obs.person.palm_new and not obs.button
         if obs.button:
             self._button_latched = True
-        elif obs.person.palm_new and connected and was_connected:
+        elif approved:
             self._button_latched = False
+        if obs.gap_violation or obs.collision:
+            self._obstacle_stop = True
+            self._obstacle_cleared = False
+        elif self._obstacle_stop and obs.gap_recovered:
+            self._obstacle_cleared = True
 
         # 정전은 진행 중인 안전모드보다 우선한다. 복전만으로 맞춤을 재개하지 않는다.
         if source == "reserve" or self.state == "outage":
-            return self._emergency(obs, "outage", source)
+            return self._emergency(obs, "outage", source, approved)
         if self.state == "S0":
             self._resume = "S0"
         if obs.button and self.state != "S6":
@@ -56,16 +66,22 @@ class Fsm:
         if not connected and self._resume == "S0":
             return self._to("S0", obs, message="PC 연결과 자기 점검을 기다립니다")
         if not connected or self.state == "S6":
-            return self._emergency(obs, "S6", source, connected and was_connected)
+            return self._emergency(obs, "S6", source, approved)
         if obs.encoder_fault:
             return self._to("S8", obs, message="관절 위치를 확인하세요")
         if obs.gap_violation or obs.collision:
             return self._to("S7", obs, message="이동 경로를 확인하세요", warning_sound=True)
         if self.state in ("S7", "S8", "S9"):
-            cleared = {"S7": obs.gap_recovered, "S8": obs.person.confirm, "S9": True}
-            if cleared[self.state] and not self._button_latched and obs.person.palm_new:
+            cleared = {"S7": self._obstacle_cleared or obs.gap_recovered,
+                       "S8": obs.person.confirm, "S9": True}
+            obstacle_ready = not self._obstacle_stop or (self._obstacle_cleared and obs.stopped)
+            if cleared[self.state] and obstacle_ready and not self._button_latched and approved:
+                self._obstacle_stop = False
+                self._obstacle_cleared = False
                 return self._to(self._resume, obs)
             return Command(self.state, "hold")
+        if self._obstacle_stop:
+            return self._to("S7", obs, message="이동 경로를 확인하세요", warning_sound=True)
         if self.state == "S0":
             if self._button_latched or not ready(obs.checks):
                 return Command("S0", "hold", "구동 통신·예비 전원·휴식 접촉을 확인하세요")
@@ -73,7 +89,7 @@ class Fsm:
             return self._to("S1", obs)
         return self._normal(obs)
 
-    def _emergency(self, obs, state, source, reconnected=False):
+    def _emergency(self, obs, state, source, approved):
         """정지 확인 전에는 하강하지 않는다. 하강 중 정지한 구간은 시간에서 뺀다."""
         outage = state == "outage"
         blocked = self._button_latched or obs.encoder_fault or obs.gap_violation or obs.collision
@@ -99,13 +115,18 @@ class Fsm:
             late = self._stop_by is not None and obs.t >= self._stop_by
             return Command(state, "hold", "정지 기한 초과" if late else None, late,
                            power=source, stop_by_s=self._stop_by)
+        if self._obstacle_stop:
+            if not (self._obstacle_cleared and obs.stopped and approved):
+                return Command(state, "hold", power=source)
+            self._obstacle_stop = False
+            self._obstacle_cleared = False
         self._waiting_stop = False
 
         remaining = max(0.0, DESCENT_S - self._elapsed) if outage else None
         if obs.at_rest:
             if outage and remaining == 0 and obs.stopped:
                 return self._to("off", obs, "power_off", power="off")
-            if not outage and reconnected and obs.stopped and obs.person.palm_new:
+            if not outage and obs.stopped and approved:
                 return self._to("S1", obs)
             if outage and remaining:
                 self._descending_since = obs.t  # 조기 도착 시 전원 차단 기한까지 대기
@@ -126,6 +147,15 @@ class Fsm:
             return Command("S1", "hold", "자세가 불안정해요. 거북목·일자목이 될 수 있어요",
                            warning_sound=True)
         self._lean_warned = False
+        if not self._registered:
+            if obs.registered:
+                self._registered = True
+                return self._to("S2", obs, message="맞출까요?")
+            return Command("S1", "hold")
+        if self.state == "S3":
+            self._recline_move = self._recline_move or obs.to_recline
+        if not obs.reserve_ok and (self.state == "S10" or (self.state == "S3" and self._recline_move)):
+            return self._low_reserve(obs)
         if self.state == "S10":
             if obs.t >= self._entered + MOTION["retreat_s"]:
                 return self._to("S1", obs)
@@ -142,11 +172,15 @@ class Fsm:
             return self._to("S1", obs)
         if obs.person.palm_new:
             if not obs.reserve_ok and (obs.at_recline or obs.to_recline):
-                return self._to("S1", obs, message="예비 전원 용량을 확인하세요")
+                return self._low_reserve(obs)
             if obs.at_recline:
                 return self._to("S10", obs, "retreat", "화면이 먼저 물러납니다. 멈춘 뒤 일어나세요")
             if self.state == "S2":
+                self._recline_move = obs.to_recline
                 return self._to("S3", obs, "plan")
-        if self.state == "S1" and (obs.events.posture_changed or obs.registered):
+        if self.state == "S1" and obs.events.posture_changed:
             return self._to("S2", obs, message="맞출까요?")
         return Command(self.state, "hold")
+
+    def _low_reserve(self, obs) -> Command:
+        return self._to("S1", obs, message="예비 전원 용량을 확인하세요", warning_sound=True)
