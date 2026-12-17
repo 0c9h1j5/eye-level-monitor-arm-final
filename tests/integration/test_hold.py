@@ -7,7 +7,7 @@ import pytest
 
 from eye_level_arm.decision.fsm import Fsm
 from eye_level_arm.io.pc import PCLink
-from eye_level_arm.interfaces import Clearances
+from eye_level_arm.interfaces import Clearances, SelfCheck
 from eye_level_arm.safety.safety import gap_violation
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -89,13 +89,46 @@ def test_descent_waits_for_new_approval_after_obstacle_removal(sample, external)
     assert step(23.5, gap_recovered=True, palm=True).action == "hold"  # 제거 확인과 같은 관측
     assert step(24, palm=external).action == "hold"  # PC 재연결 순간의 신호는 무시
     assert step(25, stopped=False, palm=True).action == "hold"
-    c = step(26, palm=True)
+    assert step(26, palm=True).action == "hold"  # 정지 확인과 같은 관측
+    assert step(27).action == "hold"
+    c = step(28, palm=True)
     assert (c.action, c.power, c.remaining_s) == (
         "descend", "external" if external else "reserve", None if external else 6,
     )
     if not external:
-        assert step(31.999, at_rest=True).action == "hold"
-        assert step(32, at_rest=True).action == "power_off"
+        assert step(33.999, at_rest=True).action == "hold"
+        assert step(34, at_rest=True).action == "power_off"
+
+
+@pytest.mark.parametrize("external", [False, True])
+@pytest.mark.parametrize("button", [False, True])
+def test_descent_rejects_palm_with_first_stop_confirmation_or_button_release(sample, external, button):
+    # R-08: 경로가 막히면 멈춰 경고한다. 물건 제거 후 새 승인을 받는다.
+    # R-12: 버튼을 풀고 그 뒤에 새 손바닥 신호가 있어야 다시 움직인다.
+    # R-19: 두 하강 모두 막히면 멈춰 모터로 버티며 경고한다.
+    f = Fsm()
+    f.step(sample(0, checks=SelfCheck(True, True, True)))
+    f.step(sample(1, registered=True))
+
+    def step(t, **kw):
+        if external and t < 7:
+            kw.setdefault("last_heartbeat_s", None)
+        return f.step(sample(t, external_power=external, **kw))
+
+    assert step(3, stopped=False).action == "hold"
+    assert step(4).action == "descend"
+    stopped = step(6, gap_violation=True, stopped=False, button=button)
+    assert stopped.action == "hold" and stopped.warning_sound
+    assert step(7, gap_recovered=True, stopped=button, button=button).action == "hold"
+    assert step(8, stopped=True, button=False, palm=True).action == "hold"
+    assert step(9).action == "hold"
+    c = step(10, palm=True)
+    assert (c.action, c.power, c.remaining_s) == (
+        "descend", "external" if external else "reserve", None if external else 6,
+    )
+    if not external:
+        assert step(15.999, at_rest=True).action == "hold"
+        assert step(16, at_rest=True).action == "power_off"
 
 
 def test_obstacle_stop_survives_switch_from_pc_loss_to_outage(sample):

@@ -126,6 +126,23 @@ def test_low_reserve_stops_retreat_in_progress():
     assert f.step(obs(11, reserve_ok=True)).action == "hold"
 
 
+@pytest.mark.parametrize("action", ["move", "retreat"])
+def test_low_reserve_warns_when_user_leaves_during_recline_or_retreat(action):
+    # R-23: 기동 시와 하루 한 번 점검해 부족하면 경고하고 기대기·후퇴를 금지한다.
+    if action == "move":
+        f = in_state("S2")
+        assert f.step(obs(0, palm=True, to_recline=True)).action == "plan"
+        plan = MovePlan("ok", (0.0,) * 6)
+        moving = f.step(obs(0.1, plan=plan))
+    else:
+        f = in_state("S1")
+        moving = f.step(obs(0.1, palm=True, at_recline=True))
+    assert moving.action == action
+    c = f.step(obs(0.2, absent=True, reserve_ok=False))
+    assert (c.state, c.action) == ("S1", "hold")
+    assert c.message == "예비 전원 용량을 확인하세요" and c.warning_sound
+
+
 def test_low_reserve_does_not_block_non_recline_plan():
     # R-23: 부족하면 경고하고 기대기·후퇴를 금지한다.
     f = in_state("S2")
