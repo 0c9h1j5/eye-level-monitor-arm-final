@@ -50,7 +50,7 @@ def test_outage_overrides_link_loss_and_requires_arrival(arm, sample):
     assert (c.action, c.power) == ("hold", "reserve")
     c = step(1)
     assert (c.action, c.rest_deg, c.remaining_s) == ("descend", REST, 8)
-    assert step(8.999, at_rest=True).action == "hold"
+    assert step(8.999).action == "descend"
     assert step(9, at_rest=False).action != "power_off"
     c = step(10, at_rest=True)
     assert (c.action, c.power) == ("power_off", "off")
@@ -112,3 +112,22 @@ def test_early_detection_keeps_person_gap():
     out = subprocess.run([sys.executable, str(ROOT / "scripts/check_paths.py")], capture_output=True, text=True, check=True).stdout
     assert out.count("헛정지 없음") == 1
     assert "정지 1.0 s에서 선 뒤 최소 R-10: 50.0 mm" in out
+
+
+def test_eight_seconds_then_cut_only_at_rest(sample):
+    f = Fsm()
+    f.state = "S3"
+    f.step(sample(0, external_power=False))
+    assert f.step(sample(1, external_power=False)).remaining_s == 8
+    assert f.step(sample(8.99, external_power=False, at_rest=True)).action == "hold"
+    assert f.step(sample(9, external_power=False, at_rest=True)).action == "power_off"
+
+
+def test_outage_during_button_stop_keeps_holding(sample):
+    f = Fsm()
+    f.state = "S3"
+    for t in (0, 1, 10):
+        c = f.step(sample(t, external_power=False, button=True))
+        assert (c.power, c.action) == ("reserve", "hold")
+    assert f.step(sample(11, external_power=False)).action == "hold"
+    assert f.step(sample(12, external_power=False, palm=True)).remaining_s == 8
