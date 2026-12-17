@@ -3,7 +3,7 @@
 사용: uv run python scripts/check_torque.py [모델 파일, 기본 models/monitor_arm_v4.xml] [--strict] [--fit]
 
 - 자세: models/exterior_v4/overrides.json의 pose_q_rad 다섯 개(sit·lean·recline·stand·head_forward, 외형 4차 확정 자세). 외형 4차는 head_forward도 다른 자세와
-  같은 쪽 해라(v3는 J1이 반대쪽으로 도는 거울 해여서 뺐다) 균형 스프링 계산·정적·정지 토크에 모두 넣는다(외형 4차 원본 `docs/exterior_v4/torque.md`와 같은 구성).
+  같은 쪽 해라(v3는 J1이 반대쪽으로 도는 거울 해여서 뺐다) 균형 스프링 계산·정적·정지 토크에 모두 넣는다(외형 4차 원본 `docs/reference/exterior_v4/torque.md`와 같은 구성).
   이 파일은 자세 사이를 목표 간 최대 이동량으로 본다. 전환 경로(경유 포함)·기대기 후퇴 순서까지 훑는 계산은 check_torque_paths.py.
 - 정적 토크: 모니터 질량 2·5·7 kg마다 중력 토크(MuJoCo qfrc_bias)에서 수동 힘(균형 스프링 qfrc_passive)을 뺀 값 = 구동기가 내야 할 토크.
 - 동적 토크(R-11): 목표 5곳 사이 최대 이동량을 4.0 s 삼각 속도로 가다 0.6 s에 멈출 때 `최대 관성 × 최대 각속도 / 0.6 s`. 요구는 버튼 1 s 안(R-11)·USB 판정 0.4 + 정지 0.6 s(R-18)라 둘 다 지키는 0.6 s 하나를 쓴다(버튼을 1 s에 세우면 토크는 더 작다).

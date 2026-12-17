@@ -2,7 +2,7 @@
 
 D · 값 대조표 · 작성 최현준 · 2026-12-14 · 지시: "8~9일차 문서의 기구 설계가 우리가 최종으로 설계 완료한 모델링과 다르다. 최종 모델링으로 다시 바꿔라"
 
-**최종 모델링 = 외형 4차(exterior v4, 2026-12-11 확정).** 원본은 이 저장소 밖의 별도 작업 트리에서 만든 외형 4차 CAD·계산 결과(이하 "외형 4차 원본")이다. 이 저장소는 그 `docs/exterior_v4/{report,torque,torque2,torque3,safety}.md`·`models/exterior_v4/`·`scripts/check_*.py`를 **읽기만 했다**. `docs/exterior_v4/`와 `models/exterior_v4/`는 그 복사본이다. 이 저장소가 다시 계산한 것과 외형 4차 원본 결과를 그대로 인용한 것을 구분해 적는다("재계산" / "인용").
+**최종 모델링 = 외형 4차(exterior v4, 2026-12-11 확정).** 원본은 이 저장소 밖의 별도 작업 트리에서 만든 외형 4차 CAD·계산 결과(이하 "외형 4차 원본")이다. 이 저장소는 그 `docs/reference/exterior_v4/{report,torque,torque2,torque3,safety}.md`·`models/exterior_v4/`·`scripts/check_*.py`를 **읽기만 했다**. `docs/reference/exterior_v4/`와 `models/exterior_v4/`는 그 복사본이다. 이 저장소가 다시 계산한 것과 외형 4차 원본 결과를 그대로 인용한 것을 구분해 적는다("재계산" / "인용").
 
 기준 모델은 `models/monitor_arm_v4.xml`(외형 4차 치수 + D06-4 질량 가정 + J2·J3 균형 스프링 등가 + 구동기 한도 + 센서)이다. 외형 4차 원본 외형 전용 모델 `models/monitor_arm_exterior_v4.xml`과 같은 관절각에서 화면 가운데가 같다(`tests/test_exterior_v4.py`).
 
