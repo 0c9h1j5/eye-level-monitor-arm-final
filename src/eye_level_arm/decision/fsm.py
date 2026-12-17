@@ -20,6 +20,8 @@ class Fsm:
         self._lean_warned = False
         self._stop_by = None
         self._button_latched = False
+        self._button_pressed = False
+        self._stopped = False
         self._connected = False
         self._resume = "S1"
         self._registered = False
@@ -43,9 +45,15 @@ class Fsm:
 
         connected = link_alive(obs.last_heartbeat_s, obs.t)
         was_connected, self._connected = self._connected, connected
+        was_pressed, self._button_pressed = self._button_pressed, obs.button
+        was_stopped, self._stopped = self._stopped, obs.stopped
+        outage = source == "reserve" or self.state == "outage"
         # 제거 확인과 손바닥이 같은 관측이면 제거 이후의 새 신호를 기다린다.
         obstacle_ready = not self._obstacle_stop or self._obstacle_cleared
         approved = connected and was_connected and obs.person.palm_new and not obs.button and obstacle_ready
+        if outage or self.state == "S6":
+            # 하강 재승인은 정지 확인이나 버튼 해제와 다른 관측에서 받는다.
+            approved = approved and was_stopped and obs.stopped and not was_pressed
         if obs.button:
             self._button_latched = True
         elif approved:
@@ -57,7 +65,7 @@ class Fsm:
             self._obstacle_cleared = True
 
         # 정전은 진행 중인 안전모드보다 우선한다. 복전만으로 맞춤을 재개하지 않는다.
-        if source == "reserve" or self.state == "outage":
+        if outage:
             return self._emergency(obs, "outage", source, approved)
         if self.state == "S0":
             self._resume = "S0"
@@ -139,6 +147,10 @@ class Fsm:
         return Command(state, "descend", power=source, rest_deg=REST, remaining_s=remaining)
 
     def _normal(self, obs):
+        if self.state == "S3":
+            self._recline_move = self._recline_move or obs.to_recline
+        if not obs.reserve_ok and (self.state == "S10" or (self.state == "S3" and self._recline_move)):
+            return self._low_reserve(obs)
         if obs.events.absent:
             return self._to("S1", obs)
         if obs.events.shoulder_forward:
@@ -154,10 +166,6 @@ class Fsm:
                 self._registered = True
                 return self._to("S2", obs, message="맞출까요?")
             return Command("S1", "hold")
-        if self.state == "S3":
-            self._recline_move = self._recline_move or obs.to_recline
-        if not obs.reserve_ok and (self.state == "S10" or (self.state == "S3" and self._recline_move)):
-            return self._low_reserve(obs)
         if self.state == "S10":
             if obs.t >= self._entered + MOTION["retreat_s"]:
                 return self._to("S1", obs)
