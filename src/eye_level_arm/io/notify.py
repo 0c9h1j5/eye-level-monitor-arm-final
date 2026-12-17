@@ -1,13 +1,6 @@
 """PC 프로그램: 팔이 보낸 문구를 팝업으로 띄우고 살아 있다는 신호를 보낸다. D06-6 모듈 표대로 만든 빈 틀(9일차). 내용은 10일차에 채운다."""
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    import mujoco
-    import numpy as np
-
-
 def show_popup(kind, text) -> None:
     """종류(제안·알림·경고·설치), 문구 → 화면 팝업
 

@@ -23,12 +23,10 @@ def time_profile(duration_s=T_MOVE) -> tuple:
     return t, 10 * u ** 3 - 15 * u ** 4 + 6 * u ** 5
 
 
-def plan_move(model, data, q_from, eye, gaze) -> MovePlan:
+def plan_move(q_from, eye, gaze) -> MovePlan:
     """현재 관절각, 눈, 시선 → 목표 관절각과 결과(ok·해 없음·토크 초과·길 막힘)
 
     Args:
-        model: MuJoCo 모델(mujoco.MjModel).
-        data: MuJoCo 상태(mujoco.MjData).
         q_from: 출발 관절각 6개(rad).
         eye: 눈 위치 x·y·z (m).
         gaze: 시선 방향 단위벡터.
@@ -41,30 +39,28 @@ def plan_move(model, data, q_from, eye, gaze) -> MovePlan:
     raise NotImplementedError
 
 
-def joint_command(model, data, q_from, q_goal, t) -> np.ndarray:
-    """이동 시작·목표, 경과 시간 → data.ctrl(time_profile의 시간 계획 + 중력 보상 + 남은 오차 적분)
+def joint_command(q_from, q_goal, t) -> np.ndarray:
+    """이동 시작·목표, 경과 시간 → 관절 명령
 
     Args:
-        model: MuJoCo 모델(mujoco.MjModel).
-        data: MuJoCo 상태(mujoco.MjData).
         q_from: 출발 관절각 6개(rad).
         q_goal: 목표 관절각 6개(rad).
         t: 시각 또는 경과 시간(s).
 
     Returns:
-        data.ctrl(time_profile의 시간 계획 + 중력 보상 + 남은 오차 적분).
+        구동 층에 전달할 관절 명령 배열.
 
     단위: rad, s. 근거: R-03, D08-D09 기획안 5절.
     """
     raise NotImplementedError
 
 
-def alignment_error(model, data, eye, gaze) -> tuple:
-    """장면 상태 → (눈–화면 거리 m, 기준선 오차 mm, 화면 면 오차 deg)
+def alignment_error(screen_center, screen_normal, eye, gaze) -> tuple:
+    """화면 자세, 눈, 시선 → (눈–화면 거리 m, 기준선 오차 mm, 화면 면 오차 deg)
 
     Args:
-        model: MuJoCo 모델(mujoco.MjModel).
-        data: MuJoCo 상태(mujoco.MjData).
+        screen_center: 화면 가운데 위치 x·y·z (m).
+        screen_normal: 화면 법선 단위벡터.
         eye: 눈 위치 x·y·z (m).
         gaze: 시선 방향 단위벡터.
 

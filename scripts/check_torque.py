@@ -26,10 +26,10 @@ import check_reach as cr   # noqa: E402  (load_scene 재사용)
 ROOT = Path(__file__).resolve().parent.parent
 OVERRIDES = ROOT / "models/exterior_v4/overrides.json"
 TARGETS = ["sit", "lean", "recline", "stand", "head_forward"]
-MAX_KG = 7.0                    # kg. D03 R-15: 27인치 모니터 2~7 kg
+MAX_KG = 7.0                    # kg. 외형 4차 회귀용 27인치 모니터 2~7 kg
 PAYLOADS = (2.0, 5.0, MAX_KG)   # 장면 기본 5 kg
 FACTORY_KG = 4.5                # 2~7 kg 가운데 조임(회귀 모델)
-T_MOVE, T_STOP = 4.0, 0.6       # s. R-03 이동 4.0 s, 정지 0.6 s(R-18 배분. R-11 버튼 1 s 안도 지킨다)
+T_MOVE, T_STOP = 4.0, 0.6       # s. 외형 4차 회귀 이동·정지 계산에 사용한 시간
 MARGIN = 1.35                   # 설계 여유(가정). 결정: 1.5 → 1.4 → 1.35(J3 3% 초과 해소)
 RULE = 0.7                      # 정한 규칙: 설계 토크가 부품 사용 가능 토크의 70% 이하
 R02_MM = 15.0                   # D03 R-02 중 모니터암이 화면을 놓는 오차 몫

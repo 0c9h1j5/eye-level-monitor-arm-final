@@ -1,4 +1,4 @@
-# 설정값 모음. 출처: D06(주기·연결), D06-3(거리·J2 한계), D08(간격·정지 시간).
+# 설정값 모음. 출처: D06(주기·연결), D06-3(관절 한계), D08(간격·정지 시간).
 # 값을 바꾸면 출처 문서도 함께 본다.
 
 [cycle]
@@ -8,10 +8,10 @@ perception_every_steps = 50  # 인식·자세 판단은 50걸음마다, 10 Hz (D
 [link]
 timeout_s = 0.4        # PC 신호가 이 시간 없으면 끊김으로 본다, R-18 (D06·D06-5)
 
-[distance]
-sit_m = 0.530          # 앉기 눈–화면 거리 (D06-3 확정값)
-recline_m = 0.580      # 기대기 눈–화면 거리 (D06-3 확정값)
-stand_m = 0.599        # 서기 눈–화면 거리 (D06-3 확정값)
+[distance] # 외형 4차 회귀 눈–화면 거리, docs/reference/exterior_v4/report.md
+sit_m = 0.530
+recline_m = 0.580
+stand_m = 0.599
 
 [joint]
 j2_soft_limit_rad = 1.0382  # 회귀 모델 전용 |J2| 소프트 한계 59.4845°, 기둥–위팔 틈 25 mm 경계 (D06-3)
@@ -38,7 +38,7 @@ early_detect_s = 0.60  # 일찍 감지 기준 시간 (D08)
 detection_delay_max_s = 0.1  # 감지 지연 상한 (D08)
 
 [install]
-desk_back_clearance_m = 0.185  # 책상 뒤 가장자리 뒤로 팔이 최대 나오는 만큼 비운다, R-16 (D08)
+desk_back_clearance_m = 0.185  # 설치 확인 기준, D06-3 형상 확정 전 단축안 경로 최대 181.6 mm
 
 [alignment] # D03 R-01~03
 min_m = 0.50

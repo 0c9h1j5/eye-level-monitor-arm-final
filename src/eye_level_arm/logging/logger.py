@@ -1,13 +1,6 @@
 """이벤트와 시험 결과를 남긴다. D06-6 모듈 표대로 만든 빈 틀(9일차). 내용은 10일차에 채운다."""
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    import mujoco
-    import numpy as np
-
-
 def log_event(path, t, event) -> None:
     """시각, 이벤트 → JSON 한 줄
 
