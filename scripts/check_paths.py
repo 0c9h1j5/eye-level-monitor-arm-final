@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from eye_level_arm.control import motion  # noqa: E402
 
 POSES = ["sit", "lean", "recline", "stand", "head_forward"]
-T_MOVE, T_STOP = 4.0, 0.6    # s. R-03 이동, 정지 0.6 s(R-18 배분. 버튼 1 s 안도 지킨다)
+T_MOVE, T_STOP = 4.0, 0.6    # s. 회귀 모델 이동, 정지 0.6 s(R-18 배분. 버튼 1 s 안도 지킨다)
 T_BUTTON = 1.0               # s. R-11 버튼 정지 한도
 T_LINK = 0.4                 # s. R-18 끊김 판정
 T_DETECT = 0.1               # s. 감지 지연 상한: 인식 10 Hz 한 주기. 실물 처리·USB 지연은 확인 필요
@@ -121,7 +121,7 @@ def gaps(a, b, who, geoms, grid=S):
 
 
 # 모든 이동은 4.0 s minimum jerk다(뒷벽이 없어 벽 감속 계획이 없다).
-t_mj, s_mj = motion.time_profile()
+t_mj, s_mj = motion.time_profile(T_MOVE)
 profiles = {(a, b): (t_mj, s_mj) for a, b, _ in moves()}
 
 vmax = 0.0

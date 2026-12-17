@@ -1,6 +1,6 @@
 """클램프 당김력·넘어짐 여유(정적). 링크 질량은 `models/monitor_arm_v4.xml` 한 기준이다.
 
-사용: uv run --frozen python scripts/check_clamp.py [--model 경로] [--kg 7] [--brake] [--gas-kg 1.0 --gas-at j2|j3]
+사용: uv run --frozen python scripts/check_clamp.py [--model 경로] [--kg 7] [--extra-mass] [--gas-kg 1.0 --gas-at j2|j3]
       uv run --frozen python scripts/check_clamp.py --verify   (원본 4차 보고의 60.1 N·-92.7 mm 재현 확인)
 
 계산 방법(외형 4차 보고 `docs/reference/exterior_v4/report.md` "클램프 정적 힘"의 방법을 이 저장소 모델에 옮긴 것, 마찰 0, 정적):
@@ -20,14 +20,14 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import check_brake as cb  # noqa: E402
 import check_torque as ct  # noqa: E402
 import check_torque_paths as ctp  # noqa: E402
 
 G = 9.81
 Y_FRONT = 0.0815           # m. 받침 앞 모서리(앞이 받친다는 가정, 원본 4차 보고)
 Y_SCREWS = (0.272, 0.326)  # m. 클램프 나사 y(앞 나사, 뒤 나사)
-BRAKE_J2_J3 = {1: 0.35, 2: 0.35}   # kg. 브레이크 모터 23HS30-2804D-B200 1.55 kg - 일반 모터 1.20 kg(D06-4)
+MASS_POINT = {1: ('j1_link', (0, 0, 0.115)), 2: ('j2_link', (0, 0, 0.385))}
+EXTRA_J2_J3 = {1: 0.35, 2: 0.35}   # kg. 회귀용 모터 23HS30-2804D-B200 1.55 kg - 일반 모터 1.20 kg(D06-4)
 ORIGINAL = {"pull_n": 60.1, "margin_mm": -92.7}   # 원본 4차 보고(기대기 580, 모니터 5.22 kg 포함 14.59 kg)
 
 
@@ -41,7 +41,7 @@ def clamp_loads(total_kg, com_y):
 
 
 def add_point_mass(m, body, pos, kg):
-    """cb.add_masses와 같은 식으로 몸체에 점질량을 더한다."""
+    """몸체에 점질량을 더한다."""
     b = m.body(body).id
     M, c = m.body_mass[b], m.body_ipos[b].copy()
     Mn = M + kg
@@ -53,7 +53,7 @@ def add_point_mass(m, body, pos, kg):
     mujoco.mj_setConst(m, mujoco.MjData(m))
 
 
-def sweep(model, kg=None, brake=False, gas_kg=0.0, gas_at="j2"):
+def sweep(model, kg=None, extra_mass=False, gas_kg=0.0, gas_at="j2"):
     """모든 자세·전환 표본의 최악 값과 다섯 자세별 값. kg=None이면 모델의 모니터 질량 그대로."""
     study = ctp.Study()
     if "exterior" in Path(model).name:   # 구동기 없는 원본 모델은 자체 장면 파일로 읽는다
@@ -63,11 +63,12 @@ def sweep(model, kg=None, brake=False, gas_kg=0.0, gas_at="j2"):
         m, d = ct.load(model)
     if kg is not None and "monitor" in [m.body(i).name for i in range(m.nbody)]:
         ct.set_payload(m, kg)
-    if brake:
-        cb.add_masses(m, BRAKE_J2_J3)
+    if extra_mass:
+        for joint, kg_extra in EXTRA_J2_J3.items():
+            add_point_mass(m, *MASS_POINT[joint], kg_extra)
     if gas_kg:
         # 가스 스프링 2개: 질량·위치 모두 가정. j2 = 어깨 축(받침 쪽, 넘어짐에 유리한 쪽), j3 = 팔꿈치 축(바깥쪽, 불리한 쪽)
-        body, pos = cb.BODY[1] if gas_at == "j2" else cb.BODY[2]
+        body, pos = MASS_POINT[1] if gas_at == "j2" else MASS_POINT[2]
         add_point_mass(m, body, pos, gas_kg)
     mujoco.mj_setConst(m, d)   # 질량을 바꾼 뒤 body_subtreemass를 다시 계산
     base = m.body("arm_base").id
@@ -103,7 +104,7 @@ def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=str(ctp.MODEL))
     ap.add_argument("--kg", type=float, default=None)
-    ap.add_argument("--brake", action="store_true")
+    ap.add_argument("--extra-mass", action="store_true")
     ap.add_argument("--gas-kg", type=float, default=0.0)
     ap.add_argument("--gas-at", default="j2", choices=("j2", "j3"))
     ap.add_argument("--verify", action="store_true")
@@ -113,8 +114,8 @@ def main(argv):
         report("원본 4차 모델(받침 5.07·모니터 5.22 kg 포함 14.59 kg)", r)
         print(f"    원본 보고: 당김 {ORIGINAL['pull_n']} N, 넘어짐 여유 {ORIGINAL['margin_mm']} mm(기대기 580)")
         return 0
-    base = sweep(a.model, kg=a.kg, brake=a.brake, gas_kg=a.gas_kg, gas_at=a.gas_at)
-    report(f"{Path(a.model).name} 모니터 {a.kg if a.kg is not None else '모델 기본'} kg 브레이크 {'포함' if a.brake else '없음'}"
+    base = sweep(a.model, kg=a.kg, extra_mass=a.extra_mass, gas_kg=a.gas_kg, gas_at=a.gas_at)
+    report(f"{Path(a.model).name} 모니터 {a.kg if a.kg is not None else '모델 기본'} kg 추가 질량 {'포함' if a.extra_mass else '없음'}"
            + (f" 가스 스프링 {a.gas_kg:.1f} kg({a.gas_at})" if a.gas_kg else ""), base)
     return 0
 

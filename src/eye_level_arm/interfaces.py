@@ -41,35 +41,46 @@ class MovePlan:
     blocked_item: str | None = None
 
 
+@dataclass(frozen=True)
+class SelfCheck:
+    drives_ok: bool
+    reserve_ok: bool
+    rest_contact: bool
+
+
 @dataclass
 class Observation:
-    """Fsm.step 입력. 시간 판단에 쓰는 t는 시뮬 시각 s."""
+    """제어 보드의 시계와 센서 판독. 정지와 휴식 도착은 별도로 확인한다."""
 
     t: float
     person: PersonState
     events: PostureEvents
-    balanced: bool  # S0 균형 완료
-    balance: str  # "ok" | "tighten" | "loosen" | "out_of_range"
-    link_ok: bool  # PC 신호가 제한 시간 안에 왔는가
+    last_heartbeat_s: float | None
     button: bool
     encoder_fault: bool
     gap_violation: bool
     gap_recovered: bool
     plan: MovePlan | None
-    aligned: bool  # R-01·02·14 안으로 들어와 1 s 유지
-    monitor: str = "none"  # S0: "none" | "reading" | "attached" (J4·J5 토크로 읽은 모니터, TR-48·49)
-    pinched: bool = False  # S0: 설치 상한에 붙은 채 밀림(손·모니터 끼임 의심, TR-50)
-    at_recline: bool = False  # 화면이 기대기 자리에 있음(TR-51·52). 판정 방법은 확인 필요
-    # VESA 퀵릴리즈 잠금 감지(R-20): "locked" | "unlocked" | "unknown"(신호 상실·판독 불가, safety.lock_state가 만든다).
-    # 기본값 "locked"는 이 필드가 없던 기존 시험 때문에 둔 것이다. 실제 입력 쪽은 센서 값을 늘 채워야 하고 못 읽으면 "unknown"이다.
-    mount_lock: str = "locked"
+    aligned: bool
+    at_recline: bool = False
+    to_recline: bool = False
+    checks: SelfCheck | None = None
+    registered: bool = False
+    external_power: bool = True
+    reserve_power: bool = True
+    reserve_ok: bool = True  # 용량 점검 결과. 당장 전력을 공급할 수 있는지와 구분한다.
+    collision: bool = False
+    stopped: bool = False
+    at_rest: bool = False
 
 
-@dataclass
+@dataclass(frozen=True)
 class Command:
-    state: str  # "S0" | "S1" | "S2" | "S3" | "S4" | "S6" | "S7" | "S8" | "S9" | "S10" | "S11"(정지: 잠금 미확인)
-    action: str  # "none" | "plan" | "move" | "hold" | "retreat"
+    state: str
+    action: str
     message: str | None = None
-    brake_release: tuple[bool, bool] | None = None  # J2·J3 풀기(True). 2026-12-09 확정(J4·J5는 브레이크 없음)
-    torque_limit: tuple[float, ...] | None = None  # S0 설치 중 관절 6개 구동 상한(N·m), 설계 토크 이하
-    warning_sound: bool = False  # R-17 PC 경고음 요청
+    warning_sound: bool = False
+    power: str = "external"  # external, reserve, off, none
+    stop_by_s: float | None = None
+    rest_deg: tuple[float | None, ...] | None = None
+    remaining_s: float | None = None  # 정전 하강에 남은 시간. 안전모드 속도는 미확인.

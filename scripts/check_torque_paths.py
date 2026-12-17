@@ -28,14 +28,14 @@ KG = (2.0, 5.0, 7.0)
 STOPS = (0.1, 0.3, 0.5, 0.6, 1.0)
 METHODS = ("ideal90", "ideal80", "spring", "best", "none")
 STEP_DEG = 0.5
-BRAKE_KG = {"j1_link": 0.35, "j2_link": 0.35}                       # R-19 브레이크 모터(+0.35 kg씩, 팔꿈치 몫은 위팔 질량에 더한 근사)
+EXTRA_KG = {"j1_link": 0.35, "j2_link": 0.35}                       # R-19 회귀용 모터(+0.35 kg씩, 팔꿈치 몫은 위팔 질량에 더한 근사)
 KR = {"zero": "0자세", "sit": "앉기", "lean": "숙이기", "recline": "기대기", "stand": "서기", "head_forward": "거북목", "retreat": "후퇴"}
 _ct.PAYLOADS = KG
 
 
 class Study:
     def __init__(self, extra_mass=None, design_kg=7.0):
-        """extra_mass={몸체: kg}는 최신 결정 대조용(브레이크 모터 질량)."""
+        """extra_mass={몸체: kg}는 회귀 계산용(추가 질량)."""
         self.ct = ct = _ct
         o = json.loads(OVERRIDES.read_text(encoding="utf8"))
         zero = json.loads(POSES_ALL.read_text(encoding="utf8"))["poses"]["zero"]["q_rad"]
@@ -216,13 +216,13 @@ def report(s):
 def main(argv):
     s = Study()
     report(s)
-    b = Study(BRAKE_KG)
-    print("\n[J2·J3 브레이크 모터 질량 포함(+0.35 kg씩)] 7 kg, J2 90%·J3 80%")
+    b = Study(EXTRA_KG)
+    print("\n[J2·J3 추가 질량 포함(+0.35 kg씩)] 7 kg, J2 90%·J3 80%")
     for t in (0.6, 1.0):
         d = b.design("ideal90", t)
         p = b.percent("ideal90", t)
         pj3 = b.percent("ideal80", t)
-        print(f"  정지 {t} s: J2 {p[1]:.0f}% J3 {pj3[2]:.0f}% (브레이크 없을 때 J2 {s.percent('ideal90', t)[1]:.0f}% J3 {s.percent('ideal80', t)[2]:.0f}%)")
+        print(f"  정지 {t} s: J2 {p[1]:.0f}% J3 {pj3[2]:.0f}% (추가 질량 없을 때 J2 {s.percent('ideal90', t)[1]:.0f}% J3 {s.percent('ideal80', t)[2]:.0f}%)")
     return 0
 
 

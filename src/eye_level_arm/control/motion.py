@@ -5,29 +5,23 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from eye_level_arm.config import load_config
+
 if TYPE_CHECKING:
-    import mujoco
+
 
     from eye_level_arm.interfaces import MovePlan
 
 
-T_MOVE = 4.0                    # s. R-03 이동
-DT = 0.002                      # s. 제어 주기
+CONFIG = load_config()
+T_MOVE = CONFIG["motion"]["move_s"]
+DT = CONFIG["cycle"]["step_ms"] / 1000
 
 
-def time_profile() -> tuple:
-    """이동 한 번의 시간 계획 → (시각, 진행률) 표본
-
-    4.0 s minimum jerk(진행률 s = 10u³ − 15u⁴ + 6u⁵, u = t / 4.0 s). 뒷벽이 없는 책상이 기본 전제라(2026-12-14 결정)
-    벽 가까이에서 속도를 낮추는 계획은 없다. 사람 쪽 일찍 감지(R-10)로 멈추는 것은 safety.gap_violation이 맡는다.
-
-    Returns:
-        (t, s): 시각(s)과 진행률 배열. t[-1] = 4.0.
-
-    단위: s. 근거: R-03, D06-5.
-    """
-    t = np.linspace(0, T_MOVE, round(T_MOVE / DT) + 1)
-    u = t / T_MOVE
+def time_profile(duration_s=T_MOVE) -> tuple:
+    """D06-5 이동 시간 배분에 따른 minimum jerk 진행률. 회귀 장면은 시간을 따로 준다."""
+    t = np.linspace(0, duration_s, round(duration_s / DT) + 1)
+    u = t / duration_s
     return t, 10 * u ** 3 - 15 * u ** 4 + 6 * u ** 5
 
 
