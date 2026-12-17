@@ -27,7 +27,8 @@ sys.path.insert(0, str(HERE))
 import build_scene as bs  # noqa: E402  (v3 장면 도구: 환경·사람·재질·글꼴을 그대로 쓴다)
 
 ROOT = HERE.parent
-IMG = ROOT / "docs/img"
+IMG = ROOT / "docs/img/generated/build_scene_look"
+V3_IMG = ROOT / "docs/img/generated/build_scene"  # 비교판이 읽는 v3 렌더(build_scene.py 출력)
 
 
 def parse_args():
@@ -316,7 +317,7 @@ def build_sheets(poses):
     for r, (pname, view) in enumerate((("sit", "persp"), ("lean", "side"))):
         y0 = pad + r * (bar + h + pad)
         for c, (src, lab) in enumerate(((f"blender_v3_{pname}_{view}.png", "BEFORE V3"), (f"blender_look_{pname}_{view}.png", "AFTER LOOK V4"))):
-            rgb = bs.load_png_rgb_uint8(IMG / src)
+            rgb = bs.load_png_rgb_uint8((V3_IMG if src.startswith("blender_v3_") else IMG) / src)
             small = rgb.reshape(h, 2, w, 2, 3).astype(np.uint16).mean(axis=(1, 3)).astype(np.uint8)
             x0 = pad + c * (w + pad)
             sheet[y0:y0 + bar, x0:x0 + w] = (42, 46, 54)

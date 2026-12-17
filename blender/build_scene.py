@@ -3,7 +3,7 @@
 blender/scene_v3_poses.json을 읽어 MuJoCo 좌표(z 위, m 단위) 그대로 Blender 장면을 만들고,
 5개 자세(sit, lean, recline, stand, head_forward)를 시간축 키프레임(1~5 프레임)으로 배치한다.
 blender/monitor_arm_v3.blend를 저장하고, EEVEE로 10장(자세 5개 x side/persp)과
-한 장에 모은 docs/img/blender_v3_grid.png를 렌더한다.
+한 장에 모은 docs/img/generated/build_scene/blender_v3_grid.png를 렌더한다.
 
 사용:
   /opt/homebrew/bin/blender -b -P blender/build_scene.py
@@ -25,7 +25,7 @@ from mathutils import Matrix, Vector
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_JSON = ROOT / "blender/scene_v3_poses.json"
 DEFAULT_BLEND = ROOT / "blender/monitor_arm_v3.blend"
-DEFAULT_IMG_DIR = ROOT / "docs/img"
+DEFAULT_IMG_DIR = ROOT / "docs/img/generated/build_scene"
 
 # 간단한 5x7 비트맵 글꼴(그리드 라벨용, 외부 패키지 불필요)
 FONT_5X7 = {

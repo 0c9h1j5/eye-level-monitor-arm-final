@@ -15,7 +15,7 @@ D07 · 장면 구성표 · 작성 최현준 · 검토 최현준 · 상태 초안
 
 <table>
 <tr><th width="150" align="left">항목</th><th width="730" align="left">내용</th></tr>
-<tr><td>로봇 모델</td><td>기준 모델은 <b>외형 4차(exterior v4, 2026-12-11 확정)</b>다(<code>models/monitor_arm_v4.xml</code>, 6축 모니터암: 수직 다관절, 윗팔 385 mm · 아래팔 302 mm · 어깨(J1→J2 축) 0.195 m). 받침 280 mm(클램프 판 포함)가 책상 뒤 가장자리에 물리고 뒤판 바깥면은 y 0.360(책상 뒤끝 0.350)이다. J1 축은 x = 0, y = 0.174, 높이 책상면 위 z = 0.72 m다. 맨 위 몸체 이름 <code>arm_base</code>, 관절 j1~j6에 위치 구동기 6개를 달고 손끝에 모니터를 단다. <b>장면 파일 <code>scenes/desk.xml</code>이 이 4차 모델을 <code>../models/monitor_arm_v4.xml</code>로 불러온다</b>. 모델에는 중력(gravcomp 없음)·균형 스프링 등가(J2·J3)·구동기 한도·센서가 들어 있다(<code>docs/D06-4_drive_sensor_bom_plan.md</code>). 외형 전용 대조 모델 <code>models/monitor_arm_exterior_v4.xml</code>은 같은 기구학이다(시험이 비교). 이유와 값 대조는 <code>docs/D06-3_mechanism.md</code>·<code>docs/exterior_v4_alignment.md</code></td></tr>
+<tr><td>로봇 모델</td><td>기준 모델은 <b>외형 4차(exterior v4, 2026-12-11 확정)</b>다(<code>models/monitor_arm_v4.xml</code>, 6축 모니터암: 수직 다관절, 윗팔 385 mm · 아래팔 302 mm · 어깨(J1→J2 축) 0.195 m). 받침 280 mm(클램프 판 포함)가 책상 뒤 가장자리에 물리고 뒤판 바깥면은 y 0.360(책상 뒤끝 0.350)이다. J1 축은 x = 0, y = 0.174, 높이 책상면 위 z = 0.72 m다. 맨 위 몸체 이름 <code>arm_base</code>, 관절 j1~j6에 위치 구동기 6개를 달고 손끝에 모니터를 단다. <b>장면 파일 <code>scenes/desk.xml</code>이 이 4차 모델을 <code>../models/monitor_arm_v4.xml</code>로 불러온다</b>. 모델에는 중력(gravcomp 없음)·균형 스프링 등가(J2·J3)·구동기 한도·센서가 들어 있다(<code>docs/D06-4_drive_sensor_bom_plan.md</code>). 외형 전용 대조 모델 <code>models/monitor_arm_exterior_v4.xml</code>은 같은 기구학이다(시험이 비교). 이유와 값 대조는 <code>docs/D06-3_mechanism.md</code>·<code>docs/reference/exterior_v4_alignment.md</code></td></tr>
 <tr><td>작업 물체</td><td>27인치 모니터 1대: 몸체 이름 <code>monitor</code>(<code>monitor_mount</code> 아래), 충돌 형상은 4차 외형 패널 <code>mm_panel</code>(상자 반크기 0.306 × 0.007 × 0.177 m, 즉 612 × 14 × 354 mm)과 뒤 혹 <code>mm_hump</code>(반크기 0.17 × 0.021 × 0.115 m), 5.0 kg(2~7 kg 바꿔 시험, D03 R-15) + 상단 카메라 0.06 kg. 표시점: 화면 가운데(<code>monitor_screen_center</code>), 몸체 모서리 4개(<code>monitor_corner_*</code>)</td></tr>
 <tr><td>고정물</td><td>책상 1.50 × 0.70 m, 상판 두께 30 mm. 의자 1(앉는 면 높이 0.45 m. 의자 본체 <code>chair</code>와 등받이 <code>chair_back</code>이 각각 mocap 몸체라 서기 자세에서 의자를 뒤로 빼고 등받이를 바로·기울임 두 자세로 둔다). <b>외형 4차 팔은 책상 뒤 가장자리 뒤로 최대 252 mm(lean 자세) 나온다</b>(sit 172·head_forward 219·stand 28·recline 10 mm, 모델 계산). 장면에는 벽이 없고, 실제 설치에서는 그만큼 책상 뒤 공간을 비운다(D03 R-16). C클램프: 4차 받침(280 mm, 뒤판 바깥면 y 0.360)이 책상 뒤 끝에 물린다. J1(받침 축) 위치는 책상 가운데 x 0, y +0.174 m(+y가 화면 쪽), 높이 책상면 위 z 0.72 m다. 옛 v3의 클램프 표시(<code>clamp_mark</code>·<code>clamp_site</code>, x -0.45)는 없앴다.</td></tr>
 <tr><td>책상 위 물건</td><td>아래 표. 4개 모두 <code>freejoint</code>를 가진 몸체이고, geom 가운데는 물건 바닥에서 반높이 위(예: 머그 가운데 z = 0.72 + 0.06 = 0.78 m)</td></tr>
@@ -69,20 +69,20 @@ keyframe에 넣는 값
 
 <table>
 <tr><th width="140" align="left">자세</th><th width="370" align="left">사람 쪽에서 본 그림</th><th width="370" align="left">모니터암이 보이는 그림</th></tr>
-<tr><td>0 sit</td><td><a href="img/scene_v0_sit.png">img/scene_v0_sit.png</a></td><td><a href="img/scene_v0_sit_arm.png">img/scene_v0_sit_arm.png</a></td></tr>
-<tr><td>1 lean</td><td><a href="img/scene_v0_lean.png">img/scene_v0_lean.png</a></td><td><a href="img/scene_v0_lean_arm.png">img/scene_v0_lean_arm.png</a></td></tr>
-<tr><td>2 recline</td><td><a href="img/scene_v0_recline.png">img/scene_v0_recline.png</a></td><td><a href="img/scene_v0_recline_arm.png">img/scene_v0_recline_arm.png</a></td></tr>
-<tr><td>3 stand</td><td><a href="img/scene_v0_stand.png">img/scene_v0_stand.png</a></td><td><a href="img/scene_v0_stand_arm.png">img/scene_v0_stand_arm.png</a></td></tr>
-<tr><td>4 head_forward</td><td><a href="img/scene_v0_head_forward.png">img/scene_v0_head_forward.png</a></td><td><a href="img/scene_v0_head_forward_arm.png">img/scene_v0_head_forward_arm.png</a></td></tr>
+<tr><td>0 sit</td><td><a href="img/generated/render_scene/scene_v0_sit.png">img/generated/render_scene/scene_v0_sit.png</a></td><td><a href="img/generated/render_scene/scene_v0_sit_arm.png">img/generated/render_scene/scene_v0_sit_arm.png</a></td></tr>
+<tr><td>1 lean</td><td><a href="img/generated/render_scene/scene_v0_lean.png">img/generated/render_scene/scene_v0_lean.png</a></td><td><a href="img/generated/render_scene/scene_v0_lean_arm.png">img/generated/render_scene/scene_v0_lean_arm.png</a></td></tr>
+<tr><td>2 recline</td><td><a href="img/generated/render_scene/scene_v0_recline.png">img/generated/render_scene/scene_v0_recline.png</a></td><td><a href="img/generated/render_scene/scene_v0_recline_arm.png">img/generated/render_scene/scene_v0_recline_arm.png</a></td></tr>
+<tr><td>3 stand</td><td><a href="img/generated/render_scene/scene_v0_stand.png">img/generated/render_scene/scene_v0_stand.png</a></td><td><a href="img/generated/render_scene/scene_v0_stand_arm.png">img/generated/render_scene/scene_v0_stand_arm.png</a></td></tr>
+<tr><td>4 head_forward</td><td><a href="img/generated/render_scene/scene_v0_head_forward.png">img/generated/render_scene/scene_v0_head_forward.png</a></td><td><a href="img/generated/render_scene/scene_v0_head_forward_arm.png">img/generated/render_scene/scene_v0_head_forward_arm.png</a></td></tr>
 </table>
 
 카메라 2대가 앉기 자세에서 본 그림(카메라 위치·각도는 `models/monitor_arm_v4.xml` 그대로다). `cam_base`는 1280×720(수평 110°), `cam_monitor`는 1280×737(78°×50°)로 그렸다.
 
 | 받침 카메라 `cam_base`(위 15°, 수평 110°) | 모니터 위 카메라 `cam_monitor`(아래 7°, 78°×50°) |
 |---|---|
-| ![받침 카메라 그림](img/scene_v0_cam_base.png) | ![모니터 위 카메라 그림](img/scene_v0_cam_monitor.png) |
+| ![받침 카메라 그림](img/generated/render_scene/scene_v0_cam_base.png) | ![모니터 위 카메라 그림](img/generated/render_scene/scene_v0_cam_monitor.png) |
 
-옛 v3 장면의 모니터 위 웹캠 그림 [img/scene_v0_cam_webcam.png](img/scene_v0_cam_webcam.png)는 이력으로만 남긴다(v3 시점, 외형 4차에는 `cam_webcam`이 없고 `cam_monitor`가 대신한다).
+옛 v3 장면의 모니터 위 웹캠 그림 [img/generated/render_scene/scene_v0_cam_webcam.png](img/generated/render_scene/scene_v0_cam_webcam.png)는 이력으로만 남긴다(v3 시점, 외형 4차에는 `cam_webcam`이 없고 `cam_monitor`가 대신한다).
 
 ### 자세별 카메라 가시성(`scripts/check_cam_visibility.py`)
 
@@ -122,9 +122,9 @@ keyframe에 넣는 값
 
 - 구조물이 화면을 가리는 비율은 `cam_base` 기대기(모니터 6.2%)를 빼면 모든 경우 0.3% 이하다.
 
-Blender 재렌더(팔 관절·기둥·ToF 광선·스프링 고리·사람 몸 전체)와 한 장 요약: [D06-4_summary.html](D06-4_summary.html), [img/blender_v3_grid.png](img/blender_v3_grid.png)(**v3 시점의 기록**이다. 외형 4차로 다시 렌더하지 않았고 4차 모양과 다르다. 2026-12-15에 삭제한 뒷벽·뒤 ToF 광선이 그려져 있으며 결정으로 다시 그리지 않는다).
+Blender 재렌더(팔 관절·기둥·ToF 광선·스프링 고리·사람 몸 전체)와 한 장 요약: [D06-4_summary.html](D06-4_summary.html), [img/generated/build_scene/blender_v3_grid.png](img/generated/build_scene/blender_v3_grid.png)(**v3 시점의 기록**이다. 외형 4차로 다시 렌더하지 않았고 4차 모양과 다르다. 2026-12-15에 삭제한 뒷벽·뒤 ToF 광선이 그려져 있으며 결정으로 다시 그리지 않는다).
 
-모니터암이 움직이는 모습은 `docs/media/demo_motion_back.gif`, `docs/media/demo_motion_arm.gif`(보기용 데모, 판정 아님. 2026-12-15에 벽 없는 장면·외형 4차 자세별 확정 관절각으로 다시 만들었다)에 있다.
+모니터암이 움직이는 모습은 `docs/media/generated/demo_motion/demo_motion_back.gif`, `docs/media/generated/demo_motion/demo_motion_arm.gif`(보기용 데모, 판정 아님. 2026-12-15에 벽 없는 장면·외형 4차 자세별 확정 관절각으로 다시 만들었다)에 있다.
 
 ## 알아 둘 점
 

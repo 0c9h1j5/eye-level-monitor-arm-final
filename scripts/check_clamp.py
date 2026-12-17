@@ -3,7 +3,7 @@
 사용: uv run --frozen python scripts/check_clamp.py [--model 경로] [--kg 7] [--brake] [--gas-kg 1.0 --gas-at j2|j3]
       uv run --frozen python scripts/check_clamp.py --verify   (원본 4차 보고의 60.1 N·-92.7 mm 재현 확인)
 
-계산 방법(외형 4차 보고 `docs/exterior_v4/report.md` "클램프 정적 힘"의 방법을 이 저장소 모델에 옮긴 것, 마찰 0, 정적):
+계산 방법(외형 4차 보고 `docs/reference/exterior_v4/report.md` "클램프 정적 힘"의 방법을 이 저장소 모델에 옮긴 것, 마찰 0, 정적):
 - 받침이 책상 앞 끝(받침 앞 모서리 y = 81.5 mm)을 축으로 앞으로 넘어지려 한다. 전체 무게중심(MuJoCo subtree_com)이 그 모서리보다 사람 쪽(-y)에 있으면
   넘어짐 모멘트 M = 무게 × (81.5 mm - 무게중심 y)이고, 그 값이 곧 "넘어짐 여유"(무게중심 y - 81.5 mm, 음수면 클램프 없이는 넘어짐)다.
 - 클램프 나사 둘(y 272·326 mm)은 받침이 앞 모서리를 축으로 돌 때 늘어나는 탄성체로 보고 인장력이 모서리로부터의 거리에 비례한다고 가정한다

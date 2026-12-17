@@ -1,6 +1,6 @@
 # D02-1 산출물 목록
 
-D02-1 · 산출물 목록 · 작성 최현준 · 검토 최현준 · 상태 작성 · v1.14
+D02-1 · 산출물 목록 · 작성 최현준 · 검토 최현준 · 상태 작성 · v1.17
 
 문서마다 맨 위에 같은 머리말을 붙인다. 예: `D02 · 팀 차터 · 작성 최현준 · 검토 최현준 · 상태 승인 · v1.0`
 
@@ -8,7 +8,7 @@ D02-1 · 산출물 목록 · 작성 최현준 · 검토 최현준 · 상태 작�
 <tr><th width="60" align="left">ID</th><th width="140" align="left">산출물</th><th width="220" align="left">실무 명칭</th><th width="80" align="left">스테이지</th><th width="100" align="left">작성</th><th width="100" align="left">검토</th><th width="90" align="left">상태</th><th width="90" align="left">버전</th></tr>
 <tr><td>D01</td><td>문제 정의서</td><td>Problem Statement</td><td>01</td><td>최현준</td><td>최현준</td><td>검토</td><td>v2.14</td></tr>
 <tr><td>D02</td><td>팀 차터</td><td>Project Charter</td><td>01</td><td>최현준</td><td>최현준</td><td>승인</td><td>v2.5</td></tr>
-<tr><td>D02-1</td><td>산출물 목록</td><td>Deliverables Register</td><td>01</td><td>최현준</td><td>최현준</td><td>작성</td><td>v1.16</td></tr>
+<tr><td>D02-1</td><td>산출물 목록</td><td>Deliverables Register</td><td>01</td><td>최현준</td><td>최현준</td><td>작성</td><td>v1.17</td></tr>
 <tr><td>D01-1</td><td>외형 참고·외형 전용 모델</td><td>Look Reference</td><td>01</td><td>최현준</td><td>최현준</td><td>작성</td><td>v0.2</td></tr>
 <tr><td>D03</td><td>요구사항 명세</td><td>PRD / SRS</td><td>02</td><td>최현준</td><td>최현준</td><td>검토</td><td>v1.22</td></tr>
 <tr><td>D04</td><td>요구사항 추적표</td><td>Traceability Matrix</td><td>02</td><td>최현준</td><td>최현준</td><td>작성</td><td>v1.14</td></tr>
@@ -24,6 +24,7 @@ D02-1 · 산출물 목록 · 작성 최현준 · 검토 최현준 · 상태 작�
 <tr><td>D06-2</td><td>개념 설계서</td><td>Concept Design / Trade-off</td><td>03</td><td>최현준</td><td>최현준</td><td>작성</td><td>v0.6</td></tr>
 <tr><td>D02-2</td><td>개발 환경 명세</td><td>Development Environment</td><td>03</td><td>최현준</td><td>최현준</td><td>작성</td><td>v0.2</td></tr>
 <tr><td>D06-3</td><td>기구 설계서</td><td>Mechanical Design</td><td>03</td><td>최현준</td><td>최현준</td><td>작성</td><td>v0.13</td></tr>
+<tr><td>10일차</td><td>구조 대응표·모듈 명세·개발 기록</td><td>Structure / Spec / Dev Log</td><td>04</td><td>최현준</td><td>최현준</td><td>작성</td><td>v0.1</td></tr>
 </table>
 
 상태: 작성 → 검토 → 승인. 초안 = 아직 근거가 다 갖춰지지 않아 고칠 것이 예정된 문서(4일차 D06·D07·D08은 6·7·8·9일차에 설계 결과로 고친다).
@@ -49,3 +50,4 @@ D02-1·D02-2·D06-1~3은 교안에 번호가 없는 문서에 우리가 붙인 �
 - v1.14 (2026-12-15): 숙이기 제외 높이 조건 변경(앉은 높이 +150 mm 초과 제외, 제안값)에 맞춰 D03 v1.21, D04·D05 v1.12, D06-6 v1.14, D09 v0.4를 등록했다.
 - v1.15 (2026-12-15): 승인. 안전 대책(R-20 잠금 감지, R-21 제어 루프 watchdog, J2 소프트 한계 검토)과 외장 전원(GST220A24-R7B)에 맞춰 D03 v1.22, D04 v1.13, D05 v1.13, D01 v2.14, D06 v0.18, D06-3 v0.12, D06-4 v1.9, D06-5 v1.16, D06-6 v1.15, D08 v1.13, D09 v0.5를 등록했다.
 - v1.16 (2026-12-15): 승인. J2 소프트 한계(|J2| ≤ 59.49°) 적용과 브레이크 전력 근거 표기 정정에 맞춰 D04 v1.14, D06-3 v0.13, D06-4 v1.10을 등록했다.
+- v1.17 (2026-12-17): 10일차(04 Development) 산출물 행을 더했다(구조 대응표 `docs/structure.md`, 모듈 명세 `docs/spec/`, 개발 기록 `docs/dev_log.md`, 상태 작성 v0.1). 이번 폴더 정리(그림을 만든 스크립트별 폴더로 나누고 참고 문서를 `docs/reference/`로 옮긴 것, `src/`를 층 폴더로·`tests/`를 수준별 폴더로 나눈 것, `config/arm.toml`을 둔 것)는 파일 위치 정리라 다른 문서의 판은 올리지 않았다. 번호 문서 본문의 옛 파일 경로 표기는 새 자리로 고쳤을 뿐 요구·수치·설명 문장은 바꾸지 않았다. 머리말 판(v1.14)과 표의 판(v1.16)이 어긋나 있던 것을 v1.17로 맞췄다.

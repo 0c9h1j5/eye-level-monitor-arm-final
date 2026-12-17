@@ -1,8 +1,8 @@
 """장면 v0 그림 만들기: keyframe 5개를 사람 옆에서 비스듬히 본 고정 카메라로, 앉기 자세는 cam_base·cam_monitor로도 그린다.
 
 사용: uv run python scripts/render_scene.py [scenes/desk.xml]
-결과: docs/img/scene_v0_<keyframe 이름>.png 5장, docs/img/scene_v0_cam_base.png·scene_v0_cam_monitor.png 각 1장,
-      docs/img/scene_v0_<keyframe 이름>_arm.png 5장(모니터암이 보이는 카메라 view_arm)
+결과: docs/img/generated/render_scene/scene_v0_<keyframe 이름>.png 5장, docs/img/generated/render_scene/scene_v0_cam_base.png·scene_v0_cam_monitor.png 각 1장,
+      docs/img/generated/render_scene/scene_v0_<keyframe 이름>_arm.png 5장(모니터암이 보이는 카메라 view_arm)
 """
 import struct
 import sys
@@ -14,7 +14,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 path = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "scenes/desk.xml")
-OUT = ROOT / "docs/img"
+OUT = ROOT / "docs/img/generated/render_scene"
 W, H = 960, 720
 
 

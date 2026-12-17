@@ -39,8 +39,8 @@ D01-1 · 외형 참고 · 작성 최현준 · 검토 최현준 · 상태 작성 
 
 ## 외형 전용 모델 v4 (Look)
 
-- 만드는 법: `uv run python scripts/export_look.py`, `/opt/homebrew/bin/blender -b -P blender/build_scene_look.py`. 결과는 `blender/monitor_arm_look_v4.blend`, 렌더 `docs/img/blender_look_<자세>_{side,persp,close}.png` 15장, 모음 `blender_look_grid.png`, 비교판 `blender_look_compare.png`.
-- 방식: **(2026-12-14: 이 외형 전용 모델은 v3 모델 기준으로 만든 것이라 4차로 다시 내보내지 않았다 = 미갱신. 최종 기구는 외형 4차이고 4차 외형은 `models/monitor_arm_exterior_v4.xml`·`docs/exterior_v4/`다.)** `models/monitor_arm_v3.xml`·`scenes/*.xml`은 **한 글자도 바꾸지 않았다**(MuJoCo에 외형 geom을 더하면 간격 계산에 쓰는 geom 목록이 바뀔 수 있어, 겉모습을 Blender 안에서 몸체 좌표계에 붙였다). 충돌 형상·관절축·범위·질량·관성은 v3 그대로다. 그래서 check_torque·check_reach·check_paths·check_hold·pytest 결과는 변하지 않는다.
+- 만드는 법: `uv run python scripts/export_look.py`, `/opt/homebrew/bin/blender -b -P blender/build_scene_look.py`. 결과는 `blender/monitor_arm_look_v4.blend`, 렌더 `docs/img/generated/build_scene_look/blender_look_<자세>_{side,persp,close}.png` 15장, 모음 `blender_look_grid.png`, 비교판 `blender_look_compare.png`.
+- 방식: **(2026-12-14: 이 외형 전용 모델은 v3 모델 기준으로 만든 것이라 4차로 다시 내보내지 않았다 = 미갱신. 최종 기구는 외형 4차이고 4차 외형은 `models/monitor_arm_exterior_v4.xml`·`docs/reference/exterior_v4/`다.)** `models/monitor_arm_v3.xml`·`scenes/*.xml`은 **한 글자도 바꾸지 않았다**(MuJoCo에 외형 geom을 더하면 간격 계산에 쓰는 geom 목록이 바뀔 수 있어, 겉모습을 Blender 안에서 몸체 좌표계에 붙였다). 충돌 형상·관절축·범위·질량·관성은 v3 그대로다. 그래서 check_torque·check_reach·check_paths·check_hold·pytest 결과는 변하지 않는다.
 - 내보내기: `blender/export/monitor_arm_look_v4_sit.glb`(glTF)와 `.obj`(앉기 자세, 팔+모니터만). 작성자가 쓰려던 다른 모델링 프로그램은 앱 아이콘만 있어 **이름·정체를 확인하지 못했다**(검색에도 나오지 않음). 그 프로그램에 의존하지 않았고, 가져올 때는 glTF·OBJ 가운데 되는 쪽을 쓰면 된다. 지원 형식은 **확인 필요**.
 - 로고·제품 이름·상표는 모델에 넣지 않았다. 모양은 공개 사진을 보고 만든 **우리 추정이며 그 제품의 도면을 옮긴 것이 아니다.**
 
