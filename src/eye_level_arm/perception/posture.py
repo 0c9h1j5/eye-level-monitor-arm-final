@@ -3,11 +3,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    import mujoco
-    import numpy as np
+from eye_level_arm.config import load_config
 
-    from eye_level_arm.interfaces import PostureEvents
+if TYPE_CHECKING:
+    from eye_level_arm.interfaces import PersonState, PostureEvents
+
+POSTURE = load_config()["posture"]
 
 
 class PostureMonitor:
@@ -65,11 +66,11 @@ class LeanDetector:
     80 mm 앞으로 나와도 숙이기로 보지 않고 3 s 시간도 처음부터 다시 센다. 아래쪽 제한은 없다(숙이거나 젖힌 경우는 앞으로 나온 뒤에만 경고).
     """
 
-    FORWARD_M = 0.080
-    HOLD_S = 3.0
+    FORWARD_M = POSTURE["lean_forward_m"]
+    HOLD_S = POSTURE["lean_hold_s"]
     # 제안값(실측 전, 확인 필요): 등록한 앉은 높이보다 150 mm 넘게 높으면 서 있다고 본다. 요구사항이 정한 값이 아니다(D03 R-13 비고).
     # 장면 keyframe 어깨 높이는 sit 1.00 m, lean 0.95 m, stand 1.36 m(+360 mm), recline 0.715 m. 아래쪽 제한은 두지 않는다.
-    SEATED_Z_ABOVE = 0.150
+    SEATED_Z_ABOVE = POSTURE["seated_z_above_m"]
 
     def __init__(self, seated: PersonState) -> None:
         self._limit = (seated.shoulder_l[1] + seated.shoulder_r[1]) / 2 + self.FORWARD_M

@@ -51,6 +51,11 @@ move_s = 3.0
 retreat_s = 2.0
 proposal_s = 10.0
 
+[posture] # D03 R-13
+lean_forward_m = 0.080
+lean_hold_s = 3.0
+seated_z_above_m = 0.150  # 실측 전 제안
+
 [power] # R-19·23, D06-4 계산 기준
 voltage_v = 48
 max_w = 240

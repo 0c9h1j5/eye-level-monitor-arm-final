@@ -18,24 +18,25 @@
 
 ## 규칙
 
-| 번호 | 코드가 지킬 것 | 테스트 |
-|---|---|---|
-| R1 | 어깨가 앞뒤 80 mm·위아래 100 mm를 넘게 변한 상태가 3 s 이어지면 `posture_changed` (숙이기는 제외) | 없음 (D04 U-02 계획만 있음) |
-| R2 | 어깨는 그대로인데 눈만 앞으로 50 mm 넘게 나온 상태가 10 s 이어지면 `head_forward` | 없음 (D04 U-02) |
-| R3 | 얼굴이 1 s 넘게 안 보이면 `absent` | 없음 (D04 U-02) |
-| R4 | `suppress` 뒤에는 그 어깨에서 30 mm 안이면 다시 묻지 않고, 벗어나거나 `set_reference`를 하면 해제한다 | 없음 (D04 U-03) |
-| R5 | `set_reference`는 도착(TR-20) 때 기준 자세를 지금 자세로 바꾼다 | 없음 |
-| R6 | `LeanDetector`: 앞으로 80 mm 초과가 3.0 s 이어지는 동안만 True. 중간에 끊기면 시간을 다시 센다 | `tests/fsm/test_lean_warning.py::test_threshold_and_interrupted_lean` |
-| R7 | 어깨 높이가 등록한 앉은 높이보다 150 mm 넘게 높으면 서 있는 것으로 보고 경고하지 않고 시간도 다시 센다 | `test_standing_forward_80mm_for_3s_gives_no_warning`, `test_standing_plus_360mm_forward_100mm_3s_gives_no_warning`, `test_upper_limit_boundary_and_standing_up_midway_resets_timer` |
-| R8 | 아래쪽 높이 제한은 없다 (앉은 높이 -150 mm, -0.50 m 아래에서도 경고한다) | `test_seated_minus_150mm_forward_100mm_3s_warns`, `test_no_lower_height_limit` |
-| R9 | 기대기 자세에서는 경고하지 않는다 | `test_recline_gives_no_warning` |
-| R10 | 실제 장면 keyframe에서는 lean만 True이고 recline·stand·head_forward는 False다 | `test_mujoco_lean_warning` |
-| R11 | 얼굴이 안 보이면 숙이기 시간을 초기화한다 | 없음 |
+| 번호 | 코드가 지킬 것 | 근거 | 테스트 |
+|---|---|---|---|
+| R1 | 어깨가 앞뒤 80 mm 또는 위아래 100 mm를 넘게 변한 상태가 3 s 이어지면 `posture_changed` (숙이기는 제외) | D03 R-04 | 없음 (D04 U-02 계획만 있음) |
+| R2 | 어깨가 기준에서 30 mm 안인데 눈만 앞으로 50 mm 넘게 나온 상태가 10 s 이어지면 `head_forward` | D03 R-06 | 없음 (D04 U-02) |
+| R3 | 얼굴이 1 s 넘게 안 보이면 `absent` | D03 판정 기준 | 없음 (D04 U-02) |
+| R4 | `suppress` 뒤에는 그 어깨에서 30 mm 안이면 다시 묻지 않고, 벗어나거나 `set_reference`를 하면 해제한다 | D06-5 이전 판의 같은 자세 억제 | 없음 (D04 U-03) |
+| R5 | `set_reference`는 도착(TR-20) 때 기준 자세를 지금 자세로 바꾼다 | D06-5 TR-20 | 없음 |
+| R6 | `LeanDetector`는 앞으로 80 mm 초과가 3.0 s 이어지는 동안만 True를 반환한다. 중간에 끊기면 시간을 다시 센다. | D03 R-13 | `test_threshold_and_interrupted_lean` |
+| R7 | 어깨 높이가 등록한 앉은 높이보다 150 mm 넘게 높으면 서 있는 것으로 보고 경고하지 않고 시간도 다시 센다 | D03 R-13 제안 | `test_standing_forward_80mm_for_3s_gives_no_warning`, `test_standing_plus_360mm_forward_100mm_3s_gives_no_warning`, `test_upper_limit_boundary_and_standing_up_midway_resets_timer` |
+| R8 | 아래쪽 높이 제한을 두지 않는다 (앉은 높이 -150 mm, -0.50 m 아래에서도 경고한다) | D03 R-13 | `test_seated_minus_150mm_forward_100mm_3s_warns`, `test_no_lower_height_limit` |
+| R9 | 장면의 기대기 자세는 앞으로 나온 조건을 충족하지 않는다 | D03 R-13·D07 회귀 장면 | `test_recline_gives_no_warning` |
+| R10 | 회귀 장면 keyframe에서는 lean만 True이고 recline·stand·head_forward는 False다 | D03 R-13·D07 회귀 장면 | `test_mujoco_lean_warning` |
+| R11 | 얼굴이 안 보이면 숙이기 시간을 초기화한다 | D03 R-13의 유지 시간과 얼굴 부재 판정 | 없음 |
+| R12 | 숙임 거리, 유지 시간, 앉은 높이 상한은 `[posture]`에서 읽는다. | D03 R-13·D09 | `test_lean_limits_follow_config` |
 
 ## 설정값
 
 - `PostureMonitor` 쪽 숫자(80 mm·100 mm·3 s, 눈 50 mm·10 s, 얼굴 1 s, 억제 30 mm)는 설계 문서 기준이다. `config/arm.toml`에는 아직 없다.
-- `LeanDetector`의 값은 코드에 있다: `FORWARD_M` 0.080 m, `HOLD_S` 3.0 s, `SEATED_Z_ABOVE` 0.150 m. 마지막 값은 제안값(실측 전, D03 R-13 비고)이다.
+- `LeanDetector`는 [arm.toml](../../config/arm.toml)의 `[posture]`를 읽는다. `lean_forward_m`은 0.080 m, `lean_hold_s`는 3.0 s, `seated_z_above_m`은 0.150 m다. 마지막 값은 실측 전 제안이다(D03 R-13).
 
 ## 하지 않는 것
 
