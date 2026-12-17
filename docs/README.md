@@ -26,6 +26,19 @@
 | [D09 구조 설계와 개발 기준](D09_development.md) | 개발 기준과 판정값 |
 | [구조 대응표](structure.md) | 설계 문서의 블록·숫자·시험이 저장소 어디로 가는지 정한 표와 폴더 트리 |
 
+## 모듈 명세 (`spec/`)
+
+| 문서 | 한 줄 설명 |
+|---|---|
+| [spec/_template.md](spec/_template.md) | 코드 명세 양식 |
+| [spec/perception_posture.md](spec/perception_posture.md) | 자세 판단·숙이기 감지기 명세 |
+| [spec/control_target.md](spec/control_target.md) | 화면 목표 명세 |
+| [spec/control_ik.md](spec/control_ik.md) | 역기구학 명세 |
+| [spec/safety_safety.md](spec/safety_safety.md) | 안전 감시 명세 (`encoder_fault` 중심) |
+| [spec/control_install.md](spec/control_install.md) | 설치·균형 명세 (`balance_advice` 중심) |
+| [spec/decision_fsm.md](spec/decision_fsm.md) | 상태 기계 명세와 [점검표](spec/decision_fsm_check.md) |
+| [spec/logging_logger.md](spec/logging_logger.md) | 기록 명세 |
+
 ## 참고 문서 (`reference/`)
 
 | 문서 | 한 줄 설명 |
