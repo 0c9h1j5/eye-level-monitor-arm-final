@@ -1,6 +1,6 @@
 """D03 판정 규칙 시험: R-01·R-02(기준선에서 벗어난 거리)·R-03, 충돌 0, 안전 중단, 접촉 없는 간격 위반. 작성 최현준.
 
-간격(40·30·50 mm)과 경로 전체의 충돌은 장면 시뮬레이션 시험에서 따로 재고, 그 결과(간격 위반 여부)를 판정 입력으로 받는다.
+간격(40·50 mm)과 경로 전체의 충돌은 장면 시뮬레이션 시험에서 따로 재고, 그 결과(간격 위반 여부)를 판정 입력으로 받는다.
 height_err_mm는 R-02 오차(시선이 위로 기울면 시선 선 기준, 그 밖에는 화면 가운데 높이 − 눈 높이)를 입력으로 받는다.
 """
 from eye_level_arm.logging.judge import judge_episode
@@ -37,12 +37,12 @@ def test_height_outside_is_fail():  # R-02 양쪽 모두
     assert run(height_err_mm=-31.0) == "fail"
 
 
-def test_settle_edge_is_success():  # R-03 5.0초 이내
-    assert run(settle_s=5.0) == "success"
+def test_settle_edge_is_success():  # R-03 4.0초 이내
+    assert run(settle_s=4.0) == "success"
 
 
 def test_settle_over_is_fail():  # R-03
-    assert run(settle_s=5.1) == "fail"
+    assert run(settle_s=4.001) == "fail"
 
 
 def test_collision_is_fail():  # 충돌 0

@@ -1,6 +1,6 @@
 """클램프 당김력·넘어짐 여유 계산(scripts/check_clamp.py).
 검증: 외형 4차 원본 모델에서 원본 보고서 값(당김 60.1 N, 넘어짐 여유 -92.7 mm)이 다시 나오는지.
-현행: 이 저장소 모델(monitor_arm_v4.xml) 7 kg 모니터 + 브레이크 모터. 질량 가정은 D06-4 '현행 값 한 표' 참고.
+회귀 조건: 이 저장소 모델(monitor_arm_v4.xml) 7 kg 모니터 + 추가 질량. 질량 가정은 D06-4 이전 기록 참고.
 시험이 지키는 것은 계산 방식과 결론(클램프 없이는 넘어짐)이며, 당김력이 허용되는지는 판정하지 않는다(허용 한도가 문서에 없다)."""
 import sys
 from pathlib import Path
@@ -36,7 +36,7 @@ def original():
 
 @pytest.fixture(scope="module")
 def current():
-    return cc.sweep(str(ROOT / "models/monitor_arm_v4.xml"), kg=7.0, brake=True)
+    return cc.sweep(str(ROOT / "models/monitor_arm_v4.xml"), kg=7.0, extra_mass=True)
 
 
 def test_reproduces_original_report(original):
@@ -45,8 +45,8 @@ def test_reproduces_original_report(original):
     assert original["total_kg"] == pytest.approx(14.59, abs=0.01)
 
 
-def test_current_model_7kg_with_brakes(current):
-    # 단일 질량 기준(monitor_arm_v4.xml 13.85 kg + 모니터 7 kg + 브레이크 0.70 kg = 21.55 kg)
+def test_current_model_7kg_with_extra_mass(current):
+    # 단일 질량 기준(monitor_arm_v4.xml 13.85 kg + 모니터 7 kg + 추가 질량 0.70 kg = 21.55 kg)
     assert current["total_kg"] == pytest.approx(21.55, abs=0.01)
     assert current["worst"][2] == pytest.approx(163.4, abs=1.0)
     assert current["worst"][3] == pytest.approx(189.5, abs=1.5)

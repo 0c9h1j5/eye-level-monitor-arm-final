@@ -63,7 +63,7 @@ def test_retreat_leg_is_short_and_slow(study):
     assert study.move_time(key, ("ideal90", "ideal80"), 0.6) < 0.6           # 2.0 s 안에 여유
 
 
-def test_brake_mass_changes_percent_little(study):
-    b = tp.Study(tp.BRAKE_KG)
+def test_extra_mass_changes_percent_little(study):
+    b = tp.Study(tp.EXTRA_KG)
     assert b.percent("ideal90", 1.0)[1] - study.percent("ideal90", 1.0)[1] < 3
     assert b.percent("ideal80", 0.6)[2] - study.percent("ideal80", 0.6)[2] < 3

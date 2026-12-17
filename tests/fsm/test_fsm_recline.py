@@ -10,8 +10,8 @@ from eye_level_arm.interfaces import Observation, PersonState, PostureEvents  # 
 
 def obs(t, *, palm=False, at_recline=False, changed=False, absent=False, **kw):
     person = PersonState(True, t, (0, 0, 1.2), (0, 1, 0), (-0.2, 0, 1.0), (0.2, 0, 1.0), palm, False, False, False)
-    base = dict(t=t, person=person, events=PostureEvents(changed, False, absent, False), balanced=True, balance="ok",
-                link_ok=True, button=False, encoder_fault=False, gap_violation=False, gap_recovered=False,
+    base = dict(t=t, person=person, events=PostureEvents(changed, False, absent, False), 
+                last_heartbeat_s=t if kw.pop("link_ok", True) else None, button=False, encoder_fault=False, gap_violation=False, gap_recovered=False,
                 plan=None, aligned=False, at_recline=at_recline)
     return Observation(**{**base, **kw})
 
@@ -31,15 +31,15 @@ def retreating(t=10.0):
 def test_full_sequence_needs_second_palm():
     f = in_state("S1")
     c = f.step(obs(10.0, palm=True, at_recline=True))                  # 기댄 채 손바닥
-    assert (c.state, c.action, c.brake_release) == ("S10", "retreat", (True, True))
+    assert (c.state, c.action) == ("S10", "retreat")
     assert f.step(obs(11.0, palm=True)).state == "S10"                 # 후퇴 중 손바닥은 무시
-    assert f.step(obs(12.05)).state == "S10"                           # 브레이크 0.1 + 후퇴 2.0 s 전
-    c = f.step(obs(12.11))
+    assert f.step(obs(11.999)).state == "S10"                           # 후퇴 2.0 s 전
+    c = f.step(obs(12.0))
     assert (c.state, c.action) == ("S1", "hold")                       # 물러난 자리 유지
     assert f.step(obs(13.0, palm=True)).state == "S1"                  # 제안 전 손바닥으로는 안 움직임
     assert f.step(obs(16.0, changed=True)).state == "S2"               # 사람 일어남 → 제안
     c = f.step(obs(17.0, palm=True))                                   # 다시 손바닥
-    assert (c.state, c.action, c.brake_release) == ("S3", "plan", (True, True))
+    assert (c.state, c.action) == ("S3", "plan")
 
 
 @pytest.mark.parametrize("state", ["S1", "S2"])
@@ -78,6 +78,24 @@ def test_absent_stops_and_returns_to_waiting(state):
     assert (c.state, c.action) == ("S1", "hold")
 
 
-def test_other_states_are_still_empty():
-    with pytest.raises(NotImplementedError):
-        Fsm().step(obs(0.0))
+def test_release_and_new_palm_required():
+    f = in_state("S3")
+    assert f.step(obs(0, button=True, palm=True)).state == "S9"
+    assert f.step(obs(1, button=False)).state == "S9"
+    assert f.step(obs(2, palm=True)).state == "S1"
+
+
+@pytest.mark.parametrize("state", ["S1", "S2", "S3", "S10"])
+def test_collision_preempts_motion(state):
+    c = in_state(state).step(obs(0, collision=True, palm=True))
+    assert (c.state, c.action) == ("S7", "hold")
+
+
+def test_low_reserve_prevents_retreat():
+    c = in_state("S1").step(obs(0, at_recline=True, palm=True, reserve_ok=False))
+    assert c.action == "hold" and c.message
+
+
+def test_low_reserve_prevents_recline():
+    c = in_state("S2").step(obs(0, to_recline=True, palm=True, reserve_ok=False))
+    assert c.action == "hold" and c.message

@@ -1,39 +1,111 @@
-"""전원 없이 스프링이 받치는지(check_hold.py)와 일찍 감지(check_paths.py)의 회귀 시험."""
+"""정지 확인, 전원 선택, 휴식 목표와 구동 차단 순서."""
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
-import check_hold as h   # noqa: E402
+from eye_level_arm.decision.fsm import Fsm
+from eye_level_arm.io.pc import PCLink
+from eye_level_arm.interfaces import Clearances
+from eye_level_arm.safety.safety import gap_violation
+
+ROOT = Path(__file__).resolve().parents[2]
+REST = (None, 75, -142.5, 0, -100, None)
 
 
-@pytest.mark.parametrize("kind", ["coil", "gas"])
-def test_max_setting_net_torque_positive_but_arm_still_sags_at_v4(kind):
-    s = {j: h.setting_for(kind, j, 7.0, "up") for j in (1, 2)}
-    for kg in (0.0, 2.0, 7.0):
-        for j in (1, 2):
-            assert h.net(kind, j, s[j], kg).min() >= -1e-6
-        # v3와 달리 외형 4차에서는 J2·J3 스프링을 최대로 조여도 전원이 꺼지면 처진다(쓸 수 있는 처짐 한도 -20 mm 밖):
-        # 처짐은 sit에서 약 -70~-133 mm. 이 한계는 숨기지 않고 못 박는다. 이것이 J2·J3 브레이크(확정)를 쓰는 이유다.
-        drop = h.unpowered_drop(kind, s, kg, "sit")[1]
-        assert drop < -20
+@pytest.fixture(params=["S1", "S2", "S3", "S10"])
+def arm(request):
+    f = Fsm()
+    f.state = request.param
+    return f
 
 
-@pytest.mark.parametrize("kind", ["coil", "gas"])
-def test_balanced_setting_does_not_hold_unpowered(kind):
-    """한계를 그대로 기록한다: 맞춘 뒤에는 마찰 없이 처진다."""
-    s = {j: h.setting_for(kind, j, 7.0, "mid") for j in (1, 2)}
-    assert h.unpowered_drop(kind, s, 7.0, "sit")[1] < -50
+def test_usb_loss_stop_external_descent_reconnect(arm, sample):
+    pc = PCLink()
+    pc.receive(2.0)
+    c = arm.step(sample(2.4, last_heartbeat_s=pc.last_heartbeat_s, stopped=False, palm=True))
+    assert (c.state, c.action, c.power, c.stop_by_s) == ("S6", "hold", "external", 3.0)
+    c = arm.step(sample(3, last_heartbeat_s=2))
+    assert (c.action, c.rest_deg, c.power) == ("descend", REST, "external")
+    assert c.remaining_s is None
+    assert arm.step(sample(12, last_heartbeat_s=2, at_rest=True)).action == "hold"
+    pc.receive(13)
+    c = arm.step(sample(13, last_heartbeat_s=pc.last_heartbeat_s, palm=True, at_rest=True))
+    assert (c.state, c.action, c.power) == ("S6", "hold", "external")
+    assert arm.step(sample(14, at_rest=True)).state == "S6"
+    assert arm.step(sample(15, at_rest=True, palm=True)).state == "S1"
 
 
-@pytest.mark.parametrize("kind", ["coil", "gas"])
-def test_never_sag_setting_exceeds_motor_rule_at_7kg(kind):
-    stop = h.stop_torque()
-    lim = h.ct.RULE * h.ct.available(h.ct.NEMA23_EG23)
-    assert max(h.motor_design(kind, j, h.setting_for(kind, j, 7.0, "up"), 7.0, stop) for j in (1, 2)) > lim
+def test_no_descent_until_stopped_even_past_deadline(arm, sample):
+    arm.step(sample(0.4, last_heartbeat_s=0, stopped=False))
+    c = arm.step(sample(1.01, last_heartbeat_s=0, stopped=False))
+    assert c.action == "hold" and c.warning_sound and c.stop_by_s == 1.0
+
+
+def test_outage_overrides_link_loss_and_requires_arrival(arm, sample):
+    def step(t, **kw):
+        return arm.step(sample(t, external_power=False, last_heartbeat_s=None, **kw))
+    c = step(0, stopped=False)
+    assert (c.action, c.power) == ("hold", "reserve")
+    c = step(1)
+    assert (c.action, c.rest_deg, c.remaining_s) == ("descend", REST, 8)
+    assert step(8.999, at_rest=True).action == "hold"
+    assert step(9, at_rest=False).action != "power_off"
+    c = step(10, at_rest=True)
+    assert (c.action, c.power) == ("power_off", "off")
+    assert arm.step(sample(11, palm=True)).action == "power_off"
+
+
+@pytest.mark.parametrize("block", ["gap_violation", "collision", "encoder_fault", "button"])
+@pytest.mark.parametrize("external", [True, False])
+def test_blocked_descent_stops_and_warns(sample, block, external):
+    f = Fsm()
+    f.state = "S3"
+    def step(t, **kw):
+        return f.step(sample(t, external_power=external, last_heartbeat_s=None, **kw))
+    step(0)
+    assert step(1).action == "descend"
+    c = step(2, **{block: True})
+    assert c.action == "hold" and c.message and c.warning_sound
+    assert c.power == ("external" if external else "reserve")
+    assert step(12, **{block: True}).action == "hold"
+
+
+def test_blocked_time_is_not_descent_time(sample):
+    f = Fsm()
+    f.state = "S3"
+    def step(t, **kw):
+        return f.step(sample(t, external_power=False, **kw))
+    step(0)
+    step(1)
+    step(3, gap_violation=True)
+    c = step(23)
+    assert (c.action, c.remaining_s) == ("descend", 6)
+    assert step(29, at_rest=True).action == "power_off"
+
+
+def test_outage_during_safe_mode_and_loss_of_both_supplies(arm, sample):
+    arm.step(sample(0, last_heartbeat_s=None))
+    assert arm.step(sample(1, last_heartbeat_s=None)).power == "external"
+    c = arm.step(sample(2, external_power=False))
+    assert (c.action, c.power) == ("hold", "reserve")
+    c = arm.step(sample(3, external_power=False, reserve_power=False))
+    assert (c.action, c.power) == ("unpowered", "none")
+    assert c.message and c.rest_deg is None
+
+
+@pytest.mark.parametrize("item,person,bad", [
+    (0.040, 0.050, False), (0.0399, 0.050, True), (0.040, 0.0499, True),
+])
+def test_distance_boundaries(item, person, bad):
+    c = Clearances(item, person)
+    assert gap_violation(c, c, 0.002) is bad
+
+
+def test_predict_approaching_person():
+    assert gap_violation(Clearances(1, 0.3), Clearances(1, 0.35), 0.1)
+    assert not gap_violation(Clearances(1, 0.3), Clearances(1, 0.25), 0.1)
 
 
 def test_early_detection_keeps_person_gap():

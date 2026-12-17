@@ -83,7 +83,7 @@ def test_upper_limit_boundary_and_standing_up_midway_resets_timer():
 
 def observe(p, lean, changed=False, **kw):
     return Observation(p.last_seen_s, p, PostureEvents(changed, False, False, lean),
-                       balanced=True, balance="ok", link_ok=True, button=kw.get("button", False),
+                       last_heartbeat_s=p.last_seen_s, button=kw.get("button", False),
                        encoder_fault=False, gap_violation=False, gap_recovered=False,
                        plan=None, aligned=False)
 
@@ -126,7 +126,7 @@ def test_mujoco_lean_warning():
             lean = detector.update(p, d.time)
             p.palm_new = step == 1500
             cmd = f.step(observe(p, lean, changed=step >= 1500))
-            assert (cmd.state, cmd.action, cmd.brake_release) == ("S1", "hold", None)
+            assert (cmd.state, cmd.action, cmd.rest_deg) == ("S1", "hold", None)
             if cmd.message or cmd.warning_sound:
                 requests.append((step, cmd.message, cmd.warning_sound))
         mujoco.mj_step(m, d)
