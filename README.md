@@ -24,6 +24,7 @@
 문서 전체 목록과 설치·설계 설명은 [docs/README.md](docs/README.md)에 있다.
 
 - 구조 설계와 개발 기준: [D09](docs/D09_development.md)
+- 구조 대응표: [docs/structure.md](docs/structure.md)
 - 산출물 목록: [D02-1](docs/D02-1_register.md)
 
 ## 실행법

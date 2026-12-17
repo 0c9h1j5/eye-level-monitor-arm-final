@@ -79,7 +79,7 @@ flowchart LR
 | 기록 | `logger.py` · `write_result(path, row)` | 시험 값 → logs/results.csv 한 줄 | m, mm, s | R-07, D06 ⑧ |
 | 판정(있음) | `judge.py` · `judge_episode(eye_screen_m, height_err_mm, settle_s, collisions, safety_stop, clearance_violation)` | 시험 값 → success·fail·safety_stop | m, mm, s | D03 ⑤ |
 
-주고받는 형식(`PersonState`, `PostureEvents`, `Clearances`, `MovePlan`, `Observation`, `Command`)은 `src/interfaces.py`의 dataclass다. D06 v0.7 인터페이스 ①②⑩⑪과 같다.
+주고받는 형식(`PersonState`, `PostureEvents`, `Clearances`, `MovePlan`, `Observation`, `Command`)은 `src/eye_level_arm/interfaces.py`의 dataclass다. D06 v0.7 인터페이스 ①②⑩⑪과 같다.
 
 ## 누가 만드나
 

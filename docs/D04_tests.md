@@ -2,7 +2,7 @@
 
 D04 · 시험 목록·추적표 · 작성 최현준 · 검토 최현준 · 상태 작성 · 2026-12-14 설치 9단계 개편 반영 · v1.14
 
-9일차 산출물(교안 `tests.md`). 시험 코드는 10일차에 구현보다 먼저 쓰고, 구현 담당은 시험을 고치지 않는다. 지금 코드가 있는 시험은 `tests/test_judge.py`(U-16), `tests/test_torque.py`, `tests/test_scene_sensors.py`(장면·구동 모델 회귀), `tests/test_hold.py`·`tests/test_brake.py`·`tests/test_install.py`(전원 꺼짐·브레이크·설치 순서 회귀)다.
+9일차 산출물(교안 `tests.md`). 시험 코드는 10일차에 구현보다 먼저 쓰고, 구현 담당은 시험을 고치지 않는다. 지금 코드가 있는 시험은 `tests/unit/test_judge.py`(U-16), `tests/unit/test_torque.py`, `tests/integration/test_scene_sensors.py`(장면·구동 모델 회귀), `tests/integration/test_hold.py`·`tests/unit/test_brake.py`·`tests/integration/test_install.py`(전원 꺼짐·브레이크·설치 순서 회귀)다.
 
 ## 수준
 
@@ -39,10 +39,10 @@ D04 · 시험 목록·추적표 · 작성 최현준 · 검토 최현준 · 상�
 | U-20 | install.brake_holds | 걸린 J2·J3 브레이크가 모터 전류를 줄이고 0.5 s 동안 0.05°(값 확인 필요) 안으로 버티는지, 탐침이 조이세요·푸세요 방향을 주는지 (2026-12-09 확정) | R-19, R-16 |
 | U-21 | install.monitor_state | 추정 무게 0.2·1.0·2·7 kg와 지속 시간 0.01·0.02 s → none·reading·attached(1.0 kg·0.02 s는 임계 확인 필요), 잡음 ±15%에서도 2 kg는 attached | R-16, D08 H-19 |
 | U-22 | install.install_limits·install_pinch | none이면 J1·J6 정격의 20%·J4·J5 1.0 N·m, attached면 J4·J5 정적 토크 × 1.35(설계 이하), 설치 상한에 붙고 오차가 임계 넘으면 관절 번호, 모니터 무게로 설명되면 빼기 | R-16, D08 H-18 |
-| U-23 | safety.lock_state | 판독 신선(0.1 s 안)·닫힘이면 locked, 열림이면 unlocked, 0.1 s 넘게 판독 없음·판독 불가·이력 없음이면 unknown(`tests/test_mount_lock.py`) | R-20 |
-| U-24 | safety.LoopWatchdog | 네 단계가 순서대로 끝난 걸음만 먹이로 인정, 멈추면 timeout 0.05 s + 핀 지연 0.01 s 안에 enable 차단(마지막 완주 걸음부터 0.10 s 이하), 차단은 `restart` 전까지 유지, 일부 단계만 끝난 먹이는 멈춤을 가리지 못함(`tests/test_loop_watchdog.py`). **하드웨어 watchdog·핀이 아니라 논리 모델이다** | R-21 |
-| U-25 | scripts/check_j2_soft_limit.py | J1 기둥–위팔 틈 25 mm 경계 \|J2\| ≤ 59.49°(적용값 59.4845°), 숙이기·고개 내밀기는 이동 목표가 아닌 참고점(−83.74°·−67.39°), 실제 이동 경로 8개(sit·recline·stand 사이, 기대기→후퇴→목표, 전원 켠 뒤 장착 위치)의 최대 \|J2\| ≤ 59.318°·기둥–위팔 틈 ≥ 25.10 mm이므로 **한계 적용**(모델 J2 ±100° 그대로). 충돌 geom 기준이며 STL 메시·추종 오차는 미검증(`tests/test_j2_soft_limit.py`) | D06-3 끼임 25 mm |
-| U-16 | judge.judge_episode | 있음: tests/test_judge.py | R-01~R-03 |
+| U-23 | safety.lock_state | 판독 신선(0.1 s 안)·닫힘이면 locked, 열림이면 unlocked, 0.1 s 넘게 판독 없음·판독 불가·이력 없음이면 unknown(`tests/fsm/test_mount_lock.py`) | R-20 |
+| U-24 | safety.LoopWatchdog | 네 단계가 순서대로 끝난 걸음만 먹이로 인정, 멈추면 timeout 0.05 s + 핀 지연 0.01 s 안에 enable 차단(마지막 완주 걸음부터 0.10 s 이하), 차단은 `restart` 전까지 유지, 일부 단계만 끝난 먹이는 멈춤을 가리지 못함(`tests/unit/test_loop_watchdog.py`). **하드웨어 watchdog·핀이 아니라 논리 모델이다** | R-21 |
+| U-25 | scripts/check_j2_soft_limit.py | J1 기둥–위팔 틈 25 mm 경계 \|J2\| ≤ 59.49°(적용값 59.4845°), 숙이기·고개 내밀기는 이동 목표가 아닌 참고점(−83.74°·−67.39°), 실제 이동 경로 8개(sit·recline·stand 사이, 기대기→후퇴→목표, 전원 켠 뒤 장착 위치)의 최대 \|J2\| ≤ 59.318°·기둥–위팔 틈 ≥ 25.10 mm이므로 **한계 적용**(모델 J2 ±100° 그대로). 충돌 geom 기준이며 STL 메시·추종 오차는 미검증(`tests/unit/test_j2_soft_limit.py`) | D06-3 끼임 25 mm |
+| U-16 | judge.judge_episode | 있음: tests/unit/test_judge.py | R-01~R-03 |
 
 ## 전이 S
 
@@ -144,7 +144,7 @@ D06-5 전이표 60줄에 하나씩이다(S-번호 = TR-번호). 각 시험은 `F
 | T-10 | 사람 50 mm 이상, 접촉 0 | R-10 |
 | T-11 | 이동 중 버튼 → 1 s 안에 속도 0, 자세 유지 | R-11 |
 | T-12 | 버튼 풀림 + 새 손바닥 전에는 안 움직임 | R-12 |
-| T-13 | 앉기 기준 80 mm 정확히 또는 3 s 미만이면 경고 없음. 앉은 상태에서 초과 3 s에 화면 유지·PC 팝업과 경고음 요청, 손바닥에도 이동 없음. **서서(어깨 높이가 앉은 높이보다 150 mm 넘게 높음, 제안값·실측 전) 앞으로 3 s 이상 기울여도 경고 없음, 앉은 높이 -150 mm에서 앞 100 mm 3 s는 경고, 기대기는 경고 없음**(`tests/test_lean_warning.py`) | R-13·17 |
+| T-13 | 앉기 기준 80 mm 정확히 또는 3 s 미만이면 경고 없음. 앉은 상태에서 초과 3 s에 화면 유지·PC 팝업과 경고음 요청, 손바닥에도 이동 없음. **서서(어깨 높이가 앉은 높이보다 150 mm 넘게 높음, 제안값·실측 전) 앞으로 3 s 이상 기울여도 경고 없음, 앉은 높이 -150 mm에서 앞 100 mm 3 s는 경고, 기대기는 경고 없음**(`tests/fsm/test_lean_warning.py`) | R-13·17 |
 | T-14 | 화면 면 오차 ±10° 안 | R-14 |
 | T-15 | 2·7 kg 균형 상태에서 T-01~T-03, 구동기 포화 없음 | R-15 |
 | T-16 | 무게 입력 없이 전원 → 팝업 방향대로 조절 → S1 | R-16 |
@@ -204,7 +204,7 @@ D06-5 전이표 60줄에 하나씩이다(S-번호 = TR-번호). 각 시험은 `F
 - 브레이크 걸림·풀림 시간, 점검 임계 0.05°, 처짐 10 mm 기준(J2·J3), 균형 허용 오차, 달림 임계 1.0 kg·0.02 s, 설치 상한 값, 손 끼임 힘 한도, 실물 감지 지연·속도 추정 잡음. J4·J5 처짐(T-21)은 받아들인 값이라 합격값을 두지 않는다.
 
 - 일찍 감지 0.60 s: 벽 없는 책상이 기본 전제(2026-12-14)라 사람 50 mm(R-10)만 시험한다. 이동은 모두 4.0 s minimum jerk이고, 21개 이동이 모두 통과한다(`check_paths.py`, D06-5).
-- 외형 4차 현재 시험 상태(2026-12-14): `uv run --frozen python -m pytest -q`가 전부 통과하지만, J2 70% 규칙(코일 기준, 가스 스프링 보상은 모델 밖 계산)·브레이크 유지 토크·J4 감지 3σ는 **실패하는 사실을 그대로 단언**한 시험이다(합격이 아니다). 가스 스프링 보상 결과는 `tests/test_gas_spring.py`.
+- 외형 4차 현재 시험 상태(2026-12-14): `uv run --frozen python -m pytest -q`가 전부 통과하지만, J2 70% 규칙(코일 기준, 가스 스프링 보상은 모델 밖 계산)·브레이크 유지 토크·J4 감지 3σ는 **실패하는 사실을 그대로 단언**한 시험이다(합격이 아니다). 가스 스프링 보상 결과는 `tests/unit/test_gas_spring.py`.
 
 ## 바뀐 기록
 
