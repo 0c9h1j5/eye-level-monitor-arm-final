@@ -124,7 +124,7 @@ keyframe에 넣는 값
 
 - 구조물이 화면을 가리는 비율은 `cam_base` 기대기(모니터 6.2%)를 빼면 모든 경우 0.3% 이하다.
 
-Blender 재렌더(팔 관절·기둥·ToF 광선·스프링 고리·사람 몸 전체)와 한 장 요약: [D06-4_summary.html](../../D06-4_summary.html), [img/generated/build_scene/blender_v3_grid.png](../../img/generated/build_scene/blender_v3_grid.png)(**v3 시점의 기록**이다. 외형 4차로 다시 렌더하지 않았고 4차 모양과 다르다. 2026-12-15에 삭제한 뒷벽·뒤 ToF 광선이 그려져 있으며 결정으로 다시 그리지 않는다).
+Blender 재렌더(팔 관절·기둥·ToF 광선·스프링 고리·사람 몸 전체)와 한 장 요약: [D06-4_summary.html](D06-4_summary_history.html), [img/generated/build_scene/blender_v3_grid.png](../../img/generated/build_scene/blender_v3_grid.png)(**v3 시점의 기록**이다. 외형 4차로 다시 렌더하지 않았고 4차 모양과 다르다. 2026-12-15에 삭제한 뒷벽·뒤 ToF 광선이 그려져 있으며 결정으로 다시 그리지 않는다).
 
 모니터암이 움직이는 모습은 `docs/media/generated/demo_motion/demo_motion_back.gif`, `docs/media/generated/demo_motion/demo_motion_arm.gif`(보기용 데모, 판정 아님. 2026-12-15에 벽 없는 장면·외형 4차 자세별 확정 관절각으로 다시 만들었다)에 있다.
 

@@ -13,7 +13,7 @@
 | 역기구학 `solve` | 행동 | `src/eye_level_arm/control/ik.py` |
 | 이동 `plan_move`·`time_profile`·`joint_command`·`alignment_error` | 행동 | `src/eye_level_arm/control/motion.py` |
 | 일체형 기동 점검 `ready` | 행동 | `src/eye_level_arm/control/install.py` |
-| 간격·연결·전원·관절 범위·루프 감시 `gap_violation`·`link_alive`·`power_source`·`working_limits`·`LoopWatchdog` | 안전 | `src/eye_level_arm/safety/safety.py` |
+| 간격·연결·전원·관절 범위·루프 감시 `gap_violation`·`link_alive`·`power_source`·`normal_goal`·`working_limits`·`LoopWatchdog` | 안전 | `src/eye_level_arm/safety/safety.py` |
 | 사용자 PC의 USB 생존 신호 수신 `PCLink` (보드 시각) | 연결 | `src/eye_level_arm/io/pc.py` |
 | PC 팝업 (미구현) | 연결 | `src/eye_level_arm/io/notify.py` |
 | 시뮬레이터 연결 (`mj_step`) | 연결 | `src/eye_level_arm/io/sim.py` (11일차 통합 때 채운다) |
@@ -55,17 +55,16 @@
 |---|---|---|
 | 단위 `unit/` | test_judge.py | U-16 `judge_episode` |
 | 단위 `unit/` | test_loop_watchdog.py | U-24 `LoopWatchdog` |
-| 단위 `unit/` | test_j2_soft_limit.py | U-25 J2 소프트 한계 |
-| 단위 `unit/` | test_fk_dh.py | D06-3 DH 정기구학 함수 |
+| 단위 `unit/` | test_j2_soft_limit.py | 회귀 모델 J2 경계 |
+| 단위 `unit/` | test_fk_dh.py | 회귀 모델 DH 정기구학 함수 |
 | 단위 `unit/` | test_clamp.py | `check_clamp` 계산 함수 |
 | 단위 `unit/` | test_gas_spring.py | `check_gas_spring` 계산 규칙 |
 | 단위 `unit/` | test_power.py | 전원 계산 |
 | 단위 `unit/` | test_torque.py | `check_torque` 계산 함수 |
 | 단위 `unit/` | test_heartbeat.py | USB 생존 신호 경계와 재연결 |
 | 단위 `unit/` | test_motion.py | R-03 이동 시간·연동 한계 |
-| 전이 `fsm/` | test_fsm_recline.py | S TR-51~58 기대기 출발 순서 |
+| 전이 `fsm/` | test_fsm_recline.py | 기대기 출발 순서, 정지와 재승인, 예비 용량 부족 시 거부 |
 | 전이 `fsm/` | test_lean_warning.py | S-21 숙이기 경고 (자세 감지기 단위 시험도 함께 들어 있다) |
-| 전이 `fsm/` | test_fsm_recline.py | R-11·12 정지와 재승인, 예비 용량 부족 시 거부 |
 | 통합 `integration/` | test_scene_sensors.py | 장면·모델·센서를 이은 회귀 시험 |
 | 통합 `integration/` | test_exterior_v4.py | 모델과 확인 코드 값을 이은 회귀 시험 |
 | 통합 `integration/` | test_torque_paths.py | 경로와 토크를 이은 회귀 시험 |

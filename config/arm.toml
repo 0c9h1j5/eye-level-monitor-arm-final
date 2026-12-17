@@ -16,6 +16,9 @@ stand_m = 0.599        # 서기 눈–화면 거리 (D06-3 확정값)
 [joint]
 j2_soft_limit_rad = 1.0382  # 회귀 모델 전용 |J2| 소프트 한계 59.4845°, 기둥–위팔 틈 25 mm 경계 (D06-3)
 
+j1_limit_deg = 170
+j4_limit_deg = 175
+j6_limit_deg = 175
 j2_min_deg = -74
 j2_max_deg = 10
 j2_back_deg = -60

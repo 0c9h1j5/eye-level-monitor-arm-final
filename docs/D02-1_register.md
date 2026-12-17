@@ -26,7 +26,7 @@ D02-1 · 산출물 목록 · 작성 최현준 · v1.19 · 2026-12-17
 | D08-D09 | [안전·개발 검토안](D08-D09_proposal.md) | v1.0 |
 | D09 | [구조 설계와 개발 기준](D09_development.md) | v0.7 |
 
-[구조 대응표](structure.md) · [개발 기록](dev_log.md) · [한 장 요약](D06-4_summary.html)
+[DH 계산 이력 v1.0](D06-3_dh_v3_history.md) · [구조 대응표](structure.md) · [개발 기록](dev_log.md) · [한 장 요약](D06-4_summary.html)
 
 [이전 판과 검토 기록](reference/history/D02-1_register_history.md)
 

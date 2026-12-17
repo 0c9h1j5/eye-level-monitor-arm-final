@@ -8,8 +8,6 @@ import numpy as np
 from eye_level_arm.config import load_config
 
 if TYPE_CHECKING:
-
-
     from eye_level_arm.interfaces import MovePlan
 
 

@@ -10,5 +10,6 @@
 | 4 | working_limits | test_motion.py | 통과 |
 | 5 | LoopWatchdog | test_loop_watchdog.py | 통과 |
 | 6 | encoder_fault | 없음 | 미구현, 임계 미확인 |
+| 7 | normal_goal | test_fsm_recline.py | 통과 |
 
 파이썬 논리와 회귀 시험을 대조했다. 실제 장치의 반응은 미확인이다.

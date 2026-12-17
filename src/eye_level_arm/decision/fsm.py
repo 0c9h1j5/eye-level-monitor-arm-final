@@ -4,7 +4,7 @@ from __future__ import annotations
 from eye_level_arm.config import load_config
 from eye_level_arm.control.install import ready
 from eye_level_arm.interfaces import Command, Observation
-from eye_level_arm.safety.safety import link_alive, power_source
+from eye_level_arm.safety.safety import link_alive, normal_goal, power_source
 
 CONFIG = load_config()
 MOTION = CONFIG["motion"]
@@ -21,6 +21,8 @@ class Fsm:
         self._stop_by = None
         self._button_latched = False
         self._connected = False
+        self._resume = "S1"
+        self._waiting_stop = False
         self._descending_since = None
         self._elapsed = 0.0
 
@@ -45,10 +47,14 @@ class Fsm:
         # 정전은 진행 중인 안전모드보다 우선한다. 복전만으로 맞춤을 재개하지 않는다.
         if source == "reserve" or self.state == "outage":
             return self._emergency(obs, "outage", source)
+        if self.state == "S0":
+            self._resume = "S0"
         if obs.button and self.state != "S6":
             if self.state != "S9":
                 self._stop_by = obs.t + STOP_S
             return self._to("S9", obs, stop_by_s=self._stop_by)
+        if not connected and self._resume == "S0":
+            return self._to("S0", obs, message="PC 연결과 자기 점검을 기다립니다")
         if not connected or self.state == "S6":
             return self._emergency(obs, "S6", source, connected and was_connected)
         if obs.encoder_fault:
@@ -58,17 +64,19 @@ class Fsm:
         if self.state in ("S7", "S8", "S9"):
             cleared = {"S7": obs.gap_recovered, "S8": obs.person.confirm, "S9": True}
             if cleared[self.state] and not self._button_latched and obs.person.palm_new:
-                return self._to("S1", obs)
+                return self._to(self._resume, obs)
             return Command(self.state, "hold")
         if self.state == "S0":
-            if not ready(obs.checks):
+            if self._button_latched or not ready(obs.checks):
                 return Command("S0", "hold", "구동 통신·예비 전원·휴식 접촉을 확인하세요")
+            self._resume = "S1"
             return self._to("S1", obs)
         return self._normal(obs)
 
     def _emergency(self, obs, state, source, reconnected=False):
         """정지 확인 전에는 하강하지 않는다. 하강 중 정지한 구간은 시간에서 뺀다."""
         outage = state == "outage"
+        blocked = self._button_latched or obs.encoder_fault or obs.gap_violation or obs.collision
         if self.state != state:
             self._descending_since = None
             self._elapsed = 0.0
@@ -77,12 +85,14 @@ class Fsm:
                 last = obs.last_heartbeat_s
                 self._stop_by = (obs.t if last is None else last) + STOP_S
             self._waiting_stop = True
-            return self._to(state, obs, power=source, stop_by_s=self._stop_by)
+            return self._to(state, obs, power=source, stop_by_s=self._stop_by,
+                            message="하강 경로와 정지 원인을 확인하세요" if blocked else None,
+                            warning_sound=blocked)
 
         if self._descending_since is not None:
             self._elapsed += obs.t - self._descending_since
             self._descending_since = None
-        if self._button_latched or obs.encoder_fault or obs.gap_violation or obs.collision:
+        if blocked:
             self._waiting_stop = True
             return Command(state, "hold", "하강 중단. 정지 원인을 확인하세요", True, power=source)
         if self._waiting_stop and not obs.stopped:
@@ -125,7 +135,7 @@ class Fsm:
                 return self._to("S1", obs)
             if obs.plan is None:
                 return Command("S3", "hold")
-            if obs.plan.result != "ok" or obs.plan.q_goal is None:
+            if obs.plan.result != "ok" or not normal_goal(obs.plan.q_goal):
                 return self._to("S7", obs, message="안전한 이동 경로를 확인할 수 없습니다")
             return Command("S3", "move")
         if self.state == "S2" and obs.t >= self._entered + MOTION["proposal_s"]:

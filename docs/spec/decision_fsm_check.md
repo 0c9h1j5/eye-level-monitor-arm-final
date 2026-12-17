@@ -11,5 +11,8 @@
 | 5 | _emergency / outage | test_hold.py | 통과 |
 | 6 | step / unpowered, _emergency | test_hold.py | 통과 |
 | 7 | step / S9 | test_fsm_recline.py·test_hold.py | 통과 |
+| 8 | step / _resume | test_install.py | 통과 |
+| 9 | _normal / normal_goal | test_fsm_recline.py | 통과 |
+| 10 | _emergency / blocked | test_hold.py | 통과 |
 
 파이썬 논리와 회귀 시험을 대조했다. 실제 장치의 반응은 미확인이다.

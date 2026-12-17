@@ -34,6 +34,15 @@ def working_limits(j2_deg, j3_deg, j5_deg) -> bool:
     return JOINT["j5_min_deg"] <= j5_deg <= cap
 
 
+def normal_goal(q_rad) -> bool:
+    """정상 이동용 목표만 받는다. 휴식 전용 각도는 일반 계획에 넣을 수 없다."""
+    if q_rad is None or len(q_rad) != 6 or not all(map(math.isfinite, q_rad)):
+        return False
+    j1, j2, j3, j4, j5, j6 = map(math.degrees, q_rad)
+    return (abs(j1) <= JOINT["j1_limit_deg"] and abs(j4) <= JOINT["j4_limit_deg"]
+            and abs(j6) <= JOINT["j6_limit_deg"] and working_limits(j2, j3, j5))
+
+
 def gap_violation(clearance: Clearances, previous: Clearances, dt: float) -> bool:
     """R-08·10. 등감속 정지 거리와 감지 지연을 반영해 접근을 예측한다."""
     if not math.isfinite(dt) or dt <= 0:
