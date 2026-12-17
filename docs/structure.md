@@ -84,10 +84,16 @@ eye-level-monitor-arm/
 ├─ models/
 │  ├─ monitor_arm_v4.xml
 │  ├─ monitor_arm_exterior_v4.xml
+│  ├─ torque_exterior_v4.xml
 │  ├─ monitor_arm_v1.xml
+│  ├─ monitor_arm_v2.xml
+│  ├─ monitor_arm_v3.xml
+│  ├─ monitor_v3.xml
 │  └─ exterior_v4/
 ├─ scenes/
 │  ├─ desk.xml
+│  ├─ desk_exterior_v4.xml
+│  ├─ monitor.xml
 │  └─ arm/
 ├─ src/
 │  └─ eye_level_arm/
@@ -140,7 +146,7 @@ eye-level-monitor-arm/
 └─ results/
 ```
 
-트리에서 자세한 파일 목록은 생략한 폴더가 있다(`models/`의 옛 모델, `scripts/`·`blender/`의 파일, `docs/`의 D 문서 파일들). 폴더와 위에서 이름 든 파일은 실제 자리와 같다.
+트리에서 자세한 파일 목록은 생략한 폴더가 있다(`models/exterior_v4/` 안의 메시·JSON, `scenes/arm/`, `scripts/`·`blender/`의 파일, `docs/`의 D 문서 파일들, `docs/img/generated/` 아래 스크립트별 폴더의 그림들, `tests/` 수준 폴더 안의 시험 파일들). 폴더와 위에서 이름 든 파일은 실제 자리와 같다.
 
 ## 층 규칙에서 어긋난 곳
 
