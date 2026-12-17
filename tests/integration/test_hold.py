@@ -86,7 +86,7 @@ def test_descent_waits_for_new_approval_after_obstacle_removal(sample, external)
     assert step(1).action == "descend"
     assert step(3, gap_violation=True, palm=True).warning_sound
     assert step(23, palm=True).action == "hold"  # 제거 확인 전
-    assert step(23.5, gap_recovered=True, palm=external).action == "hold"
+    assert step(23.5, gap_recovered=True, palm=True).action == "hold"  # 제거 확인과 같은 관측
     assert step(24, palm=external).action == "hold"  # PC 재연결 순간의 신호는 무시
     assert step(25, stopped=False, palm=True).action == "hold"
     c = step(26, palm=True)
