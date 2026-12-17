@@ -31,7 +31,7 @@
 | R5 | `link_alive`: 마지막 신호 뒤 제한 시간(0.4 s)이 지나면 False다 | 없음 (D04 U-17) |
 | R6 | `hold_command`: 정지 명령은 `ctrl = 0`이 아니라 지금 자세 유지 명령이다 | 없음 (D04 U-13) |
 | R7 | `brake_command`: J2·J3만 풀고 걸며, 속도 0이 0.3 s 이어지면 건다. J4·J5 값은 없다 | 없음 (D04 U-19) |
-| R8 | `j2_within_soft_limit`: 이동 목표의 \|J2\|가 1.0382 rad 이하면 True (숙이기·고개 내밀기는 이동 목표가 아니라 이 검사의 대상이 아니다) | `tests/unit/test_j2_soft_limit.py::test_boundary_is_25mm_and_symmetric`, `test_limit_is_applied_as_soft_limit_only`, `test_reference_paths_are_outside_and_not_real_moves` |
+| R8 | `j2_within_soft_limit`: 이동 목표의 \|J2\|가 1.0382 rad 이하면 True (숙이기·고개 내밀기는 이동 목표가 아니라 이 검사의 대상이 아니다) | `tests/unit/test_j2_soft_limit.py::test_five_postures_against_limit`, `test_applied_value_is_floor_of_boundary_and_shared` |
 | R9 | `lock_state`: 판독이 신선하고(0.1 s 안) 닫혔을 때만 `locked`. 열림이면 `unlocked`, 판독 없음·오래됨·이력 없음이면 `unknown` | `tests/fsm/test_mount_lock.py::test_lock_state_needs_fresh_closed_reading` |
 | R10 | `LoopWatchdog`: 네 단계(안전 감시·정지 적용·상태 기계·제어)를 순서대로 끝낸 걸음만 먹이로 인정하고, 일정 시간 없으면 걸린 뒤 핀 지연을 더해 enable을 차단한다. `restart` 전까지 풀리지 않는다 | `tests/unit/test_loop_watchdog.py::test_stalled_loop_cuts_enable_within_limit`, `test_healthy_loop_never_cuts`, `test_kick_from_independent_timer_does_not_hide_stall`, `test_cut_is_latched_until_restart` |
 

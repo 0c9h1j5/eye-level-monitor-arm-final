@@ -4,7 +4,7 @@ D · 값 대조표 · 작성 최현준 · 2026-12-14 · 지시: "8~9일차 문�
 
 **최종 모델링 = 외형 4차(exterior v4, 2026-12-11 확정).** 원본은 이 저장소 밖의 별도 작업 트리에서 만든 외형 4차 CAD·계산 결과(이하 "외형 4차 원본")이다. 이 저장소는 그 `docs/reference/exterior_v4/{report,torque,torque2,torque3,safety}.md`·`models/exterior_v4/`·`scripts/check_*.py`를 **읽기만 했다**. `docs/reference/exterior_v4/`와 `models/exterior_v4/`는 그 복사본이다. 이 저장소가 다시 계산한 것과 외형 4차 원본 결과를 그대로 인용한 것을 구분해 적는다("재계산" / "인용").
 
-기준 모델은 `models/monitor_arm_v4.xml`(외형 4차 치수 + D06-4 질량 가정 + J2·J3 균형 스프링 등가 + 구동기 한도 + 센서)이다. 외형 4차 원본 외형 전용 모델 `models/monitor_arm_exterior_v4.xml`과 같은 관절각에서 화면 가운데가 같다(`tests/test_exterior_v4.py`).
+기준 모델은 `models/monitor_arm_v4.xml`(외형 4차 치수 + D06-4 질량 가정 + J2·J3 균형 스프링 등가 + 구동기 한도 + 센서)이다. 외형 4차 원본 외형 전용 모델 `models/monitor_arm_exterior_v4.xml`과 같은 관절각에서 화면 가운데가 같다(`tests/integration/test_exterior_v4.py`).
 
 ## 1. 기구 값 대조
 
@@ -129,7 +129,7 @@ D · 값 대조표 · 작성 최현준 · 2026-12-14 · 지시: "8~9일차 문�
 
 ## 8. 변경한 파일 요약
 
-모델·장면: `models/monitor_arm_v4.xml`(신규), `models/exterior_v4/`·`monitor_arm_exterior_v4.xml`·`torque_exterior_v4.xml`·`scenes/desk_exterior_v4.xml`(외형 4차 원본 복사, 대조용), `scenes/desk.xml`. 코드: `scripts/check_torque.py`·`check_reach.py`·`check_paths.py`·`check_hold.py`·`check_brake.py`·`check_install.py`·`check_scene.py`·`check_basecam.py`, 신규 `make_keyframes.py`·`recline_leave.py`·`check_torque_paths.py`. 시험: `tests/test_torque.py`·`test_brake.py`·`test_hold.py`·`test_install.py`·`test_scene_sensors.py`·`test_motion_time.py`(4차 값으로 다시 씀, 실패하는 사실은 실패 그대로 단언), 신규 `test_exterior_v4.py`·`test_torque_paths.py`. 문서: D03·D06·D06-1·D06-3·D06-4·D06-5·D07·D08·README·`logs/dev_log.md`(D08-D09, D04, D01, D02는 값 변경 없음).
+모델·장면: `models/monitor_arm_v4.xml`(신규), `models/exterior_v4/`·`monitor_arm_exterior_v4.xml`·`torque_exterior_v4.xml`·`scenes/desk_exterior_v4.xml`(외형 4차 원본 복사, 대조용), `scenes/desk.xml`. 코드: `scripts/check_torque.py`·`check_reach.py`·`check_paths.py`·`check_hold.py`·`check_brake.py`·`check_install.py`·`check_scene.py`·`check_basecam.py`, 신규 `make_keyframes.py`·`recline_leave.py`·`check_torque_paths.py`. 시험: `tests/unit/test_torque.py`·`tests/unit/test_brake.py`·`tests/integration/test_hold.py`·`tests/integration/test_install.py`·`tests/integration/test_scene_sensors.py`·`test_motion_time.py`(4차 값으로 다시 씀, 실패하는 사실은 실패 그대로 단언), 신규 `tests/integration/test_exterior_v4.py`·`tests/integration/test_torque_paths.py`. 문서: D03·D06·D06-1·D06-3·D06-4·D06-5·D07·D08·README·`logs/dev_log.md`(D08-D09, D04, D01, D02는 값 변경 없음).
 
 ## 9. 열린 결정과 단계 구분 (2026-12-14, D01~D09 전체 반영 때 추가, ①② 결정 반영)
 
@@ -163,7 +163,7 @@ D · 값 대조표 · 작성 최현준 · 2026-12-14 · 지시: "8~9일차 문�
 **① 벽을 없는 것으로 가정**(2026-12-14 결정, 2026-12-15 승인으로 벽 옵션·R-09 삭제, 번호 유지). 2026-12-14에는 벽 의존 코드·시험에 `wall_option` 표시를 붙여 분리했으나, 2026-12-15에 그 표시와 해당 코드·시험을 모두 삭제했다(`tests/test_motion_time.py` 삭제, 장면 `wall_back` 삭제).
 
 
-**② J2 토크: 상용 가스 스프링 + 약 90% 보상 확정.** 설계·재계산은 D06-3 "J2 가스 스프링 보상" 절, 구동·BOM 영향은 D06-4 v1.4, 위험은 D08 v1.9, 코드는 `scripts/check_gas_spring.py`·`tests/test_gas_spring.py`다. 핵심: 가스 스프링 2개(아래팔 절대각 A: a 212·b 44 mm, 행정 약 58 mm, 펼침 약 840 N / 위팔 B: a 42·b 271 mm, 행정 약 42 mm, 펼침 약 1,164 N, 모두 부품 확인 전 추정), 7 kg·정지 1.0 s에서 J2 67%·J3 39%, 5~7 kg 모두 70% 규칙 안(무게 조절 나사 가정). 정지 0.6 s는 J2가 모든 무게에서 통과하지 못한다. 한계: 가스 스프링은 MuJoCo 모델에 넣지 않았다(보상 토크를 계산에서 빼는 가정값 방식 유지, 모델 한도 J2 41.7 N·m·코일 198%는 그대로).
+**② J2 토크: 상용 가스 스프링 + 약 90% 보상 확정.** 설계·재계산은 D06-3 "J2 가스 스프링 보상" 절, 구동·BOM 영향은 D06-4 v1.4, 위험은 D08 v1.9, 코드는 `scripts/check_gas_spring.py`·`tests/unit/test_gas_spring.py`다. 핵심: 가스 스프링 2개(아래팔 절대각 A: a 212·b 44 mm, 행정 약 58 mm, 펼침 약 840 N / 위팔 B: a 42·b 271 mm, 행정 약 42 mm, 펼침 약 1,164 N, 모두 부품 확인 전 추정), 7 kg·정지 1.0 s에서 J2 67%·J3 39%, 5~7 kg 모두 70% 규칙 안(무게 조절 나사 가정). 정지 0.6 s는 J2가 모든 무게에서 통과하지 못한다. 한계: 가스 스프링은 MuJoCo 모델에 넣지 않았다(보상 토크를 계산에서 빼는 가정값 방식 유지, 모델 한도 J2 41.7 N·m·코일 198%는 그대로).
 
 ## 12. 2026-12-14 설치·초기 세팅 9단계 개편 (승인 A안)
 
