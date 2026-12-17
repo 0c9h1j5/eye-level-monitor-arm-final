@@ -43,7 +43,9 @@ class Fsm:
 
         connected = link_alive(obs.last_heartbeat_s, obs.t)
         was_connected, self._connected = self._connected, connected
-        approved = connected and was_connected and obs.person.palm_new and not obs.button
+        # 제거 확인과 손바닥이 같은 관측이면 제거 이후의 새 신호를 기다린다.
+        obstacle_ready = not self._obstacle_stop or self._obstacle_cleared
+        approved = connected and was_connected and obs.person.palm_new and not obs.button and obstacle_ready
         if obs.button:
             self._button_latched = True
         elif approved:
@@ -74,8 +76,8 @@ class Fsm:
         if self.state in ("S7", "S8", "S9"):
             cleared = {"S7": self._obstacle_cleared or obs.gap_recovered,
                        "S8": obs.person.confirm, "S9": True}
-            obstacle_ready = not self._obstacle_stop or (self._obstacle_cleared and obs.stopped)
-            if cleared[self.state] and obstacle_ready and not self._button_latched and approved:
+            if (cleared[self.state] and not self._button_latched and approved
+                    and (not self._obstacle_stop or obs.stopped)):
                 self._obstacle_stop = False
                 self._obstacle_cleared = False
                 return self._to(self._resume, obs)

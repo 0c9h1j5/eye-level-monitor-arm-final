@@ -14,7 +14,7 @@
 | 8 | step / _resume | test_install.py | 통과 |
 | 9 | _normal / normal_goal | test_fsm_recline.py | 통과 |
 | 10 | _emergency / blocked | test_hold.py | 통과 |
-| 11 | step / 제거 확인, _emergency / 정지·재승인 | test_hold.py | 정전·단절에서 승인 전후, 하강 잔여 시간, 단절에서 정전으로 전환할 때 정지 유지 확인 |
+| 11 | step / 제거 확인, _emergency / 정지·재승인 | test_hold.py | 정전·단절에서 제거 확인과 같은 관측의 손바닥 거부, 이후 승인과 하강 잔여 시간, 단절에서 정전으로 전환할 때 정지 유지 확인 |
 | 12 | _normal / head_forward | 없음 | 미구현 |
 
 파이썬 논리와 회귀 시험을 대조했다. 실제 장치의 반응은 미확인이다.
