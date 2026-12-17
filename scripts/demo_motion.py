@@ -8,7 +8,7 @@
 
 사용: uv run python scripts/demo_motion.py [--no-video] [--no-gravity-ff]
   --no-gravity-ff: 중력 보상(ctrl에 중력 토크/kp를 더함)을 끄고 ctrl = 목표 각도만 준다(처짐 전후 비교용)
-결과: 표를 출력하고 docs/media/demo_motion_{back,arm}.{mp4,gif}를 만든다.
+결과: 표를 출력하고 docs/media/generated/demo_motion/demo_motion_{back,arm}.{mp4,gif}를 만든다.
 """
 import subprocess
 import sys
@@ -20,7 +20,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-MEDIA = ROOT / "docs/media"
+MEDIA = ROOT / "docs/media/generated/demo_motion"
 W, H = 640, 480
 FPS = 20            # mp4. GIF는 그 절반(10 fps)
 GIF_W = 480

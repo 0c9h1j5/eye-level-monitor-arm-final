@@ -5,7 +5,7 @@ models/monitor_arm_v4.xml의 팔로, x = 0 면(사람 앞 가운데)의 y–z �
 (`check_reach`와 같은 조건)을 지키며 실제로 닿는 점만 칸으로 칠한다(볼록 껍질로 메우지 않는다). 사람(R-10)은 자세마다 달라 칸에 넣지 않는다.
 노란 X = 외형 4차 확정 목표 5곳: 확정 자세(keyframe 관절각)에서 잰 화면 가운데 위치. 점 = 눈, 회색선 = 눈→화면 가운데.
 기대기 화면은 32° 눕혀 있어 수직 화면 기준의 칸과 정확히 같은 조건이 아니다(목표 점은 확정 자세에서 읽으므로 모델과 맞는다).
-사용: uv run python scripts/plot_reach.py [models/monitor_arm_v4.xml] [docs/img/reach_v4.png]
+사용: uv run python scripts/plot_reach.py [models/monitor_arm_v4.xml] [docs/img/generated/plot_reach/reach_v4.png]
 """
 import sys
 from pathlib import Path
@@ -122,4 +122,4 @@ def main(model, out):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    main(a[0] if a else str(ROOT / "models/monitor_arm_v4.xml"), a[1] if len(a) > 1 else str(ROOT / "docs/img/reach_v4.png"))
+    main(a[0] if a else str(ROOT / "models/monitor_arm_v4.xml"), a[1] if len(a) > 1 else str(ROOT / "docs/img/generated/plot_reach/reach_v4.png"))

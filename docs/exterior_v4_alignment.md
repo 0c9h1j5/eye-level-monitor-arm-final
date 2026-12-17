@@ -125,7 +125,7 @@ D · 값 대조표 · 작성 최현준 · 2026-12-14 · 지시: "8~9일차 문�
 
 ## 7. 4차로 갱신하지 않은 파일(이력·참고)
 
-`scripts/export_blender.py`·`export_look.py`·`plot_reach.py`·`v2_candidates.py`·`v3_candidates.py`(v3 모델 구조 `shoulder`·`elbow` 점에 묶인 기록용), `blender/scene_v3_poses.json`·`blender/monitor_arm_v3.blend`·`docs/img/reach_v1_v3.png`·`docs/img/blender_v3_grid.png`·`docs/D06-4_summary.html`(v3 시점 그림·요약), `blender/monitor_arm_look_v4.blend`·`look_frames.json`(4차 외형, 이번에 손대지 않음). `models/monitor_arm_v1·v2·v3.xml`은 비교 이력으로 남겼다. `models/monitor_v3.xml`·`scenes/monitor.xml`은 v1 모델용이다.
+`scripts/export_blender.py`·`export_look.py`·`plot_reach.py`·`v2_candidates.py`·`v3_candidates.py`(v3 모델 구조 `shoulder`·`elbow` 점에 묶인 기록용), `blender/scene_v3_poses.json`·`blender/monitor_arm_v3.blend`·`docs/img/generated/plot_reach/reach_v1_v3.png`·`docs/img/generated/build_scene/blender_v3_grid.png`·`docs/D06-4_summary.html`(v3 시점 그림·요약), `blender/monitor_arm_look_v4.blend`·`look_frames.json`(4차 외형, 이번에 손대지 않음). `models/monitor_arm_v1·v2·v3.xml`은 비교 이력으로 남겼다. `models/monitor_v3.xml`·`scenes/monitor.xml`은 v1 모델용이다.
 
 ## 8. 변경한 파일 요약
 

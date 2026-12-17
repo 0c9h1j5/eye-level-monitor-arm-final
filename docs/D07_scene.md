@@ -69,20 +69,20 @@ keyframe에 넣는 값
 
 <table>
 <tr><th width="140" align="left">자세</th><th width="370" align="left">사람 쪽에서 본 그림</th><th width="370" align="left">모니터암이 보이는 그림</th></tr>
-<tr><td>0 sit</td><td><a href="img/scene_v0_sit.png">img/scene_v0_sit.png</a></td><td><a href="img/scene_v0_sit_arm.png">img/scene_v0_sit_arm.png</a></td></tr>
-<tr><td>1 lean</td><td><a href="img/scene_v0_lean.png">img/scene_v0_lean.png</a></td><td><a href="img/scene_v0_lean_arm.png">img/scene_v0_lean_arm.png</a></td></tr>
-<tr><td>2 recline</td><td><a href="img/scene_v0_recline.png">img/scene_v0_recline.png</a></td><td><a href="img/scene_v0_recline_arm.png">img/scene_v0_recline_arm.png</a></td></tr>
-<tr><td>3 stand</td><td><a href="img/scene_v0_stand.png">img/scene_v0_stand.png</a></td><td><a href="img/scene_v0_stand_arm.png">img/scene_v0_stand_arm.png</a></td></tr>
-<tr><td>4 head_forward</td><td><a href="img/scene_v0_head_forward.png">img/scene_v0_head_forward.png</a></td><td><a href="img/scene_v0_head_forward_arm.png">img/scene_v0_head_forward_arm.png</a></td></tr>
+<tr><td>0 sit</td><td><a href="img/generated/render_scene/scene_v0_sit.png">img/generated/render_scene/scene_v0_sit.png</a></td><td><a href="img/generated/render_scene/scene_v0_sit_arm.png">img/generated/render_scene/scene_v0_sit_arm.png</a></td></tr>
+<tr><td>1 lean</td><td><a href="img/generated/render_scene/scene_v0_lean.png">img/generated/render_scene/scene_v0_lean.png</a></td><td><a href="img/generated/render_scene/scene_v0_lean_arm.png">img/generated/render_scene/scene_v0_lean_arm.png</a></td></tr>
+<tr><td>2 recline</td><td><a href="img/generated/render_scene/scene_v0_recline.png">img/generated/render_scene/scene_v0_recline.png</a></td><td><a href="img/generated/render_scene/scene_v0_recline_arm.png">img/generated/render_scene/scene_v0_recline_arm.png</a></td></tr>
+<tr><td>3 stand</td><td><a href="img/generated/render_scene/scene_v0_stand.png">img/generated/render_scene/scene_v0_stand.png</a></td><td><a href="img/generated/render_scene/scene_v0_stand_arm.png">img/generated/render_scene/scene_v0_stand_arm.png</a></td></tr>
+<tr><td>4 head_forward</td><td><a href="img/generated/render_scene/scene_v0_head_forward.png">img/generated/render_scene/scene_v0_head_forward.png</a></td><td><a href="img/generated/render_scene/scene_v0_head_forward_arm.png">img/generated/render_scene/scene_v0_head_forward_arm.png</a></td></tr>
 </table>
 
 카메라 2대가 앉기 자세에서 본 그림(카메라 위치·각도는 `models/monitor_arm_v4.xml` 그대로다). `cam_base`는 1280×720(수평 110°), `cam_monitor`는 1280×737(78°×50°)로 그렸다.
 
 | 받침 카메라 `cam_base`(위 15°, 수평 110°) | 모니터 위 카메라 `cam_monitor`(아래 7°, 78°×50°) |
 |---|---|
-| ![받침 카메라 그림](img/scene_v0_cam_base.png) | ![모니터 위 카메라 그림](img/scene_v0_cam_monitor.png) |
+| ![받침 카메라 그림](img/generated/render_scene/scene_v0_cam_base.png) | ![모니터 위 카메라 그림](img/generated/render_scene/scene_v0_cam_monitor.png) |
 
-옛 v3 장면의 모니터 위 웹캠 그림 [img/scene_v0_cam_webcam.png](img/scene_v0_cam_webcam.png)는 이력으로만 남긴다(v3 시점, 외형 4차에는 `cam_webcam`이 없고 `cam_monitor`가 대신한다).
+옛 v3 장면의 모니터 위 웹캠 그림 [img/generated/render_scene/scene_v0_cam_webcam.png](img/generated/render_scene/scene_v0_cam_webcam.png)는 이력으로만 남긴다(v3 시점, 외형 4차에는 `cam_webcam`이 없고 `cam_monitor`가 대신한다).
 
 ### 자세별 카메라 가시성(`scripts/check_cam_visibility.py`)
 
@@ -122,9 +122,9 @@ keyframe에 넣는 값
 
 - 구조물이 화면을 가리는 비율은 `cam_base` 기대기(모니터 6.2%)를 빼면 모든 경우 0.3% 이하다.
 
-Blender 재렌더(팔 관절·기둥·ToF 광선·스프링 고리·사람 몸 전체)와 한 장 요약: [D06-4_summary.html](D06-4_summary.html), [img/blender_v3_grid.png](img/blender_v3_grid.png)(**v3 시점의 기록**이다. 외형 4차로 다시 렌더하지 않았고 4차 모양과 다르다. 2026-12-15에 삭제한 뒷벽·뒤 ToF 광선이 그려져 있으며 결정으로 다시 그리지 않는다).
+Blender 재렌더(팔 관절·기둥·ToF 광선·스프링 고리·사람 몸 전체)와 한 장 요약: [D06-4_summary.html](D06-4_summary.html), [img/generated/build_scene/blender_v3_grid.png](img/generated/build_scene/blender_v3_grid.png)(**v3 시점의 기록**이다. 외형 4차로 다시 렌더하지 않았고 4차 모양과 다르다. 2026-12-15에 삭제한 뒷벽·뒤 ToF 광선이 그려져 있으며 결정으로 다시 그리지 않는다).
 
-모니터암이 움직이는 모습은 `docs/media/demo_motion_back.gif`, `docs/media/demo_motion_arm.gif`(보기용 데모, 판정 아님. 2026-12-15에 벽 없는 장면·외형 4차 자세별 확정 관절각으로 다시 만들었다)에 있다.
+모니터암이 움직이는 모습은 `docs/media/generated/demo_motion/demo_motion_back.gif`, `docs/media/generated/demo_motion/demo_motion_arm.gif`(보기용 데모, 판정 아님. 2026-12-15에 벽 없는 장면·외형 4차 자세별 확정 관절각으로 다시 만들었다)에 있다.
 
 ## 알아 둘 점
 
