@@ -25,22 +25,28 @@ def power_source(external: bool, reserve: bool) -> str:
 
 def working_limits(j2_deg, j3_deg, j5_deg) -> bool:
     """D06-3 평상시 J2·J3·J5 연동 조건. 검산점 사이는 다음 점의 상한을 쓴다(제안)."""
-    if not (JOINT["j2_min_deg"] <= j2_deg <= JOINT["j2_max_deg"]
-            and abs(j3_deg) <= JOINT["j3_limit_deg"]):
+    return _working_limits(j2_deg, j3_deg, j5_deg, lambda degrees: degrees)
+
+
+def _working_limits(j2, j3, j5, angle) -> bool:
+    if not (angle(JOINT["j2_min_deg"]) <= j2 <= angle(JOINT["j2_max_deg"])
+            and abs(j3) <= angle(JOINT["j3_limit_deg"])):
         return False
-    if j2_deg < JOINT["j2_back_deg"] and j3_deg < JOINT["j3_min_back_deg"]:
+    if j2 < angle(JOINT["j2_back_deg"]) and j3 < angle(JOINT["j3_min_back_deg"]):
         return False
-    cap = next(limit for end, limit in JOINT["j5_caps_deg"] if j3_deg <= end)
-    return JOINT["j5_min_deg"] <= j5_deg <= cap
+    cap = next(limit for end, limit in JOINT["j5_caps_deg"] if j3 <= angle(end))
+    return angle(JOINT["j5_min_deg"]) <= j5 <= angle(cap)
 
 
 def normal_goal(q_rad) -> bool:
     """정상 이동용 목표만 받는다. 휴식 전용 각도는 일반 계획에 넣을 수 없다."""
     if q_rad is None or len(q_rad) != 6 or not all(map(math.isfinite, q_rad)):
         return False
-    j1, j2, j3, j4, j5, j6 = map(math.degrees, q_rad)
-    return (abs(j1) <= JOINT["j1_limit_deg"] and abs(j4) <= JOINT["j4_limit_deg"]
-            and abs(j6) <= JOINT["j6_limit_deg"] and working_limits(j2, j3, j5))
+    j1, j2, j3, j4, j5, j6 = q_rad
+    return (abs(j1) <= math.radians(JOINT["j1_limit_deg"])
+            and abs(j4) <= math.radians(JOINT["j4_limit_deg"])
+            and abs(j6) <= math.radians(JOINT["j6_limit_deg"])
+            and _working_limits(j2, j3, j5, math.radians))
 
 
 def gap_violation(clearance: Clearances, previous: Clearances, dt: float) -> bool:

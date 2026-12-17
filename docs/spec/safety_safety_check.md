@@ -10,6 +10,6 @@
 | 4 | working_limits | test_motion.py | 통과 |
 | 5 | LoopWatchdog | test_loop_watchdog.py | 통과 |
 | 6 | encoder_fault | 없음 | 미구현, 임계 미확인 |
-| 7 | normal_goal | test_fsm_recline.py | 통과 |
+| 7 | normal_goal | test_fsm_recline.py | 105°·11° 경계와 라디안에서 바로 바깥인 계획의 승인·거부 확인 |
 
 파이썬 논리와 회귀 시험을 대조했다. 실제 장치의 반응은 미확인이다.
