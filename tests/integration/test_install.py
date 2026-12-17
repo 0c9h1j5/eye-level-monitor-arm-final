@@ -23,3 +23,17 @@ def test_startup_requires_checks_and_new_approval(sample):
     assert (c.state, c.action) == ("S1", "hold")
     assert f.step(sample(2, registered=True)).state == "S2"
     assert f.step(sample(3, palm=True)).action == "plan"
+
+
+def test_missing_pc_cannot_bypass_initial_checks(sample):
+    f = Fsm()
+    for t in (0, 1, 9):
+        c = f.step(sample(t, last_heartbeat_s=None, at_rest=True))
+        assert (c.state, c.action) == ("S0", "hold")
+    assert f.step(sample(10, palm=True)).state == "S0"
+
+
+def test_stop_before_startup_does_not_skip_checks(sample):
+    f = Fsm()
+    assert f.step(sample(0, button=True)).state == "S9"
+    assert f.step(sample(1, palm=True)).state == "S0"

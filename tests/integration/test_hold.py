@@ -131,3 +131,20 @@ def test_outage_during_button_stop_keeps_holding(sample):
         assert (c.power, c.action) == ("reserve", "hold")
     assert f.step(sample(11, external_power=False)).action == "hold"
     assert f.step(sample(12, external_power=False, palm=True)).remaining_s == 8
+
+
+def test_blocked_at_outage_onset_warns_immediately(sample):
+    f = Fsm()
+    f.state = "S3"
+    c = f.step(sample(0, external_power=False, gap_violation=True))
+    assert c.action == "hold" and c.power == "reserve" and c.warning_sound and c.message
+
+
+def test_still_moving_at_rest_does_not_cut(sample):
+    f = Fsm()
+    f.state = "S3"
+    f.step(sample(0, external_power=False))
+    f.step(sample(1, external_power=False))
+    c = f.step(sample(9, at_rest=True, stopped=False, external_power=False))
+    assert c.action == "hold" and c.power == "reserve"
+    assert f.step(sample(10, at_rest=True, external_power=False)).action == "power_off"

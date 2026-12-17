@@ -1,16 +1,15 @@
 """기대기에서 출발하는 순서(D06-5 TR-51~58): 손바닥 → 화면 2 s 후퇴 → 사람 일어남 → 제안 → 다시 손바닥 → 이동."""
-import sys
-from pathlib import Path
+import math
 
 import pytest
 
 from eye_level_arm.decision.fsm import Fsm  # noqa: E402
-from eye_level_arm.interfaces import Observation, PersonState, PostureEvents  # noqa: E402
+from eye_level_arm.interfaces import MovePlan, Observation, PersonState, PostureEvents  # noqa: E402
 
 
 def obs(t, *, palm=False, at_recline=False, changed=False, absent=False, **kw):
     person = PersonState(True, t, (0, 0, 1.2), (0, 1, 0), (-0.2, 0, 1.0), (0.2, 0, 1.0), palm, False, False, False)
-    base = dict(t=t, person=person, events=PostureEvents(changed, False, absent, False), 
+    base = dict(t=t, person=person, events=PostureEvents(changed, False, absent, False),
                 last_heartbeat_s=t if kw.pop("link_ok", True) else None, button=False, encoder_fault=False, gap_violation=False, gap_recovered=False,
                 plan=None, aligned=False, at_recline=at_recline)
     return Observation(**{**base, **kw})
@@ -99,3 +98,22 @@ def test_low_reserve_prevents_retreat():
 def test_low_reserve_prevents_recline():
     c = in_state("S2").step(obs(0, to_recline=True, palm=True, reserve_ok=False))
     assert c.action == "hold" and c.message
+
+
+@pytest.mark.parametrize("angles,action", [
+    ((0, -74, 35, 0, 11, 0), "move"),
+    ((0, -70, 34, 0, 0, 0), "hold"),
+    ((0, 75, -142.5, 0, -100, 0), "hold"),
+    ((0, 0, 132, 0, -48, 0), "hold"),
+    ((171, 0, 0, 0, 0, 0), "hold"),
+    ((0, 0, 0, -176, 0, 0), "hold"),
+    ((0, 0, 0, 0, 0, 176), "hold"),
+    ((0, 0, 0, 0, 0, math.nan), "hold"),
+    ((0, 0), "hold"),
+])
+def test_plan_must_respect_working_limits(angles, action):
+    plan = MovePlan("ok", tuple(map(math.radians, angles)))
+    cmd = in_state("S3").step(obs(1, plan=plan))
+    assert cmd.action == action
+    if action == "hold":
+        assert cmd.message
