@@ -136,13 +136,22 @@ class Fsm:
 
         remaining = max(0.0, DESCENT_S - self._elapsed) if outage else None
         if obs.at_rest:
-            # 정전: 예산 안에 도착하고 정지를 확인하면 남은 예산을 기다리지 않고 바로 단락 제동·차단(대기 전력 절약).
-            if outage and obs.stopped:
-                return self._to("off", obs, "power_off", power="off")
-            if not outage and obs.stopped and approved:
+            if outage:
+                # 도착 뒤 확인을 기다리는 동안에도 기한 시간은 흐른다.
+                self._descending_since = obs.t
+                late = self._elapsed > DESCENT_S
+                if obs.stopped and obs.rest_supported and obs.brake_shorted:
+                    # 정지·받침 지지·단락 전환을 모두 확인하면 남은 기한을 기다리지 않고 차단한다(모의 명령).
+                    return self._to("off", obs, "power_off", "휴식 자세 도착 지연" if late else None,
+                                    warning_sound=late, power="off")
+                expired = remaining == 0
+                return Command(state, "hold", "받침 지지·단락 제동 확인 실패" if expired else None,
+                               expired, power=source)
+            if obs.stopped and approved:
                 return self._to("S1", obs)
             return Command(state, "hold", power=source)
         if outage and remaining == 0:
+            self._descending_since = obs.t  # 기한이 지난 뒤에도 지연 시간을 센다
             return Command(state, "hold", "휴식 자세 도착 미확인", True, power=source)
         self._descending_since = obs.t
         return Command(state, "descend", power=source, rest_deg=REST, remaining_s=remaining)

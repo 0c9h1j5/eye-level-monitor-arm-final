@@ -72,6 +72,8 @@ class Observation:
     collision: bool = False
     stopped: bool = False
     at_rest: bool = False
+    rest_supported: bool = False  # 쉬는 자세 받침의 무전원 지지 확인(R-19, 측정 수단 미정)
+    brake_shorted: bool = False  # J2·J3·J4 단락 제동 전환 확인(R-19)
 
 
 @dataclass(frozen=True)
