@@ -1,11 +1,11 @@
 """정전 복귀 보조전원 단자전압 검산(D06-4 ⑤). 작성 최현준.
 
-설계 검토의 보조전원 모델을 옮겼다. 복귀 경로마다 10 ms 출력 전력(모터 + 비모터)을 받아
+설계 검토의 보조전원 모델을 옮겼다. 복귀 경로마다 10 ms 간격의 모터 입력 전력을 받아 비모터 부하를 더하고
 1 ms 간격으로 슈퍼커패시터 직렬 단·병렬 가지의 전압을 줄여 가며 다음 중 하나라도 생기면 실패로 본다.
 - 변환기 입력 단자전압 < min_stack_v, 단 전압 < min_stage_v
 - 필요한 전력을 낼 수 없음(판별식 음수), 스택 전류 > max_current_a, 가지 전류 > max_branch_a
 수치는 config/arm.toml [power]에서 읽는다. 저장소에는 보수 손실 가정(정지 관절이 끝단 유지 효율로 소비)에서
-에너지 요구가 가장 큰 10°/s 경로 10개의 출력 전력(tests/data/reserve_worst_r10_hold.npz)을 넣었다.
+에너지 요구가 가장 큰 10°/s 경로 10개의 모터 입력 전력(tests/data/reserve_worst_r10_hold.npz)을 넣었다.
 230경로 전체 결과는 D06-4 표에 있다. 운전 중 정전 인계, 막힘 대기, 받침 지지, 실제 셀 편차는 이 계산 밖이다.
 """
 import sys
@@ -22,10 +22,22 @@ DATA = ROOT / "tests/data/reserve_worst_r10_hold.npz"
 
 
 def bank(power_w, mask, series, parallel, open_module=False, cfg=POWER, step_s=0.001, dt_s=0.01):
-    """경로별 통과 여부와 통과 경로의 최저 단자전압(V)을 돌려준다."""
+    """경로별 통과 여부와 통과 경로의 최저 단자전압(V)을 돌려준다.
+
+    power_w는 모터 입력 전력(W)이며 비모터 부하(nonmotor_w)는 이 함수가 한 번 더한다.
+    값이 유한하지 않거나, 모양이 다르거나, 유효 표본이 하나도 없는 경로가 있으면 ValueError를 낸다.
+    """
+    power_w = np.asarray(power_w, float)
+    mask = np.asarray(mask, bool)
+    if power_w.ndim != 2 or power_w.shape != mask.shape:
+        raise ValueError("전력과 마스크의 모양이 다르다")
+    if not np.isfinite(power_w).all():
+        raise ValueError("전력에 유한하지 않은 값이 있다")
+    if not mask.any(axis=1).all():
+        raise ValueError("유효 표본이 없는 경로가 있다")
     unit = cfg["module_f"] * cfg["eol_factor"]
-    init = cfg["charge_module_v"] * 0.98
-    init *= 1 - 2 * 0.01 * (1 - 1.2 / (4 * init))          # 단 사이 균형 오차
+    init = cfg["charge_module_v"] * 0.98                    # 충전 전압 궤환 하한(설정값의 98 %)
+    init *= 1 - 2 * 0.01 * (1 - 1.2 / (4 * init))          # 궤환 분압 저항 1 % 공차(기준 1.2 V)
     cap = np.full(series, parallel * unit)
     if open_module:
         cap[0] -= unit
