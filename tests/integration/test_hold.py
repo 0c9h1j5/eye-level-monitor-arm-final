@@ -393,3 +393,28 @@ def test_slow_reapproval_is_not_a_late_stop(sample):
     assert c.action == "descend" and not c.warning_sound
     c = f.step(sample(6, external_power=False, **SAFE))
     assert c.action == "power_off" and not c.warning_sound
+
+
+def test_late_first_stop_warns_while_waiting_pad_confirmation(sample):
+    # 늦은 첫 정지가 도착과 같은 관측이면 받침 확인 대기 중에도 바로 경고한다.
+    f = _outage_from_s3()
+    f.step(sample(0, external_power=False, stopped=False))
+    f.step(sample(0.998, external_power=False, stopped=False))
+    c = f.step(sample(1.002, external_power=False, at_rest=True))
+    assert c.action == "hold" and c.warning_sound and c.message == "정지 기한 초과"
+    c = f.step(sample(3, external_power=False, **SAFE))
+    assert c.action == "power_off" and c.warning_sound and c.message == "복귀 확인 지연"
+
+
+def test_late_first_stop_warns_while_waiting_reapproval(sample):
+    # 막힘 뒤 늦은 첫 정지가 재승인 대기와 겹쳐도 바로 경고한다.
+    f = _outage_from_s3()
+    f.step(sample(0, external_power=False, stopped=False))
+    assert f.step(sample(0.002, external_power=False)).action == "descend"
+    f.step(sample(1, external_power=False, gap_violation=True))
+    f.step(sample(1.998, external_power=False, stopped=False))
+    c = f.step(sample(2.002, external_power=False, gap_recovered=True))
+    assert c.action == "hold" and c.warning_sound and c.message == "정지 기한 초과"
+    assert f.step(sample(3, external_power=False, palm=True)).action == "descend"
+    c = f.step(sample(4, external_power=False, **SAFE))
+    assert c.action == "power_off" and c.warning_sound and c.message == "복귀 확인 지연"
