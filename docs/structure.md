@@ -37,7 +37,7 @@
 | 기구 모델 (D06-3·D06-4) | `models/monitor_arm_v4.xml` 등 기존 그대로 |
 | 장면 (D07) | `scenes/desk.xml` 등 기존 그대로 |
 | 숫자: 주기 2 ms·인식 50걸음마다·PC 신호 0.4 s (D06) | `config/arm.toml` |
-| 숫자: 평상시 J2·J3·J5 연동 한계와 별도 휴식 자세, 정전 하강 시간, 4초 판정 (D03·D06-3·D08) | `config/arm.toml` |
+| 숫자: 6축 정상 범위와 쉬는 자세, 정전 복귀 예산, 6초 판정과 5초 이동 (D03·D06-3·D08, [최종 사양](final_spec.md)) | `config/arm.toml` |
 | 숫자: 사람 간격 50 mm·물건 간격 40 mm·정지 1 s 안·일찍 감지 0.60 s·감지 지연 상한 0.1 s (D08) | `config/arm.toml` |
 | 모듈 표 한 줄 (D06-6·D09) | `docs/spec/<층>_<파일>.md`, 점검표는 `docs/spec/<층>_<파일>_check.md` |
 | 상태 기계 시작점 | `src/eye_level_arm/run.py` |

@@ -21,7 +21,7 @@ def judge_episode(eye_screen_m, height_err_mm, settle_s, collisions,
     - clearance_violation이 True면(시험 중 간격 R-08 40 mm·R-10 50 mm를 한 번이라도
       어겼으면. 접촉이 없어도) 언제나 "fail". 안전 중단이어도 마찬가지다.
     - safety_stop이 True면 R-01~R-03은 보지 않고 "safety_stop"을 돌려준다.
-    - 아니면 R-01(0.50~0.70 m), R-02(-30~+30 mm), R-03(0 이상 4.0초 이내)을
+    - 아니면 R-01(0.50~0.70 m), R-02(-30~+30 mm), R-03(0 이상 6.0초 이내)을
       모두 지켜야 "success", 하나라도 어기면 "fail".
     """
     if collisions != 0 or clearance_violation:
