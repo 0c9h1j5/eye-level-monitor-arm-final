@@ -3,50 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>D06-4 · 눈높이 자동 모니터암 부품표</title>
+<title>D06-4 · 눈높이 자동 모니터암 한 장 요약</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:970px;padding:3rem 5%;color:#1b292e;font:16px/1.6 system-ui,sans-serif;word-break:keep-all}
-header,footer{display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap;color:#446066;font-size:.9rem}
-header{border-bottom:2px solid #174d50;padding-bottom:.65rem}h1,h2,p{margin:0 0 .6em}h1{font-size:clamp(1.7rem,4vw,2.45rem);letter-spacing:-.05em;line-height:1.24}
-h2{font-size:1.16rem;color:#175d57}section{margin:1.6rem 0}figure{margin:0;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:1rem}img{width:100%;max-height:260px;object-fit:contain}
-strong{display:block;font-size:clamp(1.35rem,3vw,1.95rem);color:#125e55;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:.48rem .25rem;border-bottom:1px solid #cedad9}th:first-child,td:first-child{text-align:left}tfoot{font-weight:700;color:#125e55}small{display:block;color:#526468;margin:.5rem 0}a{color:#175d57}
-aside{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}aside section{margin:.25rem 0 1rem}footer{border-top:1px solid #8a9c9b;padding-top:.8rem}
-@media(max-width:600px){body{padding:1.5rem 5%;font-size:15px}figure,aside{grid-template-columns:1fr}figure{margin:1.5rem 0}img{max-height:170px}aside{gap:0}table{font-size:.84rem}}
-@page{size:A4;margin:15mm}@media print{body{padding:0;font-size:10pt}figure img{max-height:48mm}section{margin:1rem 0}h1{font-size:21pt}strong{font-size:17pt}a{text-decoration:none}}
+:root{--sky:#86CBEB;--orange:#FF8A1F;--sub:#CCE8F6;--navy:#002B3B;--sky7:#356B82;--or7:#974C00}
+*{box-sizing:border-box}body{margin:auto;max-width:970px;padding:3rem 5%;color:var(--navy);background:#fff;font:16px/1.6 system-ui,sans-serif;word-break:keep-all}
+header,footer{display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap;color:var(--sky7);font-size:.9rem}
+header{border-bottom:3px solid var(--sky);padding-bottom:.65rem}h1,h2,p{margin:0 0 .6em}h1{font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.04em;line-height:1.24}
+h2{font-size:1.1rem;color:var(--sky7);border-left:6px solid var(--sky);padding-left:.5rem}section{margin:1.4rem 0}
+figure{margin:0;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:1rem}img{width:100%;max-height:280px;object-fit:contain}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}.kpi div{background:var(--sub);border-radius:10px;padding:.6rem .7rem}.kpi b{display:block;font-size:1.45rem;letter-spacing:-.03em}
+.mark{color:var(--or7);font-weight:700}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem}th{background:var(--sky);color:var(--navy)}th,td{text-align:right;padding:.38rem .3rem;border-bottom:1px solid var(--sub)}th:first-child,td:first-child{text-align:left}
+small{display:block;color:var(--sky7);margin:.4rem 0}a{color:var(--sky7)}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}footer{border-top:1px solid var(--sky);padding-top:.8rem}
+@media(max-width:600px){body{padding:1.5rem 5%;font-size:15px}figure,aside,.kpi{grid-template-columns:1fr 1fr}}
+@page{size:A4;margin:13mm}@media print{body{padding:0;font-size:9.5pt}img{max-height:60mm}section{margin:.7rem 0}h1{font-size:19pt}.kpi b{font-size:14pt}a{text-decoration:none}}
 </style>
 </head>
 <body>
-<header><b>눈높이 자동 모니터암 · r7</b><span>D06-4 / v1.14 · 2026-12-17</span></header>
+<header><b>눈높이 자동 모니터암 · 최종 외형 모델 v14 · 기본안 G</b><span>D06-4 요약 / v2.0 · 2026-12-21</span></header>
 <main>
 <figure>
-<figcaption><h1>구동·센서·부품비</h1><p>일체형 24인치 2.8~3.3 kg · 6축<br>J2 eRob110 · J3 eRob90 직결</p>
-<strong>749.70~1,165.96만 원</strong>가격이 있는 부품의 추정 소계</figcaption>
-<img src="img/manual/r7/diag.png" alt="받침 길이 변경 전 모니터암 r7 사선 모습">
+<img src="img/final/final_a_front34.png" alt="최종 외형 모델 v14, CMF 안 A">
+<figcaption><h1>구동·센서·부품</h1><p>2.5 kg 이하 일체형 화면 · 6축 · 하모닉 감속<br>스프링·유지 브레이크 없음 · 정전 때 보조전원으로 쉬는 자세 복귀</p>
+<p><small>계산 모델 결과이며 실측 전이다. 제작·사람 근처 실구동은 보류한다.</small></p></figcaption>
 </figure>
+<section class="kpi">
+<div>대표 이동<b>5.0 s</b>승인→진입 6.0 s</div>
+<div>눈–화면<b>0.50~0.70 m</b>기준선 ±30 mm</div>
+<div>최소 토크 여유<b>17.9%</b>J2, 5 s 이동</div>
+<div>정전 복귀<b>10°/s</b>예산 24 s</div>
+</section>
 <section>
-<h2>부품비가 달라진 이유</h2>
+<h2>관절과 구동 (화면 2.5 kg, 5 s 이동)</h2>
 <table>
-<thead><tr><th>계산 기준</th><th>USD</th><th>만 원</th></tr></thead>
+<thead><tr><th>관절</th><th>범위</th><th>모터</th><th>감속</th><th>요구 N·m</th><th>한도 N·m</th><th>여유</th></tr></thead>
 <tbody>
-<tr><td>12월 16일 근거 합계</td><td>5,734~8,943</td><td>765.49~1,193.89</td></tr>
-<tr><td>PC 제외</td><td>5,584~8,692</td><td>745.46~1,160.38</td></tr>
+<tr><td>J1 기둥</td><td>±170°</td><td>AK45-36</td><td>36:1</td><td>1.554</td><td>8.0</td><td>80.6%</td></tr>
+<tr><td>J2 어깨</td><td>−35~+20°</td><td>RI60 KV120</td><td>CSF-17-100</td><td>32.024</td><td>39.0</td><td class="mark">17.9%</td></tr>
+<tr><td>J3 팔꿈치</td><td>−164.2~+58.5°</td><td>RI60 KV120</td><td>CSF-17-100</td><td>20.607</td><td>39.0</td><td>47.2%</td></tr>
+<tr><td>J4 손목</td><td>−43~+48°</td><td>TQ ILM50x08</td><td>CSD-14-100</td><td>6.202</td><td>7.7</td><td>19.4%</td></tr>
+<tr><td>J5 손목 좌우</td><td>±93°</td><td>Ø32 BLDC</td><td>CSF-8-100 + 기어</td><td>1.268</td><td>2.0</td><td>36.6%</td></tr>
+<tr><td>J6 화면</td><td>±92°</td><td>GIM6010-8</td><td>8:1</td><td>0.407</td><td>5.0</td><td>91.9%</td></tr>
 </tbody>
-<tfoot><tr><td>거리 센서 4개로 교체 후</td><td>5,615.76~8,733.80</td><td>749.70~1,165.96</td></tr></tfoot>
 </table>
-<small>1 USD = 1,335원. PC 제외로 $150~251 감소, 센서 교체로 $31.76~41.80 증가. 80만 원 상한은 12월 16일 해제됐다. USB 허브·힘 센서·정지 버튼 별도 가격, 구조·가공비와 배송·세금은 제외했다.</small>
+<small>요구 토크 = 1.35 × (중력 + 가속 관성 + 코리올리 최대), 허용 자세 142,992개 전수. 쉬는 자세 J2 +20°, J3 +56.6°, J4 −43°.</small>
 </section>
 <aside>
-<section><h2>사용자 PC와 제어 보드</h2>
-<p>위 베젤 가운데 HDR + 3D 깊이 카메라, 센서, 보드를 받침에서 모아 USB 한 가닥으로 연결한다. PC가 인식·판단·알림을 맡고 보드가 구동과 안전을 감시한다.</p>
-<p>화면 아래 거리 센서 4개가 책상 위 물건을 감지한다. 물건 40 mm, 사람 50 mm를 지킨다. 시야·사각지대는 재확인 필요.</p>
+<section>
+<h2>안전</h2>
+<p>정지 버튼 1 s 안 정지. PC 생존 신호 0.4 s 누락 → 1 s 안 정지 → 외장 전원으로 쉬는 자세.</p>
+<p>정전 → 보조전원 4S3P(PHV-5R4V505-R 12개)로 10°/s 복귀 → 받침 안착 → J2·J3·J4 2채널 단락 제동. 수명 말기·저온 계산 정상 230/230, 모듈 하나 개방 199/230.</p>
+<p>화면–책상 40 · 받침·기둥 28.52 · 팔 23.87 mm 진입 금지, 65.87 mm 안 0.24 m/s 이하. J2·J3 원심 과속 잠금.</p>
 </section>
-<section><h2>PC 단절과 정전</h2>
-<p>생존 신호가 0.4~0.5초 끊기면 단절부터 1초 안에 멈춘다. 외장 48 V 최대 240 W 전원으로 안전모드에 들어가 휴식 자세로 내려간다.</p>
-<p>정전 때는 예비 전원으로 8초 동안 하강한 뒤 구동기 전원을 끈다. 약 14회 분량이다. 두 경우 모두 막히면 모터로 버티며 경고한다.</p>
+<section>
+<h2>센서와 연결</h2>
+<p>화면 위 일체형 카메라(포켓 42 × 10.9 × 13 mm) → 사용자 PC. 화면 아래 거리 센서 4개(VL53L1X) → 제어 보드. USB 한 가닥.</p>
+<h2>부품비</h2>
+<p>감속기·전원·보드·가공 견적 전이라 총액은 정하지 않는다. 공개 단가 부분합: RI60 2개 USD 197.80, ILM50x08 €663.29부터, 단락 스위치·보조전원 모듈·거리 센서 ₩471,592.</p>
 </section>
 </aside>
-<p>C 1단 단축안은 248 × 170 × 100 mm, 설치 길이 337 mm(형상 확정 전)다. 그림은 단축 전 형상이다.</p>
 </main>
-<footer><a href="D06-4_drive_sensor_bom_plan.md">전체 부품표와 산식</a><a href="D08_risk.md">잔여 위험</a><a href="D01-1_look_reference.md">그림 출처 · robot-lab / fusion-confirmed-c1 / final</a></footer>
-</body></html>
+<footer><span><a href="D06-4_drive_sensor_bom_plan.md">D06-4 본문</a> · <a href="final_spec.md">최종 사양</a> · <a href="D08_risk.md">위험 평가</a> · <a href="cmf.md">CMF</a></span><span>이전 r7 요약은 <a href="reference/history/D06-4_summary_r7_v1.14.html">기록</a>에 있다</span></footer>
+</body>
+</html>

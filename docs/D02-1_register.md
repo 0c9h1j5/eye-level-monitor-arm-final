@@ -20,7 +20,7 @@ D02-1 · 산출물 목록 · 1일차 · 작성 최현준(PM) · 검토 독립 �
 | D06-3 | [기구 설계](D06-3_mechanism.md) | Mechanical Design | 6 | 03 | 기구 | 독립 디자인 검토 | 검토 | v1.0 | R-01, R-02, R-15 |
 | D06-4 | [구동·센서·부품표](D06-4_drive_sensor_bom_plan.md) | Drive·Electrical / Sensor Design, BOM | 7 | 03 | 구동 | 독립 교차 검토 | 검토 | v2.0 | R-03, R-15, R-19, R-23 |
 | D06-5 | [동작 설계](D06-5_behavior.md) | Behavior Design (State Machine) | 8 | 03 | 개발 | QA | 승인 | v2.0 | R-03~R-23 |
-| D06-6 | [소프트웨어 구조](D06-6_software.md) | Software Architecture | 9 | 03 | 개발 | QA | 승인 | v1.18 | — |
+| D06-6 | [소프트웨어 구조](D06-6_software.md) | Software Architecture | 9 | 03 | 개발 | QA | 승인 | v1.17 | — |
 | D07 | [장면 구성표](D07_scene.md) | Simulation Scene | 4·6 | 03 | 시뮬레이션 | PM | 검토 | v1.0 | R-01, R-08, R-10 |
 | D08 | [안전 개념 · 위험성 평가](D08_risk.md) | Safety Concept / Risk Assessment | 4·8 | 03 | QA | 독립 교차 검토 | 검토 | v2.0 | R-08~R-23 |
 | D08-D09 | [안전·개발 검토안](D08-D09_proposal.md) | Design Review Proposal | 9 | 03 | QA | 개발 | 검토 | v1.1 | R-18, R-19, R-21 |
