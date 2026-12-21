@@ -29,7 +29,7 @@ RECLINE_GAZE_DEG, TILT_TOL_DEG, STEP_DEG = 32, 10, 0.5
 
 
 def grid():
-    r = lambda lo, hi: np.radians(np.arange(lo, hi + 1e-9, STEP_DEG))
+    r = lambda lo, hi: np.radians(np.unique(np.append(np.arange(lo, hi + 1e-9, STEP_DEG), hi)))  # 상한 포함
     q2, q3, q4 = np.meshgrid(r(J["j2_min_deg"], J["j2_max_deg"]), r(J["j3_min_deg"], J["j3_max_deg"]),
                              r(J["j4_min_deg"], J["j4_max_deg"]), indexing="ij")
     return q2.ravel(), q3.ravel(), q4.ravel()
