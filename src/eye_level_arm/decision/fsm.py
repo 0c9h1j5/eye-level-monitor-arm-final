@@ -31,6 +31,8 @@ class Fsm:
         self._waiting_stop = False
         self._descending_since = None
         self._elapsed = 0.0
+        self._stop_late = False
+        self._landing_reported = False
 
     def _to(self, state, obs, action="hold", message=None, **kw) -> Command:
         self.state, self._entered = state, obs.t
@@ -102,16 +104,16 @@ class Fsm:
         return self._normal(obs)
 
     def _emergency(self, obs, state, source, approved):
-        """정지 확인 전에는 하강하지 않는다. 하강 중 정지한 구간은 시간에서 뺀다."""
+        """정지 확인 전에는 하강하지 않는다. 막힌 구간만 기한에서 뺀다(D06-5, 명세 decision_fsm 5)."""
         outage = state == "outage"
         blocked = self._button_latched or obs.encoder_fault or obs.gap_violation or obs.collision
         if self.state != state:
             self._descending_since = None
             self._elapsed = 0.0
-            self._stop_by = None
-            if not outage:
-                last = obs.last_heartbeat_s
-                self._stop_by = (obs.t if last is None else last) + STOP_S
+            self._stop_late = False
+            self._landing_reported = False
+            last = obs.last_heartbeat_s
+            self._stop_by = obs.t + STOP_S if outage else (obs.t if last is None else last) + STOP_S
             self._waiting_stop = True
             return self._to(state, obs, power=source, stop_by_s=self._stop_by,
                             message="하강 경로와 정지 원인을 확인하세요" if blocked else None,
@@ -120,11 +122,15 @@ class Fsm:
         if self._descending_since is not None:
             self._elapsed += obs.t - self._descending_since
             self._descending_since = None
+        elapsed = round(self._elapsed, 6)  # 마이크로초 단위로 비교해 누적 오차를 없앤다
         if blocked:
             self._waiting_stop = True
+            if outage:
+                self._stop_by = obs.t + STOP_S  # 막힘이 풀린 뒤 정지 대기는 마지막 막힘부터 다시 잰다
             return Command(state, "hold", "하강 중단. 정지 원인을 확인하세요", True, power=source)
         if self._waiting_stop and not obs.stopped:
             late = self._stop_by is not None and obs.t >= self._stop_by
+            self._stop_late = self._stop_late or (outage and late)
             return Command(state, "hold", "정지 기한 초과" if late else None, late,
                            power=source, stop_by_s=self._stop_by)
         if self._obstacle_stop:
@@ -134,19 +140,29 @@ class Fsm:
             self._obstacle_cleared = False
         self._waiting_stop = False
 
-        remaining = max(0.0, DESCENT_S - self._elapsed) if outage else None
+        remaining = max(0.0, round(DESCENT_S - elapsed, 6)) if outage else None
+        if outage:
+            if obs.at_rest and (obs.rest_supported or obs.brake_shorted):
+                self._landing_reported = True
+            conflict = (not obs.at_rest) and (self._landing_reported or obs.rest_supported or obs.brake_shorted)
+            if conflict:
+                # 단락·지지가 보고된 뒤나 도착 없이 보고되면 다시 내려가지 않는다. 자동으로 풀지 않는다.
+                self._landing_reported = True
+                self._descending_since = obs.t
+                return Command(state, "hold", "복귀 신호 불일치", True, power=source)
         if obs.at_rest:
             if outage:
-                # 도착 뒤 확인을 기다리는 동안에도 기한 시간은 흐른다.
-                self._descending_since = obs.t
-                late = self._elapsed > DESCENT_S
+                self._descending_since = obs.t  # 도착 뒤 확인을 기다리는 동안에도 기한 시간은 흐른다
                 if obs.stopped and obs.rest_supported and obs.brake_shorted:
-                    # 정지·받침 지지·단락 전환을 모두 확인하면 남은 기한을 기다리지 않고 차단한다(모의 명령).
-                    return self._to("off", obs, "power_off", "휴식 자세 도착 지연" if late else None,
+                    late = elapsed > DESCENT_S or self._stop_late
+                    # 네 확인이 한 관측에서 모두 참이면 남은 기한을 기다리지 않고 차단한다(모의 명령).
+                    return self._to("off", obs, "power_off", "복귀 확인 지연" if late else None,
                                     warning_sound=late, power="off")
-                expired = remaining == 0
-                return Command(state, "hold", "받침 지지·단락 제동 확인 실패" if expired else None,
-                               expired, power=source)
+                if remaining == 0:
+                    missing = [name for ok, name in ((obs.stopped, "정지"), (obs.rest_supported, "받침 지지"),
+                                                     (obs.brake_shorted, "단락 전환")) if not ok]
+                    return Command(state, "hold", "확인 대기: " + "·".join(missing), True, power=source)
+                return Command(state, "hold", power=source)
             if obs.stopped and approved:
                 return self._to("S1", obs)
             return Command(state, "hold", power=source)
