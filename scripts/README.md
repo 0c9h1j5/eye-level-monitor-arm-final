@@ -21,7 +21,8 @@
 | 스크립트 | 하는 일 |
 |---|---|
 | `check_scene.py` | 장면이 열리는지와 사람 몸 범위를 확인해 출력한다 |
-| `check_reach.py` | 닿는 범위와 간격 조건을 계산해 출력한다 (`plot_reach.py`가 이 계산을 쓴다) |
+| `check_reach.py` | 닿는 범위와 간격 조건을 계산해 출력한다 (`plot_reach.py`가 이 계산을 쓴다, 회귀 모델) |
+| `check_reach_final.py` | 최종 외형 모델 v14의 앉기·기대기·서기 도달을 옆면 사슬로 추정해 출력한다 |
 | `check_paths.py` | 이동 경로의 간격과 일찍 감지를 계산해 출력한다 |
 | `check_torque.py` | 구동 토크와 70% 규칙을 계산해 출력한다 |
 | `check_torque_paths.py` | 전환 경로 전체의 토크를 계산해 출력한다 |

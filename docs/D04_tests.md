@@ -17,7 +17,7 @@ D04 · 시험 목록 · 요구사항 추적 · 3일차 · 작성 최현준(QA) �
 
 | 시험 | 요구 | 입력과 판정 | 현재 근거 | 남은 검증 |
 |---|---|---|---|---|
-| T-01~03 | R-01~03 | 세 자세에서 0.50·0.70 m, ±30 mm, 6.0 s 경계와 그 밖을 비교 | [test_judge.py](../tests/unit/test_judge.py) 판정 함수 | 실제 도달 시간 |
+| T-01~03 | R-01~03 | 세 자세에서 0.50·0.70 m, ±30 mm, 6.0 s 경계와 그 밖을 비교 | [test_judge.py](../tests/unit/test_judge.py) 판정 함수, [check_reach_final.py](../scripts/check_reach_final.py) 도달 추정(서기 85 mm 부족) | 최종 MJCF 역기구학, 실제 도달 시간 |
 | T-03b | R-03 | 대표 이동 5.0 s 시간 배분, 진행률 0→1 단조 증가 | [test_motion.py](../tests/unit/test_motion.py) | 최종 모델 토크·추종 |
 | T-04~05 | R-04~05 | 어깨 변화 직후와 3 s 뒤, 제안 후 10 s 무응답 | [test_fsm_recline.py](../tests/fsm/test_fsm_recline.py) | 제안 지연 실측 |
 | T-06 | R-06 | 어깨 고정 후 눈만 내밀고 알림과 화면 유지 | 시험 없음 | 상태 전이·알림 통합 |
@@ -32,7 +32,7 @@ D04 · 시험 목록 · 요구사항 추적 · 3일차 · 작성 최현준(QA) �
 | T-18 | R-18 | PC 종료·멈춤·USB 분리, 0.4 s 감지·1 s 정지, 외장 전원 하강, 재연결 뒤 새 승인 | [test_heartbeat.py](../tests/unit/test_heartbeat.py)·test_hold.py | 보드 실측 |
 | T-19~20 | R-19 | 정전, 하강 중 막힘, 24 s 예산에서 중단 시간 제외, 도착 뒤 전원 차단, 보조전원 상실 | test_hold.py·[test_power.py](../tests/unit/test_power.py) | 받침 안착·무전원 지지·단락 제동 실측 |
 | T-24 | R-16·17 | 내부 배선 굽힘과 단선 | 실물 미확인 | 손목 케이블 굽힘 수명 |
-| T-25 | R-01·15 | 관절 범위(J1 ±170, J2 −35~+20, J3 −164.2~+58.5, J4 −43~+48, J5 ±93, J6 ±92°)의 경계와 바로 밖, 쉬는 자세 전용 각도 거부 | test_motion.py·test_fsm_recline.py | 최종 모델 간섭 연속 경로 |
+| T-25 | R-01·15 | 관절 범위(J1 ±170, J2 −35~+20, J3 −164.2~+58.5, J4 −43~+48, J5 ±93, J6 ±92°)의 경계와 바로 밖, v13c 간섭 각도 J3 +68.5° 거부 | test_motion.py·test_fsm_recline.py | 관절 연동 조건, 최종 모델 간섭 연속 경로 |
 | T-26 | R-21 | 단계별 루프 중단 후 독립 감시와 복귀 | [test_loop_watchdog.py](../tests/unit/test_loop_watchdog.py) | 축별 정지·유지 |
 | T-27 | R-22 | 밀기·당기기와 충돌 입력 구분 정지 | 시험 없음 | 감지 수단·임계 |
 | T-28 | R-23 | 보조전원 부족 때 경고·이동 제한, 승인 시점과 이동 전·중 | test_power.py·test_fsm_recline.py | 실제 C·ESR 측정 |

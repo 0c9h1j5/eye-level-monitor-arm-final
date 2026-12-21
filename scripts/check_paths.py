@@ -3,7 +3,7 @@
 길: models/exterior_v4/overrides.json의 transition_via_rad(경유 자세, 반대 방향은 거꾸로)를 따르는 꺾은선. 기대기에서 떠나는 이동은 승인 순서(2026-12-11)대로
 기대기→후퇴(2.0 s)와 후퇴→목표 4곳(scripts/recline_leave.py)만 계획한 길이다(기대기에서 직접 가는 길은 쓰지 않는다). 사람은 도착 자세에 있고 팔만 움직인다.
 기구학 계산이며 처짐·추종 오차는 넣지 않는다.
-이동의 시간 계획은 src/eye_level_arm/control/motion.py의 time_profile이다(4.0 s minimum jerk). 뒷벽이 없는 책상이 기본 전제라 벽 가까이 속도를 낮추는 계획은 없다.
+이동의 시간 계획은 src/eye_level_arm/control/motion.py의 time_profile이다(설정 motion.move_s의 minimum jerk). 뒷벽이 없는 책상이 기본 전제라 벽 가까이 속도를 낮추는 계획은 없다.
 마지막 줄들: 팔·모니터의 가장 빠른 점 속도, 등감속으로 설 때 더 가는 거리(0.6 s = R-18 배분, 1.0 s = R-11 버튼 한도), USB가 끊긴 뒤 설 때까지 가는 거리,
 일찍 감지하는 규칙(간격 − 다가가는 속도 × 0.60 s < R-10 값이면 정지)이 계획한 길에서 헛정지하지 않는지(남는 예측 간격)와 계획에 없는 접근에서 선 뒤 간격.
 0.60 s 안에 감지가 끝나는 센서는 아직 없다(외형 4차 원본 docs/reference/exterior_v4/safety.md): 이 값은 요구이고 현 센서로는 미충족이다.

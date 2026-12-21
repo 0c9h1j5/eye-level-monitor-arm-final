@@ -107,6 +107,7 @@ flowchart LR
 
 - 불편 지표는 추정이다. 실제 사용자 관찰로 바꿀 수 있으면 바꾼다.
 - 세로 화면(J6 ±92°)에서 정전 복귀 순서는 미검증이다([D08](D08_risk.md)).
+- 최종 외형의 도달 추정에서 서기 눈높이에 85 mm 모자란다([D06-3](D06-3_mechanism.md#닿아야-할-곳-확인)). 확인 전까지 서기는 높이 조절 책상 조건으로 본다.
 
 [외형 기준](D01-1_look_reference.md) · [이전 판과 검토 기록](reference/history/D01_problem_history.md)
 
