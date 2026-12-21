@@ -34,15 +34,15 @@
 
 | 설계 문서의 것 | 저장소 자리 |
 |---|---|
-| 기구 모델 (D06-3·D06-4) | `models/monitor_arm_v4.xml` 등 기존 그대로 |
-| 장면 (D07) | `scenes/desk.xml` 등 기존 그대로 |
+| 기구 모델 (D06-3·D06-4) | 회귀 모델 `models/monitor_arm_v4.xml` 등 기존 그대로. 최종 외형 v14는 `models/final/`(STEP, MJCF `monitor_arm_v14.xml`, 메시 `meshes_v14/`, 질량 근사 `mass_estimate_v14.json`) |
+| 장면 (D07) | 시험용 회귀 장면 `scenes/desk.xml` 등 기존 그대로. v14 확인용 장면 `scenes/desk_v14.xml` |
 | 숫자: 주기 2 ms·인식 50걸음마다·PC 신호 0.4 s (D06) | `config/arm.toml` |
 | 숫자: 6축 정상 범위와 쉬는 자세, 정전 복귀 예산, 6초 판정과 5초 이동 (D03·D06-3·D08, [최종 사양](final_spec.md)) | `config/arm.toml` |
 | 숫자: 사람 간격 50 mm·물건 간격 40 mm·정지 1 s 안·일찍 감지 0.60 s·감지 지연 상한 0.1 s (D08) | `config/arm.toml` |
 | 모듈 표 한 줄 (D06-6·D09) | `docs/spec/<층>_<파일>.md`, 점검표는 `docs/spec/<층>_<파일>_check.md` |
 | 상태 기계 시작점 | `src/eye_level_arm/run.py` |
 | 시험 U·S·I·T (D04) | `tests/unit/`·`tests/fsm/`·`tests/integration/`·`tests/system/` |
-| 그림·영상 | `docs/img/generated/<스크립트>/`, 손으로 만든 것은 `docs/img/manual/`, 영상은 `docs/media/generated/<스크립트>/` |
+| 그림·영상 | `docs/img/generated/<스크립트>/`, 손으로 만든 것은 `docs/img/manual/`, 영상은 `docs/media/generated/<스크립트>/`. 최종 외형 v14 렌더·MuJoCo 그림은 `docs/img/final_v14/{renders,mujoco}/`, 영상은 `docs/media/final_v14/`(재현 스크립트 `scripts/final_v14/`, 결과 `docs/reference/final/v14_mujoco_results.json`) |
 | 번호 없는 참고 설명 | `docs/reference/` |
 
 기존 장면의 J2 소프트 한계는 회귀용이다. 최종 외형 모델 v14는 `working_limits`·`normal_goal`로 6축 정상 범위를 판정한다.
@@ -90,9 +90,15 @@ eye-level-monitor-arm/
 │  ├─ monitor_arm_v2.xml
 │  ├─ monitor_arm_v3.xml
 │  ├─ monitor_v3.xml
-│  └─ exterior_v4/
+│  ├─ exterior_v4/
+│  └─ final/
+│     ├─ monitor_arm_v14.step
+│     ├─ monitor_arm_v14.xml
+│     ├─ mass_estimate_v14.json
+│     └─ meshes_v14/
 ├─ scenes/
 │  ├─ desk.xml
+│  ├─ desk_v14.xml
 │  ├─ desk_exterior_v4.xml
 │  ├─ monitor.xml
 │  └─ arm/
@@ -138,17 +144,21 @@ eye-level-monitor-arm/
 │  ├─ spec/
 │  ├─ reference/
 │  ├─ img/
+│  │  ├─ final/
+│  │  ├─ final_v14/
 │  │  ├─ generated/
 │  │  └─ manual/
 │  └─ media/
+│     ├─ final_v14/
 │     └─ generated/
 ├─ scripts/
+│  └─ final_v14/
 ├─ blender/
 ├─ logs/
 └─ results/
 ```
 
-트리에서 자세한 파일 목록은 생략한 폴더가 있다(`models/exterior_v4/` 안의 메시·JSON, `scenes/arm/`, `scripts/`·`blender/`의 파일, `docs/`의 D 문서 파일들, `docs/img/generated/` 아래 스크립트별 폴더의 그림들, `tests/` 수준 폴더 안의 시험 파일들). 폴더와 위에서 이름 든 파일은 실제 자리와 같다.
+트리에서 자세한 파일 목록은 생략한 폴더가 있다(`models/exterior_v4/`·`models/final/meshes_v14/` 안의 메시·JSON, `scenes/arm/`, `scripts/`·`blender/`의 파일, `docs/`의 D 문서 파일들, `docs/img/generated/` 아래 스크립트별 폴더의 그림들, `tests/` 수준 폴더 안의 시험 파일들). 폴더와 위에서 이름 든 파일은 실제 자리와 같다.
 
 ## 통합할 때 확인할 것
 

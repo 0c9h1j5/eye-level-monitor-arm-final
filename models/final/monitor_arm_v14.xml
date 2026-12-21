@@ -1,0 +1,97 @@
+<mujoco model="monitor_arm_v14">
+  <!-- 최종 외형 모델 v14 (Fusion STEP 그대로 메시화). 단위 m·kg·rad. 관절 축·범위: docs/final_spec.md 4절, docs/D06-3_mechanism.md.
+       장면에는 scenes/desk_v14.xml처럼 <include file="../models/final/monitor_arm_v14.xml"/>로 넣는다(메시 경로는 scenes/ 기준).
+       질량: 2 mm 알루미늄 외피 근사(밀도 2700)를 비율로 키워 전체 11.067 kg(final_spec 3절, 화면 2.5 kg 포함)에 맞춘 값. 실측 아님.
+       접촉: 팔 메시는 접촉 계산을 끄고(contype 0) 간섭은 별도 삼각형 메시 검사(FCL)로 본다. 색: CMF 안 A. -->
+  <compiler angle="radian" meshdir="../models/final/meshes_v14" autolimits="true"/>
+  <default>
+    <default class="arm">
+      <geom contype="0" conaffinity="0" group="1"/>
+    </default>
+  </default>
+  <asset>
+    <material name="white" rgba="0.925 0.928 0.925 1" specular="0.25" shininess="0.3"/>
+    <material name="sky" rgba="0.525 0.796 0.922 1" specular="0.25" shininess="0.3"/>
+    <material name="navy" rgba="0.0 0.169 0.231 1" specular="0.25" shininess="0.3"/>
+    <material name="orange" rgba="1.0 0.541 0.122 1" specular="0.25" shininess="0.3"/>
+    <material name="screen" rgba="0.035 0.037 0.04 1" specular="0.5" shininess="0.6"/>
+    <mesh name="Base_Wedge" file="Base_Wedge.stl"/>
+    <mesh name="Base_Plinth" file="Base_Plinth.stl"/>
+    <mesh name="Base_Clamp" file="Base_Clamp.stl"/>
+    <mesh name="Base_Perforated_Deck" file="Base_Perforated_Deck.stl"/>
+    <mesh name="J1_Column" file="J1_Column.stl"/>
+    <mesh name="J1_RestPad" file="J1_RestPad.stl"/>
+    <mesh name="Link1" file="Link1.stl"/>
+    <mesh name="Cap_J2_R" file="Cap_J2_R.stl"/>
+    <mesh name="Cap_J2_L" file="Cap_J2_L.stl"/>
+    <mesh name="Link2" file="Link2.stl"/>
+    <mesh name="Cap_J3_R" file="Cap_J3_R.stl"/>
+    <mesh name="Cap_J3_L" file="Cap_J3_L.stl"/>
+    <mesh name="Wrist" file="Wrist.stl"/>
+    <mesh name="Cap_J4_R" file="Cap_J4_R.stl"/>
+    <mesh name="Cap_J4_L" file="Cap_J4_L.stl"/>
+    <mesh name="J5_Gimbal" file="J5_Gimbal.stl"/>
+    <mesh name="Monitor_Shell" file="Monitor_Shell.stl"/>
+    <mesh name="Monitor_Panel" file="Monitor_Panel.stl"/>
+    <mesh name="Monitor_Camera" file="Monitor_Camera.stl"/>
+  </asset>
+  <worldbody>
+    <body name="arm_base" childclass="arm" pos="0.00000 0.21598 0.71450">
+      <inertial pos="0.00000 0.02778 0.03723" mass="3.5008" fullinertia="0.0153291 0.00868209 0.0184239 -3.54902e-12 2.85541e-13 0.00213731"/>
+      <geom name="Base_Wedge" type="mesh" mesh="Base_Wedge" material="navy"/>
+      <geom name="Base_Plinth" type="mesh" mesh="Base_Plinth" material="navy"/>
+      <geom name="Base_Clamp" type="mesh" mesh="Base_Clamp" material="navy"/>
+      <geom name="Base_Perforated_Deck" type="mesh" mesh="Base_Perforated_Deck" material="navy"/>
+      <body name="column" pos="0.00000 0.00000 0.08900">
+        <joint name="J1" axis="0 0 1" range="-2.967060 2.967060" damping="2" armature="0.05"/>
+        <inertial pos="-0.00000 -0.00029 0.05488" mass="0.6901" fullinertia="0.0011729 0.00107536 0.000560037 -1.87186e-09 -1.013e-09 -3.10445e-06"/>
+        <geom name="J1_Column" type="mesh" mesh="J1_Column" material="white"/>
+        <geom name="J1_RestPad" type="mesh" mesh="J1_RestPad" material="white"/>
+        <body name="link1" pos="0.00000 0.00000 0.08500">
+          <joint name="J2" axis="1 0 0" range="-0.610865 0.349066" damping="2" armature="0.05"/>
+          <inertial pos="0.00000 0.00704 0.19979" mass="1.9232" fullinertia="0.0362679 0.0364604 0.00133835 7.11761e-09 -3.58131e-08 0.000337216"/>
+          <geom name="Link1" type="mesh" mesh="Link1" material="white"/>
+          <geom name="Cap_J2_R" type="mesh" mesh="Cap_J2_R" material="sky"/>
+          <geom name="Cap_J2_L" type="mesh" mesh="Cap_J2_L" material="sky"/>
+          <body name="link2" pos="0.00000 0.00000 0.36500">
+            <joint name="J3" axis="1 0 0" range="-2.865831 1.021018" damping="2" armature="0.05"/>
+            <inertial pos="-0.00000 -0.10163 0.00474" mass="1.4010" fullinertia="0.0112633 0.00106732 0.0115606 -2.92604e-10 -9.21271e-10 -7.96121e-05"/>
+            <geom name="Link2" type="mesh" mesh="Link2" material="white"/>
+            <geom name="Cap_J3_R" type="mesh" mesh="Cap_J3_R" material="sky"/>
+            <geom name="Cap_J3_L" type="mesh" mesh="Cap_J3_L" material="sky"/>
+            <body name="wrist" pos="0.00000 -0.23500 0.00000">
+              <joint name="J4" axis="1 0 0" range="-0.750492 0.837758" damping="2" armature="0.05"/>
+              <inertial pos="-0.00000 -0.03143 -0.00174" mass="0.7404" fullinertia="0.000818535 0.000571358 0.000827666 4.30369e-14 3.74303e-14 -1.29158e-05"/>
+              <geom name="Wrist" type="mesh" mesh="Wrist" material="white"/>
+              <geom name="Cap_J4_R" type="mesh" mesh="Cap_J4_R" material="sky"/>
+              <geom name="Cap_J4_L" type="mesh" mesh="Cap_J4_L" material="sky"/>
+              <body name="gimbal" pos="0.00000 -0.04600 0.03300">
+                <joint name="J5" axis="0 0 1" range="-1.623156 1.623156" damping="2" armature="0.05"/>
+                <inertial pos="-0.00000 -0.03487 -0.00758" mass="0.3115" fullinertia="0.000289961 0.000214044 0.00026512 3.69883e-21 -1.23294e-21 -7.32157e-05"/>
+                <geom name="J5_Gimbal" type="mesh" mesh="J5_Gimbal" material="sky"/>
+                <body name="monitor" pos="0.00000 -0.05200 -0.01900">
+                  <joint name="J6" axis="0 1 0" range="-1.605703 1.605703" damping="2" armature="0.05"/>
+                  <inertial pos="0.00000 -0.04180 0.00194" mass="2.5000" fullinertia="0.0257122 0.0941349 0.068865 -3.35742e-10 2.8316e-10 1.69646e-05"/>
+                  <geom name="Monitor_Shell" type="mesh" mesh="Monitor_Shell" material="white"/>
+                  <geom name="Monitor_Panel" type="mesh" mesh="Monitor_Panel" material="screen"/>
+                  <geom name="Monitor_Camera" type="mesh" mesh="Monitor_Camera" material="orange"/>
+                  <site name="panel_front" pos="0.00000 -0.05290 0.00000" size="0.006" rgba="0 0 0 0"/>
+                  <site name="camera" pos="0.00000 -0.05350 0.19150" size="0.004" rgba="0 0 0 0"/>
+                  <camera name="screen_cam" pos="0.00000 -0.05550 0.19150" xyaxes="-1 0 0 0 0 1" fovy="70"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="a_J1" joint="J1" kp="60" kv="6" ctrlrange="-2.967060 2.967060"/>
+    <position name="a_J2" joint="J2" kp="400" kv="40" ctrlrange="-0.610865 0.349066"/>
+    <position name="a_J3" joint="J3" kp="300" kv="30" ctrlrange="-2.865831 1.021018"/>
+    <position name="a_J4" joint="J4" kp="80" kv="8" ctrlrange="-0.750492 0.837758"/>
+    <position name="a_J5" joint="J5" kp="20" kv="2" ctrlrange="-1.623156 1.623156"/>
+    <position name="a_J6" joint="J6" kp="20" kv="2" ctrlrange="-1.605703 1.605703"/>
+  </actuator>
+</mujoco>
