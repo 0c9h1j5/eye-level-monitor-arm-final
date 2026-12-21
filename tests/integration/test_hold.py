@@ -57,7 +57,7 @@ def test_outage_overrides_link_loss_and_requires_arrival(arm, sample):
     assert step(D + 1, at_rest=False).action != "power_off"
     c = step(D + 2, **SAFE)
     assert (c.action, c.power) == ("power_off", "off")
-    assert c.warning_sound and c.message == "휴식 자세 도착 지연"  # 기한을 넘긴 도착은 기록한다
+    assert c.warning_sound and c.message == "복귀 확인 지연"  # 기한을 넘긴 확인은 경고한다(기록 함수 미구현)
     assert arm.step(sample(D + 3, palm=True)).action == "power_off"
 
 
@@ -240,7 +240,7 @@ def test_first_arrival_around_deadline_is_recorded(sample, t, late):
     c = f.step(sample(t, external_power=False, **SAFE))
     assert c.action == "power_off"
     assert c.warning_sound is late
-    assert (c.message == "휴식 자세 도착 지연") is late
+    assert (c.message == "복귀 확인 지연") is late
 
 
 @pytest.mark.parametrize("missing", ["rest_supported", "brake_shorted", "stopped"])
@@ -267,3 +267,52 @@ def test_cut_is_final(sample):
     assert f.step(sample(5, external_power=False, **SAFE)).action == "power_off"
     assert f.step(sample(6, external_power=False, palm=True)).action == "power_off"
     assert f.step(sample(7, external_power=False, reserve_power=False)).action == "power_off"
+
+
+def test_conflicting_signals_never_restart_descent(sample):
+    # 단락 전환이 참으로 보고된 뒤 도착 신호만 사라져도 다시 내려가지 않고 버티며 경고한다.
+    f = _outage_descending(sample)
+    assert f.step(sample(4, external_power=False, at_rest=True, brake_shorted=True)).action == "hold"
+    c = f.step(sample(5, external_power=False, brake_shorted=True))
+    assert c.action == "hold" and c.warning_sound and c.message == "복귀 신호 불일치"
+    c = f.step(sample(6, external_power=False))   # 모든 신호가 거짓(미확인)이어도 자동으로 풀지 않는다
+    assert c.action == "hold" and c.message == "복귀 신호 불일치"
+
+
+def test_support_or_short_without_arrival_blocks_descent(sample):
+    f = _outage_descending(sample)
+    c = f.step(sample(2, external_power=False, rest_supported=True, brake_shorted=True))
+    assert c.action == "hold" and c.warning_sound and c.message == "복귀 신호 불일치"
+
+
+def test_first_stop_wait_is_watched(sample):
+    # 정전 직후 정지 대기: 1 s 안에 정지가 없으면 경고, 늦은 정지 뒤 차단도 지연으로 알린다.
+    f = Fsm()
+    f.state = "S3"
+    f.step(sample(0, external_power=False, stopped=False))
+    assert not f.step(sample(0.999, external_power=False, stopped=False)).warning_sound
+    c = f.step(sample(1.0, external_power=False, stopped=False))
+    assert c.action == "hold" and c.warning_sound and c.message == "정지 기한 초과"
+    assert f.step(sample(35, external_power=False, stopped=False)).warning_sound
+    c = f.step(sample(36, external_power=False, **SAFE))
+    assert c.action == "power_off" and c.warning_sound and c.message == "복귀 확인 지연"
+
+
+@pytest.mark.parametrize("arrive_tick,late", [(16001, False), (16002, True)])
+def test_deadline_exact_with_2ms_ticks(sample, arrive_tick, late):
+    # 2 ms 걸음으로 하강을 시작해 정확히 15,000걸음(30 s)째 도착은 기한 안이다(부동소수 누적 오차 무시).
+    f = Fsm()
+    f.state = "S3"
+    f.step(sample(1000 * 0.002, external_power=False, stopped=False))
+    assert f.step(sample(1001 * 0.002, external_power=False)).action == "descend"
+    for k in range(1002, arrive_tick):
+        assert f.step(sample(k * 0.002, external_power=False)).action in ("descend", "hold")
+    c = f.step(sample(arrive_tick * 0.002, external_power=False, **SAFE))
+    assert c.action == "power_off" and c.warning_sound is late
+
+
+def test_missing_confirmations_are_named(sample):
+    f = _outage_descending(sample)
+    c = f.step(sample(1 + D + 1, external_power=False, at_rest=True, stopped=False, rest_supported=True))
+    assert c.action == "hold" and c.warning_sound
+    assert "정지" in c.message and "단락" in c.message and "받침" not in c.message
