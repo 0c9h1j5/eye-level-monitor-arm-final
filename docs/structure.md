@@ -59,7 +59,7 @@
 | 단위 `unit/` | test_fk_dh.py | 회귀 모델 DH 정기구학 함수 |
 | 단위 `unit/` | test_clamp.py | `check_clamp` 계산 함수 |
 | 단위 `unit/` | test_gas_spring.py | `check_gas_spring` 계산 규칙 |
-| 단위 `unit/` | test_power.py | 전원 선택, 4S4P 설정과 사용 에너지 검산 |
+| 단위 `unit/` | test_power.py | 전원 선택, 보조전원 4S6P 후보 설정, 이상 방전량 산술, 최대 요구 10경로 단자전압 검산, 잘못된 입력 거부 |
 | 단위 `unit/` | test_torque.py | `check_torque` 계산 함수 |
 | 단위 `unit/` | test_heartbeat.py | USB 생존 신호 경계와 재연결 |
 | 단위 `unit/` | test_motion.py | R-03 이동 시간, v14 관절별 범위(연동 조건은 미구현) |
