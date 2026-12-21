@@ -50,7 +50,9 @@ class Fsm:
         outage = source == "reserve" or self.state == "outage"
         # 제거 확인과 손바닥이 같은 관측이면 제거 이후의 새 신호를 기다린다.
         obstacle_ready = not self._obstacle_stop or self._obstacle_cleared
-        approved = connected and was_connected and obs.person.palm_new and not obs.button and obstacle_ready
+        # 버튼 해제·제거 확인과 같은 관측의 손바닥은 받지 않는다(R-08·R-12).
+        approved = (connected and was_connected and obs.person.palm_new and not obs.button
+                    and not was_pressed and obstacle_ready)
         if outage or self.state == "S6":
             # 하강 재승인은 정지 확인이나 버튼 해제와 다른 관측에서 받는다.
             approved = approved and was_stopped and obs.stopped and not was_pressed
@@ -82,7 +84,7 @@ class Fsm:
         if obs.gap_violation or obs.collision:
             return self._to("S7", obs, message="이동 경로를 확인하세요", warning_sound=True)
         if self.state in ("S7", "S8", "S9"):
-            cleared = {"S7": self._obstacle_cleared or obs.gap_recovered,
+            cleared = {"S7": self._obstacle_cleared if self._obstacle_stop else True,
                        "S8": obs.person.confirm, "S9": True}
             if (cleared[self.state] and not self._button_latched and approved
                     and (not self._obstacle_stop or obs.stopped)):
@@ -134,12 +136,11 @@ class Fsm:
 
         remaining = max(0.0, DESCENT_S - self._elapsed) if outage else None
         if obs.at_rest:
-            if outage and remaining == 0 and obs.stopped:
+            # 정전: 예산 안에 도착하고 정지를 확인하면 남은 예산을 기다리지 않고 바로 단락 제동·차단(대기 전력 절약).
+            if outage and obs.stopped:
                 return self._to("off", obs, "power_off", power="off")
             if not outage and obs.stopped and approved:
                 return self._to("S1", obs)
-            if outage and remaining:
-                self._descending_since = obs.t  # 조기 도착 시 전원 차단 기한까지 대기
             return Command(state, "hold", power=source)
         if outage and remaining == 0:
             return Command(state, "hold", "휴식 자세 도착 미확인", True, power=source)
@@ -149,7 +150,8 @@ class Fsm:
     def _normal(self, obs):
         if self.state == "S3":
             self._recline_move = self._recline_move or obs.to_recline
-        if not obs.reserve_ok and (self.state == "S10" or (self.state == "S3" and self._recline_move)):
+        # R-23: 용량이 부족하면 모든 이동(맞춤·기대기·후퇴)을 승인·실행 전·진행 중에 멈춘다.
+        if not obs.reserve_ok and self.state in ("S3", "S10"):
             return self._low_reserve(obs)
         if obs.events.absent:
             return self._to("S1", obs)
@@ -176,12 +178,14 @@ class Fsm:
             if obs.plan is None:
                 return Command("S3", "hold")
             if obs.plan.result != "ok" or not normal_goal(obs.plan.q_goal):
+                if obs.plan.result == "blocked":  # 막힌 경로는 제거 확인 뒤에만 다시 승인받는다
+                    self._obstacle_stop, self._obstacle_cleared = True, False
                 return self._to("S7", obs, message="안전한 이동 경로를 확인할 수 없습니다")
             return Command("S3", "move")
         if self.state == "S2" and obs.t >= self._entered + MOTION["proposal_s"]:
             return self._to("S1", obs)
         if obs.person.palm_new:
-            if not obs.reserve_ok and (obs.at_recline or obs.to_recline):
+            if not obs.reserve_ok and (self.state == "S2" or obs.at_recline):
                 return self._low_reserve(obs)
             if obs.at_recline:
                 return self._to("S10", obs, "retreat", "화면이 먼저 물러납니다. 멈춘 뒤 일어나세요")

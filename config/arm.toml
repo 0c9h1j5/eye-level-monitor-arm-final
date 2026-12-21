@@ -55,14 +55,20 @@ lean_forward_m = 0.080
 lean_hold_s = 3.0
 seated_z_above_m = 0.150  # 실측 전 제안
 
-[power] # R-19·23, D06-4 보조전원 계산(Rev.4e·4j)
-bus_v = 24             # 구동 버스
-reserve_layout = "4S3P"  # Eaton PHV-5R4V505-R 12개
-nonmotor_w = 6.65      # 보조전원 복귀 중 비모터 부하
-return_deg_s = 10      # 정전 복귀 관절 속도
-descent_s = 24.0       # 정전 복귀 시간 예산. 표본 경로 최대 23.3 s(10°/s)를 올림
-cap_min_f = 2.6        # 기동 자가시험 용량 하한
-esr_max_ohm = 0.19     # 기동 자가시험 ESR 상한
+[power] # R-19·23, D06-4 보조전원 계산(Rev.4e·4j 결과를 바탕으로 2026-12-22 재검토)
+bus_v = 24               # 구동 버스
+reserve_layout = "4S4P"  # Eaton PHV-5R4V505-R 16개. 4S3P는 보수적 손실 가정에서 37/230 경로만 충족해 상향
+reserve_modules = 16
+module_f = 5.0           # 모듈 정격 용량(5.4 V, 5 F)
+charge_module_v = 4.6    # 설계 충전 전압(모듈당), 스택 18.4 V
+min_stack_v = 6.0        # 복귀 계산의 스택 하한
+eol_factor = 0.63        # 수명 말기 0.7 × 용량 편차 0.9
+nonmotor_w = 6.65        # 보조전원 복귀 중 비모터 부하
+return_deg_s = 10        # 정전 복귀 관절 속도(사용자 결정: 천천히 쉬는 자세로)
+longest_return_s = 26.18 # Rev.4j 10°/s 유효 230경로 중 최장(정지 출발, 받침 유지 1 s 포함)
+descent_s = 30.0         # 도착 기한 = 최장 26.18 s + 여유 약 15 %. 도착·정지 확인 즉시 차단
+cap_min_f = 3.5          # 기동 자가시험 용량 하한(4S4P 정격 5 F의 70 %, 4S3P 2.6 F 기준을 비례 환산한 제안)
+esr_max_ohm = 0.14       # 기동 자가시험 ESR 상한(4S3P 0.19 Ω 기준을 비례 환산한 제안)
 
 [rest] # 최종 외형 모델 v14 쉬는 자세(D06-3). 받침 위치와 계산 모델 각도의 대응은 확인 중
 j1_deg = 0
