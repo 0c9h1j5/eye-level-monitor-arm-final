@@ -54,3 +54,26 @@ def test_reserve_only_on_outage():
     assert power_source(True, False) == "external"
     assert power_source(False, True) == "reserve"
     assert power_source(False, False) == "none"
+
+
+@pytest.mark.parametrize("bad", ["nan", "empty_row", "shape"])
+def test_bank_rejects_invalid_input(worst, bad):
+    # 잘못된 입력은 통과로 판정하지 않고 명시적으로 실패시킨다.
+    p, m, _ = worst
+    p, m = p[:2].copy(), m[:2].copy()
+    if bad == "nan":
+        p[0, 0] = float("nan")
+    elif bad == "empty_row":
+        m[1, :] = False
+    else:
+        m = m[:, :-1]
+    with pytest.raises(ValueError):
+        check_reserve_bank.bank(p, m, 4, 6)
+
+
+def test_stored_routes_match_settings():
+    # 저장한 경로 파일의 표본 간격과 비모터 부하가 설정과 같아야 한다.
+    import numpy as np
+    d = np.load(check_reserve_bank.DATA)
+    assert float(d["dt_s"]) == 0.01
+    assert float(d["nonmotor_W"]) == load_config()["power"]["nonmotor_w"]
