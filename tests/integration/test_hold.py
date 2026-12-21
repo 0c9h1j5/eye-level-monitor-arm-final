@@ -380,3 +380,16 @@ def test_first_stop_deadline_with_2ms_ticks(sample):
     assert c.warning_sound and c.message == "정지 기한 초과"
     c = f.step(sample(706 * 0.002, external_power=False, **SAFE))
     assert c.action == "power_off" and c.warning_sound and c.message == "복귀 확인 지연"
+
+
+def test_slow_reapproval_is_not_a_late_stop(sample):
+    # 막힘 뒤 제때 정지하고 재승인만 늦은 경우는 정지 지연으로 경고하지 않는다.
+    f = _outage_from_s3()
+    f.step(sample(0, external_power=False, stopped=False))
+    assert f.step(sample(0.5, external_power=False)).action == "descend"
+    f.step(sample(1, external_power=False, gap_violation=True))
+    f.step(sample(1.5, external_power=False, gap_recovered=True))
+    c = f.step(sample(5, external_power=False, palm=True))
+    assert c.action == "descend" and not c.warning_sound
+    c = f.step(sample(6, external_power=False, **SAFE))
+    assert c.action == "power_off" and not c.warning_sound
