@@ -77,3 +77,11 @@ def test_stored_routes_match_settings():
     d = np.load(check_reserve_bank.DATA)
     assert float(d["dt_s"]) == 0.01
     assert float(d["nonmotor_W"]) == load_config()["power"]["nonmotor_w"]
+
+
+@pytest.mark.parametrize("dt_s,step_s", [(0.0, 0.001), (0.01, 0.0), (0.01, 0.03), (0.01, 0.003), (float("nan"), 0.001)])
+def test_bank_rejects_invalid_integration_steps(worst, dt_s, step_s):
+    # 표본 간격과 적분 간격은 양의 유한값이고 표본 간격이 적분 간격의 정수 배여야 한다.
+    p, m, _ = worst
+    with pytest.raises(ValueError):
+        check_reserve_bank.bank(p[:1], m[:1], 4, 6, dt_s=dt_s, step_s=step_s)
