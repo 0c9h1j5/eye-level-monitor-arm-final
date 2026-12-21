@@ -316,3 +316,67 @@ def test_missing_confirmations_are_named(sample):
     c = f.step(sample(1 + D + 1, external_power=False, at_rest=True, stopped=False, rest_supported=True))
     assert c.action == "hold" and c.warning_sound
     assert "정지" in c.message and "단락" in c.message and "받침" not in c.message
+
+
+def _outage_from_s3():
+    f = Fsm()
+    f.state = "S3"
+    return f
+
+
+def test_signal_history_kept_from_outage_entry(sample):
+    # 정전 첫 관측에서 단락이 보고되면 정지 뒤에도 내려가지 않는다.
+    f = _outage_from_s3()
+    f.step(sample(0, external_power=False, stopped=False, brake_shorted=True))
+    c = f.step(sample(0.002, external_power=False))
+    assert c.action == "hold" and c.message == "복귀 신호 불일치"
+
+
+def test_signal_history_kept_during_stop_wait(sample):
+    f = _outage_from_s3()
+    f.step(sample(0, external_power=False, stopped=False))
+    f.step(sample(0.002, external_power=False, stopped=False, rest_supported=True))
+    c = f.step(sample(0.004, external_power=False))
+    assert c.action == "hold" and c.message == "복귀 신호 불일치"
+
+
+def test_signal_history_kept_while_blocked(sample):
+    f = _outage_from_s3()
+    f.step(sample(0, external_power=False, stopped=False))
+    assert f.step(sample(0.002, external_power=False)).action == "descend"
+    f.step(sample(0.004, external_power=False, encoder_fault=True, brake_shorted=True))
+    c = f.step(sample(0.006, external_power=False))
+    assert c.action == "hold" and c.message == "복귀 신호 불일치"
+
+
+def test_signal_history_kept_while_waiting_reapproval(sample):
+    f = _outage_from_s3()
+    f.step(sample(0, external_power=False, stopped=False))
+    assert f.step(sample(0.002, external_power=False)).action == "descend"
+    f.step(sample(1, external_power=False, gap_violation=True))
+    f.step(sample(2, external_power=False, gap_recovered=True, at_rest=True, brake_shorted=True))
+    c = f.step(sample(3, external_power=False, palm=True))
+    assert c.action == "hold" and c.message == "복귀 신호 불일치"
+
+
+def test_first_stop_after_deadline_is_late(sample):
+    # 1 s를 넘겨 처음 정지가 확인되면 그 관측에서 경고하고, 차단 때 지연으로 알린다.
+    f = _outage_from_s3()
+    f.step(sample(0, external_power=False, stopped=False))
+    assert not f.step(sample(0.998, external_power=False, stopped=False)).warning_sound
+    c = f.step(sample(1.002, external_power=False))
+    assert c.action == "descend" and c.warning_sound and c.message == "정지 기한 초과"
+    c = f.step(sample(3, external_power=False, **SAFE))
+    assert c.action == "power_off" and c.warning_sound and c.message == "복귀 확인 지연"
+
+
+def test_first_stop_deadline_with_2ms_ticks(sample):
+    # 205번째 걸음 정전, 705번째(정확히 1 s)까지 미정지, 706번째 네 조건 참.
+    f = _outage_from_s3()
+    f.step(sample(205 * 0.002, external_power=False, stopped=False))
+    for k in range(206, 705):
+        assert not f.step(sample(k * 0.002, external_power=False, stopped=False)).warning_sound
+    c = f.step(sample(705 * 0.002, external_power=False, stopped=False))
+    assert c.warning_sound and c.message == "정지 기한 초과"
+    c = f.step(sample(706 * 0.002, external_power=False, **SAFE))
+    assert c.action == "power_off" and c.warning_sound and c.message == "복귀 확인 지연"
