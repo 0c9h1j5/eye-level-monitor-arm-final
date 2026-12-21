@@ -66,6 +66,7 @@
 | safety/safety | test_motion.py·test_fsm_recline.py | 관절별 범위만 확인하도록 정상 범위 판정을 바꾼다 | 이전 연동 조건 시험 16개가 새 범위와 맞지 않았다 | 경계 포함·바로 바깥·v13c 간섭 각도(J3 +68.5°)를 시험으로 먼저 고정했다 | 범위 판정을 바꾸고 큰 접힘의 관절 연동 조건은 시험 없음으로 남겼다 |
 | decision/fsm | test_hold.py | 정전 복귀 예산을 설정에서 읽는다 | 시험의 시각이 8초에 묶여 있었다 | 예산 D를 설정에서 읽어 시각을 D 기준으로 적었다. 막힌 시간 제외와 도착 뒤 차단 순서는 그대로다 | 코드 변경 없이 설정만 바꿔 통과 |
 | 명세 | 대조 | control_motion·decision_fsm·logging_judge·safety_safety의 숫자 | 4초·3초·8초·105° 표기가 남아 있었다 | — | 최종 값으로 고쳤다 |
+| 도달 추정 `scripts/check_reach_final.py` | 직접 실행 | MJCF 없이 v14 옆면 사슬로 세 자세 도달을 추정한다 | 앉기·기대기 0 mm, 서기 85 mm 모자람 | 화면 중심 J6 축 가정, J1 축 위치, 회귀 장면 눈 위치에 기댄 추정이다 | 남은 위험으로 기록하고 최종 MJCF 역기구학으로 확인하기로 했다 |
 
 수정 뒤 `uv run pytest -q` 226 passed, `uv run python scripts/check_links.py` 실패 0건이다. 시험 수가 하나 늘어난 것은 관절 범위 경계 시험의 매개변수 수가 바뀌었기 때문이다.
 

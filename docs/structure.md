@@ -45,7 +45,7 @@
 | 그림·영상 | `docs/img/generated/<스크립트>/`, 손으로 만든 것은 `docs/img/manual/`, 영상은 `docs/media/generated/<스크립트>/` |
 | 번호 없는 참고 설명 | `docs/reference/` |
 
-기존 장면의 J2 소프트 한계는 회귀용이다. r7은 `working_limits`로 평상시 연동 한계를 판정한다.
+기존 장면의 J2 소프트 한계는 회귀용이다. 최종 외형 모델 v14는 `working_limits`·`normal_goal`로 6축 정상 범위를 판정한다.
 
 ## 시험 파일 배정
 
@@ -153,4 +153,4 @@ eye-level-monitor-arm/
 ## 통합할 때 확인할 것
 
 - 장면을 직접 인자로 받던 미구현 함수는 관측값으로 바꾼 뒤 연결한다. `run.py`의 반복 실행과 실제 USB, 정지 피드백, 하강 궤적은 아직 연결하지 않았다.
-- 회귀 모델의 질량·센서와 r7 설계값은 별도로 관리한다. [장면 전환 범위](D07_scene.md)를 따른다.
+- 회귀 모델의 질량·센서와 최종 사양 값([final_spec.md](final_spec.md))은 별도로 관리한다. [장면 전환 범위](D07_scene.md)를 따른다.
