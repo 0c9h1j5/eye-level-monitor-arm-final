@@ -77,7 +77,7 @@
 ```
 eye-level-monitor-arm/
 ├─ README.md
-├─ AGENTS.md
+├─ CONTRIBUTING.md
 ├─ pyproject.toml
 ├─ uv.lock
 ├─ config/
