@@ -143,12 +143,38 @@ def test_low_reserve_warns_when_user_leaves_during_recline_or_retreat(action):
     assert c.message == "예비 전원 용량을 확인하세요" and c.warning_sound
 
 
-def test_low_reserve_does_not_block_non_recline_plan():
-    # R-23: 부족하면 경고하고 기대기·후퇴를 금지한다.
+@pytest.mark.parametrize("phase", ["approval", "before_move", "during_move"])
+def test_low_reserve_blocks_every_move(phase):
+    # R-23: 용량이 부족하면 맞춤 이동도 승인·실행 직전·진행 중에 멈추고 경고한다.
     f = in_state("S2")
-    assert f.step(obs(0, palm=True, reserve_ok=False)).action == "plan"
     plan = MovePlan("ok", (0.0,) * 6)
-    assert f.step(obs(0.1, plan=plan, reserve_ok=False)).action == "move"
+    if phase == "approval":
+        c = f.step(obs(0, palm=True, reserve_ok=False))
+    else:
+        assert f.step(obs(0, palm=True)).action == "plan"
+        if phase == "during_move":
+            assert f.step(obs(0.1, plan=plan)).action == "move"
+        c = f.step(obs(0.2, plan=plan, reserve_ok=False))
+    assert (c.state, c.action) == ("S1", "hold")
+    assert c.message == "예비 전원 용량을 확인하세요" and c.warning_sound
+
+
+def test_button_release_and_palm_in_same_step_is_rejected():
+    # R-12: 버튼을 풀고 그 뒤에 새 손바닥이 있어야 다시 움직인다.
+    f = in_state("S1")
+    assert f.step(obs(0, button=True)).state == "S9"
+    assert f.step(obs(1, palm=True)).state == "S9"      # 해제와 같은 관측
+    assert f.step(obs(2, palm=True)).state == "S1"      # 그 뒤 새 손바닥
+
+
+def test_blocked_plan_needs_removal_then_later_palm():
+    # R-08: 경로가 막히면 멈춰 경고하고, 제거 확인 다음 관측부터 새 승인을 받는다.
+    f = in_state("S3")
+    c = f.step(obs(0, plan=MovePlan("blocked", None)))
+    assert c.state == "S7"
+    assert f.step(obs(1, palm=True)).state == "S7"                       # 제거 확인 전
+    assert f.step(obs(2, gap_recovered=True, palm=True)).state == "S7"   # 제거 확인과 같은 관측
+    assert f.step(obs(3, palm=True, stopped=True)).state == "S1"   # 정지 확인 + 이후 새 손바닥
 
 
 def test_final_range_boundary_in_radian_plan():

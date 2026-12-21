@@ -98,8 +98,8 @@ def test_descent_waits_for_new_approval_after_obstacle_removal(sample, external)
         "descend", "external" if external else "reserve", None if external else D - 2,
     )
     if not external:
-        assert step(26 + D - 0.001, at_rest=True).action == "hold"
-        assert step(26 + D, at_rest=True).action == "power_off"
+        assert step(29, at_rest=True, stopped=False).action == "hold"
+        assert step(30, at_rest=True).action == "power_off"  # 도착·정지 확인 즉시, 남은 예산은 기다리지 않는다
 
 
 @pytest.mark.parametrize("external", [False, True])
@@ -129,8 +129,8 @@ def test_descent_rejects_palm_with_first_stop_confirmation_or_button_release(sam
         "descend", "external" if external else "reserve", None if external else D - 2,
     )
     if not external:
-        assert step(8 + D - 0.001, at_rest=True).action == "hold"
-        assert step(8 + D, at_rest=True).action == "power_off"
+        assert step(11, at_rest=True, stopped=False).action == "hold"
+        assert step(12, at_rest=True).action == "power_off"
 
 
 def test_obstacle_stop_survives_switch_from_pc_loss_to_outage(sample):
@@ -173,13 +173,25 @@ def test_early_detection_keeps_person_gap():
     assert "정지 1.0 s에서 선 뒤 최소 R-10: 50.0 mm" in out
 
 
-def test_descent_budget_then_cut_only_at_rest(sample):
+def test_outage_cuts_on_arrival_without_waiting_for_budget(sample):
+    # R-19: 쉬는 자세 도착과 정지를 확인하면 남은 예산을 기다리지 않고 단락 제동 상태로 전원을 끈다.
     f = Fsm()
     f.state = "S3"
     f.step(sample(0, external_power=False))
     assert f.step(sample(1, external_power=False)).remaining_s == D
-    assert f.step(sample(D + 0.99, external_power=False, at_rest=True)).action == "hold"
-    assert f.step(sample(D + 1, external_power=False, at_rest=True)).action == "power_off"
+    assert f.step(sample(5, external_power=False, at_rest=False)).action == "descend"
+    assert f.step(sample(6, external_power=False, at_rest=True, stopped=False)).action == "hold"
+    assert f.step(sample(7, external_power=False, at_rest=True)).action == "power_off"
+
+
+def test_outage_budget_expires_before_arrival_warns(sample):
+    # R-19: 예산 안에 도착하지 못하면 버티며 경고한다(잔여 위험, D08).
+    f = Fsm()
+    f.state = "S3"
+    f.step(sample(0, external_power=False))
+    f.step(sample(1, external_power=False))
+    c = f.step(sample(D + 1, external_power=False))
+    assert c.action == "hold" and c.warning_sound and c.message == "휴식 자세 도착 미확인"
 
 
 def test_outage_during_button_stop_keeps_holding(sample):

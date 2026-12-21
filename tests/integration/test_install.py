@@ -54,4 +54,5 @@ def test_missing_pc_cannot_bypass_initial_checks(sample):
 def test_stop_before_startup_does_not_skip_checks(sample):
     f = Fsm()
     assert f.step(sample(0, button=True)).state == "S9"
-    assert f.step(sample(1, palm=True)).state == "S0"
+    assert f.step(sample(1, palm=True)).state == "S9"  # 해제와 같은 관측의 손바닥은 받지 않는다(R-12)
+    assert f.step(sample(2, palm=True)).state == "S0"
