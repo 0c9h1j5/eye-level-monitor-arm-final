@@ -25,7 +25,8 @@ def bank(power_w, mask, series, parallel, open_module=False, cfg=POWER, step_s=0
     """경로별 통과 여부와 통과 경로의 최저 단자전압(V)을 돌려준다.
 
     power_w는 모터 입력 전력(W)이며 비모터 부하(nonmotor_w)는 이 함수가 한 번 더한다.
-    값이 유한하지 않거나, 모양이 다르거나, 유효 표본이 하나도 없는 경로가 있으면 ValueError를 낸다.
+    값이 유한하지 않거나, 모양이 다르거나, 유효 표본이 하나도 없는 경로가 있거나,
+    표본·적분 간격이 양의 유한값이 아니거나 정수 배가 아니면 ValueError를 낸다.
     """
     power_w = np.asarray(power_w, float)
     mask = np.asarray(mask, bool)
@@ -35,6 +36,11 @@ def bank(power_w, mask, series, parallel, open_module=False, cfg=POWER, step_s=0
         raise ValueError("전력에 유한하지 않은 값이 있다")
     if not mask.any(axis=1).all():
         raise ValueError("유효 표본이 없는 경로가 있다")
+    if not (np.isfinite(dt_s) and np.isfinite(step_s) and dt_s > 0 and step_s > 0):
+        raise ValueError("표본·적분 간격은 양의 유한값이어야 한다")
+    sub = dt_s / step_s
+    if sub < 1 or abs(sub - round(sub)) > 1e-9:
+        raise ValueError("표본 간격은 적분 간격의 정수 배여야 한다")
     unit = cfg["module_f"] * cfg["eol_factor"]
     init = cfg["charge_module_v"] * 0.98                    # 충전 전압 궤환 하한(설정값의 98 %)
     init *= 1 - 2 * 0.01 * (1 - 1.2 / (4 * init))          # 궤환 분압 저항 1 % 공차(기준 1.2 V)
