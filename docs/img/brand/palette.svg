@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="150" viewBox="0 0 840 150" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
+  <rect width="840" height="150" fill="#FFFFFF"/>
+  <g>
+    <rect x="10" y="10" width="150" height="90" rx="10" fill="#86CBEB"/>
+    <text x="22" y="50" font-size="16" fill="#002B3B" font-weight="700">하늘 · 메인</text>
+    <text x="22" y="76" font-size="14" fill="#002B3B">#86CBEB</text>
+    <rect x="175" y="10" width="150" height="90" rx="10" fill="#FF8A1F"/>
+    <text x="187" y="50" font-size="16" fill="#002B3B" font-weight="700">주황 · 포인트</text>
+    <text x="187" y="76" font-size="14" fill="#002B3B">#FF8A1F</text>
+    <rect x="340" y="10" width="150" height="90" rx="10" fill="#CCE8F6"/>
+    <text x="352" y="50" font-size="16" fill="#002B3B" font-weight="700">밝은 서브</text>
+    <text x="352" y="76" font-size="14" fill="#002B3B">#CCE8F6</text>
+    <rect x="505" y="10" width="150" height="90" rx="10" fill="#002B3B"/>
+    <text x="517" y="50" font-size="16" fill="#FFFFFF" font-weight="700">남색 · 글자</text>
+    <text x="517" y="76" font-size="14" fill="#FFFFFF">#002B3B</text>
+    <rect x="670" y="10" width="160" height="90" rx="10" fill="#0F172A"/>
+    <text x="682" y="50" font-size="16" fill="#FFFFFF" font-weight="700">어두운 배경</text>
+    <text x="682" y="76" font-size="14" fill="#FFFFFF">#0F172A</text>
+  </g>
+  <text x="10" y="128" font-size="14" fill="#356B82">흰 바탕 글자: sky-700 #356B82</text>
+  <text x="300" y="128" font-size="14" fill="#974C00">흰 바탕 강조 글자: orange-700 #974C00</text>
+  <text x="620" y="128" font-size="13" fill="#002B3B">하늘·주황 위 글자는 남색</text>
+</svg>
