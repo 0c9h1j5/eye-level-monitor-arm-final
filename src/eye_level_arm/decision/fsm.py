@@ -147,7 +147,8 @@ class Fsm:
         self._stop_late = self._stop_late or first_stop_late
         if self._obstacle_stop:
             if not (self._obstacle_cleared and obs.stopped and approved):
-                return Command(state, "hold", power=source)
+                return Command(state, "hold", "정지 기한 초과" if first_stop_late else None,
+                               first_stop_late, power=source)
             self._obstacle_stop = False
             self._obstacle_cleared = False
         self._waiting_stop = False
@@ -174,7 +175,8 @@ class Fsm:
                     missing = [name for ok, name in ((obs.stopped, "정지"), (obs.rest_supported, "받침 지지"),
                                                      (obs.brake_shorted, "단락 전환")) if not ok]
                     return Command(state, "hold", "확인 대기: " + "·".join(missing), True, power=source)
-                return Command(state, "hold", power=source)
+                return Command(state, "hold", "정지 기한 초과" if first_stop_late else None,
+                               first_stop_late, power=source)
             if obs.stopped and approved:
                 return self._to("S1", obs)
             return Command(state, "hold", power=source)
