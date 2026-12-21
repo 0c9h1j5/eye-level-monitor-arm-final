@@ -171,10 +171,19 @@ def test_blocked_plan_needs_removal_then_later_palm():
     # R-08: 경로가 막히면 멈춰 경고하고, 제거 확인 다음 관측부터 새 승인을 받는다.
     f = in_state("S3")
     c = f.step(obs(0, plan=MovePlan("blocked", None)))
-    assert c.state == "S7"
-    assert f.step(obs(1, palm=True)).state == "S7"                       # 제거 확인 전
-    assert f.step(obs(2, gap_recovered=True, palm=True)).state == "S7"   # 제거 확인과 같은 관측
-    assert f.step(obs(3, palm=True, stopped=True)).state == "S1"   # 정지 확인 + 이후 새 손바닥
+    assert c.state == "S7" and c.warning_sound                                        # 막힘은 경고음까지
+    assert f.step(obs(1, palm=True, stopped=True)).state == "S7"                       # 제거 확인 전
+    assert f.step(obs(2, gap_recovered=True, palm=True, stopped=True)).state == "S7"   # 제거 확인과 같은 관측
+    assert f.step(obs(3, palm=True, stopped=True)).state == "S1"                       # 그 뒤 새 손바닥
+
+
+@pytest.mark.parametrize("result", ["no_solution", "torque"])
+def test_unreachable_plan_warns_without_sound_and_next_palm_returns(result):
+    # 해 없음·토크 초과는 막힘이 아니므로 제거 확인 없이 다음 새 손바닥으로 대기로 돌아간다.
+    f = in_state("S3")
+    c = f.step(obs(0, plan=MovePlan(result, None)))
+    assert c.state == "S7" and c.message and not c.warning_sound
+    assert f.step(obs(1, palm=True)).state == "S1"
 
 
 def test_final_range_boundary_in_radian_plan():

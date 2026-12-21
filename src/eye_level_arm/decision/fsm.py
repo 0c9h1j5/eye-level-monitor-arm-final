@@ -187,9 +187,11 @@ class Fsm:
             if obs.plan is None:
                 return Command("S3", "hold")
             if obs.plan.result != "ok" or not normal_goal(obs.plan.q_goal):
-                if obs.plan.result == "blocked":  # 막힌 경로는 제거 확인 뒤에만 다시 승인받는다
+                blocked = obs.plan.result == "blocked"
+                if blocked:  # 막힌 경로는 제거 확인 뒤에만 다시 승인받는다
                     self._obstacle_stop, self._obstacle_cleared = True, False
-                return self._to("S7", obs, message="안전한 이동 경로를 확인할 수 없습니다")
+                return self._to("S7", obs, message="안전한 이동 경로를 확인할 수 없습니다",
+                                warning_sound=blocked)
             return Command("S3", "move")
         if self.state == "S2" and obs.t >= self._entered + MOTION["proposal_s"]:
             return self._to("S1", obs)
