@@ -38,10 +38,10 @@ flowchart LR
 | 안전 → 판단 | 간격 위반·회복, 엔코더 이상, 충돌, 버튼 | `Observation` bool | 매 걸음 |
 | 사용자 PC → 제어 보드 | 생존 신호 수신 시각 | `last_heartbeat_s`: s | 주기 송신, 0.4 s 누락이면 단절 |
 | 전원 감시 → 판단 | 외장·보조전원 상태, 용량 점검 결과 | `external_power`·`reserve_power`·`reserve_ok`: bool | 매 걸음, 기동·매일 점검 |
-| 판단 → 행동 | 상태·동작(hold·plan·move·retreat·descend·off)·메시지·경고음 | `Command` | 상태가 바뀔 때 |
+| 판단 → 행동 | 상태·동작(hold·plan·move·retreat·descend·power_off·unpowered)·메시지·경고음 | `Command` | 매 판단 걸음 |
 | 행동 → 판단 | 이동 계획 결과와 목표 관절각 | `MovePlan`: "ok"·"no_solution"·"torque"·"blocked", rad | 승인 뒤 계획 때 |
 | 행동 → 구동기 | 6축 관절 명령 | rad, 5 s 이동 진행률 | 매 걸음 |
-| 모든 층 → 기록 | 상태·사건·판정 | CSV 한 줄 | 사건마다, 시험마다 |
+| 모든 층 → 기록 | 상태·사건·판정 | CSV 한 줄 | 사건마다, 시험마다(기록 함수 `logging/logger.py`는 미구현) |
 
 ## 안전 개념
 
@@ -67,7 +67,7 @@ flowchart LR
   MCU --> DRV["J1~J6 구동기"]
   MCU --> SW["J2·J3·J4 단락 스위치<br/>2채널"]
   PSU["24 V 전원"] --> BUS["구동 버스"]
-  CAP["보조전원 4S3P<br/>LTC3350"] -->|"정전 때만"| BUS
+  CAP["보조전원 4S4P<br/>LTC3350"] -->|"정전 때만"| BUS
   BUS --> DRV
   style MCU fill:#86CBEB,color:#002B3B
   style SW fill:#FF8A1F,color:#002B3B
@@ -80,8 +80,8 @@ flowchart LR
 
 | 문제 | 해결 |
 |---|---|
-| 이전 판은 48 V 240 W 외장 전원·8 s 하강 기준이었다. | 24 V 구동 버스, 보조전원 4S3P와 10°/s 복귀로 바꿨다. |
-| 관절 유지 브레이크 없이 단선·권선 개방 때 낙하 위험 | J2·J3 원심 과속 잠금과 2채널 단락을 추가했다. 권선 개방은 단락으로 막을 수 없어 잔여 위험으로 남겼다([D08](D08_risk.md)). |
+| 이전 판은 48 V 240 W 외장 전원·8 s 하강 기준이었다. | 24 V 구동 버스, 보조전원 4S4P와 10°/s 복귀(도착 기한 30 s)로 바꿨다. |
+| J2·J3 유지 브레이크 없이 단선·권선 개방 때 낙하 위험 | J2·J3 원심 과속 잠금과 2채널 단락을 추가했다. 권선 개방은 단락으로 막을 수 없어 잔여 위험으로 남겼다([D08](D08_risk.md)). |
 
 ## 남은 위험·다음 할 일
 
