@@ -33,6 +33,7 @@ class Fsm:
         self._elapsed = 0.0
         self._stop_late = False
         self._landing_reported = False
+        self._stop_checked = False
 
     def _to(self, state, obs, action="hold", message=None, **kw) -> Command:
         self.state, self._entered = state, obs.t
@@ -111,10 +112,11 @@ class Fsm:
             self._descending_since = None
             self._elapsed = 0.0
             self._stop_late = False
-            self._landing_reported = False
+            self._landing_reported = outage and (obs.rest_supported or obs.brake_shorted)
             last = obs.last_heartbeat_s
             self._stop_by = obs.t + STOP_S if outage else (obs.t if last is None else last) + STOP_S
             self._waiting_stop = True
+            self._stop_checked = False
             return self._to(state, obs, power=source, stop_by_s=self._stop_by,
                             message="하강 경로와 정지 원인을 확인하세요" if blocked else None,
                             warning_sound=blocked)
@@ -123,16 +125,26 @@ class Fsm:
             self._elapsed += obs.t - self._descending_since
             self._descending_since = None
         elapsed = round(self._elapsed, 6)  # 마이크로초 단위로 비교해 누적 오차를 없앤다
+        if outage and (obs.rest_supported or obs.brake_shorted):
+            self._landing_reported = True  # 정지 대기·막힘·재승인 대기 중의 보고도 이력으로 남긴다
         if blocked:
             self._waiting_stop = True
+            self._stop_checked = False
             if outage:
                 self._stop_by = obs.t + STOP_S  # 막힘이 풀린 뒤 정지 대기는 마지막 막힘부터 다시 잰다
             return Command(state, "hold", "하강 중단. 정지 원인을 확인하세요", True, power=source)
+        now = round(obs.t, 6)
+        stop_by = None if self._stop_by is None else round(self._stop_by, 6)
         if self._waiting_stop and not obs.stopped:
-            late = self._stop_by is not None and obs.t >= self._stop_by
+            late = stop_by is not None and now >= stop_by
             self._stop_late = self._stop_late or (outage and late)
             return Command(state, "hold", "정지 기한 초과" if late else None, late,
                            power=source, stop_by_s=self._stop_by)
+        # 첫 정지 관측에서 한 번만 기한 초과를 본다(재승인 대기 시간은 정지 지연이 아니다).
+        first_stop_late = (outage and self._waiting_stop and not self._stop_checked
+                           and stop_by is not None and now > stop_by)
+        self._stop_checked = self._stop_checked or self._waiting_stop
+        self._stop_late = self._stop_late or first_stop_late
         if self._obstacle_stop:
             if not (self._obstacle_cleared and obs.stopped and approved):
                 return Command(state, "hold", power=source)
@@ -170,7 +182,8 @@ class Fsm:
             self._descending_since = obs.t  # 기한이 지난 뒤에도 지연 시간을 센다
             return Command(state, "hold", "휴식 자세 도착 미확인", True, power=source)
         self._descending_since = obs.t
-        return Command(state, "descend", power=source, rest_deg=REST, remaining_s=remaining)
+        return Command(state, "descend", "정지 기한 초과" if first_stop_late else None, first_stop_late,
+                       power=source, rest_deg=REST, remaining_s=remaining)
 
     def _normal(self, obs):
         if self.state == "S3":
