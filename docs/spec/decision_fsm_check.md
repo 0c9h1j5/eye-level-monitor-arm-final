@@ -8,7 +8,7 @@
 | 2 | _normal / shoulder_forward | test_lean_warning.py | 통과 |
 | 3 | _normal / S2·S3·S10, reserve_ok | test_fsm_recline.py | 맞춤·기대기·후퇴 모두 승인 때·첫 이동 전·이동 중 용량 부족에서 정지와 경고 확인. 이동 중 사용자 부재가 겹쳐도 용량 부족 경고 확인 |
 | 4 | _emergency / S6 | test_hold.py | 통과 |
-| 5 | _emergency / outage | test_hold.py | 정지 대기 1 s 감시, 기한 직전·정각·직후(정수 초와 2 ms 걸음), 네 확인 하나씩 누락, 확인 대기 중 기한 진행과 신호 소실 뒤 재개, 상충 신호 재하강 금지, 차단 뒤 입력 확인. 물리 순서와 측정 수단은 미검증 |
+| 5 | _emergency / outage | test_hold.py | 정전 첫 관측·정지 대기·막힘·재승인 대기 중 단락·지지 이력 보존, 첫 정지 관측의 기한 초과(받침 확인·재승인 대기 관측 포함 즉시 경고), 2 ms 걸음 205~706번째, 늦은 재승인은 정지 지연 아님, 정지 대기 1 s 감시, 기한 직전·정각·직후(정수 초와 2 ms 걸음), 네 확인 하나씩 누락, 확인 대기 중 기한 진행과 신호 소실 뒤 재개, 상충 신호 재하강 금지, 차단 뒤 입력 확인. 물리 순서와 측정 수단은 미검증 |
 | 6 | step / unpowered, _emergency | test_hold.py | 통과 |
 | 7 | step / S9, 막힌 계획 S7 | test_fsm_recline.py·test_hold.py·test_install.py | 해제·제거 확인과 같은 관측의 손바닥 거부, 다음 관측 재승인, 막힘 경고음, 해 없음·토크 복귀 확인 |
 | 8 | step / _resume | test_install.py | 통과 |
