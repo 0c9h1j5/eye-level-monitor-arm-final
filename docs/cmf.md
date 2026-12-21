@@ -1,6 +1,6 @@
 # CMF 제안 — 색 · 소재 · 마감
 
-CMF 제안 · 5·6·7일차 보충 · 작성 최현준(기구) · 검토 독립 디자인 검토 · 상태 작성 · v1.0 · 2026-12-21
+CMF 제안 · 5·6·7일차 보충 · 작성 최현준(기구) · 검토 독립 디자인 검토 · 상태 작성 · v1.1 · 2026-12-22
 
 **확정이 아닌 제안이다.** 시편(색 견본판·절곡 시편)으로 확인한 뒤 확정한다. 형상은 [최종 외형 모델 v14](D01-1_look_reference.md), 재질 결정은 [개념 설계](D06-2_concept.md)를 따른다.
 
@@ -43,23 +43,25 @@ CMF 제안 · 5·6·7일차 보충 · 작성 최현준(기구) · 검토 독립 
 
 | 항목 | 5052-H32 판 | 6061-T6 | 근거 |
 |---|---|---|---|
-| 절곡 | 좋다. 안쪽 반지름 1.5~2t부터 시작 | 균열이 잘 난다. 3~6t 또는 열처리 전 절곡 | [SendCutSend 5052](https://sendcutsend.com/materials/5052-aluminum/), [The Fabricator: 6061 굽힘](https://www.thefabricator.com/thefabricator/article/bending/formable-aluminum-press-brake-bending-6061-with-the-20-rule) |
+| 절곡 | 좋다. 안쪽 반지름 1.5~2t를 시편 시작 가정으로 둔다 | 균열이 잘 난다. 3~6t 또는 열처리 전 절곡을 시편 가정으로 둔다(금형·두께별 검증 전) | [SendCutSend 5052](https://sendcutsend.com/materials/5052-aluminum/), [The Fabricator: 6061 굽힘](https://www.thefabricator.com/thefabricator/article/bending/formable-aluminum-press-brake-bending-6061-with-the-20-rule) |
 | 강도 | 중간 | 높다 | — |
-| 아노다이징 색 | 5052와 6061은 같은 조건에서도 색이 다르게 나온다 | 규소 함량(0.4~0.8%)이 높아 더 어둡게 나올 수 있다 | [finishing.com 사례](https://www.finishing.com/430/76.shtml) |
+| 아노다이징 색 | 발색은 합금·조질·표면·피막 두께에 좌우되어 5052와 6061이 같은 조건에서도 다르게 나올 수 있다 | 규소 함량(0.4~0.8%)이 높아 더 어둡게 나올 수 있다 | [finishing.com 사례](https://www.finishing.com/430/76.shtml), [Aluminum Anodizers Council](https://www.anodizing.org/wp-content/uploads/2024/09/specifying-anodized-finishes.pdf#page=3) |
 | 쓰는 곳 | 덮개·받침·데크 | 관절·귀·기둥·결합부 | — |
 
-긴 팔 판금 두께 1.5~2 mm에서 안쪽 R2~3을 시편 시작값으로 두고 합금·조질·금형에 맞춰 확정한다(독립 디자인 검토). 현재 긴 팔의 1.2 × 1.2 mm 장식 홈은 2 mm 판에 그대로 가공하면 0.8 mm만 남으므로 실제 분할선으로 대체하거나 생략한다.
+긴 팔 판금은 얇은 비구조 덮개(1.5~2 mm)와 기구 설계의 최소 2 mm 구조 벽을 구분한다. 덮개는 안쪽 R2~3을 시편 시작값으로 두고 합금·조질·금형에 맞춰 확정한다(독립 디자인 검토). 현재 긴 팔의 1.2 × 1.2 mm 장식 홈은 2 mm 판에 그대로 가공하면 0.8 mm만 남으므로 실제 분할선으로 대체하거나 생략한다.
 
 ## 마감 비교
 
-| 항목 | 비드 블라스트 + 아노다이징(Type II) | 분체 도장 | 근거 |
+| 항목 | 비드 블라스트(전처리) + 아노다이징(Type II) | 분체 도장 | 근거 |
 |---|---|---|---|
-| 두께 | 약 10~25 µm, 금속에서 자라는 산화막 | 약 50~150 µm 고분자 막 | [Protolabs](https://www.protolabs.com/resources/blog/anodizing-vs-powder-coating/) |
-| 치수 영향 | 작다. 회전부 2 mm 틈·베어링 좌면에 유리 | 두꺼워 끼워맞춤·틈에 영향. 좌면은 가림 처리 | 같은 곳 |
-| 벗겨짐 | 막이 소재와 일체라 벗겨지지 않는다 | 충격·전처리 불량 때 모서리가 깨질 수 있다 | 같은 곳 |
-| 색 재현 | 파스텔 하늘을 균일하게 내기 어렵다. 밝은 색일수록 로트·합금·담금 시간에 따라 차이가 크다 | RAL 등으로 하늘·흰색을 정확히 맞추기 쉽다 | [SAF: 밝은 색의 편차](https://www.saf.com/anodizing/light-medium-bronze-expect-color-variation/), [Construction Specifier](https://www.constructionspecifier.com/?p=52157) |
+| 두께 | Type II 투명/유색 최소 평균 약 10/15 µm, 금속에서 자라는 산화막 | 통상 약 50~150 µm 고분자 막 | [Protolabs](https://www.protolabs.com/resources/blog/anodizing-vs-powder-coating/) |
+| 치수 영향 | 작다. 파인 홈 포켓 둘레 2 mm 틈·귀 축 방향 1 mm 틈·베어링 좌면에 유리 | 두꺼워 끼워맞춤·틈에 영향. 좌면은 가림 처리 | 같은 곳 |
+| 벗겨짐 | 막이 소재에서 자라 벗겨짐에 강하다(내구 시편 검증 전) | 충격·전처리 불량 때 모서리가 깨질 수 있다 | 같은 곳 |
+| 색 재현 | 파스텔 하늘을 균일하게 내기 어렵다. 밝은 색일수록 로트·합금·담금 시간에 따라 차이가 크다 | RAL 등 색 견본으로 하늘·흰색을 맞추기 비교적 쉽다(색차 시편 검증 전) | [SAF: 밝은 색의 편차](https://www.saf.com/anodizing/light-medium-bronze-expect-color-variation/), [Construction Specifier](https://www.constructionspecifier.com/?p=52157) |
 | 질감 | 금속 질감, 가공 자국을 블라스트가 가린다 | 무광·반광, 금속감이 줄어든다 | — |
 | 비용·수량 | 부품마다 지그 필요, 소량은 단가 높음 | 소량·큰 판에 유리 | 추정(견적 전) |
+
+이전 판 CAD 그림의 주황 링크는 비교 모델의 표시색이며 제품 색이 아니다.
 
 ## 제안 조합
 
@@ -88,4 +90,5 @@ CMF 제안 · 5·6·7일차 보충 · 작성 최현준(기구) · 검토 독립 
 
 ## 바뀐 기록
 
+- v1.1 (2026-12-22) 독립 교차 검토 반영: 절곡 반지름을 시편 가정으로, 비드 블라스트를 전처리로, 막 두께·벗겨짐·색 맞춤 표현을 검증 전으로 고치고 틈 표기를 구분했다.
 - v1.0 (2026-12-21) 브랜드 팔레트 규칙, 부위별 소재·공법·마감·색 제안, 소재·마감 비교, v14 외형에 칠한 안 A·B 비교를 처음 작성했다.

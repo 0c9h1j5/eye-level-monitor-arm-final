@@ -49,7 +49,7 @@
 
 ## 시험 파일 배정
 
-이전 장면의 계산 회귀 시험은 E110의 성능 판정에서 제외한다.
+이전 장면의 계산 회귀 시험은 최종 외형 모델 v14의 성능 판정에 쓰지 않는다.
 
 | 수준 | 파일 | 근거 |
 |---|---|---|
@@ -59,12 +59,12 @@
 | 단위 `unit/` | test_fk_dh.py | 회귀 모델 DH 정기구학 함수 |
 | 단위 `unit/` | test_clamp.py | `check_clamp` 계산 함수 |
 | 단위 `unit/` | test_gas_spring.py | `check_gas_spring` 계산 규칙 |
-| 단위 `unit/` | test_power.py | 전원 계산 |
+| 단위 `unit/` | test_power.py | 전원 선택, 4S4P 설정과 사용 에너지 검산 |
 | 단위 `unit/` | test_torque.py | `check_torque` 계산 함수 |
 | 단위 `unit/` | test_heartbeat.py | USB 생존 신호 경계와 재연결 |
-| 단위 `unit/` | test_motion.py | R-03 이동 시간·연동 한계 |
+| 단위 `unit/` | test_motion.py | R-03 이동 시간, v14 관절별 범위(연동 조건은 미구현) |
 | 전이 `fsm/` | test_fsm_recline.py | 기대기 출발 순서, 정지와 재승인, 예비 용량 부족 시 거부 |
-| 전이 `fsm/` | test_lean_warning.py | S-21 숙이기 경고 (자세 감지기 단위 시험도 함께 들어 있다) |
+| 전이 `fsm/` | test_lean_warning.py | R-13·T-13 숙이기 경고 (자세 감지기 단위 시험도 함께 들어 있다) |
 | 통합 `integration/` | test_scene_sensors.py | 장면·모델·센서를 이은 회귀 시험 |
 | 통합 `integration/` | test_exterior_v4.py | 모델과 확인 코드 값을 이은 회귀 시험 |
 | 통합 `integration/` | test_torque_paths.py | 경로와 토크를 이은 회귀 시험 |
