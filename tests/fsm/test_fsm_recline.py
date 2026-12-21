@@ -151,27 +151,31 @@ def test_low_reserve_does_not_block_non_recline_plan():
     assert f.step(obs(0.1, plan=plan, reserve_ok=False)).action == "move"
 
 
-def test_j3_j5_cap_boundary_in_radian_plan():
-    # D06-3: J3 +105°까지 J5 상한 +11°, 다음 구간에는 +120° 검산점의 상한 -12°를 쓴다.
-    j3, j5 = math.radians(105), math.radians(11)
-    for angle, cap, action in (
+def test_final_range_boundary_in_radian_plan():
+    # D06-3: v14 J3 상한 +58.5°, J5 ±93°. 라디안 계획 입력에서 경계는 받고 바로 밖은 거부한다.
+    j3, j5 = math.radians(58.5), math.radians(93)
+    for angle, wrist, action in (
         (j3, j5, "move"),
-        (math.nextafter(j3, math.inf), j5, "hold"),
-        (math.nextafter(j3, math.inf), math.radians(-12), "move"),
+        (math.nextafter(j3, math.inf), 0, "hold"),
         (j3, math.nextafter(j5, math.inf), "hold"),
+        (j3, -j5, "move"),
     ):
-        plan = MovePlan("ok", (0, 0, angle, 0, cap, 0))
+        plan = MovePlan("ok", (0, 0, angle, 0, wrist, 0))
         assert in_state("S3").step(obs(1, plan=plan)).action == action
 
 
 @pytest.mark.parametrize("angles,action", [
-    ((0, -74, 35, 0, 11, 0), "move"),
-    ((0, -70, 34, 0, 0, 0), "hold"),
-    ((0, 75, -142.5, 0, -100, 0), "hold"),
-    ((0, 0, 132, 0, -48, 0), "hold"),
+    ((0, -35, 0, 0, 0, 0), "move"),
+    ((0, -36, 0, 0, 0, 0), "hold"),
+    ((0, 21, 0, 0, 0, 0), "hold"),
+    ((0, 0, 68.5, 0, 0, 0), "hold"),
+    ((0, 0, -164.2, 0, 0, 0), "move"),
+    ((0, 0, 0, -43, 0, 0), "move"),
+    ((0, 0, 0, -44, 0, 0), "hold"),
+    ((0, 0, 0, 48, 0, 0), "move"),
+    ((0, 0, 0, 53, 0, 0), "hold"),
     ((171, 0, 0, 0, 0, 0), "hold"),
-    ((0, 0, 0, -176, 0, 0), "hold"),
-    ((0, 0, 0, 0, 0, 176), "hold"),
+    ((0, 0, 0, 0, 0, 93), "hold"),
     ((0, 0, 0, 0, 0, math.nan), "hold"),
     ((0, 0), "hold"),
 ])

@@ -5,21 +5,21 @@ from eye_level_arm.control.motion import time_profile
 from eye_level_arm.safety.safety import working_limits
 
 
-def test_three_second_move_within_four_second_budget():
+def test_five_second_move_within_six_second_budget():
+    # R-03: 목표 계산 0.1 + 이동 5.0 + 자리 잡기 0.4 + 여유 0.5 = 6.0 s
     t, progress = time_profile()
-    assert (t[0], t[-1]) == (0, 3)
+    assert (t[0], t[-1]) == (0, 5)
     assert (progress[0], progress[-1]) == (0, 1)
     assert np.all(np.diff(progress) >= 0)
     np.testing.assert_allclose(np.diff(t), 0.002)
 
 
 @pytest.mark.parametrize("j2,j3,j5,ok", [
-    (-74, 35, 11, True), (-74.01, 35, 11, False), (-60, 34, 11, True),
-    (-60.01, 34.99, 11, False), (10, 105, -100, True), (10.01, 105, -100, False),
-    (0, 105, -100.01, False), (0, 105, 11.01, False), (0, 105.01, 11, False),
-    (0, 120, -12, True), (0, 120, -11.99, False), (0, 132, -49, True),
-    (0, 132, -48.99, False), (0, 150, -93, True), (0, 150, -92.99, False),
-    (75, -142.5, -100, False),
+    # 최종 외형 모델 v14: J2 -35~+20, J3 -164.2~+58.5, J5 ±93 (경계 포함)
+    (-35, 0, 0, True), (-35.01, 0, 0, False), (20, 0, 0, True), (20.01, 0, 0, False),
+    (0, -164.2, 0, True), (0, -164.21, 0, False), (0, 58.5, 0, True), (0, 58.51, 0, False),
+    (0, 0, 93, True), (0, 0, 93.01, False), (0, 0, -93, True), (0, 0, -93.01, False),
+    (0, 68.5, 0, False),  # v13c 상한 +68.5는 기둥·받침과 간섭해 정상 범위에서 뺐다
 ])
-def test_working_limits_exclude_rest_pose(j2, j3, j5, ok):
+def test_working_limits_final_ranges(j2, j3, j5, ok):
     assert working_limits(j2, j3, j5) is ok

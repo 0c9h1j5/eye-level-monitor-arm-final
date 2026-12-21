@@ -5,13 +5,15 @@ from pathlib import Path
 
 import pytest
 
+from eye_level_arm.config import load_config
 from eye_level_arm.decision.fsm import Fsm
 from eye_level_arm.io.pc import PCLink
 from eye_level_arm.interfaces import Clearances, SelfCheck
 from eye_level_arm.safety.safety import gap_violation
 
 ROOT = Path(__file__).resolve().parents[2]
-REST = (None, 75, -142.5, 0, -100, None)
+REST = (0, 20, 56.6, -43, 0, 0)  # v14 쉬는 자세(D06-3)
+D = load_config()["power"]["descent_s"]  # 정전 복귀 시간 예산(R-19)
 
 
 @pytest.fixture(params=["S1", "S2", "S3", "S10"])
@@ -49,12 +51,12 @@ def test_outage_overrides_link_loss_and_requires_arrival(arm, sample):
     c = step(0, stopped=False)
     assert (c.action, c.power) == ("hold", "reserve")
     c = step(1)
-    assert (c.action, c.rest_deg, c.remaining_s) == ("descend", REST, 8)
-    assert step(8.999).action == "descend"
-    assert step(9, at_rest=False).action != "power_off"
-    c = step(10, at_rest=True)
+    assert (c.action, c.rest_deg, c.remaining_s) == ("descend", REST, D)
+    assert step(D + 0.999).action == "descend"
+    assert step(D + 1, at_rest=False).action != "power_off"
+    c = step(D + 2, at_rest=True)
     assert (c.action, c.power) == ("power_off", "off")
-    assert arm.step(sample(11, palm=True)).action == "power_off"
+    assert arm.step(sample(D + 3, palm=True)).action == "power_off"
 
 
 @pytest.mark.parametrize("block", ["gap_violation", "collision", "encoder_fault", "button"])
@@ -93,11 +95,11 @@ def test_descent_waits_for_new_approval_after_obstacle_removal(sample, external)
     assert step(27).action == "hold"
     c = step(28, palm=True)
     assert (c.action, c.power, c.remaining_s) == (
-        "descend", "external" if external else "reserve", None if external else 6,
+        "descend", "external" if external else "reserve", None if external else D - 2,
     )
     if not external:
-        assert step(33.999, at_rest=True).action == "hold"
-        assert step(34, at_rest=True).action == "power_off"
+        assert step(26 + D - 0.001, at_rest=True).action == "hold"
+        assert step(26 + D, at_rest=True).action == "power_off"
 
 
 @pytest.mark.parametrize("external", [False, True])
@@ -124,11 +126,11 @@ def test_descent_rejects_palm_with_first_stop_confirmation_or_button_release(sam
     assert step(9).action == "hold"
     c = step(10, palm=True)
     assert (c.action, c.power, c.remaining_s) == (
-        "descend", "external" if external else "reserve", None if external else 6,
+        "descend", "external" if external else "reserve", None if external else D - 2,
     )
     if not external:
-        assert step(15.999, at_rest=True).action == "hold"
-        assert step(16, at_rest=True).action == "power_off"
+        assert step(8 + D - 0.001, at_rest=True).action == "hold"
+        assert step(8 + D, at_rest=True).action == "power_off"
 
 
 def test_obstacle_stop_survives_switch_from_pc_loss_to_outage(sample):
@@ -139,7 +141,7 @@ def test_obstacle_stop_survives_switch_from_pc_loss_to_outage(sample):
     assert f.step(sample(1, external_power=False)).action == "hold"
     assert f.step(sample(2, external_power=False, gap_recovered=True)).action == "hold"
     c = f.step(sample(3, external_power=False, palm=True))
-    assert (c.action, c.remaining_s) == ("descend", 8)
+    assert (c.action, c.remaining_s) == ("descend", D)
 
 
 def test_outage_during_safe_mode_and_loss_of_both_supplies(arm, sample):
@@ -171,13 +173,13 @@ def test_early_detection_keeps_person_gap():
     assert "정지 1.0 s에서 선 뒤 최소 R-10: 50.0 mm" in out
 
 
-def test_eight_seconds_then_cut_only_at_rest(sample):
+def test_descent_budget_then_cut_only_at_rest(sample):
     f = Fsm()
     f.state = "S3"
     f.step(sample(0, external_power=False))
-    assert f.step(sample(1, external_power=False)).remaining_s == 8
-    assert f.step(sample(8.99, external_power=False, at_rest=True)).action == "hold"
-    assert f.step(sample(9, external_power=False, at_rest=True)).action == "power_off"
+    assert f.step(sample(1, external_power=False)).remaining_s == D
+    assert f.step(sample(D + 0.99, external_power=False, at_rest=True)).action == "hold"
+    assert f.step(sample(D + 1, external_power=False, at_rest=True)).action == "power_off"
 
 
 def test_outage_during_button_stop_keeps_holding(sample):
@@ -187,7 +189,7 @@ def test_outage_during_button_stop_keeps_holding(sample):
         c = f.step(sample(t, external_power=False, button=True))
         assert (c.power, c.action) == ("reserve", "hold")
     assert f.step(sample(11, external_power=False)).action == "hold"
-    assert f.step(sample(12, external_power=False, palm=True)).remaining_s == 8
+    assert f.step(sample(12, external_power=False, palm=True)).remaining_s == D
 
 
 def test_blocked_at_outage_onset_warns_immediately(sample):
@@ -202,6 +204,6 @@ def test_still_moving_at_rest_does_not_cut(sample):
     f.state = "S3"
     f.step(sample(0, external_power=False))
     f.step(sample(1, external_power=False))
-    c = f.step(sample(9, at_rest=True, stopped=False, external_power=False))
+    c = f.step(sample(D + 1, at_rest=True, stopped=False, external_power=False))
     assert c.action == "hold" and c.power == "reserve"
-    assert f.step(sample(10, at_rest=True, external_power=False)).action == "power_off"
+    assert f.step(sample(D + 2, at_rest=True, external_power=False)).action == "power_off"

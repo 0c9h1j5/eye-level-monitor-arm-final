@@ -37,12 +37,12 @@ def test_height_outside_is_fail():  # R-02 양쪽 모두
     assert run(height_err_mm=-31.0) == "fail"
 
 
-def test_settle_edge_is_success():  # R-03 4.0초 이내
-    assert run(settle_s=4.0) == "success"
+def test_settle_edge_is_success():  # R-03 6.0초 이내
+    assert run(settle_s=6.0) == "success"
 
 
 def test_settle_over_is_fail():  # R-03
-    assert run(settle_s=4.001) == "fail"
+    assert run(settle_s=6.001) == "fail"
 
 
 def test_collision_is_fail():  # 충돌 0
