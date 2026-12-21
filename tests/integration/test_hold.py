@@ -13,7 +13,8 @@ from eye_level_arm.safety.safety import gap_violation
 
 ROOT = Path(__file__).resolve().parents[2]
 REST = (0, 20, 56.6, -43, 0, 0)  # v14 쉬는 자세(D06-3)
-D = load_config()["power"]["descent_s"]  # 정전 복귀 시간 예산(R-19)
+D = load_config()["power"]["descent_s"]  # 정전 복귀 도착 기한(R-19)
+SAFE = dict(at_rest=True, rest_supported=True, brake_shorted=True)  # 도착·받침 지지·단락 전환 확인
 
 
 @pytest.fixture(params=["S1", "S2", "S3", "S10"])
@@ -54,8 +55,9 @@ def test_outage_overrides_link_loss_and_requires_arrival(arm, sample):
     assert (c.action, c.rest_deg, c.remaining_s) == ("descend", REST, D)
     assert step(D + 0.999).action == "descend"
     assert step(D + 1, at_rest=False).action != "power_off"
-    c = step(D + 2, at_rest=True)
+    c = step(D + 2, **SAFE)
     assert (c.action, c.power) == ("power_off", "off")
+    assert c.warning_sound and c.message == "휴식 자세 도착 지연"  # 기한을 넘긴 도착은 기록한다
     assert arm.step(sample(D + 3, palm=True)).action == "power_off"
 
 
@@ -99,7 +101,7 @@ def test_descent_waits_for_new_approval_after_obstacle_removal(sample, external)
     )
     if not external:
         assert step(29, at_rest=True, stopped=False).action == "hold"
-        assert step(30, at_rest=True).action == "power_off"  # 도착·정지 확인 즉시, 남은 예산은 기다리지 않는다
+        assert step(30, **SAFE).action == "power_off"  # 도착·정지·지지 확인 즉시, 남은 기한은 기다리지 않는다
 
 
 @pytest.mark.parametrize("external", [False, True])
@@ -130,7 +132,7 @@ def test_descent_rejects_palm_with_first_stop_confirmation_or_button_release(sam
     )
     if not external:
         assert step(11, at_rest=True, stopped=False).action == "hold"
-        assert step(12, at_rest=True).action == "power_off"
+        assert step(12, **SAFE).action == "power_off"
 
 
 def test_obstacle_stop_survives_switch_from_pc_loss_to_outage(sample):
@@ -181,7 +183,9 @@ def test_outage_cuts_on_arrival_without_waiting_for_budget(sample):
     assert f.step(sample(1, external_power=False)).remaining_s == D
     assert f.step(sample(5, external_power=False, at_rest=False)).action == "descend"
     assert f.step(sample(6, external_power=False, at_rest=True, stopped=False)).action == "hold"
-    assert f.step(sample(7, external_power=False, at_rest=True)).action == "power_off"
+    assert f.step(sample(7, external_power=False, at_rest=True)).action == "hold"   # 받침 지지·단락 전환 미확인
+    c = f.step(sample(8, external_power=False, **SAFE))
+    assert c.action == "power_off" and not c.warning_sound
 
 
 def test_outage_budget_expires_before_arrival_warns(sample):
@@ -218,4 +222,48 @@ def test_still_moving_at_rest_does_not_cut(sample):
     f.step(sample(1, external_power=False))
     c = f.step(sample(D + 1, at_rest=True, stopped=False, external_power=False))
     assert c.action == "hold" and c.power == "reserve"
-    assert f.step(sample(D + 2, at_rest=True, external_power=False)).action == "power_off"
+    assert f.step(sample(D + 2, external_power=False, **SAFE)).action == "power_off"
+
+
+def _outage_descending(sample):
+    f = Fsm()
+    f.state = "S3"
+    f.step(sample(0, external_power=False))
+    assert f.step(sample(1, external_power=False)).action == "descend"
+    return f
+
+
+@pytest.mark.parametrize("t,late", [(1 + D - 0.1, False), (1 + D, False), (1 + D + 0.1, True)])
+def test_first_arrival_around_deadline_is_recorded(sample, t, late):
+    # R-19: 기한 직전·정각 도착은 정상 차단, 직후 첫 도착은 차단하면서 지연을 경고한다.
+    f = _outage_descending(sample)
+    c = f.step(sample(t, external_power=False, **SAFE))
+    assert c.action == "power_off"
+    assert c.warning_sound is late
+    assert (c.message == "휴식 자세 도착 지연") is late
+
+
+@pytest.mark.parametrize("missing", ["rest_supported", "brake_shorted", "stopped"])
+def test_no_cut_without_support_and_short_confirmation(sample, missing):
+    # R-19: 받침 무전원 지지·단락 전환·정지 중 하나라도 미확인이면 차단하지 않고 버틴다. 기한이 지나면 경고한다.
+    f = _outage_descending(sample)
+    kw = {**SAFE, "stopped": True, missing: False}
+    assert f.step(sample(5, external_power=False, **kw)).action == "hold"
+    c = f.step(sample(1 + D + 1, external_power=False, **kw))
+    assert c.action == "hold" and c.warning_sound and c.message
+
+
+def test_deadline_keeps_running_while_waiting_at_rest(sample):
+    # 도착 뒤 확인을 기다린 시간도 기한에서 뺀다. 도착 신호가 사라지면 남은 기한으로 하강한다.
+    f = _outage_descending(sample)
+    f.step(sample(6, external_power=False, at_rest=True, stopped=False))
+    f.step(sample(20, external_power=False, at_rest=True, stopped=False))
+    c = f.step(sample(21, external_power=False))
+    assert c.action == "descend" and c.remaining_s == D - 20
+
+
+def test_cut_is_final(sample):
+    f = _outage_descending(sample)
+    assert f.step(sample(5, external_power=False, **SAFE)).action == "power_off"
+    assert f.step(sample(6, external_power=False, palm=True)).action == "power_off"
+    assert f.step(sample(7, external_power=False, reserve_power=False)).action == "power_off"
