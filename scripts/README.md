@@ -1,0 +1,44 @@
+# scripts 안내
+
+어떤 스크립트가 어떤 그림을 만드는지 정리한 표다.
+
+## 그림·영상을 만드는 스크립트
+
+| 스크립트 | 만드는 것 | 두는 자리 |
+|---|---|---|
+| `scripts/render_scene.py` | 장면 그림 `scene_v0_*.png` 13장 | `docs/img/generated/render_scene/` |
+| `scripts/plot_reach.py` | 닿는 범위 그림 `reach_v4.png` | `docs/img/generated/plot_reach/` |
+| `scripts/demo_motion.py` | 데모 영상·GIF `demo_motion_{back,arm}.{mp4,gif}` 4개 | `docs/media/generated/demo_motion/` |
+| `blender/build_scene.py` | v3 렌더 `blender_v3_*.png` 15장과 모음 `blender_v3_grid.png` | `docs/img/generated/build_scene/` |
+| `blender/build_scene_look.py` | 외형 렌더 `blender_look_*.png` 15장과 모음·비교판 2장 | `docs/img/generated/build_scene_look/` |
+
+- `docs/img/generated/plot_reach/reach_v1_v3.png`는 옛 `plot_reach.py` 판이 만든 이력 그림이다. 지금 스크립트로는 다시 만들지 않는다.
+- `docs/img/generated/render_scene/scene_v0_cam_webcam.png`는 옛 장면의 `cam_webcam` 그림으로, 지금 `render_scene.py`는 만들지 않고 이력으로 둔다.
+- 손으로 만든 도식·캡처·사진은 `docs/img/manual/`에 둔다. 지금 이 폴더에는 아직 없다.
+
+## 그 밖의 스크립트
+
+| 스크립트 | 하는 일 |
+|---|---|
+| `check_scene.py` | 장면이 열리는지와 사람 몸 범위를 확인해 출력한다 |
+| `check_reach.py` | 닿는 범위와 간격 조건을 계산해 출력한다 (`plot_reach.py`가 이 계산을 쓴다, 회귀 모델) |
+| `check_reach_final.py` | 최종 외형 모델 v14의 앉기·기대기·서기 도달을 옆면 사슬로 추정해 출력한다 |
+| `check_paths.py` | 이동 경로의 간격과 일찍 감지를 계산해 출력한다 |
+| `check_torque.py` | 구동 토크와 70% 규칙을 계산해 출력한다 |
+| `check_torque_paths.py` | 전환 경로 전체의 토크를 계산해 출력한다 |
+| `check_gas_spring.py` | J2·J3 가스 스프링 보상을 계산해 출력한다 |
+| `check_clamp.py` | 클램프 당김력과 넘어짐 여유를 계산해 출력한다 |
+| `check_j2_soft_limit.py` | J2 소프트 한계와 이동 경로의 틈을 계산해 출력한다 |
+| `check_fk_dh.py` | DH 표 정기구학과 모델이 같은지 출력한다 |
+| `check_basecam.py` | 받침 카메라 시야와 ToF 값을 계산해 출력한다 |
+| `check_cam_visibility.py` | 카메라 가시성 비율을 계산해 출력한다 |
+| `check_webcam.py` | 옛 웹캠 시야를 계산해 출력한다 (4차 장면에는 없다) |
+| `check_links.py` | 문서의 상대 링크가 열리는지 검사한다 (파일을 만들지 않는다) |
+| `recline_leave.py` | 기대기에서 출발하는 후퇴 자세 값을 정의한다 (다른 확인 코드가 가져다 쓴다) |
+| `make_keyframes.py` | `scenes/desk.xml`의 keyframe 5개를 확정 자세로 다시 쓴다 |
+| `export_blender.py` | Blender 입력용 자세별 geom 값을 `blender/scene_v3_poses.json`으로 저장한다 |
+| `export_look.py` | 외형 모델용 몸체 좌표와 도달 수치를 `blender/look_frames.json`으로 저장한다 |
+| `v2_candidates.py` | v2 후보 모델을 임시로 만들어 비교해 출력한다 |
+| `v3_candidates.py` | v3 후보 모델을 임시로 만들어 비교해 출력한다 |
+
+코드를 실행하면서 생기는 결과(csv·로그·임시 그림)는 `results/`와 `logs/`에만 쓰고 저장소에 올리지 않는다. 문서에 쓰는 그림만 위 표의 자리로 복사해 올린다.

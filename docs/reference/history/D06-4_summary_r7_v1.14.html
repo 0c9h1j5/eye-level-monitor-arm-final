@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D06-4 · 눈높이 자동 모니터암 부품표</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:970px;padding:3rem 5%;color:#1b292e;font:16px/1.6 system-ui,sans-serif;word-break:keep-all}
+header,footer{display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap;color:#446066;font-size:.9rem}
+header{border-bottom:2px solid #174d50;padding-bottom:.65rem}h1,h2,p{margin:0 0 .6em}h1{font-size:clamp(1.7rem,4vw,2.45rem);letter-spacing:-.05em;line-height:1.24}
+h2{font-size:1.16rem;color:#175d57}section{margin:1.6rem 0}figure{margin:0;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:1rem}img{width:100%;max-height:260px;object-fit:contain}
+strong{display:block;font-size:clamp(1.35rem,3vw,1.95rem);color:#125e55;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:.48rem .25rem;border-bottom:1px solid #cedad9}th:first-child,td:first-child{text-align:left}tfoot{font-weight:700;color:#125e55}small{display:block;color:#526468;margin:.5rem 0}a{color:#175d57}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}aside section{margin:.25rem 0 1rem}footer{border-top:1px solid #8a9c9b;padding-top:.8rem}
+@media(max-width:600px){body{padding:1.5rem 5%;font-size:15px}figure,aside{grid-template-columns:1fr}figure{margin:1.5rem 0}img{max-height:170px}aside{gap:0}table{font-size:.84rem}}
+@page{size:A4;margin:15mm}@media print{body{padding:0;font-size:10pt}figure img{max-height:48mm}section{margin:1rem 0}h1{font-size:21pt}strong{font-size:17pt}a{text-decoration:none}}
+</style>
+</head>
+<body>
+<header><b>눈높이 자동 모니터암 · r7</b><span>D06-4 / v1.14 · 2026-12-17</span></header>
+<main>
+<figure>
+<figcaption><h1>구동·센서·부품비</h1><p>일체형 24인치 2.8~3.3 kg · 6축<br>J2 eRob110 · J3 eRob90 직결</p>
+<strong>749.70~1,165.96만 원</strong>가격이 있는 부품의 추정 소계</figcaption>
+<img src="../../img/manual/r7/diag.png" alt="받침 길이 변경 전 모니터암 r7 사선 모습">
+</figure>
+<section>
+<h2>부품비가 달라진 이유</h2>
+<table>
+<thead><tr><th>계산 기준</th><th>USD</th><th>만 원</th></tr></thead>
+<tbody>
+<tr><td>12월 16일 근거 합계</td><td>5,734~8,943</td><td>765.49~1,193.89</td></tr>
+<tr><td>PC 제외</td><td>5,584~8,692</td><td>745.46~1,160.38</td></tr>
+</tbody>
+<tfoot><tr><td>거리 센서 4개로 교체 후</td><td>5,615.76~8,733.80</td><td>749.70~1,165.96</td></tr></tfoot>
+</table>
+<small>1 USD = 1,335원. PC 제외로 $150~251 감소, 센서 교체로 $31.76~41.80 증가. 80만 원 상한은 12월 16일 해제됐다. USB 허브·힘 센서·정지 버튼 별도 가격, 구조·가공비와 배송·세금은 제외했다.</small>
+</section>
+<aside>
+<section><h2>사용자 PC와 제어 보드</h2>
+<p>위 베젤 가운데 HDR + 3D 깊이 카메라, 센서, 보드를 받침에서 모아 USB 한 가닥으로 연결한다. PC가 인식·판단·알림을 맡고 보드가 구동과 안전을 감시한다.</p>
+<p>화면 아래 거리 센서 4개가 책상 위 물건을 감지한다. 물건 40 mm, 사람 50 mm를 지킨다. 시야·사각지대는 재확인 필요.</p>
+</section>
+<section><h2>PC 단절과 정전</h2>
+<p>생존 신호가 0.4~0.5초 끊기면 단절부터 1초 안에 멈춘다. 외장 48 V 최대 240 W 전원으로 안전모드에 들어가 휴식 자세로 내려간다.</p>
+<p>정전 때는 예비 전원으로 8초 동안 하강한 뒤 구동기 전원을 끈다. 약 14회 분량이다. 두 경우 모두 막히면 모터로 버티며 경고한다.</p>
+</section>
+</aside>
+<p>C 1단 단축안은 248 × 170 × 100 mm, 설치 길이 337 mm(형상 확정 전)다. 그림은 단축 전 형상이다.</p>
+</main>
+<footer><a href="../../D06-4_drive_sensor_bom_plan.md">전체 부품표와 산식</a><a href="../../D08_risk.md">잔여 위험</a><a href="../../D01-1_look_reference.md">그림 출처 · robot-lab / fusion-confirmed-c1 / final</a></footer>
+</body></html>

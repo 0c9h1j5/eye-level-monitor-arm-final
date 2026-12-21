@@ -1,0 +1,17 @@
+<mujoco>
+  <!-- 모니터: 모니터암(V3) 손끝 monitor_mount에 달린 몸체. 장착판 포함 5.0 kg(잠정). arm/monitor_arm.xml 안에서 불러온다.
+       뒷면이 VESA 판(y -0.02)에 닿고 앞면(화면)이 -y(사용자 쪽)를 본다. 팔과는 contype 2 / conaffinity 5라 서로 부딪히지 않고 월드(contype 1)·사람(contype 4)과는 부딪힌다. -->
+  <!-- 웹캠: 화면 밖, 모니터 위 끝(z 0.1825) 바로 위 가운데에 하우징(z 0.1825~0.2025)을 얹고, 렌즈(cam_webcam)는 하우징 앞면에서 사용자 쪽(-y)을 보며 12° 아래로 숙인다(카메라 위쪽 = (0, -sin12°, cos12°)). -->
+  <body name="monitor" pos="0 -0.0475 -0.00685" gravcomp="1">
+    <inertial mass="5.0" pos="0 0 0" diaginertia="0.0568 0.2148 0.1604"/>
+    <geom name="monitor_body" type="box" size="0.3075 0.0275 0.1825" rgba="0.08 0.08 0.1 1" contype="2" conaffinity="5"/>
+    <geom name="monitor_screen" type="box" pos="0 -0.0268 0" size="0.29 0.0008 0.17" rgba="0.25 0.45 0.7 1" contype="0" conaffinity="0"/>
+    <geom name="monitor_cam_housing" type="box" pos="0 -0.0200 0.1925" size="0.03 0.007 0.01" rgba="0.02 0.02 0.02 1" contype="2" conaffinity="5"/>
+    <camera name="cam_webcam" pos="0 -0.0275 0.1925" xyaxes="-1 0 0 0 -0.2079 0.9781" fovy="75"/>
+    <site name="monitor_screen_center" pos="0 -0.0275 0" size="0.008" rgba="1 0 0 1"/>
+    <site name="monitor_corner_tl" pos="-0.3075 -0.0275 0.1825" size="0.008" rgba="1 0.5 0 1"/>
+    <site name="monitor_corner_tr" pos="0.3075 -0.0275 0.1825" size="0.008" rgba="1 0.5 0 1"/>
+    <site name="monitor_corner_bl" pos="-0.3075 -0.0275 -0.1825" size="0.008" rgba="1 0.5 0 1"/>
+    <site name="monitor_corner_br" pos="0.3075 -0.0275 -0.1825" size="0.008" rgba="1 0.5 0 1"/>
+  </body>
+</mujoco>

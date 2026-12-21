@@ -1,0 +1,107 @@
+<!-- 모니터암 모델 v3 (6일차 기구 설계, 손목 재설계). v2에서 한 가지만 바꿨다.
+     손목 → J6 피벗(monitor_mount): 앞팔 축 방향 아래 80 mm(-z) → 앞팔 끝 너머 위 80 mm(+z). 뒤 56 mm는 그대로. 손목 블록 z 가운데도 -0.020 → +0.020 m.
+     이유: v2는 피벗이 앞팔 쪽으로 걸려, J5가 0 근처이면 J6 하우징이 앞팔·J4 하우징을 약 37 mm 뚫는다. ±150° 안에서는 그 자세밖에 없어 5곳 모두 못 닿았다.
+     피벗을 앞팔 끝 너머로 두면 같은 J5 범위에서 겹침 없이 닿는다(scripts/v3_candidates.py).
+     클램프 x -0.45 m, 윗팔 450 mm, 앞팔 300 mm, 어깨 높이 180 mm, 관절 범위(J1~J6 모두 ±150° 이내, J2 ±110°)는 v2와 같다.
+     장면에는 <include file="../models/monitor_arm_v3.xml"/>로 넣는다. 화면 가운데 표시점은 monitor.xml의 monitor_screen_center. -->
+<mujoco model="monitor_arm">
+  <compiler angle="radian" autolimits="true"/>
+  <worldbody>
+    <!-- 베이스 축: 옆 x = -0.450, y = 0.270(책상 뒤 끝 0.35에서 80 mm 안), 책상면 -->
+    <body name="arm_base" pos="-0.45 0.27 0.72">
+      <inertial pos="0 0 0.0585" mass="3.1" diaginertia="0.010 0.010 0.010"/>  <!-- 고정부: 클램프·받침 1.0 kg(가정) + J1 구동부 NEMA23+EG23 2.1 kg(모터 총중량 1.20 kg + 감속기 0.93 kg: 둘 다 판매처 총중량이라 확인 필요). 정적이라 토크에 영향 없음 -->
+      <geom name="base_pedestal" type="cylinder" pos="0 0 0.0585" size="0.065 0.0465" contype="2" conaffinity="5" rgba="0.28 0.31 0.36 1"/>
+      <!-- 베이스 카메라 cam_base(D06-4 PR-B): 받침 옆(-x 0.15 m)의 짧은 기둥(높이 0.15 m) 위, 회전하지 않는 고정부. 시선은 사용자 가운데(월드 0, -0.5, 1.2)쪽으로 고정.
+           기둥·렌즈는 표시일 뿐이라 충돌 없음(contype 0). 위치는 scripts/check_basecam.py로 5개 자세에서 눈 2점·어깨 2점이 팔·모니터에 안 가리는 곳을 골랐다(받침 옆 15 cm·높이 3~35 cm 어디든 가능). fovy 75°는 이전 웹캠 값을 그대로 썼다(실제 카메라 사양 확인 필요). 기둥을 팔이 쓸고 지나가는지는 확인 필요 -->
+      <geom name="cam_post" type="capsule" fromto="-0.15 0 0 -0.15 0 0.130" size="0.008" rgba="0.1 0.1 0.12 1" contype="0" conaffinity="0"/>
+      <camera name="cam_base" pos="-0.15 0 0.15" xyaxes="-0.7888 -0.6146 0.0000 -0.1968 0.2526 0.9473" fovy="75"/>
+
+      <!-- J1 베이스 요: 기둥 위 105 mm. 범위 ±150° -->
+      <body name="j1_link" pos="0 0 0.1050">
+        <inertial pos="0 0 0.075" mass="2.4" diaginertia="0.014 0.014 0.008"/>  <!-- 가정: J2 구동부 2.1 kg + 요크 0.3 kg -->
+        <joint name="j1_base_yaw" type="hinge" axis="0 0 1" range="-2.6180 2.6180" damping="3" armature="0.02"/>
+        <geom name="j1_hub" type="cylinder" pos="0 0 0.012" size="0.065 0.012" contype="2" conaffinity="5" rgba="0.42 0.46 0.53 1"/>
+        <geom name="shoulder_yoke" type="box" pos="-0.0670 0 0.0495" size="0.010 0.045 0.0495" contype="2" conaffinity="5" rgba="0.18 0.20 0.25 1"/>
+        <geom name="j2_housing" type="cylinder" pos="0 0 0.0750" euler="0 1.5708 0" size="0.0580 0.0401" contype="2" conaffinity="5" rgba="0.42 0.46 0.53 1"/>
+
+        <!-- J2 어깨 피치: 책상면 위 180 mm(0.105 + 0.075). 범위 ±110° -->
+        <body name="j2_link" pos="0 0 0.0750">
+          <inertial pos="0 0 0.415" mass="2.5" diaginertia="0.042 0.042 0.004"/>  <!-- 가정: 윗팔 관 0.4 kg(중심 0.23 m) + J3 구동부 2.1 kg(팔꿈치 0.45 m) -->
+          <joint name="j2_shoulder_pitch" type="hinge" axis="1 0 0" range="-1.9199 1.9199" damping="3" armature="0.02" stiffness="27.94" springref="-1.270"/>
+          <!-- 균형 스프링 등가(가정, 조절형): scripts/check_torque.py --fit이 4 kg·목표 4곳에서 맞춘 값(링크 질량을 바꾸면 다시 맞춘다). 사용자가 나사로 springref만 조절(무게 입력 없음, 출고 조임은 4.5 kg). 여기 값은 4 kg 맞춤 기준값. 실물 스프링·나사 기구는 확인 필요 -->
+          <site name="shoulder" pos="0 0 0" size="0.008" rgba="0.95 0.55 0.12 1"/>
+          <geom name="upper_link" type="capsule" fromto="0 0 0.060 0 0 0.4000" size="0.028" contype="2" conaffinity="5" rgba="0.18 0.20 0.25 1"/>
+
+          <!-- J3 팔꿈치 피치: 윗팔 L1 = 450 mm. 범위 ±150° -->
+          <body name="j3_link" pos="0 0 0.4500">
+            <inertial pos="0 0 0.281" mass="2.4" diaginertia="0.020 0.020 0.003"/>  <!-- 가정: 아래팔 관 0.3 kg(중심 0.15 m) + J4 구동부 2.1 kg(끝 0.3 m) -->
+            <joint name="j3_elbow_pitch" type="hinge" axis="1 0 0" range="-2.6180 2.6180" damping="3" armature="0.02" stiffness="3.67" springref="-6.247"/>
+            <!-- J3 균형 스프링 등가(가정, B안 적용): check_torque.py --fit 값(4 kg 기준). springref −6.247 rad라 실물은 비틀림 스프링이 아니라 레버를 거친 인장 스프링 등가이며 사용자가 나사로 springref를 하중에 맞춰 조절한다 -->
+            <geom name="j3_housing" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.0430 0.0321" contype="2" conaffinity="5" rgba="0.42 0.46 0.53 1"/>
+            <geom name="forearm_link" type="capsule" fromto="0 0 0.050 0 0 0.2200" size="0.025" contype="2" conaffinity="5" rgba="0.18 0.20 0.25 1"/>
+
+            <!-- J4 손목 요(앞팔 축): 앞팔 L2 = 300 mm. 범위 ±150° -->
+            <body name="j4_wrist" pos="0 0 0.3000">
+              <inertial pos="0 0 0" mass="2.1" diaginertia="0.004 0.004 0.003"/>  <!-- 가정: J5 구동부(NEMA23+EG23) -->
+              <joint name="j4_wrist_yaw" type="hinge" axis="0 0 1" range="-2.6180 2.6180" damping="3" armature="0.02"/>
+              <geom name="j4_housing" type="cylinder" pos="0 0 -0.040" size="0.0430 0.0321" contype="2" conaffinity="5" rgba="0.42 0.46 0.53 1"/>
+
+              <!-- J5 손목 피치. 범위 ±150° -->
+              <body name="j5_wrist" pos="0 0 0">
+                <inertial pos="0 -0.04 0.06" mass="1.14" diaginertia="0.002 0.002 0.002"/>  <!-- 가정: 손목 블록 0.3 kg + J6 구동부 NEMA17 17HS19-1684S(총중량 0.41 kg) + EG17-G20(총중량 0.43 kg) = 0.84 kg. 총중량이라 순중량은 확인 필요 -->
+                <joint name="j5_wrist_pitch" type="hinge" axis="1 0 0" range="-2.6180 2.6180" damping="3" armature="0.02"/>
+                <geom name="j5_housing" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.0430 0.0321" contype="2" conaffinity="5" rgba="0.42 0.46 0.53 1"/>
+                <geom name="wrist_block" type="box" pos="0 -0.0400 0.0200" size="0.030 0.0200 0.0500" contype="2" conaffinity="5" rgba="0.18 0.20 0.25 1"/>
+
+                <!-- J6 피벗 롤(화면 법선). 손목 중심에서 뒤로 56 mm, 앞팔 끝 너머 위로 80 mm. 범위 ±150° -->
+                <body name="monitor_mount" pos="0 -0.0560 0.0800">
+                  <inertial pos="0 -0.012 0" mass="0.15" diaginertia="0.0003 0.0003 0.0003"/>  <!-- 가정: VESA 판 -->
+                  <joint name="j6_pivot_roll" type="hinge" axis="0 1 0" range="-2.6180 2.6180" damping="3" armature="0.02"/>
+                  <geom name="j6_housing" type="cylinder" pos="0 0.0361 0" euler="1.5708 0 0" size="0.043 0.0321" contype="2" conaffinity="5" rgba="0.42 0.46 0.53 1"/>
+                  <geom name="vesa_plate" type="box" pos="0 -0.012 0" size="0.055 0.008 0.055" contype="2" conaffinity="5" rgba="0.28 0.31 0.36 1"/>
+                  <!-- 손끝 = 화면 중심 -->
+                  <site name="tip" pos="0 -0.075 -0.00685" size="0.009" rgba="0.95 0.85 0.15 1"/>
+                  <!-- 물건 ToF(R-08): VESA 판에서 내려온 받침(모니터 아래 끝 밑)에서 앞·아래 45°로 쏜다(모니터 몸체 밖) -->
+                  <geom name="tof_item_bracket" type="box" pos="0 -0.012 -0.1275" size="0.012 0.008 0.0725" rgba="0.28 0.31 0.36 1" contype="0" conaffinity="0"/>
+                  <site name="tof_item_site" pos="0 -0.012 -0.200" zaxis="0 -0.7071 -0.7071" size="0.004" rgba="0.9 0.8 0.1 1"/>
+                  <include file="monitor_v3.xml"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <!-- 구동기 한도(forcerange) = scripts/check_torque.py의 2026-12-08 설계 토크((7 kg 정적 + 0.12 s 정지) × 1.35)를 올림한 값(소수 첫째 자리).
+         2026-12-11에 정지를 0.6 s로 늘려 지금 설계 토크는 2.3/7.0/7.6/9.9/7.0/0.5(check_torque.py)로 모두 이 한도 안이다. 한도는 낮추지 않았다(설치 상한·토크 잡음이 여기서 나온다. 낮출지는 확인 필요). 후보 부품이 이 한도를 못 채우는 축은 check_torque.py가 FAIL로 보고한다.
+         J2·J3는 조절형 균형 스프링(사용자가 나사로 springref만 조절)을 맞춘 상태의 값이다. J6은 NEMA17+EG17-G20(허용 12 N·m)이고 2.3은 0.12 s 설계 토크 2.26의 올림. kp·kv는 v3 원래 값 그대로. -->
+    <position name="a_j1" joint="j1_base_yaw" kp="400" kv="40" forcerange="-11.7 11.7"/>
+    <position name="a_j2" joint="j2_shoulder_pitch" kp="400" kv="40" forcerange="-12.9 12.9"/>
+    <position name="a_j3" joint="j3_elbow_pitch" kp="400" kv="40" forcerange="-20.2 20.2"/>
+    <position name="a_j4" joint="j4_wrist_yaw" kp="200" kv="20" forcerange="-10.1 10.1"/>
+    <position name="a_j5" joint="j5_wrist_pitch" kp="200" kv="20" forcerange="-8.1 8.1"/>
+    <position name="a_j6" joint="j6_pivot_roll" kp="200" kv="20" forcerange="-2.3 2.3"/>
+  </actuator>
+  <!-- 센서(D06-4 PR-B). 모니터 몸체엔 센서가 없다. noise는 표준편차(MuJoCo는 값만 적어 두고 적용은 읽는 쪽이 한다) -->
+  <sensor>
+    <!-- 관절 엔코더: 출력축 AS5600 12비트 = 0.088° 분해능(0.00153 rad) → 양자화 표준편차 0.00153/√12 = 0.00044 rad -->
+    <jointpos name="enc_j1" joint="j1_base_yaw" noise="0.00044"/>
+    <jointpos name="enc_j2" joint="j2_shoulder_pitch" noise="0.00044"/>
+    <jointpos name="enc_j3" joint="j3_elbow_pitch" noise="0.00044"/>
+    <jointpos name="enc_j4" joint="j4_wrist_yaw" noise="0.00044"/>
+    <jointpos name="enc_j5" joint="j5_wrist_pitch" noise="0.00044"/>
+    <jointpos name="enc_j6" joint="j6_pivot_roll" noise="0.00044"/>
+    <!-- 토크 추정(출력축 엔코더 오차로 읽는 값의 대용): 구동기 힘 + 잡음. 잡음 "±15%(잠정)"를 한도 × 0.05(3σ ≈ 15%)로 둔 임시값, 실물 오차→토크 환산은 확인 필요 -->
+    <actuatorfrc name="trq_j1" actuator="a_j1" noise="0.585"/>
+    <actuatorfrc name="trq_j2" actuator="a_j2" noise="0.645"/>
+    <actuatorfrc name="trq_j3" actuator="a_j3" noise="1.01"/>
+    <actuatorfrc name="trq_j4" actuator="a_j4" noise="0.505"/>
+    <actuatorfrc name="trq_j5" actuator="a_j5" noise="0.405"/>
+    <actuatorfrc name="trq_j6" actuator="a_j6" noise="0.115"/>
+    <!-- ToF(VL53L1X급): 잡음 ±5 mm는 임시(데이터시트 확인 필요). -->
+    <rangefinder name="tof_item" site="tof_item_site" noise="0.005"/>
+  </sensor>
+</mujoco>

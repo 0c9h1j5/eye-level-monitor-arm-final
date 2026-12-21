@@ -1,0 +1,676 @@
+{
+ "units": {
+  "angle": "rad",
+  "length": "m"
+ },
+ "reference_only": true,
+ "reference_note": "관절값·전환 경유는 3차 후보(06bbb91) 그대로다. 4차는 받침(J1)이 월드에서 옮겨져, 같은 관절값의 화면 위치가 base_shift_world_m 만큼 다르다. 3차의 도달·간격 판정을 넘겨받지 않으며 목표·전환 재계산은 코드 쪽 범위",
+ "base_shift_world_m": [
+  0.0,
+  0.069,
+  0.0
+ ],
+ "joint_order": [
+  "j1_base_yaw",
+  "j2_shoulder_pitch",
+  "j3_elbow_pitch",
+  "j4_wrist_roll",
+  "j5_wrist_pitch",
+  "j6_screen_roll"
+ ],
+ "pose_order": [
+  "zero",
+  "sit",
+  "lean",
+  "recline",
+  "stand",
+  "head_forward"
+ ],
+ "fusion_check_used": "after_reopen",
+ "source": "코드 쪽 MuJoCo 후보 06bbb91(eye-level-monitor-arm, 가지 0c9h1j5/mujoco-6axis-interference-check) models/exterior_v1/overrides.json 의 candidate. 사본은 ref/candidate_06bbb91/",
+ "notes": {
+  "target": "목표 = 눈 위치에서 기준선 방향으로 눈-화면 거리만큼 간 점이 화면 중심, 화면 법선은 기준선 반대. 눈-화면 거리 기준 500~700 mm",
+  "fusion": "Fusion 값은 fusion_check_used 에 적힌 시점(after_reopen = 저장 후 다시 연 뒤, before_save = 저장 전)에 조인트를 그 자세로 놓고 읽은 것. Fusion은 조인트 값을 0.1° 단위로 가져 화면 중심이 0.5 mm 안쪽으로 어긋난다",
+  "transitions": "transition_via_rad: '출발>도착' 경유 관절값. 구간마다 관절 선형 보간. 반대 방향은 거꾸로 지난다"
+ },
+ "poses": {
+  "zero": {
+   "q_rad": [
+    1.29228,
+    0.0,
+    0.0,
+    0.27852,
+    0.0,
+    0.0
+   ],
+   "q_deg": [
+    74.04,
+    0.0,
+    0.0,
+    15.96,
+    0.0,
+    0.0
+   ],
+   "screen_center_world_m": [
+    -0.024998,
+    0.035548,
+    1.59515
+   ],
+   "screen_rotation_world": [
+    [
+     1.0,
+     -4e-06,
+     0.0
+    ],
+    [
+     4e-06,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "reached": null,
+   "status": "기준: 팔이 곧게 선 자세. J1 은 앉기와 같은 값, J4 가 그만큼 되돌려 화면이 사용자(−y)를 본다(후보 정의). 모든 관절 0 과는 다르다",
+   "v3_screen_center_world_m": [
+    -0.024998,
+    -0.033452,
+    1.59515
+   ],
+   "shift_vs_v3_m": [
+    0.0,
+    0.069,
+    -0.0
+   ],
+   "fusion": {
+    "q_read_rad": [
+     1.2915436464758039,
+     0.0,
+     0.0,
+     0.2792526803190927,
+     0.0,
+     0.0
+    ],
+    "screen_center_world_m": [
+     -0.024993,
+     0.035567,
+     1.59515
+    ],
+    "chain_origin_err_mm": 0.0,
+    "chain_rot_err": 5.77e-15,
+    "interference_between_links_mm3": 0
+   }
+  },
+  "sit": {
+   "q_rad": [
+    1.29228,
+    -1.17939,
+    2.24947,
+    0.53713,
+    -1.00367,
+    0.46553
+   ],
+   "q_deg": [
+    74.04,
+    -67.57,
+    128.89,
+    30.78,
+    -57.51,
+    26.67
+   ],
+   "screen_center_world_m": [
+    0.0,
+    0.123001,
+    1.2
+   ],
+   "screen_rotation_world": [
+    [
+     1.0,
+     5.6e-05,
+     4.2e-05
+    ],
+    [
+     -5.6e-05,
+     1.0,
+     2e-06
+    ],
+    [
+     -4.2e-05,
+     -2e-06,
+     1.0
+    ]
+   ],
+   "reached": null,
+   "status": "참고용: 3차 받침 위치에서 푼 관절값. 4차는 J1 이 월드 +y 로 69 mm 옮겨져 화면 중심도 그만큼 옮겨졌다. 눈 기준 목표에 맞는지는 다시 풀어야 한다(코드 쪽 범위)",
+   "eye_world_m": [
+    0,
+    -0.45,
+    1.2
+   ],
+   "reference_line": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "eye_screen_distance_candidate_m": 0.504,
+   "eye_screen_distance_fk_m": 0.573001,
+   "target_screen_center_world_m": [
+    0.0,
+    0.054,
+    1.2
+   ],
+   "target_normal_world": [
+    -0.0,
+    -1.0,
+    -0.0
+   ],
+   "target_error_m": 0.069001,
+   "in_500_700_mm": true,
+   "verdict_inherited_from_v3": false,
+   "v3_screen_center_world_m": [
+    0.0,
+    0.054001,
+    1.2
+   ],
+   "shift_vs_v3_m": [
+    0.0,
+    0.069,
+    -0.0
+   ],
+   "fusion": {
+    "q_read_rad": [
+     1.2915436464758039,
+     -1.1798425743481666,
+     2.2497294058206907,
+     0.5375614096142535,
+     -1.0035643198967394,
+     0.46600291028248597
+    ],
+    "screen_center_world_m": [
+     2.5e-05,
+     0.12309,
+     1.199918
+    ],
+    "chain_origin_err_mm": 0.0,
+    "chain_rot_err": 6.22e-15,
+    "interference_between_links_mm3": 0
+   }
+  },
+  "lean": {
+   "q_rad": [
+    1.46518,
+    -1.69415,
+    2.16444,
+    0.11839,
+    -0.4675,
+    0.05349
+   ],
+   "q_deg": [
+    83.95,
+    -97.07,
+    124.01,
+    6.78,
+    -26.79,
+    3.06
+   ],
+   "screen_center_world_m": [
+    -0.0,
+    0.274999,
+    1.129999
+   ],
+   "screen_rotation_world": [
+    [
+     1.0,
+     -2e-05,
+     -5.8e-05
+    ],
+    [
+     2e-05,
+     1.0,
+     4.2e-05
+    ],
+    [
+     5.8e-05,
+     -4.2e-05,
+     1.0
+    ]
+   ],
+   "reached": null,
+   "status": "참고용: 3차 받침 위치에서 푼 관절값. 4차는 J1 이 월드 +y 로 69 mm 옮겨져 화면 중심도 그만큼 옮겨졌다. 눈 기준 목표에 맞는지는 다시 풀어야 한다(코드 쪽 범위)",
+   "eye_world_m": [
+    0,
+    -0.31,
+    1.13
+   ],
+   "reference_line": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "eye_screen_distance_candidate_m": 0.516,
+   "eye_screen_distance_fk_m": 0.584999,
+   "target_screen_center_world_m": [
+    0.0,
+    0.206,
+    1.13
+   ],
+   "target_normal_world": [
+    -0.0,
+    -1.0,
+    -0.0
+   ],
+   "target_error_m": 0.068999,
+   "in_500_700_mm": true,
+   "verdict_inherited_from_v3": false,
+   "v3_screen_center_world_m": [
+    -0.0,
+    0.205999,
+    1.129999
+   ],
+   "shift_vs_v3_m": [
+    -0.0,
+    0.069,
+    0.0
+   ],
+   "fusion": {
+    "q_read_rad": [
+     1.4643312424232426,
+     -1.6947147036864938,
+     2.1642082724729685,
+     0.11868238913561441,
+     -0.4677482395344803,
+     0.054105206811824215
+    ],
+    "screen_center_world_m": [
+     0.000138,
+     0.275178,
+     1.130046
+    ],
+    "chain_origin_err_mm": 0.0,
+    "chain_rot_err": 7.22e-15,
+    "interference_between_links_mm3": 0
+   }
+  },
+  "recline": {
+   "q_rad": [
+    2.94908,
+    -0.88,
+    2.41469,
+    -1.31559,
+    -0.17771,
+    -1.48812
+   ],
+   "q_deg": [
+    168.97,
+    -50.42,
+    138.35,
+    -75.38,
+    -10.18,
+    -85.26
+   ],
+   "screen_center_world_m": [
+    -1e-06,
+    0.007893,
+    1.129334
+   ],
+   "screen_rotation_world": [
+    [
+     1.0,
+     1.2e-05,
+     -1e-06
+    ],
+    [
+     -1.2e-05,
+     0.970295,
+     -0.241926
+    ],
+    [
+     -2e-06,
+     0.241926,
+     0.970295
+    ]
+   ],
+   "reached": null,
+   "status": "참고용: 3차 받침 위치에서 푼 관절값. 4차는 J1 이 월드 +y 로 69 mm 옮겨져 화면 중심도 그만큼 옮겨졌다. 눈 기준 목표에 맞는지는 다시 풀어야 한다(코드 쪽 범위)",
+   "eye_world_m": [
+    0,
+    -0.62,
+    0.99
+   ],
+   "reference_line": [
+    0.0,
+    0.9703,
+    0.2419
+   ],
+   "eye_screen_distance_candidate_m": 0.576,
+   "eye_screen_distance_fk_m": 0.643167,
+   "target_screen_center_world_m": [
+    0.0,
+    -0.061107,
+    1.129334
+   ],
+   "target_normal_world": [
+    -0.0,
+    -0.9703,
+    -0.2419
+   ],
+   "target_error_m": 0.069,
+   "in_500_700_mm": true,
+   "verdict_inherited_from_v3": false,
+   "v3_screen_center_world_m": [
+    -1e-06,
+    -0.061107,
+    1.129334
+   ],
+   "shift_vs_v3_m": [
+    -0.0,
+    0.069,
+    -0.0
+   ],
+   "fusion": {
+    "q_read_rad": [
+     2.949606435870417,
+     -0.8796459430051421,
+     2.4155356847601523,
+     -1.3159782560037245,
+     -0.1780235837034216,
+     -1.488765851951163
+    ],
+    "screen_center_world_m": [
+     0.00018,
+     0.007866,
+     1.129102
+    ],
+    "chain_origin_err_mm": 0.0,
+    "chain_rot_err": 6e-15,
+    "interference_between_links_mm3": 0
+   }
+  },
+  "stand": {
+   "q_rad": [
+    1.43328,
+    -0.42088,
+    0.31969,
+    0.13828,
+    0.10027,
+    -0.01392
+   ],
+   "q_deg": [
+    82.12,
+    -24.11,
+    18.32,
+    7.92,
+    5.75,
+    -0.8
+   ],
+   "screen_center_world_m": [
+    -0.0,
+    0.217996,
+    1.56
+   ],
+   "screen_rotation_world": [
+    [
+     1.0,
+     -6.5e-05,
+     5e-06
+    ],
+    [
+     6.5e-05,
+     1.0,
+     -3.9e-05
+    ],
+    [
+     -5e-06,
+     3.9e-05,
+     1.0
+    ]
+   ],
+   "reached": null,
+   "status": "참고용: 3차 받침 위치에서 푼 관절값. 4차는 J1 이 월드 +y 로 69 mm 옮겨져 화면 중심도 그만큼 옮겨졌다. 눈 기준 목표에 맞는지는 다시 풀어야 한다(코드 쪽 범위)",
+   "eye_world_m": [
+    0,
+    -0.45,
+    1.56
+   ],
+   "reference_line": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "eye_screen_distance_candidate_m": 0.599,
+   "eye_screen_distance_fk_m": 0.667996,
+   "target_screen_center_world_m": [
+    0.0,
+    0.149,
+    1.56
+   ],
+   "target_normal_world": [
+    -0.0,
+    -1.0,
+    -0.0
+   ],
+   "target_error_m": 0.068996,
+   "in_500_700_mm": true,
+   "verdict_inherited_from_v3": false,
+   "v3_screen_center_world_m": [
+    -0.0,
+    0.148996,
+    1.56
+   ],
+   "shift_vs_v3_m": [
+    -0.0,
+    0.069,
+    0.0
+   ],
+   "fusion": {
+    "q_read_rad": [
+     1.4329153158873444,
+     -0.42062434973063345,
+     0.3193952531149623,
+     0.13788101090755203,
+     0.09948376736367678,
+     -0.013962634015954637
+    ],
+    "screen_center_world_m": [
+     -5.1e-05,
+     0.217913,
+     1.56016
+    ],
+    "chain_origin_err_mm": 0.0,
+    "chain_rot_err": 1.03e-14,
+    "interference_between_links_mm3": 0
+   }
+  },
+  "head_forward": {
+   "q_rad": [
+    1.40506,
+    -1.36975,
+    2.1946,
+    0.24167,
+    -0.81022,
+    0.1768
+   ],
+   "q_deg": [
+    80.5,
+    -78.48,
+    125.74,
+    13.85,
+    -46.42,
+    10.13
+   ],
+   "screen_center_world_m": [
+    -0.0,
+    0.186002,
+    1.190002
+   ],
+   "screen_rotation_world": [
+    [
+     1.0,
+     3e-06,
+     0.000111
+    ],
+    [
+     -3e-06,
+     1.0,
+     8.3e-05
+    ],
+    [
+     -0.000111,
+     -8.3e-05,
+     1.0
+    ]
+   ],
+   "reached": null,
+   "status": "참고용: 3차 받침 위치에서 푼 관절값. 4차는 J1 이 월드 +y 로 69 mm 옮겨져 화면 중심도 그만큼 옮겨졌다. 눈 기준 목표에 맞는지는 다시 풀어야 한다(코드 쪽 범위)",
+   "eye_world_m": [
+    0,
+    -0.39,
+    1.19
+   ],
+   "reference_line": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "eye_screen_distance_candidate_m": 0.507,
+   "eye_screen_distance_fk_m": 0.576002,
+   "target_screen_center_world_m": [
+    0.0,
+    0.117,
+    1.19
+   ],
+   "target_normal_world": [
+    -0.0,
+    -1.0,
+    -0.0
+   ],
+   "target_error_m": 0.069002,
+   "in_500_700_mm": true,
+   "verdict_inherited_from_v3": false,
+   "v3_screen_center_world_m": [
+    -0.0,
+    0.117002,
+    1.190002
+   ],
+   "shift_vs_v3_m": [
+    -0.0,
+    0.069,
+    0.0
+   ],
+   "fusion": {
+    "q_read_rad": [
+     1.4049900478554354,
+     -1.3700834628155487,
+     2.193878869756872,
+     0.24085543677521748,
+     -0.8098327729253689,
+     0.17627825445142728
+    ],
+    "screen_center_world_m": [
+     -3.2e-05,
+     0.186236,
+     1.190192
+    ],
+    "chain_origin_err_mm": 0.0,
+    "chain_rot_err": 5.77e-15,
+    "interference_between_links_mm3": 0
+   }
+  }
+ },
+ "transition_via_rad": {
+  "zero>sit": [],
+  "sit>lean": [
+   [
+    1.22136,
+    -1.51083,
+    1.9843,
+    0.38861,
+    -0.44275,
+    0.17364
+   ]
+  ],
+  "sit>recline": [
+   [
+    2.17962,
+    -0.88035,
+    1.74203,
+    -0.81951,
+    -0.67203,
+    -0.58793
+   ]
+  ],
+  "sit>stand": [
+   [
+    1.71014,
+    -1.14669,
+    1.49929,
+    -0.14835,
+    -0.34903,
+    -0.05107
+   ]
+  ],
+  "sit>head_forward": [],
+  "lean>recline": [
+   [
+    2.17962,
+    -0.88035,
+    1.74203,
+    -0.81951,
+    -0.67203,
+    -0.58793
+   ]
+  ],
+  "lean>stand": [
+   [
+    1.71014,
+    -1.14669,
+    1.49929,
+    -0.14835,
+    -0.34903,
+    -0.05107
+   ]
+  ],
+  "lean>head_forward": [
+   [
+    1.22136,
+    -1.51083,
+    1.9843,
+    0.38861,
+    -0.44275,
+    0.17364
+   ]
+  ],
+  "recline>stand": [
+   [
+    2.17962,
+    -0.56947,
+    1.05136,
+    -0.66662,
+    -0.39,
+    -0.29065
+   ],
+   [
+    1.68667,
+    -0.70418,
+    0.55013,
+    -0.11725,
+    0.153,
+    0.01795
+   ]
+  ],
+  "recline>head_forward": [
+   [
+    2.17962,
+    -0.88035,
+    1.74203,
+    -0.81951,
+    -0.67203,
+    -0.58793
+   ]
+  ],
+  "stand>head_forward": []
+ }
+}

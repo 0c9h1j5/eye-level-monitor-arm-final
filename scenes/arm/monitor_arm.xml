@@ -1,0 +1,67 @@
+<!-- 모니터암 V3(임시 로봇). 원본: scenes/arm/SOURCE.md 참고.
+     원본에서 팔(arm_base와 그 아래, 관절 j1~j6, tip)만 가져왔고 책상 geom·원본 모니터는 뺐다.
+     바꾼 곳: 베이스 위치(-0.25, 0.27), gravcomp, 관절 damping·armature, 팔 geom 충돌 켬(contype 2 / conaffinity 5: 월드(1)·사람(4)과는 부딪히고 팔끼리는 부딪히지 않음), <compiler angle="radian"> 한 줄,
+     손끝(monitor_mount)에 ../monitor.xml(우리 monitor 몸체)을 달고, 위치 구동기 6개를 더했다. -->
+<mujoco model="monitor_arm">
+  <compiler angle="radian" autolimits="true"/>
+  <worldbody>
+    <!-- 베이스 축: 옆 x = -0.250, y = 0.270(책상 뒤 끝 0.35에서 80 mm 안), 책상면 -->
+    <body name="arm_base" pos="-0.25 0.27 0.72" gravcomp="1">
+      <geom name="base_pedestal" type="cylinder" pos="0 0 0.0585" size="0.065 0.0465" contype="2" conaffinity="5" rgba="0.28 0.31 0.36 1"/>
+
+      <!-- J1 베이스 요: 기둥 위 105 mm. 범위 ±150° -->
+      <body name="j1_link" pos="0 0 0.1050" gravcomp="1">
+        <joint name="j1_base_yaw" type="hinge" axis="0 0 1" range="-2.6180 2.6180" damping="3" armature="0.02"/>
+        <geom name="j1_hub" type="cylinder" pos="0 0 0.012" size="0.065 0.012" contype="2" conaffinity="5" rgba="0.42 0.46 0.53 1"/>
+        <geom name="shoulder_yoke" type="box" pos="-0.0670 0 0.0495" size="0.010 0.045 0.0495" contype="2" conaffinity="5" rgba="0.18 0.20 0.25 1"/>
+        <geom name="j2_housing" type="cylinder" pos="0 0 0.0750" euler="0 1.5708 0" size="0.0580 0.0401" contype="2" conaffinity="5" rgba="0.42 0.46 0.53 1"/>
+
+        <!-- J2 어깨 피치: 책상면 위 180 mm(0.105 + 0.075). 범위 ±110° -->
+        <body name="j2_link" pos="0 0 0.0750" gravcomp="1">
+          <joint name="j2_shoulder_pitch" type="hinge" axis="1 0 0" range="-1.9199 1.9199" damping="3" armature="0.02"/>
+          <site name="shoulder" pos="0 0 0" size="0.008" rgba="0.95 0.55 0.12 1"/>
+          <geom name="upper_link" type="capsule" fromto="0 0 0.060 0 0 0.4000" size="0.028" contype="2" conaffinity="5" rgba="0.18 0.20 0.25 1"/>
+
+          <!-- J3 팔꿈치 피치: 윗팔 L1 = 450 mm. 범위 ±155° -->
+          <body name="j3_link" pos="0 0 0.4500" gravcomp="1">
+            <joint name="j3_elbow_pitch" type="hinge" axis="1 0 0" range="-2.7053 2.7053" damping="3" armature="0.02"/>
+            <geom name="j3_housing" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.0430 0.0321" contype="2" conaffinity="5" rgba="0.42 0.46 0.53 1"/>
+            <geom name="forearm_link" type="capsule" fromto="0 0 0.050 0 0 0.2200" size="0.025" contype="2" conaffinity="5" rgba="0.18 0.20 0.25 1"/>
+
+            <!-- J4 손목 요(앞팔 축): 앞팔 L2 = 300 mm. 범위 ±210° -->
+            <body name="j4_wrist" pos="0 0 0.3000" gravcomp="1">
+              <joint name="j4_wrist_yaw" type="hinge" axis="0 0 1" range="-3.6652 3.6652" damping="3" armature="0.02"/>
+              <geom name="j4_housing" type="cylinder" pos="0 0 -0.040" size="0.0430 0.0321" contype="2" conaffinity="5" rgba="0.42 0.46 0.53 1"/>
+
+              <!-- J5 손목 피치. 범위 ±210°(장면 keyframe의 j5 = -3.326 rad가 이 범위 안이어야 해서 V3 원본 그대로 둔다. v1·v2·v3는 ±150°) -->
+              <body name="j5_wrist" pos="0 0 0" gravcomp="1">
+                <joint name="j5_wrist_pitch" type="hinge" axis="1 0 0" range="-3.6652 3.6652" damping="3" armature="0.02"/>
+                <geom name="j5_housing" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.0430 0.0321" contype="2" conaffinity="5" rgba="0.42 0.46 0.53 1"/>
+                <geom name="wrist_block" type="box" pos="0 -0.0400 -0.0200" size="0.030 0.0200 0.0500" contype="2" conaffinity="5" rgba="0.18 0.20 0.25 1"/>
+
+                <!-- J6 피벗 롤(화면 법선). 손목 중심에서 뒤로 80 mm, 아래로 80 mm(VESA 중심 위 80 mm에서 잡음). 범위 ±180° -->
+                <body name="monitor_mount" pos="0 -0.0800 -0.0800" gravcomp="1">
+                  <joint name="j6_pivot_roll" type="hinge" axis="0 1 0" range="-3.1416 3.1416" damping="3" armature="0.02"/>
+                  <geom name="j6_housing" type="cylinder" pos="0 0.0361 0" euler="1.5708 0 0" size="0.043 0.0321" contype="2" conaffinity="5" rgba="0.42 0.46 0.53 1"/>
+                  <geom name="vesa_plate" type="box" pos="0 -0.012 0" size="0.055 0.008 0.055" contype="2" conaffinity="5" rgba="0.28 0.31 0.36 1"/>
+                  <!-- 손끝 = 화면 중심 -->
+                  <site name="tip" pos="0 -0.075 -0.00685" size="0.009" rgba="0.95 0.85 0.15 1"/>
+                  <include file="../monitor.xml"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <position name="a_j1" joint="j1_base_yaw" kp="400" kv="40" forcerange="-80 80"/>
+    <position name="a_j2" joint="j2_shoulder_pitch" kp="400" kv="40" forcerange="-80 80"/>
+    <position name="a_j3" joint="j3_elbow_pitch" kp="400" kv="40" forcerange="-80 80"/>
+    <position name="a_j4" joint="j4_wrist_yaw" kp="200" kv="20" forcerange="-40 40"/>
+    <position name="a_j5" joint="j5_wrist_pitch" kp="200" kv="20" forcerange="-40 40"/>
+    <position name="a_j6" joint="j6_pivot_roll" kp="200" kv="20" forcerange="-40 40"/>
+  </actuator>
+</mujoco>

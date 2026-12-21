@@ -1,0 +1,1800 @@
+{
+ "units": {
+  "mass": "kg",
+  "length": "m",
+  "inertia": "kg·m²"
+ },
+ "convention": "무게중심은 링크 좌표, 관성은 무게중심 기준·링크 축 방향. fullinertia_mujoco 순서 = ixx iyy izz ixy ixz iyz. 곱 항은 관성 텐서 성분 그대로(I_xy = −∫xy dm)",
+ "assumptions": {
+  "arm_effective_density_kg_m3": 1000.0,
+  "base_effective_density_kg_m3": 2500.0,
+  "vesa_plate_density_kg_m3": 2700.0,
+  "monitor_mass_kg": 5.22,
+  "note": "팔·받침 질량은 겉모양 솔리드 부피 × 가정 유효 밀도로 낸 추정이다. 내부 구동부를 모델링하지 않았고 실물 설계 계산이 아니다. 모니터 5.22 kg만 실제 값(팀 지정, Dell U2725QE 받침 제외)"
+ },
+ "monitor": {
+  "model": "Dell U2725QE",
+  "size_mm": [
+   612.44,
+   353.51,
+   55.60000000000001
+  ],
+  "mass_kg": 5.22,
+  "estimated": false,
+  "link": "monitor_mount",
+  "note": "겉모양은 얇은 판(가정 14 mm) + 뒤 하우징(3차 그대로). monitor_mount 링크 물성(질량·무게중심·관성)은 3차(=2차) 값 그대로"
+ },
+ "total_kg": 14.5925,
+ "moving_kg": 9.5219,
+ "links": {
+  "arm_base": {
+   "description": "쐐기형 받침",
+   "mass_kg": 5.0706,
+   "com_m": [
+    -0.041392,
+    -0.0,
+    0.027774
+   ],
+   "inertia_com_kgm2": {
+    "ixx": 0.01052349,
+    "iyy": 0.02885901,
+    "izz": 0.0301487,
+    "ixy": 7.675804e-08,
+    "ixz": -0.003549492,
+    "iyz": -2.360937e-08
+   },
+   "fullinertia_mujoco": [
+    0.01052349,
+    0.02885901,
+    0.0301487,
+    7.675804e-08,
+    -0.003549492,
+    -2.360937e-08
+   ],
+   "principal_kgm2": [
+    0.009901244,
+    0.02885901,
+    0.03077094
+   ],
+   "positive_definite": true,
+   "triangle_inequality": true,
+   "parts": [
+    {
+     "body": "받침 한 몸체(흰색)",
+     "color": "white",
+     "volume_cm3": 1913.415,
+     "density_kg_m3": 2500.0,
+     "mass_kg": 4.78354,
+     "com_m": [
+      -0.035858,
+      -0.0,
+      0.032581
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 2500 kg/m³(받침 무게추 가정)",
+     "estimated": true
+    },
+    {
+     "body": "바닥 패드(짙은 회색)",
+     "color": "pad_dark",
+     "volume_cm3": 13.083,
+     "density_kg_m3": 0.0,
+     "mass_kg": 0.0,
+     "com_m": [
+      -0.027484,
+      0.0,
+      0.00125
+     ],
+     "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+     "estimated": true
+    },
+    {
+     "body": "센서 판",
+     "color": "camera_window",
+     "volume_cm3": 11.138,
+     "density_kg_m3": 0.0,
+     "mass_kg": 0.0,
+     "com_m": [
+      0.070217,
+      -2.7e-05,
+      0.040924
+     ],
+     "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+     "estimated": true
+    },
+    {
+     "body": "카메라 렌즈",
+     "color": "screen_black",
+     "volume_cm3": 0.045,
+     "density_kg_m3": 0.0,
+     "mass_kg": 0.0,
+     "com_m": [
+      0.068836,
+      -0.0,
+      0.043894
+     ],
+     "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+     "estimated": true
+    },
+    {
+     "body": "상태 점",
+     "color": "status_dot",
+     "volume_cm3": 0.008,
+     "density_kg_m3": 0.0,
+     "mass_kg": 0.0,
+     "com_m": [
+      0.086941,
+      0.038,
+      0.014919
+     ],
+     "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+     "estimated": true
+    },
+    {
+     "body": "뒤 출구 그로밋",
+     "color": "status_dot",
+     "volume_cm3": 14.253,
+     "density_kg_m3": 0.0,
+     "mass_kg": 0.0,
+     "com_m": [
+      -0.095,
+      0.0,
+      0.072647
+     ],
+     "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+     "estimated": true
+    },
+    {
+     "body": "받침 케이블 끝",
+     "color": "cable_dark",
+     "volume_cm3": 1.128,
+     "density_kg_m3": 0.0,
+     "mass_kg": 0.0,
+     "com_m": [
+      -0.095,
+      0.0,
+      0.072647
+     ],
+     "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+     "estimated": true
+    },
+    {
+     "body": "J1 이음 하늘 띠",
+     "color": "joint_inner",
+     "volume_cm3": 7.037,
+     "density_kg_m3": 2500.0,
+     "mass_kg": 0.01759,
+     "com_m": [
+      0.0,
+      -0.0,
+      0.0789
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 2500 kg/m³(받침 무게추 가정)",
+     "estimated": true
+    },
+    {
+     "body": "클램프 몸체(흰색)",
+     "color": "white",
+     "volume_cm3": 206.473,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.20647,
+     "com_m": [
+      -0.147606,
+      0.0,
+      -0.056397
+     ],
+     "basis": "추정: 클램프 겉모양 부피 × 1000 kg/m³(속이 찬 플라스틱 가정. 나사산·보강 구조 없음)",
+     "estimated": true
+    },
+    {
+     "body": "클램프 패드 고무 뒤",
+     "color": "pad_dark",
+     "volume_cm3": 1.362,
+     "density_kg_m3": 0.0,
+     "mass_kg": 0.0,
+     "com_m": [
+      -0.152,
+      -0.0,
+      -0.03075
+     ],
+     "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+     "estimated": true
+    },
+    {
+     "body": "클램프 회전 패드 뒤(흰색)",
+     "color": "white",
+     "volume_cm3": 7.263,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.00726,
+     "com_m": [
+      -0.152,
+      0.0,
+      -0.0355
+     ],
+     "basis": "추정: 클램프 겉모양 부피 × 1000 kg/m³(속이 찬 플라스틱 가정. 나사산·보강 구조 없음)",
+     "estimated": true
+    },
+    {
+     "body": "클램프 손잡이 나사 뒤(흰색)",
+     "color": "white",
+     "volume_cm3": 12.064,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.01206,
+     "com_m": [
+      -0.152,
+      0.0,
+      -0.0695
+     ],
+     "basis": "추정: 클램프 겉모양 부피 × 1000 kg/m³(속이 찬 플라스틱 가정. 나사산·보강 구조 없음)",
+     "estimated": true
+    },
+    {
+     "body": "클램프 손잡이 뒤",
+     "color": "cap_blue",
+     "volume_cm3": 12.172,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.01217,
+     "com_m": [
+      -0.152,
+      0.0,
+      -0.1055
+     ],
+     "basis": "추정: 클램프 겉모양 부피 × 1000 kg/m³(속이 찬 플라스틱 가정. 나사산·보강 구조 없음)",
+     "estimated": true
+    },
+    {
+     "body": "클램프 패드 고무 앞",
+     "color": "pad_dark",
+     "volume_cm3": 1.362,
+     "density_kg_m3": 0.0,
+     "mass_kg": 0.0,
+     "com_m": [
+      -0.098,
+      -0.0,
+      -0.03075
+     ],
+     "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+     "estimated": true
+    },
+    {
+     "body": "클램프 회전 패드 앞(흰색)",
+     "color": "white",
+     "volume_cm3": 7.263,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.00726,
+     "com_m": [
+      -0.098,
+      -0.0,
+      -0.0355
+     ],
+     "basis": "추정: 클램프 겉모양 부피 × 1000 kg/m³(속이 찬 플라스틱 가정. 나사산·보강 구조 없음)",
+     "estimated": true
+    },
+    {
+     "body": "클램프 손잡이 나사 앞(흰색)",
+     "color": "white",
+     "volume_cm3": 12.064,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.01206,
+     "com_m": [
+      -0.098,
+      0.0,
+      -0.0695
+     ],
+     "basis": "추정: 클램프 겉모양 부피 × 1000 kg/m³(속이 찬 플라스틱 가정. 나사산·보강 구조 없음)",
+     "estimated": true
+    },
+    {
+     "body": "클램프 손잡이 앞",
+     "color": "cap_blue",
+     "volume_cm3": 12.172,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.01217,
+     "com_m": [
+      -0.098,
+      0.0,
+      -0.1055
+     ],
+     "basis": "추정: 클램프 겉모양 부피 × 1000 kg/m³(속이 찬 플라스틱 가정. 나사산·보강 구조 없음)",
+     "estimated": true
+    }
+   ],
+   "source_v4": "4차 겉모양 부피 × 가정 밀도(받침 흰 몸체 2500 kg/m³: 무게추 가정, 클램프 1000 kg/m³). 3차 인계값은 v3_handoff 에 둔다",
+   "v3_handoff": {
+    "mass_kg": 6.01045,
+    "com_m": [
+     -0.061503,
+     -6e-06,
+     0.033789
+    ],
+    "fullinertia_mujoco": [
+     0.01114796,
+     0.04015236,
+     0.04561352,
+     2.261927e-06,
+     -0.003567751,
+     4.487726e-07
+    ]
+   },
+   "clamp_parts_kg": 0.26945,
+   "v4_shape_reference_not_used": {
+    "note": "4차 겉모양 부피에 3차와 같은 가정 밀도를 곱했을 때의 값(arm_base 는 이 값이 곧 인계값). 그 밖의 링크는 시뮬 물성으로 쓰지 않는다(참고)",
+    "mass_kg": 5.0706,
+    "com_m": [
+     -0.041392,
+     -0.0,
+     0.027774
+    ],
+    "fullinertia_mujoco": [
+     0.01052349,
+     0.02885901,
+     0.0301487,
+     7.675804e-08,
+     -0.003549492,
+     -2.360937e-08
+    ],
+    "parts": [
+     {
+      "body": "받침 한 몸체(흰색)",
+      "color": "white",
+      "volume_cm3": 1913.415,
+      "density_kg_m3": 2500.0,
+      "mass_kg": 4.78354,
+      "com_m": [
+       -0.035858,
+       -0.0,
+       0.032581
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 2500 kg/m³(받침 무게추 가정)",
+      "estimated": true
+     },
+     {
+      "body": "바닥 패드(짙은 회색)",
+      "color": "pad_dark",
+      "volume_cm3": 13.083,
+      "density_kg_m3": 0.0,
+      "mass_kg": 0.0,
+      "com_m": [
+       -0.027484,
+       0.0,
+       0.00125
+      ],
+      "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+      "estimated": true
+     },
+     {
+      "body": "센서 판",
+      "color": "camera_window",
+      "volume_cm3": 11.138,
+      "density_kg_m3": 0.0,
+      "mass_kg": 0.0,
+      "com_m": [
+       0.070217,
+       -2.7e-05,
+       0.040924
+      ],
+      "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+      "estimated": true
+     },
+     {
+      "body": "카메라 렌즈",
+      "color": "screen_black",
+      "volume_cm3": 0.045,
+      "density_kg_m3": 0.0,
+      "mass_kg": 0.0,
+      "com_m": [
+       0.068836,
+       -0.0,
+       0.043894
+      ],
+      "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+      "estimated": true
+     },
+     {
+      "body": "상태 점",
+      "color": "status_dot",
+      "volume_cm3": 0.008,
+      "density_kg_m3": 0.0,
+      "mass_kg": 0.0,
+      "com_m": [
+       0.086941,
+       0.038,
+       0.014919
+      ],
+      "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+      "estimated": true
+     },
+     {
+      "body": "뒤 출구 그로밋",
+      "color": "status_dot",
+      "volume_cm3": 14.253,
+      "density_kg_m3": 0.0,
+      "mass_kg": 0.0,
+      "com_m": [
+       -0.095,
+       0.0,
+       0.072647
+      ],
+      "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+      "estimated": true
+     },
+     {
+      "body": "받침 케이블 끝",
+      "color": "cable_dark",
+      "volume_cm3": 1.128,
+      "density_kg_m3": 0.0,
+      "mass_kg": 0.0,
+      "com_m": [
+       -0.095,
+       0.0,
+       0.072647
+      ],
+      "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+      "estimated": true
+     },
+     {
+      "body": "J1 이음 하늘 띠",
+      "color": "joint_inner",
+      "volume_cm3": 7.037,
+      "density_kg_m3": 2500.0,
+      "mass_kg": 0.01759,
+      "com_m": [
+       0.0,
+       -0.0,
+       0.0789
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 2500 kg/m³(받침 무게추 가정)",
+      "estimated": true
+     },
+     {
+      "body": "클램프 몸체(흰색)",
+      "color": "white",
+      "volume_cm3": 206.473,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.20647,
+      "com_m": [
+       -0.147606,
+       0.0,
+       -0.056397
+      ],
+      "basis": "추정: 클램프 겉모양 부피 × 1000 kg/m³(속이 찬 플라스틱 가정. 나사산·보강 구조 없음)",
+      "estimated": true
+     },
+     {
+      "body": "클램프 패드 고무 뒤",
+      "color": "pad_dark",
+      "volume_cm3": 1.362,
+      "density_kg_m3": 0.0,
+      "mass_kg": 0.0,
+      "com_m": [
+       -0.152,
+       -0.0,
+       -0.03075
+      ],
+      "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+      "estimated": true
+     },
+     {
+      "body": "클램프 회전 패드 뒤(흰색)",
+      "color": "white",
+      "volume_cm3": 7.263,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.00726,
+      "com_m": [
+       -0.152,
+       0.0,
+       -0.0355
+      ],
+      "basis": "추정: 클램프 겉모양 부피 × 1000 kg/m³(속이 찬 플라스틱 가정. 나사산·보강 구조 없음)",
+      "estimated": true
+     },
+     {
+      "body": "클램프 손잡이 나사 뒤(흰색)",
+      "color": "white",
+      "volume_cm3": 12.064,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.01206,
+      "com_m": [
+       -0.152,
+       0.0,
+       -0.0695
+      ],
+      "basis": "추정: 클램프 겉모양 부피 × 1000 kg/m³(속이 찬 플라스틱 가정. 나사산·보강 구조 없음)",
+      "estimated": true
+     },
+     {
+      "body": "클램프 손잡이 뒤",
+      "color": "cap_blue",
+      "volume_cm3": 12.172,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.01217,
+      "com_m": [
+       -0.152,
+       0.0,
+       -0.1055
+      ],
+      "basis": "추정: 클램프 겉모양 부피 × 1000 kg/m³(속이 찬 플라스틱 가정. 나사산·보강 구조 없음)",
+      "estimated": true
+     },
+     {
+      "body": "클램프 패드 고무 앞",
+      "color": "pad_dark",
+      "volume_cm3": 1.362,
+      "density_kg_m3": 0.0,
+      "mass_kg": 0.0,
+      "com_m": [
+       -0.098,
+       -0.0,
+       -0.03075
+      ],
+      "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+      "estimated": true
+     },
+     {
+      "body": "클램프 회전 패드 앞(흰색)",
+      "color": "white",
+      "volume_cm3": 7.263,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.00726,
+      "com_m": [
+       -0.098,
+       -0.0,
+       -0.0355
+      ],
+      "basis": "추정: 클램프 겉모양 부피 × 1000 kg/m³(속이 찬 플라스틱 가정. 나사산·보강 구조 없음)",
+      "estimated": true
+     },
+     {
+      "body": "클램프 손잡이 나사 앞(흰색)",
+      "color": "white",
+      "volume_cm3": 12.064,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.01206,
+      "com_m": [
+       -0.098,
+       0.0,
+       -0.0695
+      ],
+      "basis": "추정: 클램프 겉모양 부피 × 1000 kg/m³(속이 찬 플라스틱 가정. 나사산·보강 구조 없음)",
+      "estimated": true
+     },
+     {
+      "body": "클램프 손잡이 앞",
+      "color": "cap_blue",
+      "volume_cm3": 12.172,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.01217,
+      "com_m": [
+       -0.098,
+       0.0,
+       -0.1055
+      ],
+      "basis": "추정: 클램프 겉모양 부피 × 1000 kg/m³(속이 찬 플라스틱 가정. 나사산·보강 구조 없음)",
+      "estimated": true
+     }
+    ]
+   }
+  },
+  "j1_link": {
+   "description": "세로 J1 기둥·어깨 반쪽",
+   "mass_kg": 0.9565,
+   "com_m": [
+    -0.012941,
+    0.0,
+    0.070355
+   ],
+   "inertia_com_kgm2": {
+    "ixx": 0.002649032,
+    "iyy": 0.002619323,
+    "izz": 0.001201266,
+    "ixy": 1.833983e-16,
+    "ixz": 0.0005190244,
+    "iyz": -8.754419e-16
+   },
+   "fullinertia_mujoco": [
+    0.002649032,
+    0.002619323,
+    0.001201266,
+    1.833983e-16,
+    0.0005190244,
+    -8.754419e-16
+   ],
+   "principal_kgm2": [
+    0.001034423,
+    0.002619323,
+    0.002815875
+   ],
+   "positive_definite": true,
+   "triangle_inequality": true,
+   "parts": [
+    {
+     "body": "J1 기둥·어깨 반쪽(흰색)",
+     "color": "white",
+     "volume_cm3": 921.553,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.92155,
+     "com_m": [
+      -0.011783,
+      0.0,
+      0.068662
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    },
+    {
+     "body": "어깨(기둥 쪽) 캡",
+     "color": "cap_blue",
+     "volume_cm3": 28.915,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.02891,
+     "com_m": [
+      -0.05249,
+      0.0,
+      0.115
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    },
+    {
+     "body": "어깨 이음 하늘 띠",
+     "color": "joint_inner",
+     "volume_cm3": 6.034,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.00603,
+     "com_m": [
+      -0.0002,
+      0.0,
+      0.115
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    }
+   ],
+   "source_v4": "3차 인계값 그대로(saessak-exterior-v3/json/mass_properties.json). 4차는 겉모양만 바꿨고 질량·무게중심·관성 기준은 다시 정하지 않았다",
+   "v4_shape_reference_not_used": {
+    "note": "4차 겉모양 부피에 3차와 같은 가정 밀도를 곱했을 때의 값(arm_base 는 이 값이 곧 인계값). 그 밖의 링크는 시뮬 물성으로 쓰지 않는다(참고)",
+    "mass_kg": 0.65798,
+    "com_m": [
+     -0.010904,
+     -0.0,
+     0.066674
+    ],
+    "fullinertia_mujoco": [
+     0.001536764,
+     0.00157167,
+     0.0006228083,
+     1.095735e-10,
+     0.0003321287,
+     -6.770026e-10
+    ],
+    "parts": [
+     {
+      "body": "J1 기둥·어깨 반쪽(흰색)",
+      "color": "white",
+      "volume_cm3": 649.653,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.64965,
+      "com_m": [
+       -0.010894,
+       -0.0,
+       0.066054
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "어깨(기둥 쪽) 캡 링",
+      "color": "cap_blue",
+      "volume_cm3": 1.13,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.00113,
+      "com_m": [
+       -0.04675,
+       -0.0,
+       0.115
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "어깨(기둥 쪽) 캡 중앙 원판",
+      "color": "cap_blue",
+      "volume_cm3": 0.16,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.00016,
+      "com_m": [
+       -0.05045,
+       0.0,
+       0.115
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "어깨 이음 하늘 띠",
+      "color": "joint_inner",
+      "volume_cm3": 7.037,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.00704,
+      "com_m": [
+       -0.0052,
+       0.0,
+       0.115
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     }
+    ]
+   }
+  },
+  "j2_link": {
+   "description": "위팔",
+   "mass_kg": 1.7728,
+   "com_m": [
+    0.02659,
+    0.0,
+    0.188982
+   ],
+   "inertia_com_kgm2": {
+    "ixx": 0.03973713,
+    "iyy": 0.03913763,
+    "izz": 0.001293824,
+    "ixy": 3.228935e-08,
+    "ixz": 2.619029e-05,
+    "iyz": 6.167393e-07
+   },
+   "fullinertia_mujoco": [
+    0.03973713,
+    0.03913763,
+    0.001293824,
+    3.228935e-08,
+    2.619029e-05,
+    6.167393e-07
+   ],
+   "principal_kgm2": [
+    0.001293807,
+    0.03913763,
+    0.03973714
+   ],
+   "positive_definite": true,
+   "triangle_inequality": true,
+   "parts": [
+    {
+     "body": "위팔(흰색)",
+     "color": "white",
+     "volume_cm3": 1706.052,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 1.70605,
+     "com_m": [
+      0.025772,
+      0.0,
+      0.188164
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    },
+    {
+     "body": "위팔 배선 표시",
+     "color": "cable_dark",
+     "volume_cm3": 2.885,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.00289,
+     "com_m": [
+      0.046,
+      0.0,
+      0.1925
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    },
+    {
+     "body": "어깨(위팔 쪽) 캡",
+     "color": "cap_blue",
+     "volume_cm3": 28.915,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.02891,
+     "com_m": [
+      0.05249,
+      0.0,
+      0.0
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    },
+    {
+     "body": "팔꿈치(위팔 쪽) 캡",
+     "color": "cap_blue",
+     "volume_cm3": 28.915,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.02891,
+     "com_m": [
+      0.05249,
+      0.0,
+      0.385
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    },
+    {
+     "body": "팔꿈치 이음 하늘 띠",
+     "color": "joint_inner",
+     "volume_cm3": 6.034,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.00603,
+     "com_m": [
+      0.0002,
+      -0.0,
+      0.385
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    }
+   ],
+   "source_v4": "3차 인계값 그대로(saessak-exterior-v3/json/mass_properties.json). 4차는 겉모양만 바꿨고 질량·무게중심·관성 기준은 다시 정하지 않았다",
+   "v4_shape_reference_not_used": {
+    "note": "4차 겉모양 부피에 3차와 같은 가정 밀도를 곱했을 때의 값(arm_base 는 이 값이 곧 인계값). 그 밖의 링크는 시뮬 물성으로 쓰지 않는다(참고)",
+    "mass_kg": 1.03995,
+    "com_m": [
+     0.026913,
+     -0.000343,
+     0.191329
+    ],
+    "fullinertia_mujoco": [
+     0.02657114,
+     0.02637299,
+     0.0005938654,
+     2.119949e-06,
+     5.872677e-05,
+     2.80979e-06
+    ],
+    "parts": [
+     {
+      "body": "위팔(흰색)",
+      "color": "white",
+      "volume_cm3": 1030.332,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 1.03033,
+      "com_m": [
+       0.027079,
+       -0.000346,
+       0.190003
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "어깨(위팔 쪽) 캡 링",
+      "color": "cap_blue",
+      "volume_cm3": 1.13,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.00113,
+      "com_m": [
+       0.04675,
+       0.0,
+       -0.0
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "어깨(위팔 쪽) 캡 중앙 원판",
+      "color": "cap_blue",
+      "volume_cm3": 0.16,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.00016,
+      "com_m": [
+       0.05045,
+       0.0,
+       -0.0
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "팔꿈치(위팔 쪽) 캡 링",
+      "color": "cap_blue",
+      "volume_cm3": 1.13,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.00113,
+      "com_m": [
+       0.04675,
+       -0.0,
+       0.385
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "팔꿈치(위팔 쪽) 캡 중앙 원판",
+      "color": "cap_blue",
+      "volume_cm3": 0.16,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.00016,
+      "com_m": [
+       0.05045,
+       -0.0,
+       0.385
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "팔꿈치 이음 하늘 띠",
+      "color": "joint_inner",
+      "volume_cm3": 7.037,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.00704,
+      "com_m": [
+       -0.0048,
+       0.0,
+       0.385
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "위팔 케이블",
+      "color": "cable_dark",
+      "volume_cm3": 5.475,
+      "density_kg_m3": 0.0,
+      "mass_kg": 0.0,
+      "com_m": [
+       0.033,
+       0.026876,
+       0.2025
+      ],
+      "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+      "estimated": true
+     }
+    ]
+   }
+  },
+  "j3_link": {
+   "description": "아래팔",
+   "mass_kg": 0.93351,
+   "com_m": [
+    -0.026647,
+    0.0,
+    0.078916
+   ],
+   "inertia_com_kgm2": {
+    "ixx": 0.007364805,
+    "iyy": 0.007142031,
+    "izz": 0.0005854981,
+    "ixy": -1.300584e-08,
+    "ixz": -5.313048e-05,
+    "iyz": -3.032641e-08
+   },
+   "fullinertia_mujoco": [
+    0.007364805,
+    0.007142031,
+    0.0005854981,
+    -1.300584e-08,
+    -5.313048e-05,
+    -3.032641e-08
+   ],
+   "principal_kgm2": [
+    0.0005850817,
+    0.007142031,
+    0.007365221
+   ],
+   "positive_definite": true,
+   "triangle_inequality": true,
+   "parts": [
+    {
+     "body": "아래팔(흰색)",
+     "color": "white",
+     "volume_cm3": 901.473,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.90147,
+     "com_m": [
+      -0.025792,
+      0.0,
+      0.081029
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    },
+    {
+     "body": "아래팔 배선 표시",
+     "color": "cable_dark",
+     "volume_cm3": 1.289,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.00129,
+     "com_m": [
+      -0.046,
+      -0.0,
+      0.126
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    },
+    {
+     "body": "팔꿈치(아래팔 쪽) 캡",
+     "color": "cap_blue",
+     "volume_cm3": 28.915,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.02891,
+     "com_m": [
+      -0.05249,
+      0.0,
+      -0.0
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    },
+    {
+     "body": "손목 롤 이음 하늘 띠",
+     "color": "joint_inner",
+     "volume_cm3": 1.832,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.00183,
+     "com_m": [
+      -0.026,
+      0.0,
+      0.2518
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    }
+   ],
+   "source_v4": "3차 인계값 그대로(saessak-exterior-v3/json/mass_properties.json). 4차는 겉모양만 바꿨고 질량·무게중심·관성 기준은 다시 정하지 않았다",
+   "v4_shape_reference_not_used": {
+    "note": "4차 겉모양 부피에 3차와 같은 가정 밀도를 곱했을 때의 값(arm_base 는 이 값이 곧 인계값). 그 밖의 링크는 시뮬 물성으로 쓰지 않는다(참고)",
+    "mass_kg": 0.62728,
+    "com_m": [
+     -0.027321,
+     0.000256,
+     0.088602
+    ],
+    "fullinertia_mujoco": [
+     0.004927238,
+     0.004823416,
+     0.0002712627,
+     -1.846646e-08,
+     -2.660248e-05,
+     -6.9039e-06
+    ],
+    "parts": [
+     {
+      "body": "아래팔(흰색)",
+      "color": "white",
+      "volume_cm3": 623.018,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.62302,
+      "com_m": [
+       -0.027286,
+       0.000257,
+       0.088038
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "팔꿈치(아래팔 쪽) 캡 링",
+      "color": "cap_blue",
+      "volume_cm3": 1.13,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.00113,
+      "com_m": [
+       -0.04675,
+       -0.0,
+       -0.0
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "팔꿈치(아래팔 쪽) 캡 중앙 원판",
+      "color": "cap_blue",
+      "volume_cm3": 0.16,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.00016,
+      "com_m": [
+       -0.05045,
+       0.0,
+       -0.0
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "손목 롤 이음 하늘 띠",
+      "color": "joint_inner",
+      "volume_cm3": 2.973,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.00297,
+      "com_m": [
+       -0.026,
+       -0.0,
+       0.2453
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "아래팔 케이블",
+      "color": "cable_dark",
+      "volume_cm3": 2.787,
+      "density_kg_m3": 0.0,
+      "mass_kg": 0.0,
+      "com_m": [
+       -0.02725,
+       -0.021831,
+       0.142
+      ],
+      "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+      "estimated": true
+     }
+    ]
+   }
+  },
+  "j4_wrist": {
+   "description": "손목 롤",
+   "mass_kg": 0.15152,
+   "com_m": [
+    -0.012928,
+    0.0,
+    0.037527
+   ],
+   "inertia_com_kgm2": {
+    "ixx": 0.0001085066,
+    "iyy": 0.0001044223,
+    "izz": 6.24193e-05,
+    "ixy": 9.151386e-11,
+    "ixz": 2.176004e-05,
+    "iyz": -1.19105e-10
+   },
+   "fullinertia_mujoco": [
+    0.0001085066,
+    0.0001044223,
+    6.24193e-05,
+    9.151386e-11,
+    2.176004e-05,
+    -1.19105e-10
+   ],
+   "principal_kgm2": [
+    5.376896e-05,
+    0.0001044223,
+    0.0001171569
+   ],
+   "positive_definite": true,
+   "triangle_inequality": true,
+   "parts": [
+    {
+     "body": "손목 롤(흰색)",
+     "color": "white",
+     "volume_cm3": 139.665,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.13967,
+     "com_m": [
+      -0.011617,
+      0.0,
+      0.036468
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    },
+    {
+     "body": "손목 피치(롤 쪽) 캡",
+     "color": "cap_blue",
+     "volume_cm3": 9.743,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.00974,
+     "com_m": [
+      -0.034483,
+      -0.0,
+      0.05
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    },
+    {
+     "body": "손목 피치 이음 하늘 띠",
+     "color": "joint_inner",
+     "volume_cm3": 2.114,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.00211,
+     "com_m": [
+      -0.0002,
+      0.0,
+      0.05
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    }
+   ],
+   "source_v4": "3차 인계값 그대로(saessak-exterior-v3/json/mass_properties.json). 4차는 겉모양만 바꿨고 질량·무게중심·관성 기준은 다시 정하지 않았다",
+   "v4_shape_reference_not_used": {
+    "note": "4차 겉모양 부피에 3차와 같은 가정 밀도를 곱했을 때의 값(arm_base 는 이 값이 곧 인계값). 그 밖의 링크는 시뮬 물성으로 쓰지 않는다(참고)",
+    "mass_kg": 0.16545,
+    "com_m": [
+     -0.011475,
+     0.0,
+     0.033754
+    ],
+    "fullinertia_mujoco": [
+     0.0001326185,
+     0.0001303746,
+     6.937331e-05,
+     9.444012e-11,
+     2.816307e-05,
+     -1.258422e-10
+    ],
+    "parts": [
+     {
+      "body": "손목 롤(흰색)",
+      "color": "white",
+      "volume_cm3": 161.346,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.16135,
+      "com_m": [
+       -0.011627,
+       0.0,
+       0.033341
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "손목 피치(롤 쪽) 캡 링",
+      "color": "cap_blue",
+      "volume_cm3": 0.576,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.00058,
+      "com_m": [
+       -0.03275,
+       -0.0,
+       0.05
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "손목 피치(롤 쪽) 캡 중앙 원판",
+      "color": "cap_blue",
+      "volume_cm3": 0.081,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 8e-05,
+      "com_m": [
+       -0.03645,
+       0.0,
+       0.05
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "손목 피치 이음 하늘 띠",
+      "color": "joint_inner",
+      "volume_cm3": 3.448,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.00345,
+      "com_m": [
+       -0.0002,
+       0.0,
+       0.05
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     }
+    ]
+   }
+  },
+  "j5_wrist": {
+   "description": "손목 피치·목",
+   "mass_kg": 0.20702,
+   "com_m": [
+    0.011379,
+    -0.028932,
+    0.0
+   ],
+   "inertia_com_kgm2": {
+    "ixx": 0.0002494277,
+    "iyy": 8.995354e-05,
+    "izz": 0.0002489586,
+    "ixy": -4.767341e-05,
+    "ixz": 2.244295e-08,
+    "iyz": -1.64157e-09
+   },
+   "fullinertia_mujoco": [
+    0.0002494277,
+    8.995354e-05,
+    0.0002489586,
+    -4.767341e-05,
+    2.244295e-08,
+    -1.64157e-09
+   ],
+   "principal_kgm2": [
+    7.678876e-05,
+    0.0002489585,
+    0.0002625925
+   ],
+   "positive_definite": true,
+   "triangle_inequality": true,
+   "parts": [
+    {
+     "body": "손목 피치·목(흰색)",
+     "color": "white",
+     "volume_cm3": 194.865,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.19487,
+     "com_m": [
+      0.010364,
+      -0.02981,
+      0.0
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    },
+    {
+     "body": "손목 피치(목 쪽) 캡",
+     "color": "cap_blue",
+     "volume_cm3": 9.743,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.00974,
+     "com_m": [
+      0.034483,
+      0.0,
+      0.0
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    },
+    {
+     "body": "J6 이음 하늘 띠",
+     "color": "joint_inner",
+     "volume_cm3": 2.415,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.00242,
+     "com_m": [
+      0.0,
+      -0.0748,
+      -0.0
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    }
+   ],
+   "source_v4": "3차 인계값 그대로(saessak-exterior-v3/json/mass_properties.json). 4차는 겉모양만 바꿨고 질량·무게중심·관성 기준은 다시 정하지 않았다",
+   "v4_shape_reference_not_used": {
+    "note": "4차 겉모양 부피에 3차와 같은 가정 밀도를 곱했을 때의 값(arm_base 는 이 값이 곧 인계값). 그 밖의 링크는 시뮬 물성으로 쓰지 않는다(참고)",
+    "mass_kg": 0.18597,
+    "com_m": [
+     0.012069,
+     -0.026123,
+     0.0
+    ],
+    "fullinertia_mujoco": [
+     0.0002160638,
+     7.090076e-05,
+     0.0002136942,
+     -4.049934e-05,
+     1.041058e-08,
+     4.152403e-10
+    ],
+    "parts": [
+     {
+      "body": "손목 피치·목(흰색)",
+      "color": "white",
+      "volume_cm3": 182.337,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.18234,
+      "com_m": [
+       0.012189,
+       -0.025424,
+       0.0
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "손목 피치(목 쪽) 캡 링",
+      "color": "cap_blue",
+      "volume_cm3": 0.576,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.00058,
+      "com_m": [
+       0.03275,
+       0.0,
+       -0.0
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "손목 피치(목 쪽) 캡 중앙 원판",
+      "color": "cap_blue",
+      "volume_cm3": 0.081,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 8e-05,
+      "com_m": [
+       0.03645,
+       -0.0,
+       -0.0
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "J6 이음 하늘 띠",
+      "color": "joint_inner",
+      "volume_cm3": 2.973,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.00297,
+      "com_m": [
+       -0.0,
+       -0.0748,
+       -0.0
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     }
+    ]
+   }
+  },
+  "monitor_mount": {
+   "description": "VESA 판·모니터",
+   "mass_kg": 5.50059,
+   "com_m": [
+    0.0,
+    -0.041586,
+    -0.004582
+   ],
+   "inertia_com_kgm2": {
+    "ixx": 0.05811632,
+    "iyy": 0.2198941,
+    "izz": 0.1648965,
+    "ixy": -4.922153e-19,
+    "ixz": -3.988891e-17,
+    "iyz": 0.0001937335
+   },
+   "fullinertia_mujoco": [
+    0.05811632,
+    0.2198941,
+    0.1648965,
+    -4.922153e-19,
+    -3.988891e-17,
+    0.0001937335
+   ],
+   "principal_kgm2": [
+    0.05811632,
+    0.1648958,
+    0.2198948
+   ],
+   "positive_definite": true,
+   "triangle_inequality": true,
+   "parts": [
+    {
+     "body": "J6 허브(모니터 쪽, 흰색)",
+     "color": "white",
+     "volume_cm3": 27.344,
+     "density_kg_m3": 1000.0,
+     "mass_kg": 0.02734,
+     "com_m": [
+      0.0,
+      -0.00575,
+      -0.0
+     ],
+     "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+     "estimated": true
+    },
+    {
+     "body": "VESA 판 100x100",
+     "color": "monitor_silver",
+     "volume_cm3": 71.571,
+     "density_kg_m3": 2700.0,
+     "mass_kg": 0.19324,
+     "com_m": [
+      0.0,
+      -0.0125,
+      0.0
+     ],
+     "basis": "추정: 알루미늄 2700 kg/m³ × 부피",
+     "estimated": true
+    },
+    {
+     "body": "모니터 Dell U2725QE",
+     "color": "monitor_silver",
+     "volume_cm3": 11947.97,
+     "density_kg_m3": 436.9,
+     "mass_kg": 5.22,
+     "com_m": [
+      0.0,
+      -0.0426,
+      -0.00685
+     ],
+     "basis": "실제 질량 5.22 kg(Dell U2725QE, 받침 제외)을 상자 부피에 고르게",
+     "estimated": false
+    },
+    {
+     "body": "화면 표시",
+     "color": "screen_black",
+     "volume_cm3": 83.531,
+     "density_kg_m3": 0.0,
+     "mass_kg": 0.0,
+     "com_m": [
+      0.0,
+      -0.0704,
+      -0.00685
+     ],
+     "basis": "0 kg(모니터 5.22 kg에 포함)",
+     "estimated": false
+    }
+   ],
+   "source": "2차 인계값 그대로(saessak-exterior-v2/json/mass_properties.json). 모니터 5.22 kg 이 2차 55.6 mm 상자 중심에 고르게 있다고 본 값",
+   "v3_shape_reference_not_used": {
+    "note": "3차 겉모양(얇은 판 + 뒤 하우징) 부피에 5.22 kg 을 고르게 폈을 때의 값. 시뮬 물성으로 쓰지 않는다",
+    "mass_kg": 5.44348,
+    "com_m": [
+     0.0,
+     -0.051513,
+     -0.005412
+    ],
+    "fullinertia_mujoco": [
+     0.04078836,
+     0.1475001,
+     0.1096472,
+     5.564525e-09,
+     2.316227e-07,
+     -0.0001881286
+    ],
+    "parts": [
+     {
+      "body": "모니터 얇은 판(가정 두께)",
+      "color": "monitor_silver",
+      "volume_cm3": 5063.301,
+      "density_kg_m3": 1030.9,
+      "mass_kg": 5.22,
+      "com_m": [
+       0.0,
+       -0.053225,
+       -0.005643
+      ],
+      "basis": "실제 질량 5.22 kg을 3차 겉모양(얇은 판 + 뒤 하우징) 부피에 고르게: 참고용. 인계 물성은 2차 기준점 값을 쓴다(아래 monitor_mount 설명)",
+      "estimated": false
+     },
+     {
+      "body": "J6 허브(모니터 쪽, 흰색)",
+      "color": "white",
+      "volume_cm3": 30.24,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.03024,
+      "com_m": [
+       0.0,
+       -0.0053,
+       0.0
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "VESA 판 100x100",
+      "color": "monitor_silver",
+      "volume_cm3": 71.571,
+      "density_kg_m3": 2700.0,
+      "mass_kg": 0.19324,
+      "com_m": [
+       0.0,
+       -0.0125,
+       0.0
+      ],
+      "basis": "추정: 알루미늄 2700 kg/m³ × 부피",
+      "estimated": true
+     },
+     {
+      "body": "화면 표시",
+      "color": "screen_black",
+      "volume_cm3": 83.531,
+      "density_kg_m3": 0.0,
+      "mass_kg": 0.0,
+      "com_m": [
+       0.0,
+       -0.0704,
+       -0.00685
+      ],
+      "basis": "0 kg(모니터 5.22 kg에 포함)",
+      "estimated": false
+     }
+    ]
+   },
+   "top_camera": {
+    "mass_kg": 0.06,
+    "estimated": true,
+    "com_m": [
+     0.0,
+     -0.063378,
+     0.175905
+    ],
+    "box_m": [
+     0.07,
+     0.0136,
+     0.012
+    ],
+    "method": "3차 monitor_mount 값(질량 5.44059 kg)에 상단 카메라를 고른 상자로 보고 평행축 정리로 더함. 모니터 단품 5.22 kg 과 그 무게중심 기준점은 그대로",
+    "com_shift_mm": 2.005
+   },
+   "v3_handoff": {
+    "mass_kg": 5.44059,
+    "com_m": [
+     0.0,
+     -0.041346,
+     -0.006572
+    ],
+    "fullinertia_mujoco": [
+     0.05610979,
+     0.2178928,
+     0.1648423,
+     -5.592184e-18,
+     2.351568e-18,
+     -4.485141e-05
+    ]
+   },
+   "source_v4": "3차 인계값 + 상단 카메라 0.060 kg(추정, 평행축). 모니터 5.22 kg 은 그대로",
+   "v4_shape_reference_not_used": {
+    "note": "4차 겉모양 부피에 3차와 같은 가정 밀도를 곱했을 때의 값(arm_base 는 이 값이 곧 인계값). 그 밖의 링크는 시뮬 물성으로 쓰지 않는다(참고)",
+    "mass_kg": 5.43565,
+    "com_m": [
+     0.0,
+     -0.051593,
+     -0.005396
+    ],
+    "fullinertia_mujoco": [
+     0.04077088,
+     0.1475365,
+     0.1096631,
+     -3.889976e-09,
+     2.301005e-07,
+     -0.0001906289
+    ],
+    "parts": [
+     {
+      "body": "모니터 얇은 판(가정 두께)",
+      "color": "monitor_silver",
+      "volume_cm3": 5061.497,
+      "density_kg_m3": 1031.3,
+      "mass_kg": 5.22,
+      "com_m": [
+       0.0,
+       -0.053238,
+       -0.005619
+      ],
+      "basis": "실제 질량 5.22 kg을 겉모양(얇은 판 + 뒤 하우징) 부피에 고르게: 참고용",
+      "estimated": false
+     },
+     {
+      "body": "J6 허브(모니터 쪽, 흰색)",
+      "color": "white",
+      "volume_cm3": 22.413,
+      "density_kg_m3": 1000.0,
+      "mass_kg": 0.02241,
+      "com_m": [
+       0.0,
+       -0.00545,
+       0.0
+      ],
+      "basis": "추정: 겉모양 부피 × 유효 밀도 1000 kg/m³(속 구동부 포함 가정)",
+      "estimated": true
+     },
+     {
+      "body": "VESA 판 100x100",
+      "color": "monitor_silver",
+      "volume_cm3": 71.571,
+      "density_kg_m3": 2700.0,
+      "mass_kg": 0.19324,
+      "com_m": [
+       0.0,
+       -0.0125,
+       0.0
+      ],
+      "basis": "추정: 알루미늄 2700 kg/m³ × 부피",
+      "estimated": true
+     },
+     {
+      "body": "화면 표시",
+      "color": "screen_black",
+      "volume_cm3": 83.531,
+      "density_kg_m3": 0.0,
+      "mass_kg": 0.0,
+      "com_m": [
+       0.0,
+       -0.0704,
+       -0.00685
+      ],
+      "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+      "estimated": false
+     },
+     {
+      "body": "모니터 뒤 그로밋",
+      "color": "status_dot",
+      "volume_cm3": 5.869,
+      "density_kg_m3": 0.0,
+      "mass_kg": 0.0,
+      "com_m": [
+       -0.0,
+       -0.012,
+       -0.074
+      ],
+      "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+      "estimated": true
+     },
+     {
+      "body": "모니터 케이블 끝",
+      "color": "cable_dark",
+      "volume_cm3": 0.465,
+      "density_kg_m3": 0.0,
+      "mass_kg": 0.0,
+      "com_m": [
+       0.0,
+       -0.012,
+       -0.074
+      ],
+      "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+      "estimated": true
+     },
+     {
+      "body": "상단 카메라 바(흰색)",
+      "color": "white",
+      "volume_cm3": 11.221,
+      "density_kg_m3": 0.0,
+      "mass_kg": 0.0,
+      "com_m": [
+       0.0,
+       -0.063378,
+       0.175905
+      ],
+      "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+      "estimated": true
+     },
+     {
+      "body": "상단 카메라 렌즈 테",
+      "color": "cap_blue",
+      "volume_cm3": 0.023,
+      "density_kg_m3": 0.0,
+      "mass_kg": 0.0,
+      "com_m": [
+       0.0,
+       -0.07,
+       0.175905
+      ],
+      "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+      "estimated": true
+     },
+     {
+      "body": "상단 카메라 렌즈",
+      "color": "screen_black",
+      "volume_cm3": 0.015,
+      "density_kg_m3": 0.0,
+      "mass_kg": 0.0,
+      "com_m": [
+       0.0,
+       -0.07,
+       0.175905
+      ],
+      "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+      "estimated": true
+     },
+     {
+      "body": "상단 카메라 케이블",
+      "color": "cable_dark",
+      "volume_cm3": 4.292,
+      "density_kg_m3": 0.0,
+      "mass_kg": 0.0,
+      "com_m": [
+       0.058736,
+       -0.025328,
+       0.037748
+      ],
+      "basis": "0 kg으로 둠(화면 표시는 모니터 5.22 kg에 포함. 케이블·그로밋·패드·센서 판은 물성 기준에 넣지 않음. 상단 카메라는 0.060 kg 을 따로 더함)",
+      "estimated": true
+     }
+    ]
+   }
+  }
+ },
+ "mesh_vs_brep": {
+  "max_volume_err_pct": 2.5501,
+  "max_com_err_mm": 0.0621
+ },
+ "v3_total_kg": 15.4724,
+ "basis_v4": "J1~J5 링크는 3차 인계값 그대로(기존 기준 유지). arm_base 는 4차 겉모양(받침 + 클램프) 부피 × 가정 밀도로 다시 냄. monitor_mount 는 3차 값 + 상단 카메라 0.060 kg(평행축). 링크마다 v4_shape_reference_not_used 에 4차 겉모양 부피로 낸 참고값"
+}

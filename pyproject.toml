@@ -1,0 +1,19 @@
+[project]
+name = "eye-level-monitor-arm"
+version = "0.1.0"
+description = "자세가 바뀌어도 화면이 눈높이·거리를 스스로 맞추는 모니터암 MuJoCo 시뮬레이션"
+requires-python = ">=3.11"
+dependencies = [
+    "mujoco==4.1.0",
+]
+
+[dependency-groups]
+dev = [
+    "imageio-ffmpeg>=0.8.2",
+    "pillow>=13.0.0",
+    "pytest",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

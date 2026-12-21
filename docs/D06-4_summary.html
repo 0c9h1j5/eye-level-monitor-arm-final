@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D06-4 · 눈높이 자동 모니터암 한 장 요약</title>
+<style>
+:root{--sky:#86CBEB;--orange:#FF8A1F;--sub:#CCE8F6;--navy:#002B3B;--sky7:#356B82;--or7:#974C00}
+*{box-sizing:border-box}body{margin:auto;max-width:970px;padding:3rem 5%;color:var(--navy);background:#fff;font:16px/1.6 system-ui,sans-serif;word-break:keep-all}
+header,footer{display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap;color:var(--sky7);font-size:.9rem}
+header{border-bottom:3px solid var(--sky);padding-bottom:.65rem}h1,h2,p{margin:0 0 .6em}h1{font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.04em;line-height:1.24}
+h2{font-size:1.1rem;color:var(--sky7);border-left:6px solid var(--sky);padding-left:.5rem}section{margin:1.4rem 0}
+figure{margin:0;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:1rem}img{width:100%;max-height:280px;object-fit:contain}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}.kpi div{background:var(--sub);border-radius:10px;padding:.6rem .7rem}.kpi b{display:block;font-size:1.45rem;letter-spacing:-.03em}
+.mark{color:var(--or7);font-weight:700}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem}th{background:var(--sky);color:var(--navy)}th,td{text-align:right;padding:.38rem .3rem;border-bottom:1px solid var(--sub)}th:first-child,td:first-child{text-align:left}
+small{display:block;color:var(--sky7);margin:.4rem 0}a{color:var(--sky7)}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}footer{border-top:1px solid var(--sky);padding-top:.8rem}
+@media(max-width:600px){body{padding:1.5rem 5%;font-size:15px}figure,aside,.kpi{grid-template-columns:1fr 1fr}}
+@page{size:A4;margin:13mm}@media print{body{padding:0;font-size:9.5pt}img{max-height:60mm}section{margin:.7rem 0}h1{font-size:19pt}.kpi b{font-size:14pt}a{text-decoration:none}}
+</style>
+</head>
+<body>
+<header><b>눈높이 자동 모니터암 · 최종 외형 모델 v14 · 기본안 G</b><span>D06-4 요약 / v2.3 · 2026-12-22</span></header>
+<main>
+<figure>
+<img src="img/final/final_a_front34.png" alt="최종 외형 모델 v14, CMF 안 A">
+<figcaption><h1>구동·센서·부품</h1><p>2.5 kg 이하 일체형 화면 · 6축 · 하모닉 감속<br>스프링·J2·J3 유지 브레이크 없음 · 정전 때 보조전원으로 쉬는 자세 복귀</p>
+<p><small>계산 모델 결과이며 실측 전이다. 제작·사람 근처 실구동은 보류한다.</small></p></figcaption>
+</figure>
+<section class="kpi">
+<div>대표 이동<b>5.0 s</b>승인→진입 6.0 s</div>
+<div>눈–화면<b>0.50~0.70 m</b>기준선 ±30 mm</div>
+<div>최소 토크 여유<b>17.9%</b>J2, 5 s 이동</div>
+<div>정전 복귀<b>10°/s</b>도착 기한 30 s</div>
+</section>
+<section>
+<h2>관절과 구동 (화면 2.5 kg, 5 s 이동)</h2>
+<table>
+<thead><tr><th>관절</th><th>범위</th><th>모터</th><th>감속</th><th>요구 N·m</th><th>한도 N·m</th><th>여유</th></tr></thead>
+<tbody>
+<tr><td>J1 기둥</td><td>±170°</td><td>AK45-36</td><td>36:1</td><td>1.554</td><td>8.0</td><td>80.6%</td></tr>
+<tr><td>J2 어깨</td><td>−35~+20°</td><td>RI60 KV120</td><td>CSF-17-100</td><td>32.024</td><td>39.0</td><td class="mark">17.9%</td></tr>
+<tr><td>J3 팔꿈치</td><td>−164.2~+58.5°</td><td>RI60 KV120</td><td>CSF-17-100</td><td>20.607</td><td>39.0</td><td>47.2%</td></tr>
+<tr><td>J4 손목</td><td>−43~+48°</td><td>TQ ILM50x08</td><td>CSD-14-100</td><td>6.202</td><td>7.7</td><td>19.4%</td></tr>
+<tr><td>J5 손목 좌우</td><td>±93°</td><td>Ø32 BLDC</td><td>CSF-8-100 + 기어</td><td>1.268</td><td>2.0</td><td>36.6%</td></tr>
+<tr><td>J6 화면</td><td>±92°</td><td>GIM6010-8</td><td>8:1</td><td>0.407</td><td>5.0</td><td>91.9%</td></tr>
+</tbody>
+</table>
+<small>요구 토크 = 1.35 × (중력 + 가속 관성 + 코리올리 최대), 계승 격자 중 관절 범위에 든 142,992개 자세(근접 금지 자세 포함). 계산 모델 결과이며 코드의 이동 프로파일과는 아직 다르다. 쉬는 자세 J2 +20°, J3 +56.6°, J4 −43°.</small>
+</section>
+<aside>
+<section>
+<h2>안전</h2>
+<p>정지 버튼 1 s 안 정지. PC 생존 신호 0.4 s 누락 → 1 s 안 정지 → 외장 전원으로 쉬는 자세.</p>
+<p>정전 → 보조전원 4S6P 후보(PHV-5R4V505-R 24개)로 10°/s 복귀(경로 12.67~26.18 s, 도착 기한 30 s) → 받침 안착·정지 → 받침 무전원 지지 확인 → J2·J3·J4 2채널 단락 전환 확인 → 구동 전원 차단(모의 명령). 단자전압 모델의 보수 조건에서 4S4P는 정상 189/230·모듈 하나 개방 107/230이라 4S6P(230/230, 최저 9.76 V)로 바꿨다. 받침 실장·실측 전.</p>
+<p>화면–책상 40 · 받침·기둥 28.52 · 팔 23.87 mm 진입 금지, 65.87 mm 안 0.24 m/s 이하. J2·J3 원심 과속 잠금.</p>
+</section>
+<section>
+<h2>센서와 연결</h2>
+<p>화면 위 일체형 카메라(포켓 42 × 10.9 × 13 mm) → 사용자 PC. 화면 아래 거리 센서 4개(VL53L1X) → 제어 보드. USB 한 가닥.</p>
+<h2>부품비</h2>
+<p>감속기·전원·보드·가공 견적 전이라 총액은 정하지 않는다. 공개 단가 부분합: RI60 2개 USD 197.80, ILM50x08 €663.29부터, 단락 스위치·보조전원 모듈 24개·거리 센서 ₩771,934.</p>
+</section>
+</aside>
+</main>
+<footer><span><a href="D06-4_drive_sensor_bom_plan.md">D06-4 본문</a> · <a href="final_spec.md">최종 사양</a> · <a href="D08_risk.md">위험 평가</a> · <a href="cmf.md">CMF</a></span><span>이전 r7 요약은 <a href="reference/history/D06-4_summary_r7_v1.14.html">기록</a>에 있다</span></footer>
+</body>
+</html>

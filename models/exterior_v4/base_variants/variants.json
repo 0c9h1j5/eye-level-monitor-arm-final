@@ -1,0 +1,106 @@
+{
+ "note": "같은 앞면 치수(J1 축→앞 끝 94 mm, 32° 단일 사선 글래스 패널)에서 꼬리 길이만 바꾼 세 가지와, 280 mm 에서 클램프만 바꾼 대안 하나. 대체 CAD(OpenCascade)로 만든 비교용 형상이고, 최종 Fusion·STL·JSON 은 280 mm 받침 + 앞·뒤 나사 클램프(팀이 줄인 아래턱 110 mm, 나사 간격 54 mm) 하나다. 꼬리 끝 면 = 클램프 뒤판 바깥 면, 책상 뒤 끝은 그보다 10 mm 앞",
+ "default": "280",
+ "variants": {
+  "250": {
+   "length_mm": 250,
+   "j1_from_tail_end_mm": 156.0,
+   "j1_from_front_end_mm": 94.0,
+   "tail_slope_deg": 33.5,
+   "j1_world_y_m": 0.204,
+   "white_volume_cm3": 1740.2,
+   "clamp": {
+    "kind": "앞·뒤 나사 2개(팀이 줄인 짧은 아래턱 110 mm)",
+    "screw_spacing_mm": 54.0,
+    "spacing_direction": "앞뒤",
+    "under_desk_depth_mm": 100.0,
+    "jaw_width_mm": 90.0
+   },
+   "files": {
+    "base_250__white.stl": 10656,
+    "base_250__pad_dark.stl": 996,
+    "base_250__camera_window.stl": 940,
+    "base_250__screen_black.stl": 248,
+    "base_250__status_dot.stl": 752,
+    "base_250__cable_dark.stl": 248,
+    "base_250__joint_seam.stl": 496,
+    "base_250__cap_ring.stl": 2920
+   }
+  },
+  "280": {
+   "length_mm": 280,
+   "j1_from_tail_end_mm": 186.0,
+   "j1_from_front_end_mm": 94.0,
+   "tail_slope_deg": 26.6,
+   "j1_world_y_m": 0.174,
+   "white_volume_cm3": 1913.4,
+   "clamp": {
+    "kind": "앞·뒤 나사 2개(팀이 줄인 짧은 아래턱 110 mm)",
+    "screw_spacing_mm": 54.0,
+    "spacing_direction": "앞뒤",
+    "under_desk_depth_mm": 100.0,
+    "jaw_width_mm": 90.0
+   },
+   "files": {
+    "base_280__white.stl": 10662,
+    "base_280__pad_dark.stl": 996,
+    "base_280__camera_window.stl": 942,
+    "base_280__screen_black.stl": 248,
+    "base_280__status_dot.stl": 752,
+    "base_280__cable_dark.stl": 248,
+    "base_280__joint_seam.stl": 496,
+    "base_280__cap_ring.stl": 2920
+   }
+  },
+  "310": {
+   "length_mm": 310,
+   "j1_from_tail_end_mm": 216.0,
+   "j1_from_front_end_mm": 94.0,
+   "tail_slope_deg": 22.0,
+   "j1_world_y_m": 0.144,
+   "white_volume_cm3": 2085.6,
+   "clamp": {
+    "kind": "앞·뒤 나사 2개(팀이 줄인 짧은 아래턱 110 mm)",
+    "screw_spacing_mm": 54.0,
+    "spacing_direction": "앞뒤",
+    "under_desk_depth_mm": 100.0,
+    "jaw_width_mm": 90.0
+   },
+   "files": {
+    "base_310__white.stl": 10708,
+    "base_310__pad_dark.stl": 996,
+    "base_310__camera_window.stl": 940,
+    "base_310__screen_black.stl": 248,
+    "base_310__status_dot.stl": 752,
+    "base_310__cable_dark.stl": 248,
+    "base_310__joint_seam.stl": 496,
+    "base_310__cap_ring.stl": 2920
+   }
+  },
+  "280_side2": {
+   "length_mm": 280,
+   "j1_from_tail_end_mm": 186.0,
+   "j1_from_front_end_mm": 94.0,
+   "tail_slope_deg": 26.6,
+   "j1_world_y_m": 0.174,
+   "white_volume_cm3": 1910.6,
+   "clamp": {
+    "kind": "대안: 뒤 끝을 따라 좌우 나사 2개(짧은 아래턱)",
+    "screw_spacing_mm": 82.0,
+    "spacing_direction": "좌우",
+    "under_desk_depth_mm": 50.0,
+    "jaw_width_mm": 130.0
+   },
+   "files": {
+    "base_280_side2__white.stl": 10540,
+    "base_280_side2__pad_dark.stl": 780,
+    "base_280_side2__camera_window.stl": 942,
+    "base_280_side2__screen_black.stl": 248,
+    "base_280_side2__status_dot.stl": 752,
+    "base_280_side2__cable_dark.stl": 248,
+    "base_280_side2__joint_seam.stl": 496,
+    "base_280_side2__cap_ring.stl": 2920
+   }
+  }
+ }
+}

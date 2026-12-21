@@ -1,0 +1,2055 @@
+{
+ "compile": {
+  "nbody": 9,
+  "njnt": 6,
+  "ngeom": 77,
+  "nmesh": 31,
+  "arm_mass_kg": 14.5925
+ },
+ "range_change": {
+  "j5_wrist_pitch": {
+   "before_deg": [
+    -100.0,
+    20.0
+   ],
+   "after_deg": [
+    -100.0,
+    14.5
+   ]
+  }
+ },
+ "fk": [
+  {
+   "pose": "zero",
+   "xyz_mm": [
+    -25.0,
+    35.55,
+    1595.15
+   ],
+   "err_json_mm": 0.0,
+   "err_fusion_mm": 0.019
+  },
+  {
+   "pose": "sit",
+   "xyz_mm": [
+    0.0,
+    123.0,
+    1200.0
+   ],
+   "err_json_mm": 0.001,
+   "err_fusion_mm": 0.124
+  },
+  {
+   "pose": "lean",
+   "xyz_mm": [
+    -0.0,
+    275.0,
+    1130.0
+   ],
+   "err_json_mm": 0.0,
+   "err_fusion_mm": 0.231
+  },
+  {
+   "pose": "recline",
+   "xyz_mm": [
+    -0.0,
+    7.89,
+    1129.33
+   ],
+   "err_json_mm": 0.0,
+   "err_fusion_mm": 0.296
+  },
+  {
+   "pose": "stand",
+   "xyz_mm": [
+    -0.0,
+    218.0,
+    1560.0
+   ],
+   "err_json_mm": 0.001,
+   "err_fusion_mm": 0.187
+  },
+  {
+   "pose": "head_forward",
+   "xyz_mm": [
+    -0.0,
+    186.0,
+    1190.0
+   ],
+   "err_json_mm": 0.0,
+   "err_fusion_mm": 0.303
+  }
+ ],
+ "fk_pass": true,
+ "install": {
+  "before_pos": [
+   0.0,
+   0.174,
+   0.72
+  ],
+  "after_pos": [
+   0.0,
+   0.174,
+   0.72
+  ],
+  "footprint_x": [
+   -0.065,
+   0.065
+  ],
+  "footprint_y": [
+   0.08,
+   0.36
+  ],
+  "on_desk": false,
+  "margin_back_mm": -10.0,
+  "com_desk_edge_margin_mm": 91.3,
+  "com_y_range": [
+   -0.011,
+   0.259
+  ],
+  "com_front_margin_mm": -91.2,
+  "com_back_margin_mm": 101.3
+ },
+ "targets": [
+  {
+   "pose": "sit",
+   "target_mm": [
+    0.0,
+    80.0,
+    1200.0
+   ],
+   "reached_mm": [
+    0.0,
+    80.0,
+    1200.0
+   ],
+   "L_target_mm": 530.0,
+   "L_mm": 530.0,
+   "gap_to_target_mm": 0.0,
+   "off_line_mm": 0.0,
+   "turn_deg": 0.0,
+   "r01_short_mm": 0.0,
+   "q_deg": [
+    59.7,
+    -59.3,
+    130.9,
+    61.6,
+    -55.0,
+    56.6
+   ],
+   "from_base_mm": {
+    "elbow": [
+     -286,
+     167
+    ],
+    "wrist": [
+     -52,
+     0
+    ],
+    "screen": [
+     94,
+     0
+    ]
+   },
+   "rear_mm": 170.5,
+   "rear_part": "아래팔(J3)",
+   "elbow_up_mm": 196,
+   "fold": "팔꿈치 뒤·오른쪽, 손목 크게 돌림",
+   "tipping": {
+    "margin_mm": 44.6,
+    "edge": "오른쪽",
+    "hold_n": 0.0
+   },
+   "screen_y_mm": 80
+  },
+  {
+   "pose": "lean",
+   "target_mm": [
+    0.0,
+    206.0,
+    1130.0
+   ],
+   "reached_mm": [
+    -0.0,
+    206.0,
+    1170.0
+   ],
+   "L_target_mm": 516.0,
+   "L_mm": 516.0,
+   "gap_to_target_mm": 40.0,
+   "off_line_mm": 39.99,
+   "turn_deg": 0.0,
+   "r01_short_mm": 0.0,
+   "q_deg": [
+    81.6,
+    -83.7,
+    127.0,
+    11.5,
+    -42.7,
+    7.8
+   ],
+   "from_base_mm": {
+    "elbow": [
+     -379,
+     56
+    ],
+    "wrist": [
+     -178,
+     0
+    ],
+    "screen": [
+     -32,
+     0
+    ]
+   },
+   "rear_mm": 251.1,
+   "rear_part": "아래팔(J3)",
+   "elbow_up_mm": 42,
+   "fold": "팔꿈치 뒤",
+   "tipping": {
+    "margin_mm": 56.4,
+    "edge": "오른쪽",
+    "hold_n": 0.0
+   },
+   "screen_y_mm": 206
+  },
+  {
+   "pose": "recline",
+   "target_mm": [
+    0.0,
+    -318.1,
+    1207.4
+   ],
+   "reached_mm": [
+    -0.0,
+    -318.1,
+    1207.4
+   ],
+   "L_target_mm": 580.0,
+   "L_mm": 580.0,
+   "gap_to_target_mm": 0.0,
+   "off_line_mm": 0.06,
+   "turn_deg": 0.027,
+   "r01_short_mm": 0.0,
+   "q_deg": [
+    94.0,
+    10.4,
+    80.3,
+    -6.5,
+    -58.4,
+    -7.7
+   ],
+   "from_base_mm": {
+    "elbow": [
+     69,
+     5
+    ],
+    "wrist": [
+     372,
+     0
+    ],
+    "screen": [
+     492,
+     0
+    ]
+   },
+   "rear_mm": 10.0,
+   "rear_part": "받침",
+   "elbow_up_mm": 379,
+   "fold": "팔꿈치 앞",
+   "tipping": {
+    "margin_mm": -92.7,
+    "edge": "앞",
+    "hold_n": 48.0
+   },
+   "screen_y_mm": -318
+  },
+  {
+   "pose": "stand",
+   "target_mm": [
+    0.0,
+    149.0,
+    1560.0
+   ],
+   "reached_mm": [
+    -0.0,
+    149.0,
+    1560.0
+   ],
+   "L_target_mm": 599.0,
+   "L_mm": 599.0,
+   "gap_to_target_mm": 0.0,
+   "off_line_mm": 0.01,
+   "turn_deg": 0.0,
+   "r01_short_mm": 0.0,
+   "q_deg": [
+    77.6,
+    -23.8,
+    31.0,
+    12.5,
+    -7.0,
+    1.6
+   ],
+   "from_base_mm": {
+    "elbow": [
+     -152,
+     34
+    ],
+    "wrist": [
+     -121,
+     0
+    ],
+    "screen": [
+     25,
+     0
+    ]
+   },
+   "rear_mm": 27.2,
+   "rear_part": "아래팔(J3)",
+   "elbow_up_mm": 352,
+   "fold": "팔꿈치 뒤",
+   "tipping": {
+    "margin_mm": 58.8,
+    "edge": "오른쪽",
+    "hold_n": 0.0
+   },
+   "screen_y_mm": 149
+  },
+  {
+   "pose": "head_forward",
+   "target_mm": [
+    0.0,
+    117.0,
+    1190.0
+   ],
+   "reached_mm": [
+    0.0,
+    117.0,
+    1190.0
+   ],
+   "L_target_mm": 507.0,
+   "L_mm": 507.0,
+   "gap_to_target_mm": 0.0,
+   "off_line_mm": 0.01,
+   "turn_deg": 0.0,
+   "r01_short_mm": 0.0,
+   "q_deg": [
+    72.9,
+    -67.4,
+    131.1,
+    34.7,
+    -59.0,
+    30.7
+   ],
+   "from_base_mm": {
+    "elbow": [
+     -340,
+     104
+    ],
+    "wrist": [
+     -89,
+     0
+    ],
+    "screen": [
+     57,
+     0
+    ]
+   },
+   "rear_mm": 218.0,
+   "rear_part": "아래팔(J3)",
+   "elbow_up_mm": 148,
+   "fold": "팔꿈치 뒤·오른쪽",
+   "tipping": {
+    "margin_mm": 51.2,
+    "edge": "오른쪽",
+    "hold_n": 0.0
+   },
+   "screen_y_mm": 117
+  }
+ ],
+ "wrist_grid": [
+  {
+   "pair": "j3_link ↔ j5_wrist",
+   "joints": "j4×j5",
+   "min_mm": 14.8,
+   "at_deg": [
+    85.0,
+    14.5
+   ]
+  },
+  {
+   "pair": "j4_wrist ↔ monitor_mount",
+   "joints": "j5×j6",
+   "min_mm": 38.5,
+   "at_deg": [
+    14.5,
+    -173.0
+   ]
+  }
+ ],
+ "containment": [
+  {
+   "link": "arm_base",
+   "points": 1346921,
+   "max_out_mm": 0.0,
+   "over_0p1mm": 0
+  },
+  {
+   "link": "j1_link",
+   "points": 466940,
+   "max_out_mm": 0.0,
+   "over_0p1mm": 0
+  },
+  {
+   "link": "j2_link",
+   "points": 874585,
+   "max_out_mm": 0.732,
+   "over_0p1mm": 3746
+  },
+  {
+   "link": "j3_link",
+   "points": 435819,
+   "max_out_mm": 0.732,
+   "over_0p1mm": 1310
+  },
+  {
+   "link": "j4_wrist",
+   "points": 190223,
+   "max_out_mm": 0.879,
+   "over_0p1mm": 411
+  },
+  {
+   "link": "j5_wrist",
+   "points": 77832,
+   "max_out_mm": 1.108,
+   "over_0p1mm": 1339
+  },
+  {
+   "link": "monitor_mount",
+   "points": 2730882,
+   "max_out_mm": 0.0,
+   "over_0p1mm": 0
+  }
+ ],
+ "seam_excluded": [
+  "base_block ↔ j1_column",
+  "j1_column ↔ j2_shoulder_half",
+  "j1_riser ↔ j2_shoulder_half",
+  "j1_shoulder_half ↔ j2_shoulder_half",
+  "j2_elbow_half ↔ j3_elbow_half",
+  "j3_roll ↔ j4_roll",
+  "j4_roll ↔ j5_pitch_half",
+  "j4_roll ↔ j5_neck",
+  "j4_roll ↔ j5_flare",
+  "j4_pitch_half ↔ j5_pitch_half",
+  "j4_pitch_half ↔ j5_neck",
+  "j4_pitch_half ↔ j5_flare",
+  "j5_hub ↔ mm_hub"
+ ],
+ "adjacent_mesh": [
+  {
+   "pair": "arm_base ↔ j1_link",
+   "joint": "j1",
+   "path_range_deg": [
+    50.3,
+    94.0
+   ],
+   "path_depth_mm": 0.0,
+   "limit_deg": [
+    -170.0,
+    170.0
+   ],
+   "limit_depth_mm": 0.0,
+   "first_hit_deg": [
+    null,
+    null
+   ]
+  },
+  {
+   "pair": "j1_link ↔ j2_link",
+   "joint": "j2",
+   "path_range_deg": [
+    -83.7,
+    10.4
+   ],
+   "path_depth_mm": 0.0,
+   "limit_deg": [
+    -100.0,
+    100.0
+   ],
+   "limit_depth_mm": 0.0,
+   "first_hit_deg": [
+    null,
+    null
+   ]
+  },
+  {
+   "pair": "j2_link ↔ j3_link",
+   "joint": "j3",
+   "path_range_deg": [
+    0.0,
+    131.1
+   ],
+   "path_depth_mm": 0.0,
+   "limit_deg": [
+    -150.0,
+    150.0
+   ],
+   "limit_depth_mm": 0.0,
+   "first_hit_deg": [
+    null,
+    null
+   ]
+  },
+  {
+   "pair": "j3_link ↔ j4_wrist",
+   "joint": "j4",
+   "path_range_deg": [
+    -6.5,
+    61.6
+   ],
+   "path_depth_mm": 0.0,
+   "limit_deg": [
+    -175.0,
+    175.0
+   ],
+   "limit_depth_mm": 0.0,
+   "first_hit_deg": [
+    null,
+    null
+   ]
+  },
+  {
+   "pair": "j4_wrist ↔ j5_wrist",
+   "joint": "j5",
+   "path_range_deg": [
+    -59.0,
+    0.0
+   ],
+   "path_depth_mm": 0.0,
+   "limit_deg": [
+    -100.0,
+    14.5
+   ],
+   "limit_depth_mm": 0.0,
+   "first_hit_deg": [
+    null,
+    null
+   ]
+  },
+  {
+   "pair": "j5_wrist ↔ monitor_mount",
+   "joint": "j6",
+   "path_range_deg": [
+    -7.7,
+    56.6
+   ],
+   "path_depth_mm": 0.0,
+   "limit_deg": [
+    -175.0,
+    175.0
+   ],
+   "limit_depth_mm": 0.0,
+   "first_hit_deg": [
+    null,
+    null
+   ]
+  }
+ ],
+ "open_edges": 0,
+ "paths": [
+  {
+   "self": {
+    "mm": 23.8,
+    "pair": "j3_roll ↔ j5_flare",
+    "t": 0.0
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.57
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 124.6,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 0.508
+   },
+   "monitor": {
+    "mm": 45.9,
+    "pair": "j4_pitch_half ↔ mm_hub",
+    "t": 0.445
+   },
+   "samples": 1311,
+   "segments": 2,
+   "rear_mm": 170.5,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 1.0,
+   "rear_segment": 2,
+   "screen_off_deg": 3.1,
+   "tip_margin_mm": 43.5,
+   "base_need_kg": 0.0,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "from": "zero",
+   "to": "sit",
+   "via_deg": [
+    [
+     53,
+     -33,
+     66,
+     41,
+     -26,
+     21
+    ]
+   ],
+   "ok": true,
+   "direct_off_deg": 10.7
+  },
+  {
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.735
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.088
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 125.4,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 1.0
+   },
+   "monitor": {
+    "mm": 37.0,
+    "pair": "j2_beam ↔ mm_panel",
+    "t": 1.0
+   },
+   "samples": 502,
+   "segments": 1,
+   "rear_mm": 251.1,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 1.0,
+   "rear_segment": 1,
+   "screen_off_deg": 3.7,
+   "tip_margin_mm": 40.5,
+   "base_need_kg": 0.0,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "from": "sit",
+   "to": "lean",
+   "via_deg": [],
+   "ok": true
+  },
+  {
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.021
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.136
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 123.3,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 1.0
+   },
+   "monitor": {
+    "mm": 45.9,
+    "pair": "j4_pitch_half ↔ mm_hub",
+    "t": 0.897
+   },
+   "samples": 699,
+   "segments": 1,
+   "rear_mm": 170.5,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 0.0,
+   "rear_segment": 1,
+   "screen_off_deg": 4.5,
+   "tip_margin_mm": -92.7,
+   "base_need_kg": 15.17,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "from": "sit",
+   "to": "recline",
+   "via_deg": [],
+   "ok": true
+  },
+  {
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.89
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.239
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 124.0,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 0.486
+   },
+   "monitor": {
+    "mm": 45.9,
+    "pair": "j4_pitch_half ↔ mm_hub",
+    "t": 0.828
+   },
+   "samples": 1001,
+   "segments": 2,
+   "rear_mm": 170.5,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 0.0,
+   "rear_segment": 1,
+   "screen_off_deg": 3.3,
+   "tip_margin_mm": 35.1,
+   "base_need_kg": 0.0,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "from": "sit",
+   "to": "stand",
+   "via_deg": [
+    [
+     50,
+     -43,
+     82,
+     47,
+     -29,
+     28
+    ]
+   ],
+   "ok": true,
+   "direct_off_deg": 9.8
+  },
+  {
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.896
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.112
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 125.7,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 0.0
+   },
+   "monitor": {
+    "mm": 45.9,
+    "pair": "j4_pitch_half ↔ mm_hub",
+    "t": 0.758
+   },
+   "samples": 270,
+   "segments": 1,
+   "rear_mm": 218.0,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 1.0,
+   "rear_segment": 1,
+   "screen_off_deg": 0.3,
+   "tip_margin_mm": 44.6,
+   "base_need_kg": 0.0,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "from": "sit",
+   "to": "head_forward",
+   "via_deg": [],
+   "ok": true
+  },
+  {
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.044
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.134
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 123.3,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 1.0
+   },
+   "monitor": {
+    "mm": 37.0,
+    "pair": "j2_beam ↔ mm_panel",
+    "t": 0.0
+   },
+   "samples": 943,
+   "segments": 1,
+   "rear_mm": 251.1,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 0.0,
+   "rear_segment": 1,
+   "screen_off_deg": 2.2,
+   "tip_margin_mm": -92.7,
+   "base_need_kg": 15.17,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "from": "lean",
+   "to": "recline",
+   "via_deg": [],
+   "ok": true
+  },
+  {
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.311
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.198
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 125.4,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 0.0
+   },
+   "monitor": {
+    "mm": 37.0,
+    "pair": "j2_beam ↔ mm_panel",
+    "t": 0.0
+   },
+   "samples": 962,
+   "segments": 1,
+   "rear_mm": 251.1,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 0.0,
+   "rear_segment": 1,
+   "screen_off_deg": 0.5,
+   "tip_margin_mm": 52.9,
+   "base_need_kg": 0.0,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "from": "lean",
+   "to": "stand",
+   "via_deg": [],
+   "ok": true
+  },
+  {
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.06
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.631
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 125.4,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 0.0
+   },
+   "monitor": {
+    "mm": 37.0,
+    "pair": "j2_beam ↔ mm_panel",
+    "t": 0.0
+   },
+   "samples": 234,
+   "segments": 1,
+   "rear_mm": 251.1,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 0.0,
+   "rear_segment": 1,
+   "screen_off_deg": 1.6,
+   "tip_margin_mm": 50.4,
+   "base_need_kg": 0.0,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "from": "lean",
+   "to": "head_forward",
+   "via_deg": [],
+   "ok": true
+  },
+  {
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.839
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.962
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 123.3,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 0.0
+   },
+   "monitor": {
+    "mm": 45.9,
+    "pair": "j4_pitch_half ↔ mm_hub",
+    "t": 0.001
+   },
+   "samples": 734,
+   "segments": 2,
+   "rear_mm": 27.2,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 1.0,
+   "rear_segment": 2,
+   "screen_off_deg": 1.3,
+   "tip_margin_mm": -92.7,
+   "base_need_kg": 15.17,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "from": "recline",
+   "to": "stand",
+   "via_deg": [
+    [
+     85,
+     -16,
+     70,
+     9,
+     -54,
+     7
+    ]
+   ],
+   "ok": true,
+   "direct_off_deg": 5.3
+  },
+  {
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.902
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.977
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 123.3,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 0.0
+   },
+   "monitor": {
+    "mm": 45.9,
+    "pair": "j4_pitch_half ↔ mm_hub",
+    "t": 0.095
+   },
+   "samples": 779,
+   "segments": 1,
+   "rear_mm": 218.0,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 1.0,
+   "rear_segment": 1,
+   "screen_off_deg": 2.8,
+   "tip_margin_mm": -92.7,
+   "base_need_kg": 15.17,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "from": "recline",
+   "to": "head_forward",
+   "via_deg": [],
+   "ok": true
+  },
+  {
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.015
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.452
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 126.0,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 0.0
+   },
+   "monitor": {
+    "mm": 45.9,
+    "pair": "j4_pitch_half ↔ mm_hub",
+    "t": 0.466
+   },
+   "samples": 1003,
+   "segments": 2,
+   "rear_mm": 218.0,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 1.0,
+   "rear_segment": 2,
+   "screen_off_deg": 1.3,
+   "tip_margin_mm": 46.1,
+   "base_need_kg": 0.0,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "from": "stand",
+   "to": "head_forward",
+   "via_deg": [
+    [
+     68,
+     -46,
+     81,
+     26,
+     -33,
+     15
+    ]
+   ],
+   "ok": true,
+   "direct_off_deg": 4.9
+  }
+ ],
+ "rear_max": {
+  "mm": 251.1,
+  "part": "아래팔(J3)",
+  "path": [
+   "sit",
+   "lean"
+  ]
+ },
+ "static": [
+  {
+   "pose": "zero",
+   "self": {
+    "mm": 23.8,
+    "pair": "j3_roll ↔ j5_flare",
+    "t": 0.0
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.0
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 126.4,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 0.0
+   },
+   "monitor": {
+    "mm": 45.9,
+    "pair": "j4_pitch_half ↔ mm_hub",
+    "t": 0.0
+   },
+   "samples": 2,
+   "segments": 1,
+   "rear_mm": 10.0,
+   "rear_part": "받침",
+   "rear_t": 0.0,
+   "rear_segment": 1,
+   "screen_off_deg": 0.0,
+   "tip_margin_mm": 54.1,
+   "base_need_kg": 0.0,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "tipping": {
+    "margin_mm": 54.1,
+    "edge": "왼쪽",
+    "hold_n": 0.0
+   }
+  },
+  {
+   "pose": "sit",
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.0
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.0
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 125.7,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 0.0
+   },
+   "monitor": {
+    "mm": 45.9,
+    "pair": "j4_pitch_half ↔ mm_hub",
+    "t": 0.0
+   },
+   "samples": 2,
+   "segments": 1,
+   "rear_mm": 170.5,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 0.0,
+   "rear_segment": 1,
+   "screen_off_deg": 0.0,
+   "tip_margin_mm": 44.6,
+   "base_need_kg": 0.0,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "tipping": {
+    "margin_mm": 44.6,
+    "edge": "오른쪽",
+    "hold_n": 0.0
+   }
+  },
+  {
+   "pose": "lean",
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.0
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.0
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 125.4,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 0.0
+   },
+   "monitor": {
+    "mm": 37.0,
+    "pair": "j2_beam ↔ mm_panel",
+    "t": 0.0
+   },
+   "samples": 2,
+   "segments": 1,
+   "rear_mm": 251.1,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 0.0,
+   "rear_segment": 1,
+   "screen_off_deg": 0.0,
+   "tip_margin_mm": 56.4,
+   "base_need_kg": 0.0,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "tipping": {
+    "margin_mm": 56.4,
+    "edge": "오른쪽",
+    "hold_n": 0.0
+   }
+  },
+  {
+   "pose": "recline",
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.0
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.0
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 123.3,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 0.0
+   },
+   "monitor": {
+    "mm": 45.9,
+    "pair": "j4_pitch_half ↔ mm_hub",
+    "t": 0.0
+   },
+   "samples": 2,
+   "segments": 1,
+   "rear_mm": 10.0,
+   "rear_part": "받침",
+   "rear_t": 0.0,
+   "rear_segment": 1,
+   "screen_off_deg": 0.0,
+   "tip_margin_mm": -92.7,
+   "base_need_kg": 15.17,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "tipping": {
+    "margin_mm": -92.7,
+    "edge": "앞",
+    "hold_n": 48.0
+   }
+  },
+  {
+   "pose": "stand",
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.0
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.0
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 126.0,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 0.0
+   },
+   "monitor": {
+    "mm": 45.9,
+    "pair": "j4_pitch_half ↔ mm_hub",
+    "t": 0.0
+   },
+   "samples": 2,
+   "segments": 1,
+   "rear_mm": 27.2,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 0.0,
+   "rear_segment": 1,
+   "screen_off_deg": 0.0,
+   "tip_margin_mm": 58.8,
+   "base_need_kg": 0.0,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.1,
+   "tipping": {
+    "margin_mm": 58.8,
+    "edge": "오른쪽",
+    "hold_n": 0.0
+   }
+  },
+  {
+   "pose": "head_forward",
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.0
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.0
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 126.5,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 0.0
+   },
+   "monitor": {
+    "mm": 45.9,
+    "pair": "j4_pitch_half ↔ mm_hub",
+    "t": 0.0
+   },
+   "samples": 2,
+   "segments": 1,
+   "rear_mm": 218.0,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 0.0,
+   "rear_segment": 1,
+   "screen_off_deg": 0.0,
+   "tip_margin_mm": 51.2,
+   "base_need_kg": 0.0,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "tipping": {
+    "margin_mm": 51.2,
+    "edge": "오른쪽",
+    "hold_n": 0.0
+   }
+  }
+ ],
+ "tip_min_mm": -92.7,
+ "base_need_kg": 15.17,
+ "base_mass_kg": 5.07,
+ "j5": {
+  "upper_limit_deg": 14.5,
+  "poses": [
+   {
+    "pose": "zero",
+    "j5_deg": 0.0,
+    "touch_proxy_deg": 23.3,
+    "touch_mesh_deg": 28.2,
+    "touch_link": "아래팔(J3)",
+    "margin_deg": 23.3,
+    "within_limit": false
+   },
+   {
+    "pose": "sit",
+    "j5_deg": -55.0,
+    "touch_proxy_deg": -14.3,
+    "touch_mesh_deg": -11.5,
+    "touch_link": "위팔(J2)",
+    "margin_deg": 40.7,
+    "within_limit": true
+   },
+   {
+    "pose": "lean",
+    "j5_deg": -42.7,
+    "touch_proxy_deg": -26.8,
+    "touch_mesh_deg": -25.7,
+    "touch_link": "위팔(J2)",
+    "margin_deg": 15.9,
+    "within_limit": true
+   },
+   {
+    "pose": "recline",
+    "j5_deg": -58.4,
+    "touch_proxy_deg": 23.4,
+    "touch_mesh_deg": 28.1,
+    "touch_link": "아래팔(J3)",
+    "margin_deg": 81.8,
+    "within_limit": false
+   },
+   {
+    "pose": "stand",
+    "j5_deg": -7.0,
+    "touch_proxy_deg": 23.5,
+    "touch_mesh_deg": 28.2,
+    "touch_link": "아래팔(J3)",
+    "margin_deg": 30.5,
+    "within_limit": false
+   },
+   {
+    "pose": "head_forward",
+    "j5_deg": -59.0,
+    "touch_proxy_deg": -33.3,
+    "touch_mesh_deg": -32.0,
+    "touch_link": "위팔(J2)",
+    "margin_deg": 25.7,
+    "within_limit": true
+   }
+  ],
+  "paths": [
+   {
+    "from": "zero",
+    "to": "sit",
+    "j5_range_deg": [
+     -55.0,
+     0.0
+    ],
+    "contact_samples": 0,
+    "min_margin_deg": 23.3,
+    "at_j5_deg": 0.0,
+    "touch_deg": 23.3
+   },
+   {
+    "from": "sit",
+    "to": "lean",
+    "j5_range_deg": [
+     -55.0,
+     -42.7
+    ],
+    "contact_samples": 0,
+    "min_margin_deg": 15.9,
+    "at_j5_deg": -42.7,
+    "touch_deg": -26.8
+   },
+   {
+    "from": "sit",
+    "to": "recline",
+    "j5_range_deg": [
+     -58.4,
+     -55.0
+    ],
+    "contact_samples": 0,
+    "min_margin_deg": 40.7,
+    "at_j5_deg": -55.0,
+    "touch_deg": -14.3
+   },
+   {
+    "from": "sit",
+    "to": "stand",
+    "j5_range_deg": [
+     -55.0,
+     -7.0
+    ],
+    "contact_samples": 0,
+    "min_margin_deg": 30.5,
+    "at_j5_deg": -7.0,
+    "touch_deg": 23.5
+   },
+   {
+    "from": "sit",
+    "to": "head_forward",
+    "j5_range_deg": [
+     -59.0,
+     -55.0
+    ],
+    "contact_samples": 0,
+    "min_margin_deg": 25.7,
+    "at_j5_deg": -59.0,
+    "touch_deg": -33.3
+   },
+   {
+    "from": "lean",
+    "to": "recline",
+    "j5_range_deg": [
+     -58.4,
+     -42.7
+    ],
+    "contact_samples": 0,
+    "min_margin_deg": 15.9,
+    "at_j5_deg": -42.7,
+    "touch_deg": -26.8
+   },
+   {
+    "from": "lean",
+    "to": "stand",
+    "j5_range_deg": [
+     -42.7,
+     -7.0
+    ],
+    "contact_samples": 0,
+    "min_margin_deg": 15.9,
+    "at_j5_deg": -42.7,
+    "touch_deg": -26.8
+   },
+   {
+    "from": "lean",
+    "to": "head_forward",
+    "j5_range_deg": [
+     -59.0,
+     -42.7
+    ],
+    "contact_samples": 0,
+    "min_margin_deg": 15.9,
+    "at_j5_deg": -42.7,
+    "touch_deg": -26.8
+   },
+   {
+    "from": "recline",
+    "to": "stand",
+    "j5_range_deg": [
+     -58.4,
+     -7.0
+    ],
+    "contact_samples": 0,
+    "min_margin_deg": 30.5,
+    "at_j5_deg": -7.0,
+    "touch_deg": 23.5
+   },
+   {
+    "from": "recline",
+    "to": "head_forward",
+    "j5_range_deg": [
+     -59.0,
+     -58.4
+    ],
+    "contact_samples": 0,
+    "min_margin_deg": 25.7,
+    "at_j5_deg": -59.0,
+    "touch_deg": -33.3
+   },
+   {
+    "from": "stand",
+    "to": "head_forward",
+    "j5_range_deg": [
+     -59.0,
+     -7.0
+    ],
+    "contact_samples": 0,
+    "min_margin_deg": 25.7,
+    "at_j5_deg": -59.0,
+    "touch_deg": -33.3
+   }
+  ]
+ },
+ "recline_leave": [
+  {
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.274
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.906
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 123.1,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 1.0
+   },
+   "monitor": {
+    "mm": 45.9,
+    "pair": "j4_pitch_half ↔ mm_hub",
+    "t": 0.333
+   },
+   "samples": 118,
+   "segments": 1,
+   "rear_mm": 10.0,
+   "rear_part": "받침",
+   "rear_t": 0.0,
+   "rear_segment": 1,
+   "screen_off_deg": 0.1,
+   "tip_margin_mm": -92.7,
+   "base_need_kg": 15.17,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "path": "recline>retreat",
+   "j5_in_table": true,
+   "ok": true
+  },
+  {
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.708
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.981
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 123.1,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 0.0
+   },
+   "monitor": {
+    "mm": 45.9,
+    "pair": "j4_pitch_half ↔ mm_hub",
+    "t": 0.047
+   },
+   "samples": 689,
+   "segments": 1,
+   "rear_mm": 170.5,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 1.0,
+   "rear_segment": 1,
+   "screen_off_deg": 4.7,
+   "tip_margin_mm": -50.0,
+   "base_need_kg": 10.51,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "path": "retreat>sit",
+   "j5_in_table": true,
+   "ok": true
+  },
+  {
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.878
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.952
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 123.1,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 0.0
+   },
+   "monitor": {
+    "mm": 37.0,
+    "pair": "j2_beam ↔ mm_panel",
+    "t": 1.0
+   },
+   "samples": 826,
+   "segments": 1,
+   "rear_mm": 251.1,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 1.0,
+   "rear_segment": 1,
+   "screen_off_deg": 1.8,
+   "tip_margin_mm": -50.0,
+   "base_need_kg": 10.51,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "path": "retreat>lean",
+   "j5_in_table": true,
+   "ok": true
+  },
+  {
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.784
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.953
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 123.1,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 0.0
+   },
+   "monitor": {
+    "mm": 45.9,
+    "pair": "j4_pitch_half ↔ mm_hub",
+    "t": 0.009
+   },
+   "samples": 662,
+   "segments": 1,
+   "rear_mm": 218.0,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 1.0,
+   "rear_segment": 1,
+   "screen_off_deg": 2.4,
+   "tip_margin_mm": -50.0,
+   "base_need_kg": 10.51,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "path": "retreat>head_forward",
+   "j5_in_table": true,
+   "ok": true
+  },
+  {
+   "self": {
+    "mm": 25.6,
+    "pair": "j3_roll ↔ j5_pitch_half",
+    "t": 0.809
+   },
+   "adj": {
+    "mm": 3.6,
+    "pair": "j2_elbow_half ↔ j3_beam",
+    "t": 0.892
+   },
+   "desk": {
+    "mm": 80.0,
+    "pair": "j1_column ↔ desk_top",
+    "t": 0.0
+   },
+   "items": {
+    "mm": 123.1,
+    "pair": "j2_shoulder_half ↔ item_mug_geom",
+    "t": 0.0
+   },
+   "monitor": {
+    "mm": 45.9,
+    "pair": "j4_pitch_half ↔ mm_hub",
+    "t": 0.211
+   },
+   "samples": 456,
+   "segments": 1,
+   "rear_mm": 27.2,
+   "rear_part": "아래팔(J3)",
+   "rear_t": 1.0,
+   "rear_segment": 1,
+   "screen_off_deg": 4.8,
+   "tip_margin_mm": -50.0,
+   "base_need_kg": 10.51,
+   "mesh_desk_mm": 80.0,
+   "mesh_self_mm": 26.0,
+   "path": "retreat>stand",
+   "j5_in_table": true,
+   "ok": true
+  }
+ ],
+ "clamp_load": {
+  "poses": [
+   {
+    "pose": "zero",
+    "pull_n": 0.0,
+    "press_n": 42.3,
+    "twist_nm": 1.3,
+    "screw_front_n": 0.0,
+    "screw_rear_n": 0.0,
+    "screw_single_n": 0.0,
+    "front_n": 100.9,
+    "couple_n": 403.7,
+    "roll_margin_mm": 54.1
+   },
+   {
+    "pose": "sit",
+    "pull_n": 0.0,
+    "press_n": 74.0,
+    "twist_nm": 2.7,
+    "screw_front_n": 0.0,
+    "screw_rear_n": 0.0,
+    "screw_single_n": 0.0,
+    "front_n": 69.1,
+    "couple_n": 273.8,
+    "roll_margin_mm": 44.6
+   },
+   {
+    "pose": "lean",
+    "pull_n": 0.0,
+    "press_n": 114.9,
+    "twist_nm": 1.0,
+    "screw_front_n": 0.0,
+    "screw_rear_n": 0.0,
+    "screw_single_n": 0.0,
+    "front_n": 28.3,
+    "couple_n": 106.9,
+    "roll_margin_mm": 56.4
+   },
+   {
+    "pose": "recline",
+    "pull_n": 60.1,
+    "press_n": 0.0,
+    "twist_nm": 0.2,
+    "screw_front_n": 26.3,
+    "screw_rear_n": 33.8,
+    "screw_single_n": 69.7,
+    "front_n": 203.2,
+    "couple_n": 822.4,
+    "roll_margin_mm": 61.9
+   },
+   {
+    "pose": "stand",
+    "pull_n": 0.0,
+    "press_n": 83.6,
+    "twist_nm": 0.7,
+    "screw_front_n": 0.0,
+    "screw_rear_n": 0.0,
+    "screw_single_n": 0.0,
+    "front_n": 59.6,
+    "couple_n": 234.7,
+    "roll_margin_mm": 58.8
+   },
+   {
+    "pose": "head_forward",
+    "pull_n": 0.0,
+    "press_n": 87.9,
+    "twist_nm": 1.8,
+    "screw_front_n": 0.0,
+    "screw_rear_n": 0.0,
+    "screw_single_n": 0.0,
+    "front_n": 55.2,
+    "couple_n": 216.9,
+    "roll_margin_mm": 51.2
+   }
+  ],
+  "paths": [
+   {
+    "from": "zero",
+    "to": "sit",
+    "pull_n": 0.0,
+    "press_n": 74.0,
+    "twist_nm": 2.9,
+    "screw_front_n": 0.0,
+    "screw_rear_n": 0.0,
+    "screw_single_n": 0.0,
+    "front_n": 100.9,
+    "couple_n": 403.7,
+    "roll_margin_mm": 43.5
+   },
+   {
+    "from": "sit",
+    "to": "lean",
+    "pull_n": 0.0,
+    "press_n": 114.9,
+    "twist_nm": 3.3,
+    "screw_front_n": 0.0,
+    "screw_rear_n": 0.0,
+    "screw_single_n": 0.0,
+    "front_n": 69.1,
+    "couple_n": 273.8,
+    "roll_margin_mm": 40.5
+   },
+   {
+    "from": "sit",
+    "to": "recline",
+    "pull_n": 60.1,
+    "press_n": 74.0,
+    "twist_nm": 2.7,
+    "screw_front_n": 26.3,
+    "screw_rear_n": 33.8,
+    "screw_single_n": 69.7,
+    "front_n": 203.2,
+    "couple_n": 822.4,
+    "roll_margin_mm": 44.6
+   },
+   {
+    "from": "sit",
+    "to": "stand",
+    "pull_n": 0.0,
+    "press_n": 83.6,
+    "twist_nm": 4.1,
+    "screw_front_n": 0.0,
+    "screw_rear_n": 0.0,
+    "screw_single_n": 0.0,
+    "front_n": 71.0,
+    "couple_n": 281.4,
+    "roll_margin_mm": 35.1
+   },
+   {
+    "from": "sit",
+    "to": "head_forward",
+    "pull_n": 0.0,
+    "press_n": 87.9,
+    "twist_nm": 2.7,
+    "screw_front_n": 0.0,
+    "screw_rear_n": 0.0,
+    "screw_single_n": 0.0,
+    "front_n": 69.1,
+    "couple_n": 273.8,
+    "roll_margin_mm": 44.6
+   },
+   {
+    "from": "lean",
+    "to": "recline",
+    "pull_n": 60.1,
+    "press_n": 114.9,
+    "twist_nm": 1.5,
+    "screw_front_n": 26.3,
+    "screw_rear_n": 33.8,
+    "screw_single_n": 69.7,
+    "front_n": 203.2,
+    "couple_n": 822.4,
+    "roll_margin_mm": 53.0
+   },
+   {
+    "from": "lean",
+    "to": "stand",
+    "pull_n": 0.0,
+    "press_n": 116.9,
+    "twist_nm": 1.5,
+    "screw_front_n": 0.0,
+    "screw_rear_n": 0.0,
+    "screw_single_n": 0.0,
+    "front_n": 59.6,
+    "couple_n": 234.7,
+    "roll_margin_mm": 52.9
+   },
+   {
+    "from": "lean",
+    "to": "head_forward",
+    "pull_n": 0.0,
+    "press_n": 114.9,
+    "twist_nm": 1.9,
+    "screw_front_n": 0.0,
+    "screw_rear_n": 0.0,
+    "screw_single_n": 0.0,
+    "front_n": 55.2,
+    "couple_n": 216.9,
+    "roll_margin_mm": 50.4
+   },
+   {
+    "from": "recline",
+    "to": "stand",
+    "pull_n": 60.1,
+    "press_n": 83.6,
+    "twist_nm": 2.0,
+    "screw_front_n": 26.3,
+    "screw_rear_n": 33.8,
+    "screw_single_n": 69.7,
+    "front_n": 203.2,
+    "couple_n": 822.4,
+    "roll_margin_mm": 49.4
+   },
+   {
+    "from": "recline",
+    "to": "head_forward",
+    "pull_n": 60.1,
+    "press_n": 87.9,
+    "twist_nm": 1.8,
+    "screw_front_n": 26.3,
+    "screw_rear_n": 33.8,
+    "screw_single_n": 69.7,
+    "front_n": 203.2,
+    "couple_n": 822.4,
+    "roll_margin_mm": 50.6
+   },
+   {
+    "from": "stand",
+    "to": "head_forward",
+    "pull_n": 0.0,
+    "press_n": 87.9,
+    "twist_nm": 2.5,
+    "screw_front_n": 0.0,
+    "screw_rear_n": 0.0,
+    "screw_single_n": 0.0,
+    "front_n": 59.6,
+    "couple_n": 234.7,
+    "roll_margin_mm": 46.1
+   },
+   {
+    "from": "recline",
+    "to": "retreat",
+    "pull_n": 60.1,
+    "press_n": 0.0,
+    "twist_nm": 0.2,
+    "screw_front_n": 26.3,
+    "screw_rear_n": 33.8,
+    "screw_single_n": 69.7,
+    "front_n": 203.2,
+    "couple_n": 822.4,
+    "roll_margin_mm": 61.8
+   },
+   {
+    "from": "retreat",
+    "to": "sit",
+    "pull_n": 32.4,
+    "press_n": 74.0,
+    "twist_nm": 2.7,
+    "screw_front_n": 14.2,
+    "screw_rear_n": 18.2,
+    "screw_single_n": 37.5,
+    "front_n": 175.5,
+    "couple_n": 709.0,
+    "roll_margin_mm": 44.6
+   },
+   {
+    "from": "retreat",
+    "to": "lean",
+    "pull_n": 32.4,
+    "press_n": 114.9,
+    "twist_nm": 1.4,
+    "screw_front_n": 14.2,
+    "screw_rear_n": 18.2,
+    "screw_single_n": 37.5,
+    "front_n": 175.5,
+    "couple_n": 709.0,
+    "roll_margin_mm": 53.8
+   },
+   {
+    "from": "retreat",
+    "to": "head_forward",
+    "pull_n": 32.4,
+    "press_n": 87.9,
+    "twist_nm": 1.8,
+    "screw_front_n": 14.2,
+    "screw_rear_n": 18.2,
+    "screw_single_n": 37.5,
+    "front_n": 175.5,
+    "couple_n": 709.0,
+    "roll_margin_mm": 51.2
+   },
+   {
+    "from": "retreat",
+    "to": "stand",
+    "pull_n": 32.4,
+    "press_n": 83.6,
+    "twist_nm": 1.8,
+    "screw_front_n": 14.2,
+    "screw_rear_n": 18.2,
+    "screw_single_n": 37.5,
+    "front_n": 175.5,
+    "couple_n": 709.0,
+    "roll_margin_mm": 50.6
+   }
+  ],
+  "max": {
+   "pull_n": 60.1,
+   "press_n": 116.9,
+   "twist_nm": 4.1,
+   "screw_front_n": 26.3,
+   "screw_rear_n": 33.8,
+   "screw_single_n": 69.7,
+   "front_n": 203.2,
+   "couple_n": 822.4,
+   "roll_margin_mm": 35.1
+  },
+  "max_v3_support": {
+   "pull_n": 54.2,
+   "press_n": 104.6,
+   "twist_nm": 4.1,
+   "seat_pull_n": 42.9,
+   "seat_press_n": 90.5
+  },
+  "support": {
+   "front_y_mm": 81.5,
+   "screw_y_mm": [
+    272,
+    326
+   ],
+   "spacing_mm": 54.0,
+   "total_kg": 14.59,
+   "base_kg": 5.07
+  }
+ }
+}

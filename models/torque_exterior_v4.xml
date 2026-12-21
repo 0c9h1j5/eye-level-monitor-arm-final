@@ -1,0 +1,55 @@
+<!-- 외형 4차 토크 확인 전용 입력(scripts/check_torque_v4.py). 장면·외형 모델이 아니며 geom이 없다.
+     치수·관절축 = 4차 인계(models/monitor_arm_exterior_v4.xml)와 같다.
+     질량 = D06-4 가정(models/monitor_arm_v3.xml의 inertial) 그대로. 길이가 바뀌어도 질량·관성은 그대로 두고 무게중심만 새 치수를 따라간다:
+       j2_link: 관 0.4 kg(길이의 0.23/0.45) + J3 구동부 2.1 kg(팔꿈치 385) → z 0.3549
+       j3_link: 관 0.3 kg(길이의 1/2) + J4 구동부 2.1 kg(손목 302 = J5 축) → z 0.2831
+       j4_wrist: J5 구동부 2.1 kg → J5 축   j5_wrist: 1.14 kg → J5→J6 거리의 74%(v3와 같은 비율)
+     monitor 몸체 5.0 kg은 하중을 바꾸는 기준값(check_torque.set_payload), 상단 카메라 0.060 kg(추정)은 하중과 별도.
+     J2·J3 stiffness=1·springref=0은 자리값이다. check_torque_v4.py가 4 kg로 맞춘 k를 불러올 때 넣고 springref는 하중마다 맞춘다. 구동기 한도는 v3 값 그대로(비교용). -->
+<mujoco model="torque_exterior_v4">
+  <compiler angle="radian" autolimits="true"/>
+  <worldbody>
+    <body name="arm_base" pos="0 0.174 0.72" quat="0.7071067812 0 0 -0.7071067812">
+      <inertial pos="0 0 0.0585" mass="3.1" diaginertia="0.010 0.010 0.010"/>
+      <body name="j1_link" pos="0 0 0.08">
+        <inertial pos="0 0 0.115" mass="2.4" diaginertia="0.014 0.014 0.008"/>
+        <joint name="j1_base_yaw" axis="0 0 1" range="-2.96706 2.96706" damping="3" armature="0.02"/>
+        <body name="j2_link" pos="0 0 0.115">
+          <inertial pos="0 0 0.3549" mass="2.5" diaginertia="0.042 0.042 0.004"/>
+          <joint name="j2_shoulder_pitch" axis="1 0 0" range="-1.745329 1.745329" damping="3" armature="0.02" stiffness="1" springref="0"/>
+          <body name="j3_link" pos="0 0 0.385">
+            <inertial pos="-0.026 0 0.2831" mass="2.4" diaginertia="0.020 0.020 0.003"/>
+            <joint name="j3_elbow_pitch" axis="1 0 0" range="-2.617994 2.617994" damping="3" armature="0.02" stiffness="1" springref="0"/>
+            <body name="j4_wrist" pos="-0.026 0 0.252">
+              <inertial pos="0 0 0.05" mass="2.1" diaginertia="0.004 0.004 0.003"/>
+              <joint name="j4_wrist_roll" axis="0 0 1" range="-3.054326 3.054326" damping="3" armature="0.02"/>
+              <body name="j5_wrist" pos="0 0 0.05">
+                <inertial pos="0 -0.0554 0" mass="1.14" diaginertia="0.002 0.002 0.002"/>
+                <joint name="j5_wrist_pitch" axis="1 0 0" range="-1.745329252 0.2530727415" damping="3" armature="0.02"/>
+                <body name="monitor_mount" pos="0 -0.075 0">
+                  <inertial pos="0 -0.012 0" mass="0.15" diaginertia="0.0003 0.0003 0.0003"/>
+                  <joint name="j6_screen_roll" axis="0 1 0" range="-3.054326 3.054326" damping="3" armature="0.02"/>
+                  <body name="monitor" pos="0 -0.0426 -0.00685">
+                    <inertial pos="0 0 0" mass="5.0" diaginertia="0.0568 0.2148 0.1604"/>
+                    <site name="monitor_screen_center" pos="0 -0.028 0"/>
+                  </body>
+                  <body name="top_camera" pos="0 -0.063378 0.175905">
+                    <inertial pos="0 0 0" mass="0.06" diaginertia="0.0000016 0.0000252 0.0000254"/>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="a_j1" joint="j1_base_yaw" forcerange="-12.7 12.7"/>
+    <position name="a_j2" joint="j2_shoulder_pitch" forcerange="-13.1 13.1"/>
+    <position name="a_j3" joint="j3_elbow_pitch" forcerange="-21 21"/>
+    <position name="a_j4" joint="j4_wrist_roll" forcerange="-8.8 8.8"/>
+    <position name="a_j5" joint="j5_wrist_pitch" forcerange="-7.2 7.2"/>
+    <position name="a_j6" joint="j6_screen_roll" forcerange="-2.4 2.4"/>
+  </actuator>
+</mujoco>

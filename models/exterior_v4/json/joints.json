@@ -1,0 +1,756 @@
+{
+ "source": {
+  "fusion_document": "새싹_모니터암_외형전용_4차",
+  "lineage": "urn:adsk.wipprod:dm.lineage:dZfKi8iiR66rEtlAonABrg",
+  "version": 10,
+  "export_date": "2026-12-11",
+  "fusion_saved": true,
+  "fusion_check_used": "after_reopen",
+  "fusion_internal_unit": "cm",
+  "scale_to_m": 0.01
+ },
+ "units": {
+  "length": "m",
+  "angle": "rad",
+  "mass": "kg",
+  "inertia": "kg·m²"
+ },
+ "conventions": {
+  "world": "Z-up 오른손. 원점 = 책상 가운데 아래 바닥, +x 사용자 오른쪽, +y 책상 뒤(화면 뒤), +z 위. 코드 쪽 scenes/desk_exterior_v1.xml 과 같음",
+  "link_frame": "링크 좌표 원점 = 그 링크를 부모에 잇는 관절 원점. 모든 관절이 0일 때 링크 축은 받침(arm_base) 축과 나란하다. 받침은 월드에서 z축 −90° 돌아 있다(base.quat_wxyz). STL·프록시·물성 모두 링크 좌표",
+  "joint_transform": "T_parent_child(q) = Trans(origin_in_parent_m) · Rot(axis, q)",
+  "quaternion": "[w, x, y, z], 해밀턴 곱",
+  "chain": "p_world = T_world_base · T_1(q1) · … · T_6(q6) · p_local",
+  "mujoco": "<body pos=origin_in_parent_m><joint type=hinge axis=axis range=range_rad/> 그대로. mesh scale 없음",
+  "fusion_world": "Fusion 문서 좌표 = arm_base 좌표(원점: 책상 윗면 위, J1 축 아래). 월드로는 base.quat_wxyz 로 돌리고 base.pos_world_m 만큼 옮긴다"
+ },
+ "base": {
+  "link": "arm_base",
+  "fixed": true,
+  "pos_world_m": [
+   0.0,
+   0.174,
+   0.72
+  ],
+  "quat_wxyz": [
+   0.7071067812,
+   0.0,
+   0.0,
+   -0.7071067812
+  ],
+  "yaw_deg": -90.0,
+  "placement_note": "책상 위에 올려 두고 꼬리 아래 클램프로 무는 받침. 쐐기 꼬리가 책상 뒤(+y). 4차 결정: 받침 꼬리 끝 면 = 클램프 뒤판 바깥 면이고, 책상 뒤 끝은 그 면보다 뒤판 두께(10 mm)만큼 앞. J1 축은 꼬리 끝 면에서 186 mm",
+  "basis": "3차까지는 꼬리 끝 바닥 모서리 = 책상 뒤 끝, J1 축이 꼬리 끝에서 245 mm(월드 y 0.105)였다. 4차 팀 결정(2026-12-11): 받침 280 mm(꼬리 끝→J1 186 mm, J1→앞 끝 94 mm), 꼬리 끝 면을 클램프 뒤판 바깥 면에 맞춤",
+  "footprint_world_m": {
+   "x": [
+    -0.065,
+    0.065
+   ],
+   "y": [
+    0.08,
+    0.36
+   ]
+  },
+  "v1_pos_world_m": [
+   -0.43,
+   0.285,
+   0.72
+  ],
+  "v1_quat_wxyz": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "j1_axis": {
+   "note": "4차에서 바뀐 받침 기준. 받침 좌표 원점 = J1 축이 책상 윗면과 만나는 점(3차와 같은 정의)이라 관절 원점(부모 좌표)·축은 그대로이고, 받침이 월드에서 옮겨진 것이다",
+   "from_tail_end_m": 0.186,
+   "v3_from_tail_end_m": 0.245,
+   "from_front_end_m": 0.094,
+   "base_length_m": 0.28,
+   "v3_base_length_m": 0.31,
+   "world_m": [
+    0.0,
+    0.174,
+    0.72
+   ],
+   "v3_world_m": [
+    0.0,
+    0.105,
+    0.72
+   ],
+   "shift_world_m": [
+    0.0,
+    0.069,
+    0.0
+   ],
+   "shift_breakdown_m": {
+    "shorter_tail_plus_y": 0.059,
+    "tail_face_behind_desk_edge_plus_y": 0.01
+   },
+   "axis_world": [
+    0,
+    0,
+    1
+   ],
+   "frame": "받침 +x = 월드 −y(사용자 쪽), 받침 +y = 월드 +x, 받침 +z = 월드 +z. quat_wxyz 는 3차와 같다",
+   "desk_rear_edge": {
+    "world_y_m": 0.35,
+    "base_frame_x_m": -0.176,
+    "sign": "받침 좌표 x 가 음수일수록 책상 뒤(월드 +y). 월드 y = 0.174 − (받침 x)"
+   },
+   "tail_end_face": {
+    "world_y_m": 0.36,
+    "base_frame_x_m": -0.186,
+    "behind_desk_edge_m": 0.01,
+    "note": "꼬리 끝 면 = 클램프 뒤판 바깥 면(같은 평면). 책상 뒤 끝보다 뒤판 두께만큼 뒤(월드 +y)"
+   },
+   "poses_note": "자세·전환 관절값은 3차 후보 그대로 실었지만 J1 이 옮겨져 화면 위치가 달라진다. 3차의 도달·간격 판정을 새 위치에 그대로 넘겨받지 않는다. 목표·전환 재계산은 코드 쪽 범위"
+  },
+  "shape_v4": "한 솔리드. 바닥 윤곽 280 x 130 mm 둥근 사각(모서리 24 mm. 3차 310 x 130), 옆면이 위로 좁아져 윗면 폭 108 mm. 앞면 전체가 32° 위로 향한 단일 사선(아래 4 mm 턱 위에서 윗면까지, 옆벽·포켓 없음). 바닥 둘레는 높이 2.5 mm 어두운 패드(윤곽에서 1.5 mm 들어가 그림자 선). 꼬리 끝 높이 16 mm",
+  "camera": {
+   "status": "자리만(센서 판·렌즈·상태 점 겉모양. 카메라 모듈·기판·배선 없음)",
+   "link": "arm_base",
+   "face": "받침 앞면 전체 사선(32°) = 스모크 글래스 패널. 받침 +x = 월드 −y(사용자 쪽)",
+   "lens_center_link_frame_m": [
+    0.069005,
+    0.0,
+    0.044
+   ],
+   "window_center_link_frame_m": [
+    0.069005,
+    0.0,
+    0.044
+   ],
+   "optical_axis_link": [
+    0.848048,
+    0.0,
+    0.529919
+   ],
+   "optical_axis_world": [
+    0.0,
+    -0.848048,
+    0.529919
+   ],
+   "tilt_up_deg": 32.0,
+   "glass_panel": {
+    "what": "앞면 사선 전체를 덮는 검은 스모크 글래스 패널 한 장(면과 같은 높이, 단차 없음)",
+    "white_rim_m": 0.0015000000000000002,
+    "thickness_m": 0.0012,
+    "area_m2": 0.009558
+   },
+   "lens_diameter_m": 0.012000000000000002,
+   "lens_flush": true,
+   "lens_look": "패널 안의 어두운 원(패널 #1A1D22 안에 #121418)",
+   "status_dot": {
+    "diameter_m": 0.005,
+    "lateral_offset_m": 0.038,
+    "along_slant_from_bottom_m": 0.013,
+    "in_glass_panel": true,
+    "where": "패널 아래 한쪽"
+   },
+   "v3_window_center_link_frame_m": [
+    0.0646,
+    0.0,
+    0.044
+   ],
+   "moved_vs_v3_m": {
+    "height_z": 0.0,
+    "lateral_y": 0.0,
+    "depth_x": 0.004405
+   },
+   "lens_center_world_m": [
+    0.0,
+    0.104995,
+    0.764
+   ],
+   "assumed": [
+    "front_lip",
+    "glass_rim",
+    "sens_t",
+    "lens_d",
+    "lens_t",
+    "dot_d",
+    "dot_off",
+    "dot_s"
+   ],
+   "note": "책상 윗면에서의 높이(44 mm)와 좌우(0)는 3차와 같다. 받침 좌표 x(깊이)와 월드 y 는 받침 모양·위치가 바뀌어 달라졌다(moved_vs_v3_m.depth_x 는 받침 좌표 기준). 시야각·모듈은 정하지 않았다"
+  },
+  "pad": {
+   "height_m": 0.0025,
+   "inset_m": 0.0015000000000000002,
+   "width_m": 0.008,
+   "note": "바닥에 닿는 것은 이 패드 띠와 그 안쪽 흰 바닥면(둘 다 z 0). 받침 기준 높이(z 0 = 책상 윗면)는 3차와 같다"
+  },
+  "clamp_mount": {
+   "status": "4차: 실제 형상으로 그림(ㄷ자 흰 몸체 + 손잡이 나사 + 회전 패드 + 깊은 하늘 손잡이). 조임력·강도·나사산은 확인하지 않음",
+   "link": "arm_base",
+   "face": "쐐기 꼬리 바닥. 날개 두께만큼 판 자리 위로 보스 자리를 파냄",
+   "seats_link_frame_m": [
+    [
+     -0.164,
+     0.035,
+     0.0
+    ],
+    [
+     -0.164,
+     -0.035,
+     0.0
+    ]
+   ],
+   "boss_seat": {
+    "diameter_m": 0.016,
+    "depth_m": 0.0015000000000000002
+   },
+   "insert_hole": {
+    "diameter_m": 0.006400000000000001,
+    "depth_m": 0.01,
+    "thread": "가정: M5 열 인서트"
+   },
+   "assumed": [
+    "clamp_pitch",
+    "clamp_edge",
+    "clamp_seat_d",
+    "clamp_seat_h",
+    "clamp_hole_d",
+    "clamp_hole_h"
+   ],
+   "source": "옵시디언 03 자료·링크/클램프 아이디어 - 손잡이 나사 + 회전 패드.md(2026-12-10). 노트에 치수는 없고 '나사는 굵은 피치(M16 이상·사다리꼴), 패드는 볼트 끝에 끼워 돌게, 패드 바닥 고무'만 있다",
+   "v4_real_shape": {
+    "parts": [
+     "클램프 몸체(흰색): 꼬리 아래 날개 + 뒤판 + 책상 밑 아래턱(ㄷ자, 아래턱 길이 110 mm)",
+     "클램프 손잡이 나사 앞·뒤(흰색, Ø16, 나사산 없음)",
+     "클램프 회전 패드 앞·뒤(흰색) + 패드 고무",
+     "클램프 손잡이 앞·뒤(깊은 하늘 #1F6C9C, Ø40, 홈 8개)"
+    ],
+    "back_plate": {
+     "thickness_m": 0.01,
+     "thickness_assumed": true,
+     "outer_face_base_x_m": -0.186,
+     "outer_face_world_y_m": 0.36,
+     "inner_face_base_x_m": -0.176,
+     "inner_face_world_y_m": 0.35,
+     "note": "바깥 면 = 받침 꼬리 끝 면(같은 평면). 안쪽 면 = 책상 뒤 끝(월드 y 0.35)"
+    },
+    "flange": {
+     "thickness_m": 0.0030000000000000005,
+     "length_from_desk_edge_m": 0.04,
+     "width_m": 0.09,
+     "note": "받침 꼬리 바닥을 이 두께만큼 파서 묻음(바닥면이 책상 윗면과 같은 높이)"
+    },
+    "lower_jaw": {
+     "top_below_desk_top_m": 0.066,
+     "thickness_m": 0.014000000000000002,
+     "width_m": 0.09,
+     "length_from_back_face_m": 0.11,
+     "reach_under_desk_from_rear_edge_m": 0.1,
+     "tip_base_x_m": -0.076,
+     "tip_world_y_m": 0.25,
+     "note": "팀이 Fusion 에서 직접 줄인 길이(280 → 110 mm, 면 이동 MoveFace1 로 −170 mm). 뒤판에서 뻗은 외팔보라 강도·처짐 확인이 필요하다(미확인)"
+    },
+    "user_edit": {
+     "by": "팀(Fusion 에서 직접)",
+     "fusion_feature": "MoveFace1",
+     "moved": "아래턱 앞 끝 면, 앞 나사 구멍, 앞 손잡이 나사·회전 패드·패드 고무·손잡이",
+     "shift_base_x_m": -0.17,
+     "before": {
+      "jaw_length_m": 0.28,
+      "screw_center_spacing_m": 0.224,
+      "saved_as": "Fusion 버전 9"
+     },
+     "after": {
+      "jaw_length_m": 0.11,
+      "screw_center_spacing_m": 0.054,
+      "saved_as": "Fusion 버전 10(최종)"
+     },
+     "note": "팀이 말한 '50 mm'는 이 CAD 의 약 54 mm 를 뜻한다(팀 확정). 50 으로 다시 맞추지 않았고 224 로 되돌리지도 않았다. 재생성 스크립트는 매개변수 cl_user_shift 로 같은 모양을 만든다"
+    },
+    "screws": {
+     "count": 2,
+     "center_spacing_m": 0.054,
+     "target_spacing_m": 0.2,
+     "target_met": false,
+     "target_note": "처음 목표는 중심 간격 200 mm 이상이었고 버전 9에서 224 mm 였다. 팀이 직접 아래턱을 줄여 최종 간격은 54 mm 이다(목표 미달은 팀 결정에 따른 것)",
+     "gap_between_pads_m": 0.02,
+     "gap_between_knobs_m": 0.014,
+     "rear": {
+      "base_frame_xy_m": [
+       -0.152,
+       0.0
+      ],
+      "world_xy_m": [
+       0.0,
+       0.326
+      ],
+      "from_desk_rear_edge_m": 0.024000000000000004,
+      "limit": "패드 반지름 17 mm + 뒤판까지 여유 7 mm"
+     },
+     "front": {
+      "base_frame_xy_m": [
+       -0.098,
+       0.0
+      ],
+      "world_xy_m": [
+       0.0,
+       0.272
+      ],
+      "from_jaw_tip_m": 0.022,
+      "from_desk_rear_edge_m": 0.078,
+      "limit": "손잡이 반지름 20 mm + 아래턱 끝까지 여유 2 mm"
+     },
+     "screw_length_m": 0.06,
+     "diameter_m": 0.016,
+     "pad_diameter_m": 0.034,
+     "knob_diameter_m": 0.04
+    },
+    "under_desk_space_needed": {
+     "depth_from_rear_edge_m": 0.1,
+     "width_m": 0.09,
+     "jaw_bottom_below_underside_mm": [
+      40.0,
+      65.0
+     ],
+     "knob_bottom_below_underside_mm": 81.5,
+     "knob_access": "뒤 손잡이는 책상 뒤 끝에서 24 mm 안쪽, 앞 손잡이는 78 mm 안쪽. 두 손잡이(Ø40) 사이 틈은 14 mm 라 손가락으로 따로 돌리기에 좁다(미확인). 책상 밑이 비어 있어야 손이 닿는다",
+     "risk": "책상 뒤 끝에서 100 mm 깊이까지 밑면 아래 약 81.5 mm 가 비어 있어야 한다(아래턱을 줄여 버전 9의 270 mm 보다 얕아졌다). 뒤 가로대가 책상 뒤 끝에 바로 붙어 있으면 여전히 걸린다(책상 실측 전). 참고 대안 = 뒤 끝을 따라 좌우로 나란한 클램프 2개(비교 그림, 최종 형상에는 넣지 않음). 나사 두 개가 54 mm 로 가까워 받침이 앞뒤로 들리는 힘을 버티는 팔 길이가 짧다(조임력·강도 미확인)"
+    },
+    "boss_seats": {
+     "from_tail_end_m": 0.022,
+     "pitch_m": 0.07,
+     "depth_reference": "날개 두께(3 mm) 위에서 3차와 같은 지름·깊이",
+     "same_as_v3_tail_reference": true
+    },
+    "drawn_at_desk_thickness_m": 0.03,
+    "desk_thickness_check": {
+     "range_mm": [
+      15,
+      40
+     ],
+     "applies_to": "앞·뒤 나사 둘 다(같은 치수, 책상 밑면이 평평하다고 가정)",
+     "rows": [
+      {
+       "desk_thickness_mm": 15,
+       "pad_touches_desk_underside": true,
+       "pad_bottom_above_arm_top_mm": 41.5,
+       "knob_top_below_arm_bottom_mm": 4.5,
+       "screw_spans_arm": true,
+       "knob_bottom_below_desk_top_mm": 96.5,
+       "ok": true
+      },
+      {
+       "desk_thickness_mm": 20,
+       "pad_touches_desk_underside": true,
+       "pad_bottom_above_arm_top_mm": 36.5,
+       "knob_top_below_arm_bottom_mm": 9.5,
+       "screw_spans_arm": true,
+       "knob_bottom_below_desk_top_mm": 101.5,
+       "ok": true
+      },
+      {
+       "desk_thickness_mm": 30,
+       "pad_touches_desk_underside": true,
+       "pad_bottom_above_arm_top_mm": 26.5,
+       "knob_top_below_arm_bottom_mm": 19.5,
+       "screw_spans_arm": true,
+       "knob_bottom_below_desk_top_mm": 111.5,
+       "ok": true
+      },
+      {
+       "desk_thickness_mm": 40,
+       "pad_touches_desk_underside": true,
+       "pad_bottom_above_arm_top_mm": 16.5,
+       "knob_top_below_arm_bottom_mm": 29.5,
+       "screw_spans_arm": true,
+       "knob_bottom_below_desk_top_mm": 121.5,
+       "ok": true
+      }
+     ],
+     "supported_range_mm": [
+      10.5,
+      56.5
+     ],
+     "fusion_solid_overlap": [
+      {
+       "desk_t_mm": 15,
+       "unhealthy": [],
+       "overlaps": []
+      },
+      {
+       "desk_t_mm": 20,
+       "unhealthy": [],
+       "overlaps": []
+      },
+      {
+       "desk_t_mm": 30,
+       "unhealthy": [],
+       "overlaps": []
+      },
+      {
+       "desk_t_mm": 40,
+       "unhealthy": [],
+       "overlaps": []
+      }
+     ],
+     "desk_interference": "뒤판 안쪽 면이 책상 뒤 끝에 맞닿고(틈 0), 날개 바닥이 책상 윗면에 맞닿는다(둘 다 의도한 닿음). 아래턱 윗면은 책상 밑면보다 26 ~ 51 mm 아래"
+    },
+    "not_verified": [
+     "책상 실측(두께·밑면 가로대·서랍)",
+     "조임력",
+     "아래턱 강도·처짐(길이 110 mm 외팔보)",
+     "나사 간격 54 mm 에서 받침이 앞으로 넘어가려는 힘을 버티는지",
+     "나사산·패드 회전 구조",
+     "책상 모서리 둥글림·몰딩이 있을 때의 맞음"
+    ]
+   }
+  },
+  "cable_exit": {
+   "link": "arm_base",
+   "pos_link_frame_m": [
+    -0.095,
+    0.0,
+    0.089647
+   ],
+   "direction_link": [
+    0,
+    0,
+    1
+   ],
+   "note": "받침 뒤 출구 그로밋(귤빛). 케이블 계산은 json/cable.json"
+  }
+ },
+ "body_tree": [
+  "world",
+  "arm_base",
+  "j1_link",
+  "j2_link",
+  "j3_link",
+  "j4_wrist",
+  "j5_wrist",
+  "monitor_mount"
+ ],
+ "joints": [
+  {
+   "name": "j1_base_yaw",
+   "type": "hinge",
+   "parent": "arm_base",
+   "child": "j1_link",
+   "origin_in_parent_m": [
+    0.0,
+    0.0,
+    0.08
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "zero_pose_quat_wxyz": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "positive": "축 둘레 오른손(축 화살표 끝에서 볼 때 반시계)",
+   "range_rad": [
+    -2.96706,
+    2.96706
+   ],
+   "range_deg": [
+    -170.0,
+    170.0
+   ],
+   "fusion_saved_value_rad": 1.2915436464758039,
+   "fusion_limits_enabled": [
+    true,
+    true
+   ]
+  },
+  {
+   "name": "j2_shoulder_pitch",
+   "type": "hinge",
+   "parent": "j1_link",
+   "child": "j2_link",
+   "origin_in_parent_m": [
+    0.0,
+    0.0,
+    0.115
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "zero_pose_quat_wxyz": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "positive": "축 둘레 오른손(축 화살표 끝에서 볼 때 반시계)",
+   "range_rad": [
+    -1.745329,
+    1.745329
+   ],
+   "range_deg": [
+    -100.0,
+    100.0
+   ],
+   "fusion_saved_value_rad": -1.1798425743481666,
+   "fusion_limits_enabled": [
+    true,
+    true
+   ]
+  },
+  {
+   "name": "j3_elbow_pitch",
+   "type": "hinge",
+   "parent": "j2_link",
+   "child": "j3_link",
+   "origin_in_parent_m": [
+    0.0,
+    0.0,
+    0.385
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "zero_pose_quat_wxyz": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "positive": "축 둘레 오른손(축 화살표 끝에서 볼 때 반시계)",
+   "range_rad": [
+    -2.617994,
+    2.617994
+   ],
+   "range_deg": [
+    -150.0,
+    150.0
+   ],
+   "fusion_saved_value_rad": 2.2497294058206907,
+   "fusion_limits_enabled": [
+    true,
+    true
+   ]
+  },
+  {
+   "name": "j4_wrist_roll",
+   "type": "hinge",
+   "parent": "j3_link",
+   "child": "j4_wrist",
+   "origin_in_parent_m": [
+    -0.026,
+    0.0,
+    0.252
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "zero_pose_quat_wxyz": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "positive": "축 둘레 오른손(축 화살표 끝에서 볼 때 반시계)",
+   "range_rad": [
+    -3.054326,
+    3.054326
+   ],
+   "range_deg": [
+    -175.0,
+    175.0
+   ],
+   "fusion_saved_value_rad": 0.5375614096142535,
+   "fusion_limits_enabled": [
+    true,
+    true
+   ]
+  },
+  {
+   "name": "j5_wrist_pitch",
+   "type": "hinge",
+   "parent": "j4_wrist",
+   "child": "j5_wrist",
+   "origin_in_parent_m": [
+    0.0,
+    0.0,
+    0.05
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "zero_pose_quat_wxyz": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "positive": "축 둘레 오른손(축 화살표 끝에서 볼 때 반시계)",
+   "range_rad": [
+    -1.745329,
+    0.349066
+   ],
+   "range_deg": [
+    -100.0,
+    20.0
+   ],
+   "fusion_saved_value_rad": -1.0035643198967394,
+   "fusion_limits_enabled": [
+    true,
+    true
+   ]
+  },
+  {
+   "name": "j6_screen_roll",
+   "type": "hinge",
+   "parent": "j5_wrist",
+   "child": "monitor_mount",
+   "origin_in_parent_m": [
+    0.0,
+    -0.075,
+    0.0
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "zero_pose_quat_wxyz": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "positive": "축 둘레 오른손(축 화살표 끝에서 볼 때 반시계)",
+   "range_rad": [
+    -3.054326,
+    3.054326
+   ],
+   "range_deg": [
+    -175.0,
+    175.0
+   ],
+   "fusion_saved_value_rad": 0.46600291028248597,
+   "fusion_limits_enabled": [
+    true,
+    true
+   ]
+  }
+ ],
+ "screen_center_site": {
+  "link": "monitor_mount",
+  "pos_m": [
+   0.0,
+   -0.0706,
+   -0.00685
+  ],
+  "normal_local": [
+   0,
+   -1,
+   0
+  ],
+  "up_local": [
+   0,
+   0,
+   1
+  ],
+  "note": "화면 앞면(사용자 쪽, -y) 가운데. VESA 중심보다 6.85 mm 아래. 3차는 판만 얇게 하고 앞면 위치를 그대로 두어 2차와 같은 점이다(시뮬 측정 기준점 = 겉모양 화면 중심)"
+ },
+ "reference_points": {
+  "note": "monitor_mount 좌표, m. 4차에서 화면은 그대로이고 아래 기준점은 3차(=2차)와 같은 값이다(json/compare_v3.json 에서 수치 대조)",
+  "vesa_center": {
+   "pos_m": [
+    0.0,
+    -0.015,
+    0.0
+   ],
+   "note": "VESA 판의 모니터 쪽 면 가운데 = 뒤 하우징이 닿는 면"
+  },
+  "vesa_plate": {
+   "size_m": [
+    0.12,
+    0.005,
+    0.12
+   ],
+   "y_range_m": [
+    -0.015,
+    -0.01
+   ]
+  },
+  "screen_center_measure_site": {
+   "pos_m": [
+    0.0,
+    -0.0706,
+    -0.00685
+   ],
+   "same_as": "screen_center_site",
+   "note": "눈-화면 거리·목표 자세를 재는 점(2차와 같음)"
+  },
+  "screen_center_visual": {
+   "pos_m": [
+    0.0,
+    -0.0706,
+    -0.00685
+   ],
+   "note": "3차 겉모양의 화면 앞면 가운데. 측정 기준점과 같은 점(차이 0)"
+  },
+  "screen_size_m": [
+   0.6124400000000001,
+   0.35351
+  ],
+  "monitor_overall_depth_m": 0.055600000000000004,
+  "panel_edge_thickness_m": 0.014000000000000002,
+  "panel_thickness_assumed": true,
+  "rear_housing": {
+   "panel_side_m": [
+    0.34,
+    0.23
+   ],
+   "vesa_side_m": [
+    0.17,
+    0.17
+   ],
+   "depth_m": 0.0416,
+   "assumed": true
+  },
+  "monitor_com_reference": {
+   "pos_m": [
+    0.0,
+    -0.0426,
+    -0.006849999999999999
+   ],
+   "mass_kg": 5.22,
+   "note": "2차 모니터 상자(화면 표시 0.4 mm 뺀 55.2 mm) 중심. 모니터 5.22 kg 의 무게중심 기준점. 3차에서도 물성은 이 점 기준(2차 값 그대로)"
+  }
+ },
+ "reach": {
+  "L1_shoulder_to_elbow_m": 0.385,
+  "L2_elbow_to_wrist_pitch_m": 0.302,
+  "max_reach_m": 0.687,
+  "basis": "어깨 축(J2)에서 손목 피치 축(J5)까지, 팔을 곧게 폈을 때 두 축 사이 거리 = L1 + L2 = 687 mm. 2차와 같다(1차 747 mm)",
+  "v1_L2_m": 0.362,
+  "v1_max_reach_m": 0.747,
+  "lateral_offset_m": 0.026,
+  "note": "위팔은 +x 26 mm, 아래팔은 -x 26 mm 옆으로 어긋나 있어 접을 때 서로 지나간다. 이 어긋남은 747 mm에 넣지 않았다"
+ },
+ "environment_reference": {
+  "desk_top_z_m": 0.72,
+  "desk_half_xy_m": [
+   0.75,
+   0.35
+  ],
+  "wall": null,
+  "v1_wall_face_y_m": 0.4,
+  "note": "책상 치수는 1차와 같다. 후보 06bbb91 장면에는 벽이 없다(없다고 가정). 1차의 벽 y = 0.40 m 는 비교용으로만 적는다. 이 묶음에는 책상 모양이 없다"
+ },
+ "fusion_saved_pose": "sit"
+}

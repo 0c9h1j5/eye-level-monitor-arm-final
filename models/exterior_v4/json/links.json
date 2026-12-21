@@ -1,0 +1,762 @@
+{
+ "arm_base": {
+  "description": "쐐기형 받침",
+  "frame": "원점 = 이 링크를 부모에 잇는 관절의 원점(arm_base는 책상 윗면 위 J1 축 아래 점). 0자세에서 축이 월드 축과 나란함",
+  "visual_meshes": [
+   {
+    "file": "meshes/arm_base__white.stl",
+    "color": "white",
+    "hex": "#F4F5F6",
+    "triangles": 5242,
+    "bbox_min_m": [
+     -0.186,
+     -0.06465,
+     -0.0995
+    ],
+    "bbox_max_m": [
+     0.094,
+     0.06465,
+     0.0782
+    ]
+   },
+   {
+    "file": "meshes/arm_base__pad_dark.stl",
+    "color": "pad_dark",
+    "hex": "#2A2E33",
+    "triangles": 1364,
+    "bbox_min_m": [
+     -0.18414,
+     -0.0635,
+     -0.0315
+    ],
+    "bbox_max_m": [
+     0.0925,
+     0.0635,
+     0.0025
+    ]
+   },
+   {
+    "file": "meshes/arm_base__camera_window.stl",
+    "color": "camera_window",
+    "hex": "#1A1D22",
+    "triangles": 736,
+    "bbox_min_m": [
+     0.04741,
+     -0.05813,
+     0.00464
+    ],
+    "bbox_max_m": [
+     0.09321,
+     0.05813,
+     0.07693
+    ]
+   },
+   {
+    "file": "meshes/arm_base__screen_black.stl",
+    "color": "screen_black",
+    "hex": "#121418",
+    "triangles": 472,
+    "bbox_min_m": [
+     0.06549,
+     -0.006,
+     0.0387
+    ],
+    "bbox_max_m": [
+     0.07218,
+     0.006,
+     0.04909
+    ]
+   },
+   {
+    "file": "meshes/arm_base__status_dot.stl",
+    "color": "status_dot",
+    "hex": "#FF8A1F",
+    "triangles": 1084,
+    "bbox_min_m": [
+     -0.107,
+     -0.012,
+     0.01269
+    ],
+    "bbox_max_m": [
+     0.08844,
+     0.0405,
+     0.08965
+    ]
+   },
+   {
+    "file": "meshes/arm_base__cable_dark.stl",
+    "color": "cable_dark",
+    "hex": "#343A40",
+    "triangles": 244,
+    "bbox_min_m": [
+     -0.09825,
+     -0.00325,
+     0.05565
+    ],
+    "bbox_max_m": [
+     -0.09175,
+     0.00325,
+     0.08965
+    ]
+   },
+   {
+    "file": "meshes/arm_base__joint_seam.stl",
+    "color": "joint_seam",
+    "hex": "#B8BFC7",
+    "triangles": 476,
+    "bbox_min_m": [
+     -0.04,
+     -0.04,
+     0.0782
+    ],
+    "bbox_max_m": [
+     0.04,
+     0.04,
+     0.0796
+    ]
+   },
+   {
+    "file": "meshes/arm_base__cap_ring.stl",
+    "color": "cap_ring",
+    "hex": "#CCD4DB",
+    "triangles": 2168,
+    "bbox_min_m": [
+     -0.17149,
+     -0.01949,
+     -0.1115
+    ],
+    "bbox_max_m": [
+     -0.07851,
+     0.01949,
+     -0.0995
+    ]
+   }
+  ],
+  "bbox_min_m": [
+   -0.186,
+   -0.06465,
+   -0.1115
+  ],
+  "bbox_max_m": [
+   0.094,
+   0.06465,
+   0.08965
+  ],
+  "brep_bbox_err_mm": 0.0011,
+  "bodies": [
+   "받침 한 몸체(흰색)",
+   "바닥 패드(짙은 회색)",
+   "센서 판",
+   "카메라 렌즈",
+   "상태 점",
+   "뒤 출구 그로밋",
+   "받침 케이블 끝",
+   "J1 이음 하늘 띠",
+   "클램프 몸체(흰색)",
+   "클램프 패드 고무 뒤",
+   "클램프 회전 패드 뒤(흰색)",
+   "클램프 손잡이 나사 뒤(흰색)",
+   "클램프 손잡이 뒤",
+   "클램프 패드 고무 앞",
+   "클램프 회전 패드 앞(흰색)",
+   "클램프 손잡이 나사 앞(흰색)",
+   "클램프 손잡이 앞"
+  ]
+ },
+ "j1_link": {
+  "description": "세로 J1 기둥·어깨 반쪽",
+  "frame": "원점 = 이 링크를 부모에 잇는 관절의 원점(arm_base는 책상 윗면 위 J1 축 아래 점). 0자세에서 축이 월드 축과 나란함",
+  "visual_meshes": [
+   {
+    "file": "meshes/j1_link__white.stl",
+    "color": "white",
+    "hex": "#F4F5F6",
+    "triangles": 3034,
+    "bbox_min_m": [
+     -0.051,
+     -0.042,
+     0.0
+    ],
+    "bbox_max_m": [
+     0.042,
+     0.042,
+     0.157
+    ]
+   },
+   {
+    "file": "meshes/j1_link__cap_ring.stl",
+    "color": "cap_ring",
+    "hex": "#CCD4DB",
+    "triangles": 932,
+    "bbox_min_m": [
+     -0.0475,
+     -0.0336,
+     0.0814
+    ],
+    "bbox_max_m": [
+     -0.046,
+     0.0336,
+     0.1486
+    ]
+   },
+   {
+    "file": "meshes/j1_link__joint_dot.stl",
+    "color": "joint_dot",
+    "hex": "#FF8A1F",
+    "triangles": 476,
+    "bbox_min_m": [
+     -0.0507,
+     -0.01008,
+     0.10492
+    ],
+    "bbox_max_m": [
+     -0.0502,
+     0.01008,
+     0.12508
+    ]
+   },
+   {
+    "file": "meshes/j1_link__joint_seam.stl",
+    "color": "joint_seam",
+    "hex": "#B8BFC7",
+    "triangles": 476,
+    "bbox_min_m": [
+     -0.0059,
+     -0.04,
+     0.075
+    ],
+    "bbox_max_m": [
+     -0.0045,
+     0.04,
+     0.155
+    ]
+   }
+  ],
+  "bbox_min_m": [
+   -0.051,
+   -0.042,
+   0.0
+  ],
+  "bbox_max_m": [
+   0.042,
+   0.042,
+   0.157
+  ],
+  "brep_bbox_err_mm": 0.0,
+  "bodies": [
+   "J1 기둥·어깨 반쪽(흰색)",
+   "어깨(기둥 쪽) 캡 링",
+   "어깨(기둥 쪽) 캡 중앙 원판",
+   "어깨 이음 하늘 띠"
+  ]
+ },
+ "j2_link": {
+  "description": "위팔",
+  "frame": "원점 = 이 링크를 부모에 잇는 관절의 원점(arm_base는 책상 윗면 위 J1 축 아래 점). 0자세에서 축이 월드 축과 나란함",
+  "visual_meshes": [
+   {
+    "file": "meshes/j2_link__white.stl",
+    "color": "white",
+    "hex": "#F4F5F6",
+    "triangles": 6702,
+    "bbox_min_m": [
+     -0.0041,
+     -0.042,
+     -0.042
+    ],
+    "bbox_max_m": [
+     0.051,
+     0.042,
+     0.427
+    ]
+   },
+   {
+    "file": "meshes/j2_link__cap_ring.stl",
+    "color": "cap_ring",
+    "hex": "#CCD4DB",
+    "triangles": 1864,
+    "bbox_min_m": [
+     0.046,
+     -0.0336,
+     -0.0336
+    ],
+    "bbox_max_m": [
+     0.0475,
+     0.0336,
+     0.4186
+    ]
+   },
+   {
+    "file": "meshes/j2_link__joint_dot.stl",
+    "color": "joint_dot",
+    "hex": "#FF8A1F",
+    "triangles": 952,
+    "bbox_min_m": [
+     0.0502,
+     -0.01008,
+     -0.01008
+    ],
+    "bbox_max_m": [
+     0.0507,
+     0.01008,
+     0.39508
+    ]
+   },
+   {
+    "file": "meshes/j2_link__joint_seam.stl",
+    "color": "joint_seam",
+    "hex": "#B8BFC7",
+    "triangles": 476,
+    "bbox_min_m": [
+     -0.0055,
+     -0.04,
+     0.345
+    ],
+    "bbox_max_m": [
+     -0.0041,
+     0.04,
+     0.425
+    ]
+   },
+   {
+    "file": "meshes/j2_link__cable_dark.stl",
+    "color": "cable_dark",
+    "hex": "#343A40",
+    "triangles": 112,
+    "bbox_min_m": [
+     0.02977,
+     0.0222,
+     0.12
+    ],
+    "bbox_max_m": [
+     0.03625,
+     0.03156,
+     0.285
+    ]
+   }
+  ],
+  "bbox_min_m": [
+   -0.0055,
+   -0.042,
+   -0.042
+  ],
+  "bbox_max_m": [
+   0.051,
+   0.042,
+   0.427
+  ],
+  "brep_bbox_err_mm": 0.0,
+  "bodies": [
+   "위팔(흰색)",
+   "어깨(위팔 쪽) 캡 링",
+   "어깨(위팔 쪽) 캡 중앙 원판",
+   "팔꿈치(위팔 쪽) 캡 링",
+   "팔꿈치(위팔 쪽) 캡 중앙 원판",
+   "팔꿈치 이음 하늘 띠",
+   "위팔 케이블"
+  ]
+ },
+ "j3_link": {
+  "description": "아래팔",
+  "frame": "원점 = 이 링크를 부모에 잇는 관절의 원점(arm_base는 책상 윗면 위 J1 축 아래 점). 0자세에서 축이 월드 축과 나란함",
+  "visual_meshes": [
+   {
+    "file": "meshes/j3_link__white.stl",
+    "color": "white",
+    "hex": "#F4F5F6",
+    "triangles": 9656,
+    "bbox_min_m": [
+     -0.054,
+     -0.04199,
+     -0.04196
+    ],
+    "bbox_max_m": [
+     0.002,
+     0.04199,
+     0.2446
+    ]
+   },
+   {
+    "file": "meshes/j3_link__cap_ring.stl",
+    "color": "cap_ring",
+    "hex": "#CCD4DB",
+    "triangles": 932,
+    "bbox_min_m": [
+     -0.0475,
+     -0.0336,
+     -0.0336
+    ],
+    "bbox_max_m": [
+     -0.046,
+     0.0336,
+     0.0336
+    ]
+   },
+   {
+    "file": "meshes/j3_link__joint_dot.stl",
+    "color": "joint_dot",
+    "hex": "#FF8A1F",
+    "triangles": 476,
+    "bbox_min_m": [
+     -0.0507,
+     -0.01008,
+     -0.01008
+    ],
+    "bbox_max_m": [
+     -0.0502,
+     0.01008,
+     0.01008
+    ]
+   },
+   {
+    "file": "meshes/j3_link__joint_seam.stl",
+    "color": "joint_seam",
+    "hex": "#B8BFC7",
+    "triangles": 476,
+    "bbox_min_m": [
+     -0.052,
+     -0.026,
+     0.2446
+    ],
+    "bbox_max_m": [
+     0.0,
+     0.026,
+     0.246
+    ]
+   },
+   {
+    "file": "meshes/j3_link__cable_dark.stl",
+    "color": "cable_dark",
+    "hex": "#343A40",
+    "triangles": 156,
+    "bbox_min_m": [
+     -0.0305,
+     -0.02653,
+     0.1
+    ],
+    "bbox_max_m": [
+     -0.024,
+     -0.01713,
+     0.184
+    ]
+   }
+  ],
+  "bbox_min_m": [
+   -0.054,
+   -0.04199,
+   -0.04196
+  ],
+  "bbox_max_m": [
+   0.002,
+   0.04199,
+   0.246
+  ],
+  "brep_bbox_err_mm": 0.0368,
+  "bodies": [
+   "아래팔(흰색)",
+   "팔꿈치(아래팔 쪽) 캡 링",
+   "팔꿈치(아래팔 쪽) 캡 중앙 원판",
+   "손목 롤 이음 하늘 띠",
+   "아래팔 케이블"
+  ]
+ },
+ "j4_wrist": {
+  "description": "손목 롤",
+  "frame": "원점 = 이 링크를 부모에 잇는 관절의 원점(arm_base는 책상 윗면 위 J1 축 아래 점). 0자세에서 축이 월드 축과 나란함",
+  "visual_meshes": [
+   {
+    "file": "meshes/j4_wrist__white.stl",
+    "color": "white",
+    "hex": "#F4F5F6",
+    "triangles": 6382,
+    "bbox_min_m": [
+     -0.037,
+     -0.03,
+     -0.0056
+    ],
+    "bbox_max_m": [
+     0.028,
+     0.03,
+     0.08
+    ]
+   },
+   {
+    "file": "meshes/j4_wrist__cap_ring.stl",
+    "color": "cap_ring",
+    "hex": "#CCD4DB",
+    "triangles": 932,
+    "bbox_min_m": [
+     -0.0335,
+     -0.024,
+     0.026
+    ],
+    "bbox_max_m": [
+     -0.032,
+     0.024,
+     0.074
+    ]
+   },
+   {
+    "file": "meshes/j4_wrist__joint_dot.stl",
+    "color": "joint_dot",
+    "hex": "#FF8A1F",
+    "triangles": 476,
+    "bbox_min_m": [
+     -0.0367,
+     -0.0072,
+     0.0428
+    ],
+    "bbox_max_m": [
+     -0.0362,
+     0.0072,
+     0.0572
+    ]
+   },
+   {
+    "file": "meshes/j4_wrist__joint_seam.stl",
+    "color": "joint_seam",
+    "hex": "#B8BFC7",
+    "triangles": 476,
+    "bbox_min_m": [
+     -0.0009,
+     -0.028,
+     0.022
+    ],
+    "bbox_max_m": [
+     0.0005,
+     0.028,
+     0.078
+    ]
+   }
+  ],
+  "bbox_min_m": [
+   -0.037,
+   -0.03,
+   -0.0056
+  ],
+  "bbox_max_m": [
+   0.028,
+   0.03,
+   0.08
+  ],
+  "brep_bbox_err_mm": 0.0,
+  "bodies": [
+   "손목 롤(흰색)",
+   "손목 피치(롤 쪽) 캡 링",
+   "손목 피치(롤 쪽) 캡 중앙 원판",
+   "손목 피치 이음 하늘 띠"
+  ]
+ },
+ "j5_wrist": {
+  "description": "손목 피치·목",
+  "frame": "원점 = 이 링크를 부모에 잇는 관절의 원점(arm_base는 책상 윗면 위 J1 축 아래 점). 0자세에서 축이 월드 축과 나란함",
+  "visual_meshes": [
+   {
+    "file": "meshes/j5_wrist__white.stl",
+    "color": "white",
+    "hex": "#F4F5F6",
+    "triangles": 4512,
+    "bbox_min_m": [
+     -0.028,
+     -0.0741,
+     -0.03
+    ],
+    "bbox_max_m": [
+     0.037,
+     0.03,
+     0.03
+    ]
+   },
+   {
+    "file": "meshes/j5_wrist__cap_ring.stl",
+    "color": "cap_ring",
+    "hex": "#CCD4DB",
+    "triangles": 224,
+    "bbox_min_m": [
+     0.032,
+     -0.02396,
+     -0.02386
+    ],
+    "bbox_max_m": [
+     0.0335,
+     0.02396,
+     0.024
+    ]
+   },
+   {
+    "file": "meshes/j5_wrist__joint_dot.stl",
+    "color": "joint_dot",
+    "hex": "#FF8A1F",
+    "triangles": 60,
+    "bbox_min_m": [
+     0.0362,
+     -0.0072,
+     -0.0072
+    ],
+    "bbox_max_m": [
+     0.0367,
+     0.0072,
+     0.0072
+    ]
+   },
+   {
+    "file": "meshes/j5_wrist__joint_seam.stl",
+    "color": "joint_seam",
+    "hex": "#B8BFC7",
+    "triangles": 116,
+    "bbox_min_m": [
+     -0.026,
+     -0.0755,
+     -0.02586
+    ],
+    "bbox_max_m": [
+     0.026,
+     -0.0741,
+     0.02586
+    ]
+   }
+  ],
+  "bbox_min_m": [
+   -0.028,
+   -0.0755,
+   -0.03
+  ],
+  "bbox_max_m": [
+   0.037,
+   0.03,
+   0.03
+  ],
+  "brep_bbox_err_mm": 0.001,
+  "bodies": [
+   "손목 피치·목(흰색)",
+   "손목 피치(목 쪽) 캡 링",
+   "손목 피치(목 쪽) 캡 중앙 원판",
+   "J6 이음 하늘 띠"
+  ]
+ },
+ "monitor_mount": {
+  "description": "VESA 판·모니터",
+  "frame": "원점 = 이 링크를 부모에 잇는 관절의 원점(arm_base는 책상 윗면 위 J1 축 아래 점). 0자세에서 축이 월드 축과 나란함",
+  "visual_meshes": [
+   {
+    "file": "meshes/monitor_mount__monitor_silver.stl",
+    "color": "monitor_silver",
+    "hex": "#C8CBD0",
+    "triangles": 1006,
+    "bbox_min_m": [
+     -0.30622,
+     -0.0702,
+     -0.18361
+    ],
+    "bbox_max_m": [
+     0.30622,
+     -0.01,
+     0.1699
+    ]
+   },
+   {
+    "file": "meshes/monitor_mount__white.stl",
+    "color": "white",
+    "hex": "#F4F5F6",
+    "triangles": 904,
+    "bbox_min_m": [
+     -0.035,
+     -0.0702,
+     -0.028
+    ],
+    "bbox_max_m": [
+     0.035,
+     -0.0009,
+     0.18191
+    ]
+   },
+   {
+    "file": "meshes/monitor_mount__screen_black.stl",
+    "color": "screen_black",
+    "hex": "#121418",
+    "triangles": 552,
+    "bbox_min_m": [
+     -0.30222,
+     -0.0706,
+     -0.17961
+    ],
+    "bbox_max_m": [
+     0.30222,
+     -0.0698,
+     0.17941
+    ]
+   },
+   {
+    "file": "meshes/monitor_mount__status_dot.stl",
+    "color": "status_dot",
+    "hex": "#FF8A1F",
+    "triangles": 700,
+    "bbox_min_m": [
+     -0.012,
+     -0.019,
+     -0.086
+    ],
+    "bbox_max_m": [
+     0.012,
+     -0.005,
+     -0.062
+    ]
+   },
+   {
+    "file": "meshes/monitor_mount__cable_dark.stl",
+    "color": "cable_dark",
+    "hex": "#343A40",
+    "triangles": 612,
+    "bbox_min_m": [
+     -0.00325,
+     -0.0566,
+     -0.07725
+    ],
+    "bbox_max_m": [
+     0.07,
+     -0.005,
+     0.17701
+    ]
+   },
+   {
+    "file": "meshes/monitor_mount__cap_ring.stl",
+    "color": "cap_ring",
+    "hex": "#CCD4DB",
+    "triangles": 864,
+    "bbox_min_m": [
+     -0.0055,
+     -0.0702,
+     0.17041
+    ],
+    "bbox_max_m": [
+     0.0055,
+     -0.0698,
+     0.1814
+    ]
+   }
+  ],
+  "bbox_min_m": [
+   -0.30622,
+   -0.0706,
+   -0.18361
+  ],
+  "bbox_max_m": [
+   0.30622,
+   -0.0009,
+   0.18191
+  ],
+  "brep_bbox_err_mm": 0.0,
+  "bodies": [
+   "모니터 얇은 판(가정 두께)",
+   "J6 허브(모니터 쪽, 흰색)",
+   "VESA 판 100x100",
+   "화면 표시",
+   "모니터 뒤 그로밋",
+   "모니터 케이블 끝",
+   "상단 카메라 바(흰색)",
+   "상단 카메라 렌즈 테",
+   "상단 카메라 렌즈",
+   "상단 카메라 케이블"
+  ]
+ }
+}

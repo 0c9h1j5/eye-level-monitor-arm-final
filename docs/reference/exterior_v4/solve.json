@@ -1,0 +1,157 @@
+{
+ "targets": [
+  {
+   "pose": "sit",
+   "L_mm": 530,
+   "up_mm": 0
+  },
+  {
+   "pose": "lean",
+   "L_mm": 516,
+   "up_mm": 40
+  },
+  {
+   "pose": "stand",
+   "L_mm": 599,
+   "up_mm": 0
+  },
+  {
+   "pose": "head_forward",
+   "L_mm": 507,
+   "up_mm": 0
+  }
+ ],
+ "recline": {
+  "eye_m": [
+   0.0,
+   -0.81,
+   0.9
+  ],
+  "gaze_deg": 32.0,
+  "L_mm": 580
+ },
+ "joint_change_from_v3_deg": {
+  "sit": 1.87,
+  "lean": 0.45,
+  "recline": 8.43,
+  "stand": 0.29,
+  "head_forward": 1.13
+ },
+ "paths": [
+  {
+   "path": "zero>sit",
+   "vias": 1,
+   "same_as_v3": true,
+   "direct_off_deg": 10.7,
+   "rear_mm": 171,
+   "off_deg": 3.1
+  },
+  {
+   "path": "sit>lean",
+   "vias": 0,
+   "same_as_v3": false,
+   "direct_off_deg": 3.7,
+   "rear_mm": 251,
+   "off_deg": 3.7
+  },
+  {
+   "path": "sit>recline",
+   "vias": 0,
+   "same_as_v3": true,
+   "direct_off_deg": 4.5,
+   "rear_mm": 171,
+   "off_deg": 4.5
+  },
+  {
+   "path": "sit>stand",
+   "vias": 1,
+   "same_as_v3": true,
+   "direct_off_deg": 9.8,
+   "rear_mm": 171,
+   "off_deg": 3.3
+  },
+  {
+   "path": "sit>head_forward",
+   "vias": 0,
+   "same_as_v3": true,
+   "direct_off_deg": 0.3,
+   "rear_mm": 218,
+   "off_deg": 0.3
+  },
+  {
+   "path": "lean>recline",
+   "vias": 0,
+   "same_as_v3": true,
+   "direct_off_deg": 2.2,
+   "rear_mm": 251,
+   "off_deg": 2.2
+  },
+  {
+   "path": "lean>stand",
+   "vias": 0,
+   "same_as_v3": true,
+   "direct_off_deg": 0.5,
+   "rear_mm": 251,
+   "off_deg": 0.5
+  },
+  {
+   "path": "lean>head_forward",
+   "vias": 0,
+   "same_as_v3": false,
+   "direct_off_deg": 1.6,
+   "rear_mm": 251,
+   "off_deg": 1.6
+  },
+  {
+   "path": "recline>stand",
+   "vias": 1,
+   "same_as_v3": true,
+   "direct_off_deg": 5.3,
+   "rear_mm": 27,
+   "off_deg": 1.3
+  },
+  {
+   "path": "recline>head_forward",
+   "vias": 0,
+   "same_as_v3": true,
+   "direct_off_deg": 2.8,
+   "rear_mm": 218,
+   "off_deg": 2.8
+  },
+  {
+   "path": "stand>head_forward",
+   "vias": 1,
+   "same_as_v3": true,
+   "direct_off_deg": 4.9,
+   "rear_mm": 218,
+   "off_deg": 1.3
+  }
+ ],
+ "sit_options": [
+  {
+   "L_mm": 504,
+   "reached": false
+  },
+  {
+   "L_mm": 510,
+   "reached": true,
+   "j1_deg": 35,
+   "j4_deg": 81,
+   "rear_mm": 66
+  },
+  {
+   "L_mm": 520,
+   "reached": true,
+   "j1_deg": 51,
+   "j4_deg": 71,
+   "rear_mm": 139
+  },
+  {
+   "L_mm": 530,
+   "reached": true,
+   "j1_deg": 60,
+   "j4_deg": 62,
+   "rear_mm": 171
+  }
+ ]
+}

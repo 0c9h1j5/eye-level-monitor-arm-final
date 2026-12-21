@@ -1,0 +1,162 @@
+<!-- 새싹 모니터암 A안 외형 전용 4차(6축). scripts/exterior_v4.py가 models/exterior_v4/json에서 만든 파일이라 손으로 고치지 않는다.
+     외형·간섭 확인 전용: 구동기·스프링 없음. 질량은 모니터 5.22 kg만 실제 값이고 나머지는 겉모양 부피 × 가정 밀도.
+     group 2 = 보이기용 메시(충돌 없음), group 3 = 충돌 형상(상자·원통). 관절·받침·질량·충돌 형상은 4차 인계 JSON 그대로(j5 상한만 +20° → +14.5°). -->
+<mujoco model="monitor_arm_exterior_v4">
+  <compiler angle="radian" autolimits="true"/>
+  <default>
+    <default class="ext_visual"><geom type="mesh" contype="0" conaffinity="0" group="2" density="0"/></default>
+    <default class="ext_collision"><geom contype="2" conaffinity="7" group="3" rgba="1 0.3 0.2 0.35"/></default>
+  </default>
+  <asset>
+    <material name="ext_white" rgba="0.9569 0.9608 0.9647 1"/>
+    <material name="ext_status_dot" rgba="1 0.5412 0.1216 1"/>
+    <material name="ext_cable_dark" rgba="0.2039 0.2275 0.251 1"/>
+    <material name="ext_monitor_silver" rgba="0.7843 0.7961 0.8157 1"/>
+    <material name="ext_screen_black" rgba="0.0706 0.0784 0.0941 1"/>
+    <material name="ext_camera_window" rgba="0.102 0.1137 0.1333 1"/>
+    <material name="ext_pad_dark" rgba="0.1647 0.1804 0.2 1"/>
+    <material name="ext_cap_ring" rgba="0.8 0.83 0.86 1"/>
+    <material name="ext_joint_dot" rgba="1 0.5412 0.1216 1"/>
+    <material name="ext_joint_seam" rgba="0.72 0.75 0.78 1"/>
+    <mesh name="ext_arm_base__white" file="../models/exterior_v4/meshes/arm_base__white.stl"/>
+    <mesh name="ext_arm_base__pad_dark" file="../models/exterior_v4/meshes/arm_base__pad_dark.stl"/>
+    <mesh name="ext_arm_base__camera_window" file="../models/exterior_v4/meshes/arm_base__camera_window.stl"/>
+    <mesh name="ext_arm_base__screen_black" file="../models/exterior_v4/meshes/arm_base__screen_black.stl"/>
+    <mesh name="ext_arm_base__status_dot" file="../models/exterior_v4/meshes/arm_base__status_dot.stl"/>
+    <mesh name="ext_arm_base__cable_dark" file="../models/exterior_v4/meshes/arm_base__cable_dark.stl"/>
+    <mesh name="ext_arm_base__joint_seam" file="../models/exterior_v4/meshes/arm_base__joint_seam.stl"/>
+    <mesh name="ext_arm_base__cap_ring" file="../models/exterior_v4/meshes/arm_base__cap_ring.stl"/>
+    <mesh name="ext_j1_link__white" file="../models/exterior_v4/meshes/j1_link__white.stl"/>
+    <mesh name="ext_j1_link__cap_ring" file="../models/exterior_v4/meshes/j1_link__cap_ring.stl"/>
+    <mesh name="ext_j1_link__joint_dot" file="../models/exterior_v4/meshes/j1_link__joint_dot.stl"/>
+    <mesh name="ext_j1_link__joint_seam" file="../models/exterior_v4/meshes/j1_link__joint_seam.stl"/>
+    <mesh name="ext_j2_link__white" file="../models/exterior_v4/meshes/j2_link__white.stl"/>
+    <mesh name="ext_j2_link__cap_ring" file="../models/exterior_v4/meshes/j2_link__cap_ring.stl"/>
+    <mesh name="ext_j2_link__joint_dot" file="../models/exterior_v4/meshes/j2_link__joint_dot.stl"/>
+    <mesh name="ext_j2_link__joint_seam" file="../models/exterior_v4/meshes/j2_link__joint_seam.stl"/>
+    <mesh name="ext_j2_link__cable_dark" file="../models/exterior_v4/meshes/j2_link__cable_dark.stl"/>
+    <mesh name="ext_j3_link__white" file="../models/exterior_v4/meshes/j3_link__white.stl"/>
+    <mesh name="ext_j3_link__cap_ring" file="../models/exterior_v4/meshes/j3_link__cap_ring.stl"/>
+    <mesh name="ext_j3_link__joint_dot" file="../models/exterior_v4/meshes/j3_link__joint_dot.stl"/>
+    <mesh name="ext_j3_link__joint_seam" file="../models/exterior_v4/meshes/j3_link__joint_seam.stl"/>
+    <mesh name="ext_j3_link__cable_dark" file="../models/exterior_v4/meshes/j3_link__cable_dark.stl"/>
+    <mesh name="ext_j4_wrist__white" file="../models/exterior_v4/meshes/j4_wrist__white.stl"/>
+    <mesh name="ext_j4_wrist__cap_ring" file="../models/exterior_v4/meshes/j4_wrist__cap_ring.stl"/>
+    <mesh name="ext_j4_wrist__joint_dot" file="../models/exterior_v4/meshes/j4_wrist__joint_dot.stl"/>
+    <mesh name="ext_j4_wrist__joint_seam" file="../models/exterior_v4/meshes/j4_wrist__joint_seam.stl"/>
+    <mesh name="ext_j5_wrist__white" file="../models/exterior_v4/meshes/j5_wrist__white.stl"/>
+    <mesh name="ext_j5_wrist__cap_ring" file="../models/exterior_v4/meshes/j5_wrist__cap_ring.stl"/>
+    <mesh name="ext_j5_wrist__joint_dot" file="../models/exterior_v4/meshes/j5_wrist__joint_dot.stl"/>
+    <mesh name="ext_j5_wrist__joint_seam" file="../models/exterior_v4/meshes/j5_wrist__joint_seam.stl"/>
+    <mesh name="ext_monitor_mount__monitor_silver" file="../models/exterior_v4/meshes/monitor_mount__monitor_silver.stl"/>
+    <mesh name="ext_monitor_mount__white" file="../models/exterior_v4/meshes/monitor_mount__white.stl"/>
+    <mesh name="ext_monitor_mount__screen_black" file="../models/exterior_v4/meshes/monitor_mount__screen_black.stl"/>
+    <mesh name="ext_monitor_mount__status_dot" file="../models/exterior_v4/meshes/monitor_mount__status_dot.stl"/>
+    <mesh name="ext_monitor_mount__cable_dark" file="../models/exterior_v4/meshes/monitor_mount__cable_dark.stl"/>
+    <mesh name="ext_monitor_mount__cap_ring" file="../models/exterior_v4/meshes/monitor_mount__cap_ring.stl"/>
+  </asset>
+  <worldbody>
+    <body name="arm_base" pos="0 0.174 0.72" quat="0.7071067812 0 0 -0.7071067812">
+      <inertial pos="-0.041392 -0 0.027774" mass="5.0706" fullinertia="0.01052349 0.02885901 0.0301487 7.675804e-08 -0.003549492 -2.360937e-08"/>
+      <geom class="ext_visual" name="v_arm_base__white" mesh="ext_arm_base__white" material="ext_white"/>
+      <geom class="ext_visual" name="v_arm_base__pad_dark" mesh="ext_arm_base__pad_dark" material="ext_pad_dark"/>
+      <geom class="ext_visual" name="v_arm_base__camera_window" mesh="ext_arm_base__camera_window" material="ext_camera_window"/>
+      <geom class="ext_visual" name="v_arm_base__screen_black" mesh="ext_arm_base__screen_black" material="ext_screen_black"/>
+      <geom class="ext_visual" name="v_arm_base__status_dot" mesh="ext_arm_base__status_dot" material="ext_status_dot"/>
+      <geom class="ext_visual" name="v_arm_base__cable_dark" mesh="ext_arm_base__cable_dark" material="ext_cable_dark"/>
+      <geom class="ext_visual" name="v_arm_base__joint_seam" mesh="ext_arm_base__joint_seam" material="ext_joint_seam"/>
+      <geom class="ext_visual" name="v_arm_base__cap_ring" mesh="ext_arm_base__cap_ring" material="ext_cap_ring"/>
+      <geom class="ext_collision" name="base_block" type="box" pos="-0.008682652956 0 0.04" quat="1 0 0 0" size="0.05631734704 0.065 0.04"/>
+      <geom class="ext_collision" name="base_wedge" type="box" pos="-0.1255 0 0.0391" quat="1 0 0 0" size="0.0605 0.065 0.0391"/>
+      <geom class="ext_collision" name="base_front_1" type="box" pos="0.05536224507 0 0.0391" quat="1 0 0 0" size="0.007727550985 0.065 0.0391"/>
+      <geom class="ext_collision" name="base_front_2" type="box" pos="0.07081734704 0 0.02673333333" quat="1 0 0 0" size="0.007727550985 0.065 0.02673333333"/>
+      <geom class="ext_collision" name="base_front_3" type="box" pos="0.08627244901 0 0.01436666667" quat="1 0 0 0" size="0.007727550985 0.065 0.01436666667"/>
+      <geom class="ext_collision" name="base_grommet" type="cylinder" pos="-0.095 0 0.07264677419" quat="1 0 0 0" size="0.012 0.017"/>
+      <geom class="ext_collision" name="base_clamp_web" type="box" pos="-0.181 0 -0.04" quat="1 0 0 0" size="0.005 0.045 0.04"/>
+      <geom class="ext_collision" name="base_clamp_arm" type="box" pos="-0.131 0 -0.073" quat="1 0 0 0" size="0.055 0.045 0.007"/>
+      <geom class="ext_collision" name="base_clamp_screw_rear" type="cylinder" pos="-0.152 0 -0.07075" quat="1 0 0 0" size="0.02 0.04075"/>
+      <geom class="ext_collision" name="base_clamp_screw_front" type="cylinder" pos="-0.098 0 -0.07075" quat="1 0 0 0" size="0.02 0.04075"/>
+      <body name="j1_link" pos="0 0 0.08" quat="1 0 0 0">
+        <inertial pos="-0.012941 0 0.070355" mass="0.9565" fullinertia="0.002649032 0.002619323 0.001201266 1.833983e-16 0.0005190244 -8.754419e-16"/>
+        <joint name="j1_base_yaw" type="hinge" axis="0 0 1" range="-2.96706 2.96706"/>
+        <geom class="ext_visual" name="v_j1_link__white" mesh="ext_j1_link__white" material="ext_white"/>
+        <geom class="ext_visual" name="v_j1_link__cap_ring" mesh="ext_j1_link__cap_ring" material="ext_cap_ring"/>
+        <geom class="ext_visual" name="v_j1_link__joint_dot" mesh="ext_j1_link__joint_dot" material="ext_joint_dot"/>
+        <geom class="ext_visual" name="v_j1_link__joint_seam" mesh="ext_j1_link__joint_seam" material="ext_joint_seam"/>
+        <geom class="ext_collision" name="j1_column" type="cylinder" pos="0 0 0.035" quat="1 0 0 0" size="0.042 0.035"/>
+        <geom class="ext_collision" name="j1_riser" type="box" pos="-0.02395 0 0.0925" quat="1 0 0 0" size="0.01805 0.042 0.0225"/>
+        <geom class="ext_collision" name="j1_shoulder_half" type="cylinder" pos="-0.02755 0 0.115" quat="0.7071067812 0 0.7071067812 0" size="0.042 0.02345"/>
+        <body name="j2_link" pos="0 0 0.115">
+          <inertial pos="0.02659 0 0.188982" mass="1.7728" fullinertia="0.03973713 0.03913763 0.001293824 3.228935e-08 2.619029e-05 6.167393e-07"/>
+          <joint name="j2_shoulder_pitch" type="hinge" axis="1 0 0" range="-1.745329 1.745329"/>
+          <geom class="ext_visual" name="v_j2_link__white" mesh="ext_j2_link__white" material="ext_white"/>
+          <geom class="ext_visual" name="v_j2_link__cap_ring" mesh="ext_j2_link__cap_ring" material="ext_cap_ring"/>
+          <geom class="ext_visual" name="v_j2_link__joint_dot" mesh="ext_j2_link__joint_dot" material="ext_joint_dot"/>
+          <geom class="ext_visual" name="v_j2_link__joint_seam" mesh="ext_j2_link__joint_seam" material="ext_joint_seam"/>
+          <geom class="ext_visual" name="v_j2_link__cable_dark" mesh="ext_j2_link__cable_dark" material="ext_cable_dark"/>
+          <geom class="ext_collision" name="j2_shoulder_half" type="cylinder" pos="0.02345 0 0" quat="0.7071067812 0 0.7071067812 0" size="0.042 0.02755"/>
+          <geom class="ext_collision" name="j2_beam" type="box" pos="0.033 0 0.1925" quat="1 0 0 0" size="0.012 0.035 0.1725"/>
+          <geom class="ext_collision" name="j2_elbow_half" type="cylinder" pos="0.02255 0 0.385" quat="0.7071067812 0 0.7071067812 0" size="0.042 0.02845"/>
+          <body name="j3_link" pos="0 0 0.385">
+            <inertial pos="-0.026647 0 0.078916" mass="0.93351" fullinertia="0.007364805 0.007142031 0.0005854981 -1.300584e-08 -5.313048e-05 -3.032641e-08"/>
+            <joint name="j3_elbow_pitch" type="hinge" axis="1 0 0" range="-2.617994 2.617994"/>
+            <geom class="ext_visual" name="v_j3_link__white" mesh="ext_j3_link__white" material="ext_white"/>
+            <geom class="ext_visual" name="v_j3_link__cap_ring" mesh="ext_j3_link__cap_ring" material="ext_cap_ring"/>
+            <geom class="ext_visual" name="v_j3_link__joint_dot" mesh="ext_j3_link__joint_dot" material="ext_joint_dot"/>
+            <geom class="ext_visual" name="v_j3_link__joint_seam" mesh="ext_j3_link__joint_seam" material="ext_joint_seam"/>
+            <geom class="ext_visual" name="v_j3_link__cable_dark" mesh="ext_j3_link__cable_dark" material="ext_cable_dark"/>
+            <geom class="ext_collision" name="j3_elbow_half" type="cylinder" pos="-0.02845 0 0" quat="0.7071067812 0 0.7071067812 0" size="0.042 0.02255"/>
+            <geom class="ext_collision" name="j3_beam" type="box" pos="-0.02725 0 0.10675" quat="1 0 0 0" size="0.01775 0.031 0.08675"/>
+            <geom class="ext_collision" name="j3_roll" type="cylinder" pos="-0.026 0 0.21995" quat="1 0 0 0" size="0.028 0.02645"/>
+            <body name="j4_wrist" pos="-0.026 0 0.252">
+              <inertial pos="-0.012928 0 0.037527" mass="0.15152" fullinertia="0.0001085066 0.0001044223 6.24193e-05 9.151386e-11 2.176004e-05 -1.19105e-10"/>
+              <joint name="j4_wrist_roll" type="hinge" axis="0 0 1" range="-3.054326 3.054326"/>
+              <geom class="ext_visual" name="v_j4_wrist__white" mesh="ext_j4_wrist__white" material="ext_white"/>
+              <geom class="ext_visual" name="v_j4_wrist__cap_ring" mesh="ext_j4_wrist__cap_ring" material="ext_cap_ring"/>
+              <geom class="ext_visual" name="v_j4_wrist__joint_dot" mesh="ext_j4_wrist__joint_dot" material="ext_joint_dot"/>
+              <geom class="ext_visual" name="v_j4_wrist__joint_seam" mesh="ext_j4_wrist__joint_seam" material="ext_joint_seam"/>
+              <geom class="ext_collision" name="j4_roll" type="cylinder" pos="0 0 0.0222" quat="1 0 0 0" size="0.028 0.0278"/>
+              <geom class="ext_collision" name="j4_pitch_half" type="cylinder" pos="-0.01805 0 0.05" quat="0.7071067812 0 0.7071067812 0" size="0.03 0.01895"/>
+              <body name="j5_wrist" pos="0 0 0.05">
+                <inertial pos="0.011379 -0.028932 0" mass="0.20702" fullinertia="0.0002494277 8.995354e-05 0.0002489586 -4.767341e-05 2.244295e-08 -1.64157e-09"/>
+                <joint name="j5_wrist_pitch" type="hinge" axis="1 0 0" range="-1.745329252 0.2530727415"/>
+                <geom class="ext_visual" name="v_j5_wrist__white" mesh="ext_j5_wrist__white" material="ext_white"/>
+                <geom class="ext_visual" name="v_j5_wrist__cap_ring" mesh="ext_j5_wrist__cap_ring" material="ext_cap_ring"/>
+                <geom class="ext_visual" name="v_j5_wrist__joint_dot" mesh="ext_j5_wrist__joint_dot" material="ext_joint_dot"/>
+                <geom class="ext_visual" name="v_j5_wrist__joint_seam" mesh="ext_j5_wrist__joint_seam" material="ext_joint_seam"/>
+                <geom class="ext_collision" name="j5_pitch_half" type="cylinder" pos="0.01895 0 0" quat="0.7071067812 0 0.7071067812 0" size="0.03 0.01805"/>
+                <geom class="ext_collision" name="j5_neck" type="box" pos="0.017 -0.0195 0" quat="1 0 0 0" size="0.014 0.0115 0.02"/>
+                <geom class="ext_collision" name="j5_flare" type="cylinder" pos="0 -0.04755 0" quat="0.7071067812 -0.7071067812 0 0" size="0.032 0.01655"/>
+                <geom class="ext_collision" name="j5_hub" type="cylinder" pos="0 -0.07 0" quat="0.7071067812 -0.7071067812 0 0" size="0.028 0.0059"/>
+                <body name="monitor_mount" pos="0 -0.075 0">
+                  <inertial pos="0 -0.041586 -0.004582" mass="5.50059" fullinertia="0.05811632 0.2198941 0.1648965 -4.922153e-19 -3.988891e-17 0.0001937335"/>
+                  <joint name="j6_screen_roll" type="hinge" axis="0 1 0" range="-3.054326 3.054326"/>
+                  <geom class="ext_visual" name="v_monitor_mount__monitor_silver" mesh="ext_monitor_mount__monitor_silver" material="ext_monitor_silver"/>
+                  <geom class="ext_visual" name="v_monitor_mount__white" mesh="ext_monitor_mount__white" material="ext_white"/>
+                  <geom class="ext_visual" name="v_monitor_mount__screen_black" mesh="ext_monitor_mount__screen_black" material="ext_screen_black"/>
+                  <geom class="ext_visual" name="v_monitor_mount__status_dot" mesh="ext_monitor_mount__status_dot" material="ext_status_dot"/>
+                  <geom class="ext_visual" name="v_monitor_mount__cable_dark" mesh="ext_monitor_mount__cable_dark" material="ext_cable_dark"/>
+                  <geom class="ext_visual" name="v_monitor_mount__cap_ring" mesh="ext_monitor_mount__cap_ring" material="ext_cap_ring"/>
+                  <geom class="ext_collision" name="mm_hub" type="cylinder" pos="0 -0.00545 0" quat="0.7071067812 -0.7071067812 0 0" size="0.028 0.00455"/>
+                  <geom class="ext_collision" name="mm_vesa" type="box" pos="0 -0.0125 0" quat="1 0 0 0" size="0.06 0.0025 0.06"/>
+                  <geom class="ext_collision" name="mm_panel" type="box" pos="0 -0.0636 -0.00685" quat="1 0 0 0" size="0.30622 0.007 0.176755"/>
+                  <geom class="ext_collision" name="mm_hump" type="box" pos="0 -0.0358 -0.00685" quat="1 0 0 0" size="0.17 0.0208 0.115"/>
+                  <geom class="ext_collision" name="mm_grommet" type="cylinder" pos="0 -0.01 -0.074" quat="0.7071067812 -0.7071067812 0 0" size="0.012 0.005"/>
+                  <geom class="ext_collision" name="mm_cam_bar" type="box" pos="0 -0.0636 0.175905" quat="1 0 0 0" size="0.035 0.007 0.006"/>
+                  <geom class="ext_collision" name="mm_cam_cable_a" type="box" pos="0.0465 -0.0546 0.1440275" quat="1 0 0 0" size="0.0255 0.002 0.0358775"/>
+                  <geom class="ext_collision" name="mm_cam_cable_b" type="box" pos="0.068 -0.0338 0.019075" quat="1 0 0 0" size="0.004 0.0228 0.097075"/>
+                  <geom class="ext_collision" name="mm_cam_cable_c" type="box" pos="0.042 -0.013 -0.074" quat="1 0 0 0" size="0.03 0.002 0.004"/>
+                  <site name="ext_screen_center" pos="0 -0.0706 -0.00685" size="0.006" rgba="0 1 0 1" group="4"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <contact>
+    <!-- arm_base는 월드에 붙어 있어 부모-자식 자동 제외가 안 걸린다 -->
+    <exclude body1="arm_base" body2="j1_link"/>
+  </contact>
+</mujoco>

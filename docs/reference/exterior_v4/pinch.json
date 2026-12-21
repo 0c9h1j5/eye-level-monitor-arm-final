@@ -1,0 +1,712 @@
+{
+ "target_mm": 25.0,
+ "gaps": [
+  {
+   "key": "shoulder",
+   "title": "어깨: J1 기둥 윗면 ↔ 위팔",
+   "joints": [
+    "j2"
+   ],
+   "poses_mm": {
+    "zero": 60.0,
+    "sit": 29.0,
+    "lean": 13.1,
+    "recline": 60.0,
+    "stand": 54.9,
+    "head_forward": 23.3
+   },
+   "paths_mm": {
+    "zero>sit": 29.0,
+    "sit>lean": 13.1,
+    "sit>recline": 29.0,
+    "sit>stand": 29.0,
+    "sit>head_forward": 23.3,
+    "lean>recline": 13.1,
+    "lean>stand": 13.1,
+    "lean>head_forward": 13.1,
+    "recline>stand": 54.9,
+    "recline>head_forward": 23.3,
+    "stand>head_forward": 23.3,
+    "recline>retreat": 60.0,
+    "retreat>sit": 29.0,
+    "retreat>lean": 13.1,
+    "retreat>head_forward": 23.3,
+    "retreat>stand": 54.9
+   },
+   "pose_min": [
+    13.1,
+    "lean"
+   ],
+   "path_min": [
+    13.1,
+    "sit>lean"
+   ],
+   "ok": false
+  },
+  {
+   "key": "wrist",
+   "title": "손목: 아래팔 끝 ↔ J5 손목",
+   "joints": [
+    "j4",
+    "j5"
+   ],
+   "poses_mm": {
+    "zero": 26.0,
+    "sit": 26.0,
+    "lean": 26.0,
+    "recline": 26.0,
+    "stand": 26.1,
+    "head_forward": 26.0
+   },
+   "paths_mm": {
+    "zero>sit": 26.0,
+    "sit>lean": 26.0,
+    "sit>recline": 26.0,
+    "sit>stand": 26.0,
+    "sit>head_forward": 26.0,
+    "lean>recline": 26.0,
+    "lean>stand": 26.0,
+    "lean>head_forward": 26.0,
+    "recline>stand": 26.0,
+    "recline>head_forward": 26.0,
+    "stand>head_forward": 26.0,
+    "recline>retreat": 26.0,
+    "retreat>sit": 26.0,
+    "retreat>lean": 26.0,
+    "retreat>head_forward": 26.0,
+    "retreat>stand": 26.0
+   },
+   "pose_min": [
+    26.0,
+    "zero"
+   ],
+   "path_min": [
+    26.0,
+    "zero>sit"
+   ],
+   "ok": true
+  },
+  {
+   "key": "upper_inner",
+   "title": "위팔 안쪽 ↔ 아래팔 몸통",
+   "joints": [
+    "j3"
+   ],
+   "poses_mm": {
+    "zero": 60.0,
+    "sit": 29.5,
+    "lean": 29.8,
+    "recline": 41.0,
+    "stand": 60.0,
+    "head_forward": 29.5
+   },
+   "paths_mm": {
+    "zero>sit": 29.5,
+    "sit>lean": 29.5,
+    "sit>recline": 29.5,
+    "sit>stand": 29.5,
+    "sit>head_forward": 29.5,
+    "lean>recline": 29.8,
+    "lean>stand": 29.8,
+    "lean>head_forward": 29.5,
+    "recline>stand": 41.0,
+    "recline>head_forward": 29.5,
+    "stand>head_forward": 29.5,
+    "recline>retreat": 41.0,
+    "retreat>sit": 29.5,
+    "retreat>lean": 29.8,
+    "retreat>head_forward": 29.5,
+    "retreat>stand": 42.5
+   },
+   "pose_min": [
+    29.5,
+    "sit"
+   ],
+   "path_min": [
+    29.5,
+    "zero>sit"
+   ],
+   "ok": true
+  },
+  {
+   "key": "shoulder_side",
+   "title": "어깨 옆: J1 받침벽·어깨 반쪽 ↔ 위팔",
+   "joints": [
+    "j2"
+   ],
+   "poses_mm": {
+    "zero": 25.2,
+    "sit": 25.2,
+    "lean": 25.2,
+    "recline": 25.2,
+    "stand": 25.2,
+    "head_forward": 25.2
+   },
+   "paths_mm": {
+    "zero>sit": 25.2,
+    "sit>lean": 25.2,
+    "sit>recline": 25.2,
+    "sit>stand": 25.2,
+    "sit>head_forward": 25.2,
+    "lean>recline": 25.2,
+    "lean>stand": 25.2,
+    "lean>head_forward": 25.2,
+    "recline>stand": 25.2,
+    "recline>head_forward": 25.2,
+    "stand>head_forward": 25.2,
+    "recline>retreat": 25.2,
+    "retreat>sit": 25.2,
+    "retreat>lean": 25.2,
+    "retreat>head_forward": 25.2,
+    "retreat>stand": 25.2
+   },
+   "pose_min": [
+    25.2,
+    "zero"
+   ],
+   "path_min": [
+    25.2,
+    "zero>sit"
+   ],
+   "ok": true
+  },
+  {
+   "key": "elbow_side",
+   "title": "팔꿈치 옆: 위팔 ↔ 아래팔 팔꿈치 원통",
+   "joints": [
+    "j3"
+   ],
+   "poses_mm": {
+    "zero": 26.4,
+    "sit": 26.4,
+    "lean": 26.4,
+    "recline": 26.4,
+    "stand": 26.4,
+    "head_forward": 26.4
+   },
+   "paths_mm": {
+    "zero>sit": 26.4,
+    "sit>lean": 26.4,
+    "sit>recline": 26.4,
+    "sit>stand": 26.4,
+    "sit>head_forward": 26.4,
+    "lean>recline": 26.4,
+    "lean>stand": 26.4,
+    "lean>head_forward": 26.4,
+    "recline>stand": 26.4,
+    "recline>head_forward": 26.4,
+    "stand>head_forward": 26.4,
+    "recline>retreat": 26.4,
+    "retreat>sit": 26.4,
+    "retreat>lean": 26.4,
+    "retreat>head_forward": 26.4,
+    "retreat>stand": 26.4
+   },
+   "pose_min": [
+    26.4,
+    "zero"
+   ],
+   "path_min": [
+    26.4,
+    "zero>sit"
+   ],
+   "ok": true
+  },
+  {
+   "key": "upper_screen",
+   "title": "위팔 ↔ 모니터·카메라",
+   "joints": [
+    "j3",
+    "j4",
+    "j5",
+    "j6"
+   ],
+   "poses_mm": {
+    "zero": 60.0,
+    "sit": 60.0,
+    "lean": 37.8,
+    "recline": 60.0,
+    "stand": 60.0,
+    "head_forward": 60.0
+   },
+   "paths_mm": {
+    "zero>sit": 60.0,
+    "sit>lean": 37.8,
+    "sit>recline": 60.0,
+    "sit>stand": 60.0,
+    "sit>head_forward": 60.0,
+    "lean>recline": 37.8,
+    "lean>stand": 37.8,
+    "lean>head_forward": 37.8,
+    "recline>stand": 60.0,
+    "recline>head_forward": 60.0,
+    "stand>head_forward": 60.0,
+    "recline>retreat": 60.0,
+    "retreat>sit": 60.0,
+    "retreat>lean": 37.8,
+    "retreat>head_forward": 60.0,
+    "retreat>stand": 60.0
+   },
+   "pose_min": [
+    37.8,
+    "lean"
+   ],
+   "path_min": [
+    37.8,
+    "sit>lean"
+   ],
+   "ok": true
+  }
+ ],
+ "curves": {
+  "shoulder_j2": [
+   [
+    -100,
+    4.5
+   ],
+   [
+    -95,
+    7.5
+   ],
+   [
+    -90,
+    10.1
+   ],
+   [
+    -85,
+    12.4
+   ],
+   [
+    -80,
+    15.1
+   ],
+   [
+    -75,
+    18.2
+   ],
+   [
+    -70,
+    21.5
+   ],
+   [
+    -65,
+    24.9
+   ],
+   [
+    -60,
+    28.5
+   ],
+   [
+    -55,
+    32.2
+   ],
+   [
+    -50,
+    35.9
+   ],
+   [
+    -45,
+    39.6
+   ],
+   [
+    -40,
+    43.3
+   ],
+   [
+    -35,
+    46.9
+   ],
+   [
+    -30,
+    50.6
+   ],
+   [
+    -25,
+    54.1
+   ],
+   [
+    -20,
+    57.6
+   ],
+   [
+    -15,
+    60.0
+   ],
+   [
+    -10,
+    60.0
+   ],
+   [
+    -5,
+    60.0
+   ],
+   [
+    0,
+    60.0
+   ],
+   [
+    5,
+    60.0
+   ],
+   [
+    10,
+    60.0
+   ],
+   [
+    15,
+    60.0
+   ],
+   [
+    20,
+    57.8
+   ],
+   [
+    25,
+    54.3
+   ],
+   [
+    30,
+    50.7
+   ],
+   [
+    35,
+    47.1
+   ],
+   [
+    40,
+    43.4
+   ],
+   [
+    45,
+    39.7
+   ],
+   [
+    50,
+    36.0
+   ],
+   [
+    55,
+    32.3
+   ],
+   [
+    60,
+    28.6
+   ],
+   [
+    65,
+    25.0
+   ],
+   [
+    70,
+    21.6
+   ],
+   [
+    75,
+    18.3
+   ],
+   [
+    80,
+    15.3
+   ],
+   [
+    85,
+    12.5
+   ],
+   [
+    90,
+    10.1
+   ],
+   [
+    95,
+    7.5
+   ],
+   [
+    100,
+    4.5
+   ]
+  ],
+  "wrist_j5": [
+   [
+    -100,
+    26.0
+   ],
+   [
+    -80,
+    26.0
+   ],
+   [
+    -60,
+    26.0
+   ],
+   [
+    -40,
+    26.1
+   ],
+   [
+    -20,
+    26.0
+   ],
+   [
+    0,
+    26.0
+   ],
+   [
+    5,
+    26.1
+   ],
+   [
+    10,
+    26.0
+   ],
+   [
+    12,
+    26.0
+   ],
+   [
+    14,
+    25.8
+   ],
+   [
+    16,
+    23.9
+   ],
+   [
+    18,
+    21.9
+   ],
+   [
+    20,
+    20.0
+   ]
+  ]
+ },
+ "limits": {
+  "j2_deg": [
+   -64.5,
+   65.0
+  ],
+  "j5_deg": [
+   -100.0,
+   14.5
+  ],
+  "j2_model_deg": [
+   -100,
+   100
+  ],
+  "j5_model_deg": [
+   -100.0,
+   14.5
+  ],
+  "note": "그 부위가 25 mm 이상으로 남는 범위(0°에서 이어진 구간), 0.5° 안쪽으로 내림. j4는 손목 간격에 영향이 없어 후보를 두지 않는다."
+ },
+ "outside": {
+  "poses": [
+   {
+    "pose": "lean",
+    "j2_deg": -83.7,
+    "j5_deg": -42.7
+   },
+   {
+    "pose": "head_forward",
+    "j2_deg": -67.4,
+    "j5_deg": -59.0
+   }
+  ],
+  "paths": [
+   "sit>lean",
+   "sit>head_forward",
+   "lean>recline",
+   "lean>stand",
+   "lean>head_forward",
+   "recline>head_forward",
+   "stand>head_forward"
+  ]
+ },
+ "adjusted": [
+  {
+   "pose": "lean",
+   "found": true,
+   "L_mm": 512,
+   "up_mm": 190,
+   "L0_mm": 516,
+   "up0_mm": 40,
+   "eye_screen_mm": 546,
+   "screen_above_eye_mm": 190,
+   "q_deg": [
+    81.4,
+    -64.4,
+    100.0,
+    10.5,
+    -35.1,
+    6.1
+   ],
+   "mesh_shoulder_mm": 25.3,
+   "mesh_upper_screen_mm": 60.0
+  },
+  {
+   "pose": "head_forward",
+   "found": true,
+   "L_mm": 500,
+   "up_mm": 20,
+   "L0_mm": 507,
+   "up0_mm": 0,
+   "eye_screen_mm": 500,
+   "screen_above_eye_mm": 20,
+   "q_deg": [
+    71.4,
+    -64.4,
+    127.7,
+    36.8,
+    -57.9,
+    32.4
+   ],
+   "mesh_shoulder_mm": 25.4,
+   "mesh_upper_screen_mm": 60.0
+  }
+ ],
+ "adjusted_paths": [
+  {
+   "path": "sit>lean",
+   "found": true,
+   "vias": 1,
+   "rear_mm": 216,
+   "off_deg": 1.4,
+   "mesh_shoulder_mm": 25.3
+  },
+  {
+   "path": "sit>head_forward",
+   "found": true,
+   "vias": 0,
+   "rear_mm": 208,
+   "off_deg": 0.3,
+   "mesh_shoulder_mm": 25.4
+  },
+  {
+   "path": "lean>recline",
+   "found": true,
+   "vias": 0,
+   "rear_mm": 216,
+   "off_deg": 2.6,
+   "mesh_shoulder_mm": 25.3
+  },
+  {
+   "path": "lean>stand",
+   "found": true,
+   "vias": 0,
+   "rear_mm": 216,
+   "off_deg": 0.4,
+   "mesh_shoulder_mm": 25.3
+  },
+  {
+   "path": "lean>head_forward",
+   "found": true,
+   "vias": 0,
+   "rear_mm": 216,
+   "off_deg": 2.5,
+   "mesh_shoulder_mm": 25.3
+  },
+  {
+   "path": "recline>head_forward",
+   "found": true,
+   "vias": 0,
+   "rear_mm": 208,
+   "off_deg": 3.0,
+   "mesh_shoulder_mm": 25.4
+  },
+  {
+   "path": "stand>head_forward",
+   "found": true,
+   "vias": 1,
+   "rear_mm": 208,
+   "off_deg": 1.4,
+   "mesh_shoulder_mm": 25.4
+  }
+ ],
+ "proxy_pairs": [
+  {
+   "pair": "j2_elbow_half ↔ j3_beam",
+   "adjacent": true,
+   "pose_mm": 3.6,
+   "pose": "sit",
+   "path_mm": 3.6,
+   "path": "sit>stand",
+   "depends": []
+  },
+  {
+   "pair": "base_front_1 ↔ j1_column",
+   "adjacent": true,
+   "pose_mm": 5.9,
+   "pose": "sit",
+   "path_mm": 5.9,
+   "path": "zero>sit",
+   "depends": []
+  },
+  {
+   "pair": "j5_hub ↔ mm_vesa",
+   "adjacent": true,
+   "pose_mm": 9.1,
+   "pose": "head_forward",
+   "path_mm": 9.1,
+   "path": "lean>recline",
+   "depends": []
+  },
+  {
+   "pair": "j5_flare ↔ mm_hub",
+   "adjacent": true,
+   "pose_mm": 11.8,
+   "pose": "head_forward",
+   "path_mm": 11.8,
+   "path": "lean>recline",
+   "depends": []
+  },
+  {
+   "pair": "j1_column ↔ j2_beam",
+   "adjacent": true,
+   "pose_mm": 12.4,
+   "pose": "lean",
+   "path_mm": 12.4,
+   "path": "sit>lean",
+   "depends": [
+    "j2"
+   ]
+  },
+  {
+   "pair": "j5_hub ↔ mm_hump",
+   "adjacent": true,
+   "pose_mm": 14.1,
+   "pose": "lean",
+   "path_mm": 14.1,
+   "path": "sit>recline",
+   "depends": []
+  },
+  {
+   "pair": "j5_flare ↔ mm_vesa",
+   "adjacent": true,
+   "pose_mm": 20.9,
+   "pose": "recline",
+   "path_mm": 20.9,
+   "path": "lean>recline",
+   "depends": []
+  },
+  {
+   "pair": "base_wedge ↔ j1_column",
+   "adjacent": true,
+   "pose_mm": 23.1,
+   "pose": "sit",
+   "path_mm": 23.1,
+   "path": "zero>sit",
+   "depends": []
+  },
+  {
+   "pair": "j3_roll ↔ j5_flare",
+   "adjacent": false,
+   "pose_mm": 23.8,
+   "pose": "zero",
+   "path_mm": 23.8,
+   "path": "zero>sit",
+   "depends": [
+    "j5"
+   ]
+  }
+ ]
+}
