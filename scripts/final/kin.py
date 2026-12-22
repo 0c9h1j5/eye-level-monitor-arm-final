@@ -25,13 +25,14 @@ if VARIANT == "final_j3_operating":  # J3 operating (software) limit +56.6 = res
 SUFFIX = "" if VARIANT == "final" else f"_{VARIANT}"
 BODIES = ["base", "column", "link1", "link2", "wrist", "gimbal", "monitor"]  # body k moves with J1..Jk
 SOLIDS = {
-    "base": ["Base_Wedge", "Base_Plinth", "Base_Clamp", "Base_Perforated_Deck"],
+    "base": ["Base_Wedge", "Base_Plinth", "Base_Clamp", "Base_Perforated_Deck", "Base_Rubber", "Clamp_Knob",
+             "Clamp_Bolt_1", "Clamp_Bolt_2", "Clamp_Bolt_3", "Base_Cam_Glass", "Base_Cam_LED", "Base_Cam_Lens"],
     "column": ["J1_Column", "J1_RestPad"],
     "link1": ["Link1", "Cap_J2_R", "Cap_J2_L"],
     "link2": ["Link2", "Cap_J3_R", "Cap_J3_L"],
     "wrist": ["Wrist", "Cap_J4_R", "Cap_J4_L"],
     "gimbal": ["J5_Gimbal"],
-    "monitor": ["Monitor_Shell", "Monitor_Panel", "Monitor_Camera"],
+    "monitor": ["Monitor_Shell", "Monitor_Panel", "Monitor_Camera", "Monitor_ToF_1", "Monitor_ToF_2"],
 }
 SOLID_BODY = {s: b for b, ss in SOLIDS.items() for s in ss}
 REST = [j[5] for j in JOINTS]

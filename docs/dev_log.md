@@ -306,3 +306,14 @@
 | 구현 | `control/ik.py`·`target.py`, `motion.plan_move`·`route_command`·`joint_command`·`alignment_error`, `logging/logger.py`, `judge.first_stable_entry`, `io/notify.py`, `perception.read_person`(시뮬레이션 입력), `io/sim.py` ArmSim |
 | 상태 기계 | 승인한 계획을 실행하는 동안에는 출발 자세 일치를 다시 보지 않게 함(움직이면 어긋남) |
 | 빈 함수 | 18개 → 7개(clearances·path_clearances·encoder_fault, PostureMonitor 4개). 이유는 D09-1 4.1 |
+
+## 12월 22일 숫자 맞춤
+
+| 항목 | 바뀐 것 |
+|---|---|
+| 정전 복귀 | J3 운전 범위 안 재현 규칙 최장 28.04 s(30 s 안). 36.04 s는 운전 범위 밖까지 넣은 값으로 표시(`check_return_sweep.py`) |
+| 장면 서기 | 역기구학으로 −26.5/−40.8/48(거리 600 mm, 앉기 → 서기 진입 5.20 s). 이전 −17/−41/48은 6.40 s로 불합격 |
+| 거부 문장 | "5 s 안에 못 맞추면 거부"를 대표 이동과 일반 이동으로 나눠 고침 |
+| 요구 변경 | D03에 옛 기준·새 기준 채점 표(4→6 s, 3→5 s, 2.8~3.3→2.5 kg, 24→30 s) |
+| 미판정 | D08 근거 없는 "낮음", R-22·R-23, 릴레이, 96 W, 예산, 화면 가운데 기준 |
+| 도구 | 시험 수 자동 갱신(`update_test_count.py`), 링크 검사가 절 제목까지 대조, 충돌 묶음과 STEP 바디 이름 자동 대조 시험 |

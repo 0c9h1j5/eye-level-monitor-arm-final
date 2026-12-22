@@ -18,6 +18,8 @@
 
 ## 그 밖의 스크립트
 
+STEP·충돌 검사 스크립트(`scripts/final/` 일부)는 trimesh·python-fcl·OCP가 필요하고 이 패키지들은 `pyproject.toml`에 없다(저장소 밖 환경에서 실행). `build_mjcf.py`는 기본값으로 이전 높이 질량 파일을 읽으므로 인자를 확인하고 쓴다. 탐색 스크립트는 `uv run --group analysis`(scipy)로 실행한다.
+
 | 스크립트 | 하는 일 |
 |---|---|
 | `check_scene.py` | 장면이 열리는지와 사람 몸 범위를 확인해 출력한다 |

@@ -58,9 +58,20 @@ def test_scene_stand_needs_its_own_angles():
     # 장면 서기 눈은 영상보다 142 mm 화면 쪽이라 영상 각이면 495 mm로 하한 500 mm에 못 미친다
     _, d = error_and_distance("stand", POSE["stand"], SCENE_EYE["stand"])
     assert d == pytest.approx(494.95, abs=0.01) and d < 500
+    # 장면용 각은 역기구학으로 다시 풀었다(눈–화면 0.60 m). 이전 −17/−41/48은 502 mm에 진입 6.40 s였다
     e, d = error_and_distance("stand", POSE["scene_stand"], SCENE_EYE["stand"])
-    assert d == pytest.approx(502.32, abs=0.01) and abs(e) <= 30
-    assert 500 <= d < 503                     # 여유는 2 mm뿐
+    assert d == pytest.approx(600.36, abs=0.05) and abs(e) < 1
+
+
+def test_sit_to_scene_stand_enters_within_r03():
+    qa, qb = np.radians(POSE["sit"]), np.radians(POSE["scene_stand"])
+    first = None
+    for t in np.arange(0, trapezoid_duration(qa, qb) + 1e-9, 0.005):
+        if ok("stand", np.degrees(qa + (qb - qa) * trapezoid_progress(qa, qb, t)), SCENE_EYE["stand"]):
+            first = t if first is None else first
+        else:
+            first = None
+    assert first == pytest.approx(5.195, abs=0.003) and first + 0.1 <= 6.0
 
 
 @pytest.mark.parametrize("name", ["sit", "recline"])
@@ -98,3 +109,12 @@ def test_trapezoid_enters_criteria_before_six_seconds(a, b, total, enter):
     assert first == pytest.approx(enter, abs=0.003)
     # R-03: 목표 계산 0.1 s를 더해도 6 s 안. 앉기 → 서기는 5.90 s로 여유 0.1 s뿐이다
     assert first + 0.1 <= 6.0
+
+
+def test_retreat_moves_screen_67_74_mm_back_in_2_s():
+    # 후퇴: 기대기에서 화면 가운데를 Y로 67.74 mm 물린다(최종 각 11.2/−11.7/42.9), 사다리꼴 2.0 s
+    a, _, _ = kin.screen_state(POSE["recline"])
+    b, _, _ = kin.screen_state(POSE["retreat"])
+    assert b[1] - a[1] == pytest.approx(67.74, abs=0.01)
+    assert (b[1], b[2]) == (pytest.approx(-426.76, abs=0.01), pytest.approx(507.69, abs=0.01))
+    assert trapezoid_duration(rad(POSE["recline"]), rad(POSE["retreat"])) == pytest.approx(2.0, abs=1e-6)

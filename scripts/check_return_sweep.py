@@ -1,0 +1,51 @@
+"""230경로 밖 시작 자세의 정전 복귀 시간(재현 규칙, 시간만). 작성 최현준.
+
+재현 규칙: 시작 → J5·J6 0° → 쉬는 자세 직전(J3 − approach_deg) → 받침 접근 → 유지. 속도 10 °/s, 관절별 가속 한도
+(check_return_paths와 같음), G-H1 들어 올림 경유점 없음. 시작 격자는 J2 4값 × J3 10° 간격 × J4 5값 × J5·J6 3값이고
+충돌 거르기 없이 시간만 본다(거르면 후보가 줄 뿐이라 최장은 같거나 짧다). J3 운전 범위(−85° 이상)와 전 기구 범위를 비교한다.
+
+실행: uv run python scripts/check_return_sweep.py
+"""
+import itertools
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
+import check_return_paths as crp  # noqa: E402
+
+P, J = crp.POWER, crp.JOINT
+REST = np.array([crp.REST[f"j{k}_deg"] for k in range(1, 7)], float)
+
+
+def seg(a, b, approach=False):
+    speed = np.ones(6) * (P["approach_deg_s"] if approach else P["return_deg_s"])
+    accel = np.ones(6) * P["approach_accel_deg_s2"] if approach else np.minimum(np.asarray(J["cmd_accel_deg_s2"], float), 2 * speed)
+    return crp.segment_time(b - a, speed, accel)[0]
+
+
+def rule_time(q0):
+    q0 = np.asarray(q0, float)
+    align = q0.copy(); align[4:] = 0
+    pad = align.copy(); pad[1:4] = REST[1:4]
+    stag = pad.copy(); stag[P["approach_joint"] - 1] -= P["approach_deg"]
+    return seg(q0, align) + seg(align, stag) + seg(stag, pad, True) + P["pad_hold_s"]
+
+
+def grid(j3_min):
+    j3s = np.unique(np.r_[np.arange(J["j3_min_deg"], 58.5, 10.0), 58.5, 53.0])
+    for j2, j3, j4, j5, j6 in itertools.product((-35, -20, 0, 20), j3s, (-43, -20, 0, 20, 48), (-93, 0, 93), (-92, 0, 92)):
+        if j3 >= j3_min - 1e-9:
+            yield [0.0, j2, float(j3), j4, j5, j6]
+
+
+def main():
+    for name, lo in (("전 기구 범위", J["j3_min_deg"]), ("J3 운전 범위", J["j3_operating_min_deg"])):
+        t, q = max((rule_time(q), q) for q in grid(lo))
+        print(f"{name}(J3 ≥ {lo}°): 최장 {t:.2f} s, 시작 {np.round(q, 1).tolist()}")
+
+
+if __name__ == "__main__":
+    main()
