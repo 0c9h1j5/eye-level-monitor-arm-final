@@ -76,6 +76,11 @@ class Observation:
     at_rest: bool = False
     rest_supported: bool = False  # 쉬는 자세 받침 패드 접촉 스위치 신호(R-19, v14r. 실물 미검증)
     brake_shorted: bool = False  # J2·J3·J4 단락 제동 전환 확인(R-19)
+    follow_off: bool = False  # 따라가기 끄기 입력(PC 단축키·화면 단추, R-25)
+    posture_moving: bool = False  # 자세가 바뀌는 중(일어서기 시작 등)을 알아챔
+    posture_held_s: float = 0.0  # 새 자세가 유지된 시간(s)
+    move_toward_person: bool | None = None  # 목표 경로에서 사람–화면 거리가 줄어드는지. None은 판정 불가(다가감으로 본다)
+    person_closing: bool = False  # 이동 중 사람이 다시 앉거나 화면 쪽으로 옴
 
 
 @dataclass(frozen=True)
@@ -88,3 +93,4 @@ class Command:
     stop_by_s: float | None = None
     rest_deg: tuple[float | None, ...] | None = None
     remaining_s: float | None = None  # 정전 하강에 남은 시간. 안전모드 속도는 미확인.
+    target: str | None = None  # 계획 목표: "stored" 저장된 선 눈높이, "measured" 실제 눈(R-25)

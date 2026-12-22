@@ -19,6 +19,7 @@
 | 2 | 기동 확인을 받기 전에는 이동을 허용하지 않는다. | D06-6·R-16~19 | test_install.py |
 | 3 | Observation은 쉬는 자세 받침의 무전원 지지 확인(`rest_supported`)과 J2·J3·J4 단락 제동 전환 확인(`brake_shorted`)을 따로 전한다. 기본값은 미확인(False)이다. `rest_supported`는 J1 기둥 받침 패드 포켓 안 접촉 스위치(패드가 1~2 mm 눌리면 닫힘)의 신호로 정한다(v14r, 2026-12-22). 실물은 미검증이며 시뮬레이션에서는 입력값이다. | D08·R-19 | test_hold.py |
 
+| 5 | Observation은 따라가기 입력을 전한다: 끄는 입력 `follow_off`(PC 단축키·화면 단추), 자세가 바뀌는 중 `posture_moving`, 새 자세 유지 시간 `posture_held_s`(s), 목표 경로에서 사람–화면 거리가 줄어드는지 `move_toward_person`(True·False, 판정 불가는 None), 이동 중 사람이 다시 앉거나 화면 쪽으로 오는지 `person_closing`. 기본값은 끔·변화 없음·0 s·None·False다. Command는 계획 목표 `target`("stored" 저장된 선 눈높이, "measured" 실제 눈, 기본 None)을 전한다. | D03 R-25·D06-5 | test_follow.py |
 | 4 | MovePlan은 결과·목표(`q_goal`) 외에 출발 자세(`q_from`, 기본 None)와 목표 전에 차례로 지날 자세(`waypoints`, 기본 빈 묶음)를 전한다. `q_from`이 None이면 길 구간 판정 없이 지날 자세와 목표만 판정한다. | D06-5·D08 H-04 | test_fsm_interlock.py |
 
 ## 설정값

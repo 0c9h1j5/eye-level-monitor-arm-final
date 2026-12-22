@@ -16,5 +16,11 @@
 | 10 | _emergency / blocked | test_hold.py | 통과 |
 | 11 | step / 제거·정지 확인, 정지 입력 해제, _emergency / 재승인 | test_hold.py | 정전·단절에서 제거·첫 정지 확인이나 정지 입력 해제와 같은 관측의 손바닥 거부, 이후 무입력 시 유지 및 재승인 시 하강 잔여 시간 확인 |
 | 12 | _normal / head_forward | 없음 | 미구현 |
+| 13 | step / _follow_off, _normal | test_follow.py | 손바닥 맞춤 승인으로 켜짐, 끄기 입력·정지 입력·연결 끊김·정전·사람 없음에서 꺼짐, 새 상태 기계는 꺼짐, 꺼진 뒤 자세 변화는 다시 제안 |
+| 14 | _follow_start | test_follow.py | 멀어지는 이동은 알아챈 관측에서 바로 `stored`, 다가감·판정 불가는 1 s 유지 뒤 `measured`, 3 s 자세 변화 이벤트도 출발 조건, 용량 부족이면 출발 안 함 |
+| 15 | _normal / S3 person_closing | test_follow.py | 되돌아오면 S1 정지, 1 s 유지 뒤 다시 계획 |
+| 16 | _normal / S3 보정 | test_follow.py | 선 뒤 1 s에 `measured`로 한 번만 다시 계획, 먼저 기준에 들면 보정 없음 |
+| 17 | _normal / S3 blocked | test_follow.py | 기대기 출발이 막히면 S10 후퇴, 다른 출발은 S7 |
+| 18 | _normal | test_follow.py | 숙임은 경고만, 간격 위반은 S7 |
 
 파이썬 논리와 회귀 시험을 대조했다. 실제 장치의 반응은 미확인이다.

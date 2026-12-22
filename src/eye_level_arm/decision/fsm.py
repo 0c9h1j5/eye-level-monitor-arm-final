@@ -10,6 +10,7 @@ CONFIG = load_config()
 MOTION = CONFIG["motion"]
 STOP_S = CONFIG["safety"]["stop_within_s"]
 DESCENT_S = CONFIG["power"]["descent_s"]
+FOLLOW_HOLD_S = CONFIG["follow"]["approach_hold_s"]
 REST = tuple(CONFIG["rest"].get(f"j{axis}_deg") for axis in range(1, 7))
 
 
@@ -34,6 +35,13 @@ class Fsm:
         self._stop_late = False
         self._landing_reported = False
         self._stop_checked = False
+        # 따라가기(R-25): 켜짐, 끄기 입력이 들어온 관측에서 켜져 있었는지, 자세 변화 대기, 멀어지는 이동, 선 뒤 보정, 기대기 출발
+        self._follow = False
+        self._follow_was = False
+        self._follow_pending = False
+        self._follow_away = False
+        self._follow_correct = False
+        self._follow_from_recline = False
 
     def _to(self, state, obs, action="hold", message=None, **kw) -> Command:
         self.state, self._entered = state, obs.t
@@ -63,6 +71,10 @@ class Fsm:
             self._button_latched = True
         elif approved:
             self._button_latched = False
+        # 따라가기는 끄기 입력·정지 입력·연결 끊김·정전에서 꺼지고 새 손바닥으로만 다시 켜진다(R-25).
+        self._follow_was = self._follow
+        if obs.follow_off or obs.button or not connected or outage:
+            self._follow_off()
         if obs.gap_violation or obs.collision:
             self._obstacle_stop = True
             self._obstacle_cleared = False
@@ -194,8 +206,12 @@ class Fsm:
         if not obs.reserve_ok and self.state in ("S3", "S10"):
             return self._low_reserve(obs)
         if obs.events.absent:
+            self._follow_off()
             return self._to("S1", obs)
+        if obs.follow_off and self._follow_was and self.state in ("S1", "S2", "S3"):
+            return self._to("S1", obs, message="따라가기를 껐습니다")
         if obs.events.shoulder_forward:
+            self._follow_pending = False
             self.state = "S1"
             if self._lean_warned:
                 return Command("S1", "hold")
@@ -213,17 +229,33 @@ class Fsm:
                 return self._to("S1", obs)
             return Command("S10", "retreat")
         if self.state == "S3":
-            if obs.aligned:
+            if self._follow and obs.person_closing:
+                # 이동 중 사람이 되돌아오면 멈추고, 새 자세가 유지된 뒤 다가가는 이동으로 다시 계획한다.
+                self._follow_pending, self._follow_away, self._follow_correct = True, False, False
                 return self._to("S1", obs)
+            if obs.aligned:
+                self._follow_correct = False
+                return self._to("S1", obs)
+            if self._follow_correct and obs.posture_held_s >= FOLLOW_HOLD_S and not obs.posture_moving:
+                self._follow_correct = False
+                return Command("S3", "plan", target="measured")
             if obs.plan is None:
                 return Command("S3", "hold")
             if obs.plan.result != "ok" or not self._plan_safe(obs.plan):
                 blocked = obs.plan.result == "blocked"
+                if blocked and self._follow and self._follow_away and self._follow_from_recline:
+                    # 기대기에서 바로 서기로 갈 길이 막히면 후퇴가 대안이다.
+                    self._follow_away = self._follow_correct = False
+                    return self._to("S10", obs, "retreat", "바로 갈 길이 막혀 화면이 먼저 물러납니다")
                 if blocked:  # 막힌 경로는 제거 확인 뒤에만 다시 승인받는다
                     self._obstacle_stop, self._obstacle_cleared = True, False
                 return self._to("S7", obs, message="안전한 이동 경로를 확인할 수 없습니다",
                                 warning_sound=blocked)
             return Command("S3", "move")
+        if self._follow and self.state in ("S1", "S2"):
+            started = self._follow_start(obs)
+            if started is not None:
+                return started
         if self.state == "S2" and obs.t >= self._entered + MOTION["proposal_s"]:
             return self._to("S1", obs)
         if obs.person.palm_new:
@@ -233,10 +265,31 @@ class Fsm:
                 return self._to("S10", obs, "retreat", "화면이 먼저 물러납니다. 멈춘 뒤 일어나세요")
             if self.state == "S2":
                 self._recline_move = obs.to_recline
+                self._follow = True
                 return self._to("S3", obs, "plan")
-        if self.state == "S1" and obs.events.posture_changed:
+        if self.state == "S1" and obs.events.posture_changed and not self._follow:
             return self._to("S2", obs, message="맞출까요?")
         return Command(self.state, "hold")
+
+    def _follow_off(self) -> None:
+        self._follow = self._follow_pending = self._follow_away = self._follow_correct = False
+
+    def _follow_start(self, obs):
+        """따라가기 출발(명세 decision_fsm 14). 멀어지는 이동은 바로, 다가가는 이동·판정 불가는 새 자세 1 s 유지 뒤."""
+        if obs.posture_moving or obs.events.posture_changed:
+            self._follow_pending = True
+        if not self._follow_pending:
+            return None
+        away = obs.move_toward_person is False
+        if not away and (obs.posture_moving or obs.posture_held_s < FOLLOW_HOLD_S):
+            return None
+        self._follow_pending = False
+        if not obs.reserve_ok:
+            return self._low_reserve(obs)
+        self._follow_away = self._follow_correct = away
+        self._follow_from_recline = obs.at_recline
+        self._recline_move = obs.to_recline
+        return self._to("S3", obs, "plan", target="stored" if away else "measured")
 
     @staticmethod
     def _plan_safe(plan) -> bool:

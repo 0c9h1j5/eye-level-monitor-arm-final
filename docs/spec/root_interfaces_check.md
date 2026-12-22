@@ -8,5 +8,6 @@
 | 2 | SelfCheck | test_install.py | 통과 |
 | 3 | Observation.rest_supported·brake_shorted | test_hold.py | 기본 미확인, 차단 조건과 상충 신호 시험에서 확인. rest_supported는 받침 패드 접촉 스위치 신호(v14r 정의, 실물 미검증) |
 | 4 | MovePlan.q_from·waypoints | test_fsm_interlock.py | 기본값(None, 빈 묶음)에서 기존 시험 그대로 통과, 값이 있으면 길 판정에 쓰임 |
+| 5 | Observation 따라가기 입력, Command.target | test_follow.py | 기본값(끔·변화 없음·0 s·None·False)으로 기존 시험이 그대로 통과, 따라가기 시험이 새 입력을 씀 |
 
 파이썬 논리와 회귀 시험을 대조했다. 실제 장치의 반응은 미확인이다.
