@@ -8,6 +8,7 @@
 | 함수·자료형 | 입력 | 출력 | 근거 |
 |---|---|---|---|
 | SelfCheck, Observation, Command | 기동·연결·전원·정지·경로 관측 | 행동, 전원, 기한(s), 휴식 목표(°) | D06-6·R-16~19 |
+| PersonState.button_pressed, Observation.button | PC 정지 단축키·화면 정지 입력(이름은 기존 그대로) | bool | D03 R-11·12 |
 | MovePlan | 계획 결과, 목표·출발 관절각(rad), 지날 자세들(rad) | 이동 계획 | D06-5·D08 H-04 |
 
 ## 규칙

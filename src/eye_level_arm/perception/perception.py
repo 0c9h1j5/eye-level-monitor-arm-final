@@ -11,12 +11,12 @@ if TYPE_CHECKING:
 
 
 def read_person(model, data, inputs) -> PersonState:
-    """장면, 시험 입력(손바닥·버튼) → 사람 상태
+    """장면, 시험 입력(손바닥·정지 입력) → 사람 상태
 
     Args:
         model: MuJoCo 모델(mujoco.MjModel).
         data: MuJoCo 상태(mujoco.MjData).
-        inputs: 시험 대본의 입력값(손바닥, 버튼, 확인, 물건 치움).
+        inputs: 시험 대본의 입력값(손바닥, 정지 입력(PC 정지 단축키·화면 정지), 확인, 물건 치움).
 
     Returns:
         사람 상태.

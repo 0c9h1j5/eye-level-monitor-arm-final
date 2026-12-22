@@ -15,7 +15,7 @@ class PersonState:
     shoulder_l: tuple[float, float, float]
     shoulder_r: tuple[float, float, float]
     palm_new: bool
-    button_pressed: bool
+    button_pressed: bool  # 정지 입력: PC 정지 단축키·화면 정지(R-11). 받침 버튼은 없다
     confirm: bool  # S8에서 사람이 원인을 확인한 입력(시뮬 입력값)
     item_removed: bool  # S4에서 물건을 치운 입력(시뮬 입력값)
 
@@ -58,7 +58,7 @@ class Observation:
     person: PersonState
     events: PostureEvents
     last_heartbeat_s: float | None
-    button: bool
+    button: bool  # 정지 입력(PC 정지 단축키·화면 정지, R-11). 이름은 기존 시험과 맞추려고 그대로 둔다
     encoder_fault: bool
     gap_violation: bool
     gap_recovered: bool

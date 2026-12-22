@@ -43,7 +43,7 @@ loop_timeout_s = 0.05  # R-21 제안
 response_s = 0.01      # 회귀용 응답 지연 가정
 person_gap_m = 0.050   # 사람 간격 최소값, R-10 (D08)
 item_gap_m = 0.040     # 물건·책상 간격 최소값, R-08 (D08)
-stop_within_s = 1.0    # 버튼·연결 끊김 뒤 1 s 안 정지, R-11·R-18 (D08)
+stop_within_s = 1.0    # 정지 입력(PC 정지 단축키·화면 정지)·연결 끊김 뒤 1 s 안 정지, R-11·R-18 (D08)
 early_detect_s = 0.60  # 일찍 감지 기준 시간 (D08)
 detection_delay_max_s = 0.1  # 감지 지연 상한 (D08)
 

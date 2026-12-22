@@ -53,11 +53,11 @@ class Fsm:
         outage = source == "reserve" or self.state == "outage"
         # 제거 확인과 손바닥이 같은 관측이면 제거 이후의 새 신호를 기다린다.
         obstacle_ready = not self._obstacle_stop or self._obstacle_cleared
-        # 버튼 해제·제거 확인과 같은 관측의 손바닥은 받지 않는다(R-08·R-12).
+        # 정지 입력 해제·제거 확인과 같은 관측의 손바닥은 받지 않는다(R-08·R-12).
         approved = (connected and was_connected and obs.person.palm_new and not obs.button
                     and not was_pressed and obstacle_ready)
         if outage or self.state == "S6":
-            # 하강 재승인은 정지 확인이나 버튼 해제와 다른 관측에서 받는다.
+            # 하강 재승인은 정지 확인이나 정지 입력 해제와 다른 관측에서 받는다.
             approved = approved and was_stopped and obs.stopped and not was_pressed
         if obs.button:
             self._button_latched = True
