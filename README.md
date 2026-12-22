@@ -47,7 +47,7 @@
 | [D06-3 기구 설계](docs/D06-3_mechanism.md) · [D06-4 구동·센서·부품표](docs/D06-4_drive_sensor_bom_plan.md) | 관절·치수·받침, 구동·보조전원·BOM |
 | [D06-5 동작 설계](docs/D06-5_behavior.md) · [D06-6 소프트웨어 구조](docs/D06-6_software.md) | 상태 기계, 프로그램 층 |
 | [D07 장면 구성표](docs/D07_scene.md) | MuJoCo 장면, 자세·충돌·전환 시간 확인 |
-| [D08 위험성 평가](docs/D08_risk.md) · [D09 개발 기준](docs/D09_development.md) | 안전 위험·실측 통과 조건, 개발 절차 |
+| [D08 위험성 평가](docs/D08_risk.md) · [D09 개발 기준](docs/D09_development.md) · [D09-1 상세 WBS](docs/D09-1_wbs.md) | 안전 위험·실측 통과 조건, 개발 절차 |
 
 [최종 사양 기준표](docs/final_spec.md) · [CMF](docs/cmf.md) · [1~8일차 문서 안내](docs/days.md) · [문서 지도](docs/README.md) · [한 장 요약](docs/D06-4_summary.html)
 

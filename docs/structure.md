@@ -1,6 +1,6 @@
 # 구조 대응표 — 눈높이 자동 모니터암
 
-04 Development · 근거 [D06 시스템 구조](D06_architecture.md)(블록도·인터페이스 표), [D06-6 소프트웨어 구조서](D06-6_software.md)(모듈 표), [D09](D09_development.md), [D06-3](D06-3_mechanism.md), [D08](D08_risk.md), [D04](D04_tests.md) · 이 표대로 폴더를 만든다.
+04 Development · 근거 [D06 시스템 구조](D06_architecture.md)(블록도·인터페이스 표), [D06-6 소프트웨어 구조서](D06-6_software.md#모듈-표)(함수 단위 모듈 표), [D09](D09_development.md), [D06-3](D06-3_mechanism.md), [D08](D08_risk.md), [D04](D04_tests.md) · 이 표대로 폴더를 만든다.
 
 ## ① 블록 → 층 → 폴더
 
@@ -11,9 +11,9 @@
 | 상태 기계 `Fsm`과 안전모드 S6·정전 하강·차단 | 판단 | `src/eye_level_arm/decision/fsm.py` |
 | 목표 `screen_target` | 행동 | `src/eye_level_arm/control/target.py` |
 | 역기구학 `solve` | 행동 | `src/eye_level_arm/control/ik.py` |
-| 이동 `plan_move`·`time_profile`·`joint_command`·`alignment_error` | 행동 | `src/eye_level_arm/control/motion.py` |
+| 이동 `plan_move`·`time_profile`·`joint_command`·`alignment_error`·`interlock_waypoints` | 행동 | `src/eye_level_arm/control/motion.py` |
 | 일체형 기동 점검 `ready` | 행동 | `src/eye_level_arm/control/install.py` |
-| 간격·연결·전원·관절 범위·루프 감시 `gap_violation`·`link_alive`·`power_source`·`normal_goal`·`working_limits`·`LoopWatchdog` | 안전 | `src/eye_level_arm/safety/safety.py` |
+| 간격·연결·전원·관절 범위·루프 감시 `gap_violation`·`link_alive`·`power_source`·`normal_goal`·`working_limits`·`interlock_ok`·`interlock_segment_ok`·`normal_route`·`j4_interlock_max_deg`·`LoopWatchdog` | 안전 | `src/eye_level_arm/safety/safety.py` |
 | 사용자 PC의 USB 생존 신호 수신 `PCLink` (보드 시각) | 연결 | `src/eye_level_arm/io/pc.py` |
 | PC 팝업 (미구현) | 연결 | `src/eye_level_arm/io/notify.py` |
 | 시뮬레이터 연결 (`mj_step`) | 연결 | `src/eye_level_arm/io/sim.py` (11일차 통합 때 채운다) |
@@ -39,7 +39,7 @@
 | 숫자: 주기 2 ms·인식 50걸음마다·PC 신호 0.4 s (D06) | `config/arm.toml` |
 | 숫자: 6축 정상 범위와 쉬는 자세, 정전 복귀 예산, 6초 판정과 5초 이동 (D03·D06-3·D08, [최종 사양](final_spec.md)) | `config/arm.toml` |
 | 숫자: 사람 간격 50 mm·물건 간격 40 mm·정지 1 s 안·일찍 감지 0.60 s·감지 지연 상한 0.1 s (D08) | `config/arm.toml` |
-| 모듈 표 한 줄 (D06-6·D09) | `docs/spec/<층>_<파일>.md`, 점검표는 `docs/spec/<층>_<파일>_check.md` |
+| 모듈 표 한 줄 ([D06-6 모듈 표](D06-6_software.md#모듈-표)·D09) | `docs/spec/<층>_<파일>.md`, 점검표는 `docs/spec/<층>_<파일>_check.md` |
 | 상태 기계 시작점 | `src/eye_level_arm/run.py` |
 | 시험 U·S·I·T (D04) | `tests/unit/`·`tests/fsm/`·`tests/integration/`·`tests/system/` |
 | 그림·영상 | `docs/img/generated/<스크립트>/`, 손으로 만든 것은 `docs/img/manual/`, 영상은 `docs/media/generated/<스크립트>/`. 렌더·MuJoCo 그림은 `docs/img/final_v14/{renders,mujoco}/`, 최종 외형 Fusion 캡처는 `docs/img/final/fusion_*.png`, 영상은 `docs/media/final_v14/`. 렌더·MuJoCo 그림과 영상은 직전 형상에서 만든 것이다. 최종 MJCF 확인 재현 스크립트는 `scripts/final/`, 결과는 `docs/reference/final/mujoco_results.json`, 직전 형상 스크립트는 `scripts/history/final_v14/` |

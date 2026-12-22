@@ -1,6 +1,6 @@
 # 1~8일차 문서 안내와 설계 변화 기록
 
-1~8일차 문서 안내 · 작성 최현준(PM) · 검토 독립 교차 검토 · 상태 검토 · v2.2 · 2026-12-22
+1~8일차 문서 안내 · 작성 최현준(PM) · 검토 독립 교차 검토 · 상태 검토 · v2.3 · 2026-12-22
 
 과정의 일차별 안내(팀프로젝트 1~8일차)가 요구한 산출물과 이 저장소 문서의 대응, 그리고 11월 23일 주제 후보부터 12월 21일 최종 외형 모델 v14까지 설계가 바뀐 과정을 한곳에 모았다. 모든 숫자는 [최종 사양 기준표](final_spec.md)를 따른다.
 
@@ -20,10 +20,10 @@
 | 6 | 03 Design | 기구 설계서, 모델 파일, 확인 그림, 장면 갱신 | [D06-3 기구 설계](D06-3_mechanism.md), [v14 매개변수표](reference/final/v14_params.md), [models/final/monitor_arm.step](../models/final/monitor_arm.step), [check_reach_final.py](../scripts/check_reach_final.py), `docs/img/final/`, [D07](D07_scene.md) | 자유도와 관절(움직임·범위·필요 기능) · 치수 표(이전·최종·바꾼 이유) · 닿아야 할 곳 확인 · 결정 · 남은 위험 · 확인 그림 |
 | 7 | 03 Design | 구동·전기 설계, 센서 설계, BOM, 확인 그림, 모델·장면 갱신 | [D06-4 구동·센서·BOM](D06-4_drive_sensor_bom_plan.md), [한 장 요약](D06-4_summary.html) | 토크 표 · 모터 사양 · 속도 · 전원과 연결 · 비상 정지 / 필요한 감지 · 센서 사양과 확인 · 결정 · 남은 위험 / BOM(부품·사양·수량·시뮬레이션 요소·근거) · 실물 확인 필요 항목 · 비슷한 완제품 |
 | 8 | 03 Design | 동작 설계, 위험성 평가, 계획(D05) 위험 갱신 | [D06-5 동작 설계](D06-5_behavior.md), [D08 위험성 평가](D08_risk.md), [D05 계획·위험](D05_plan.md) | 상태 표 · 시간 제한 · 전이표 · 실패와 복구 / 안전 위험(위험·언제·피해·심각도·가능성·대책) · 남은 위험 / 프로젝트 위험(위험·대책·담당) |
-| 9 | 03 Design | 소프트웨어 구조서(흐름·모듈 표), 시험 목록 v2, 상세 WBS와 개발 기준, 산출물 목록 | [D06-6 소프트웨어 구조](D06-6_software.md), [D04 시험](D04_tests.md), [D09 개발 기준](D09_development.md), [D05 일정](D05_plan.md), [D02-1](D02-1_register.md) | 층별 입력·출력과 실행 위치 / 시험 수준·요구 추적 / 개발 기준·검토 조건. 함수 단위 모듈 표는 `docs/spec/` 모듈 명세에 나눠 두었고, 작업 단위 상세 WBS는 없다 |
+| 9 | 03 Design | 소프트웨어 구조서(흐름·모듈 표), 시험 목록 v2, 상세 WBS와 개발 기준, 산출물 목록 | [D06-6 소프트웨어 구조](D06-6_software.md), [D04 시험](D04_tests.md), [D09 개발 기준](D09_development.md), [D09-1 상세 WBS](D09-1_wbs.md), [D02-1](D02-1_register.md) | 층별 입력·출력과 실행 위치 / 시험 수준·요구 추적 / 개발 기준·검토 조건. 함수 단위 모듈 표(D06-6) / 작업·담당·일차·산출물 WBS와 묶은 판(D09-1) |
 | 10 | 04 Development | 구조 대응표, 폴더 트리, 모듈 명세, 단위·전이 시험, 코드, 개발 기록 | [구조 대응표](structure.md), `docs/spec/`, `tests/`, `src/eye_level_arm/`, [개발 기록](dev_log.md) | 블록 → 층 → 폴더 대응 · 명세 → 시험 → 구현 → 점검표 |
 
-**아직 없는 것.** 거리 센서 4개를 넣은 최종 모델 장면과 센서 시야 그림(7일차)은 아직 없고, 거리 센서 시야는 계산으로 보완했다([D06-4](D06-4_drive_sensor_bom_plan.md)). 최종 외형 MJCF(`models/final/monitor_arm.xml`, 장면 `scenes/desk_final.xml`)와 세 자세 도달 확인 그림은 있다([D07](D07_scene.md#최종-외형-mujoco-확인)). 다만 시험은 회귀 장면으로 돌고, 그림은 최종 색을 정하기 전 렌더다. 9일차의 작업 단위 상세 WBS(작업·담당·일차·산출물)는 별도 문서로 만들지 않았고 [D05 일정](D05_plan.md#일정)과 [D09 개발 기준](D09_development.md)으로 대신했다. 최종 STEP은 [models/final/](../models/final/)에 있다.
+**아직 없는 것.** 거리 센서 4개를 넣은 최종 모델 장면과 센서 시야 그림(7일차)은 아직 없고, 거리 센서 시야는 계산으로 보완했다([D06-4](D06-4_drive_sensor_bom_plan.md)). 최종 외형 MJCF(`models/final/monitor_arm.xml`, 장면 `scenes/desk_final.xml`)와 세 자세 도달 확인 그림은 있다([D07](D07_scene.md#최종-외형-mujoco-확인)). 다만 시험은 회귀 장면으로 돌고, 그림은 최종 색을 정하기 전 렌더다. 최종 STEP은 [models/final/](../models/final/)에 있다.
 
 **교안 파일명과 이 저장소 경로.** 저장소는 번호 문서 체계(D01~D09)와 층별 폴더를 유지한다.
 
@@ -37,7 +37,7 @@
 | docs/mechanism.md, models/ | docs/D06-3_mechanism.md, models/final/ |
 | docs/drive.md · sensors.md · bom.md | docs/D06-4_drive_sensor_bom_plan.md ①·②·③ |
 | docs/behavior.md · risk.md · plan.md | docs/D06-5_behavior.md · D08_risk.md · D05_plan.md |
-| docs/software.md · tests.md · wbs.md | docs/D06-6_software.md · D04_tests.md · D09_development.md(개발 기준). 상세 WBS는 없음 |
+| docs/software.md · tests.md · wbs.md | docs/D06-6_software.md · D04_tests.md · D09-1_wbs.md(상세 WBS와 묶은 판) + D09_development.md(개발 기준) |
 | docs/structure.md, docs/spec/, docs/dev_log.md | docs/structure.md, docs/spec/, docs/dev_log.md |
 
 ## 설계가 바뀐 과정
@@ -119,6 +119,7 @@ flowchart LR
 
 ## 변경 이력
 
+- v2.3 (2026-12-22) 9일차 대응에 D09-1 상세 WBS와 D06-6 모듈 표를 넣었다.
 - v2.2 (2026-12-22) 9·10일차 산출물 대응을 넣고, 최종 MJCF가 생긴 뒤에도 '없다'고 적혀 있던 문장을 바로잡았다. 대표 그림 설명에 최종 색 전 렌더임을 적고, 설계 변화 기록에 최종 색과 걸쇠·모니터 뒷면 변경을 넣었다.
 - v2.1 (2026-12-22) 230경로 밖 정전 복귀 최장을 36.04 s로 바꿨다.
 - v2.0 (2026-12-22) 문서 정리: 작업 판 이름과 값의 변천을 본문에서 빼고 최종 값과 [최종 사양 기준표](final_spec.md) 링크로 맞췄다.
