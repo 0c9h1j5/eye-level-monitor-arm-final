@@ -34,7 +34,7 @@
 
 | 설계 문서의 것 | 저장소 자리 |
 |---|---|
-| 기구 모델 (D06-3·D06-4) | 회귀 모델 `models/monitor_arm_v4.xml` 등 기존 그대로. 최종 외형 v14는 `models/final/`(STEP, MJCF `monitor_arm_v14.xml`, 메시 `meshes_v14/`, 질량 근사 `mass_estimate_v14.json`) |
+| 기구 모델 (D06-3·D06-4) | 회귀 모델 `models/monitor_arm_v4.xml` 등 기존 그대로. 최종 외형 v14는 `models/final/`(STEP, MJCF `monitor_arm_v14.xml`, 메시 `meshes_v14/`, 질량 근사 `mass_estimate_v14.json`). 정전 복귀 전력 계산용 G-H1 관성 모델과 230경로 입력은 `models/gh1/`(검산 `scripts/check_return_paths.py`) |
 | 장면 (D07) | 시험용 회귀 장면 `scenes/desk.xml` 등 기존 그대로. v14 확인용 장면 `scenes/desk_v14.xml` |
 | 숫자: 주기 2 ms·인식 50걸음마다·PC 신호 0.4 s (D06) | `config/arm.toml` |
 | 숫자: 6축 정상 범위와 쉬는 자세, 정전 복귀 예산, 6초 판정과 5초 이동 (D03·D06-3·D08, [최종 사양](final_spec.md)) | `config/arm.toml` |
@@ -69,6 +69,7 @@
 | 통합 `integration/` | test_exterior_v4.py | 모델과 확인 코드 값을 이은 회귀 시험 |
 | 통합 `integration/` | test_torque_paths.py | 경로와 토크를 이은 회귀 시험 |
 | 통합 `integration/` | test_hold.py | 안전모드·정전·막힘·차단과 간격 예측 |
+| 통합 `integration/` | test_return_paths.py | 정전 복귀 230경로 재시간화(가속 한도)와 보조전원 4S6P 전수 검산 |
 | 통합 `integration/` | test_install.py | 기동 자기 점검과 첫 승인 |
 | 시스템 `system/` | (아직 없음) | D04의 T 시험(30회 평가)은 12일차에 넣는다 |
 
@@ -91,6 +92,9 @@ eye-level-monitor-arm/
 │  ├─ monitor_arm_v3.xml
 │  ├─ monitor_v3.xml
 │  ├─ exterior_v4/
+│  ├─ gh1/
+│  │  ├─ gh1_power.xml
+│  │  └─ return_routes.json
 │  └─ final/
 │     ├─ monitor_arm_v14.step
 │     ├─ monitor_arm_v14.xml

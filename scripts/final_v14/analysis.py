@@ -109,6 +109,23 @@ def trap(t, T, d, vmax):
     return np.clip(x / d, 0, 1)
 
 
+def limited_time(delta, speed, accel):
+    """Joint-space straight segment: minimum time T and ramp ta so every joint stays within speed and accel."""
+    d = np.abs(np.asarray(delta, float)); A = float(np.max(d / speed)); B = float(np.max(d / accel))
+    if A <= 0:
+        return 0.0, 0.0
+    return (2 * math.sqrt(B), math.sqrt(B)) if math.sqrt(B) >= A else (A + B / A, B / A)
+
+
+def ramp_fraction(t, T, ta):
+    """Normalized progress for a trapezoid (or triangle) with total T and ramp ta."""
+    if T <= 0:
+        return np.ones_like(t)
+    u = T - ta
+    x = np.where(t < ta, t ** 2 / (2 * ta * u), np.where(t < T - ta, ta / (2 * u) + (t - ta) / u, 1 - (T - t) ** 2 / (2 * ta * u)))
+    return np.clip(x, 0, 1)
+
+
 def main():
     chk = Checker(MESH, desk_back_y=CLAMP_INNER_Y)
     chk_outer = Checker(MESH, desk_back_y=CLAMP_OUTER_Y)
@@ -202,17 +219,22 @@ def main():
     pre = np.array([-69.1, 20, 56.6 - 1.87, -43, 0, 0]); fin = np.array([-69.1, 20, 56.6, -43, 0, 0])
     w1 = start.copy(); w1[3] = -43                                   # seg1: J4 down first
     w2 = w1.copy(); w2[4] = 0; w2[5] = 0                             # seg2: J5, J6 -> 0
-    segs = [("J4 먼저 내림(−13 → −43°)", start, w1, 6.80), ("J5·J6 0° 복귀", w1, w2, 9.71),
-            ("하강 J2 −35 → +20°, J3 53 → 54.73°", w2, pre, 6.80), ("받침 접근 1°/s (J3 마지막 1.87°)", pre, fin, 1.87), ("안착·체결 유지", fin, fin, 1.0)]
+    # 2026-12-22: 구간 시간을 고정값(6.80·9.71·6.80·1.87 s) 대신 관절 속도(복귀 10°/s, 받침 접근 1°/s)와
+    # 관절별 가속 한도(final_spec 5절, 받침 접근 2°/s²)를 지키는 최소 시간으로 정한다(이전 값은 J6 가속 19.6°/s²).
+    P_ = CFG["power"]
+    lim = lambda a, b, i: (limited_time(b - a, P_["approach_deg_s"], P_["approach_accel_deg_s2"]) if i == 3
+                           else limited_time(b - a, P_["return_deg_s"], np.minimum(AMAX, 2 * P_["return_deg_s"])))
+    segs = [("J4 먼저 내림(−13 → −43°)", start, w1), ("J5·J6 0° 복귀", w1, w2),
+            ("하강 J2 −35 → +20°, J3 53 → 54.73°", w2, pre), ("받침 접근 1°/s (J3 마지막 1.87°)", pre, fin)]
+    segs = [(nm, a, b, *lim(a, b, i)) for i, (nm, a, b) in enumerate(segs)] + [("안착·체결 유지", fin, fin, P_["pad_hold_s"], 0.0)]
     rows, tt, t0, seg_info = [], [], 0.0, []
-    for i, (nm, a, b, dur) in enumerate(segs):
+    for i, (nm, a, b, dur, ta) in enumerate(segs):
         n = int(round(dur * fps)); ts = np.linspace(0, dur, n + 1)[(1 if i else 0):]
-        vm = 1.0 if i == 3 else 10.0
         dd = np.abs(b - a); big = float(dd.max())
-        frac = trap(ts, dur, big, vm) if big > 0 else np.zeros_like(ts)
+        frac = ramp_fraction(ts, dur, ta) if big > 0 else np.zeros_like(ts)
         for tsi, f in zip(ts, frac):
             rows.append(a + (b - a) * f); tt.append(t0 + tsi)
-        seg_info.append(dict(name=nm, t_start_s=round(t0, 2), duration_s=dur, from_deg=a.tolist(), to_deg=b.tolist(),
+        seg_info.append(dict(name=nm, t_start_s=round(t0, 2), duration_s=round(dur, 2), from_deg=a.tolist(), to_deg=b.tolist(),
                              max_joint_move_deg=round(big, 2), peak_speed_deg_s=round(float(np.max(np.abs(np.diff(frac * big)) / np.diff(ts))) if len(ts) > 1 and big > 0 else 0.0, 2)))
         t0 += dur
     rows = np.array(rows); tt = np.array(tt)
@@ -225,7 +247,7 @@ def main():
     R["power_loss_return"] = dict(start_deg=start.tolist(), end_deg=fin.tolist(), speed_deg_s=10, approach_deg_s=1,
                                   total_s=round(t0, 2), deadline_s=CFG["power"]["descent_s"], doc_longest_s=CFG["power"]["longest_return_s"],
                                   segments=seg_info, collision_samples_with_hits_s=hit_t, min_monitor_desk_gap_mm=float(min(gaps)),
-                                  note="시작 각도·구간 시간(6.80+9.71+6.80+1.87+1.0 s)은 D06-4의 G-H1 계산 모델 값. v14 각도에서 구간별 관절 배분과 끝 자세(v14 쉬는 자세, J1 유지)는 이 재현에서 정했다. G-H1과 v14의 각도 기준 대응은 미확인(D06-3). v14 쉬는 자세의 받침 접촉은 형상에 없다(화면–J1 패드 약 155 mm).",
+                                  note="시작 각도는 D06-4의 G-H1 계산 모델 최장 경로 값. 구간 시간은 관절 속도·가속 한도를 지키는 최소 시간(2026-12-22 재시간화). v14 각도에서 구간별 관절 배분과 끝 자세(v14 쉬는 자세, J1 유지)는 이 재현에서 정했다. G-H1과 v14의 각도 기준 대응은 미확인(D06-3). v14 쉬는 자세의 받침 접촉은 형상에 없다(화면–J1 패드 약 155 mm).",
                                   fps=fps, t_s=np.round(tt, 3).tolist(), q_deg=np.round(rows, 3).tolist())
     OUT.write_text(json.dumps(R, ensure_ascii=False, indent=1), encoding="utf-8")
     # summary

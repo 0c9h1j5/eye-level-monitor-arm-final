@@ -27,6 +27,10 @@ j4_max_deg = 48      # 계산 모델 G-H1 작업 한도와 같다
 j5_limit_deg = 93
 j6_limit_deg = 92
 
+# 관절 명령 한도(docs/final_spec.md 5절). J1~J6 순서. 대표 이동 5 s 삼각 프로파일의 최고 속도·가속과 같다
+cmd_speed_deg_s = [36, 22, 32, 16, 36, 36]
+cmd_accel_deg_s2 = [14.4, 8.8, 12.8, 6.4, 14.4, 14.4]
+
 [safety]
 loop_timeout_s = 0.05  # R-21 제안
 response_s = 0.01      # 회귀용 응답 지연 가정
@@ -73,8 +77,11 @@ max_current_a = 8.0      # 스택 전류 상한
 max_branch_a = 5.0       # 병렬 가지당 전류 상한
 nonmotor_w = 6.65        # 보조전원 복귀 중 비모터 부하
 return_deg_s = 10        # 정전 시 저속 복귀 목표
-longest_return_s = 26.18 # 10°/s 유효 230경로 중 최장(정지 출발, 받침 유지 1 s 포함)
-descent_s = 30.0         # 도착 기한 = 최장 26.18 s + 여유 약 15 %
+approach_deg_s = 1.0     # 받침 접근 속도
+approach_accel_deg_s2 = 2.0  # 받침 접근 가감속(관절 가속 한도 안)
+pad_hold_s = 1.0         # 받침 안착·체결 유지
+longest_return_s = 27.16 # 유효 230경로 중 최장(정지 출발, 관절 가속 한도를 지키는 재시간화, 받침 유지 1 s 포함). 2026-12-22 이전 26.18 s는 가속 20°/s²를 쓴 값
+descent_s = 30.0         # 도착 기한 = 230경로 최장 27.16 s + 여유 약 10 %
 cap_min_f = 5.2          # 기동 자가시험 용량 하한 제안(4S3P 2.6 F를 병렬 수로 비례 환산). 측정 조건 미정
 esr_max_ohm = 0.095      # 기동 자가시험 ESR 상한 제안(4S3P 0.19 Ω를 비례 환산). 측정 조건 미정
 

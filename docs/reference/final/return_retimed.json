@@ -1,0 +1,555 @@
+{
+ "method": "retimed",
+ "routes": 230,
+ "duration_s": [
+  13.6,
+  27.16
+ ],
+ "longest_route": 135,
+ "longest_start_deg": [
+  -69.1,
+  -35.0,
+  53.0,
+  -13.0,
+  90.0,
+  -92.0
+ ],
+ "over_deadline": 0,
+ "deadline_s": 30.0,
+ "accel_limit_violations": 0,
+ "peak_accel_deg_s2": [
+  0.0,
+  8.8,
+  12.8,
+  6.4,
+  14.4,
+  14.4
+ ],
+ "bank": [
+  {
+   "loss": "baseline",
+   "case": "4S3P",
+   "single_module_open": false,
+   "pass": 228,
+   "of": 230,
+   "min_terminal_v": 6.01,
+   "max_output_energy_j": 274.6
+  },
+  {
+   "loss": "baseline",
+   "case": "4S3P",
+   "single_module_open": true,
+   "pass": 178,
+   "of": 230,
+   "min_terminal_v": 6.01,
+   "max_output_energy_j": 274.6
+  },
+  {
+   "loss": "baseline",
+   "case": "4S4P",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 10.41,
+   "max_output_energy_j": 274.6
+  },
+  {
+   "loss": "baseline",
+   "case": "4S4P",
+   "single_module_open": true,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 9.49,
+   "max_output_energy_j": 274.6
+  },
+  {
+   "loss": "baseline",
+   "case": "4S5P",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 12.28,
+   "max_output_energy_j": 274.6
+  },
+  {
+   "loss": "baseline",
+   "case": "4S5P",
+   "single_module_open": true,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 11.85,
+   "max_output_energy_j": 274.6
+  },
+  {
+   "loss": "baseline",
+   "case": "4S6P",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 13.36,
+   "max_output_energy_j": 274.6
+  },
+  {
+   "loss": "baseline",
+   "case": "4S6P",
+   "single_module_open": true,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 13.1,
+   "max_output_energy_j": 274.6
+  },
+  {
+   "loss": "baseline",
+   "case": "5S3P",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 12.37,
+   "max_output_energy_j": 274.6
+  },
+  {
+   "loss": "baseline",
+   "case": "5S3P",
+   "single_module_open": true,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 10.81,
+   "max_output_energy_j": 274.6
+  },
+  {
+   "loss": "baseline",
+   "case": "5S4P",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 15.5,
+   "max_output_energy_j": 274.6
+  },
+  {
+   "loss": "baseline",
+   "case": "5S4P",
+   "single_module_open": true,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 14.94,
+   "max_output_energy_j": 274.6
+  },
+  {
+   "loss": "baseline",
+   "case": "6S3P",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 17.52,
+   "max_output_energy_j": 274.6
+  },
+  {
+   "loss": "baseline",
+   "case": "6S3P",
+   "single_module_open": true,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 16.52,
+   "max_output_energy_j": 274.6
+  },
+  {
+   "loss": "baseline",
+   "case": "4S4P 변환기 하한 3 V",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 10.41,
+   "max_output_energy_j": 274.6
+  },
+  {
+   "loss": "baseline",
+   "case": "4S4P 변환기 하한 3 V",
+   "single_module_open": true,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 9.49,
+   "max_output_energy_j": 274.6
+  },
+  {
+   "loss": "unity",
+   "case": "4S3P",
+   "single_module_open": false,
+   "pass": 124,
+   "of": 230,
+   "min_terminal_v": 6.02,
+   "max_output_energy_j": 320.6
+  },
+  {
+   "loss": "unity",
+   "case": "4S3P",
+   "single_module_open": true,
+   "pass": 57,
+   "of": 230,
+   "min_terminal_v": 6.08,
+   "max_output_energy_j": 320.6
+  },
+  {
+   "loss": "unity",
+   "case": "4S4P",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 8.51,
+   "max_output_energy_j": 320.6
+  },
+  {
+   "loss": "unity",
+   "case": "4S4P",
+   "single_module_open": true,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 7.08,
+   "max_output_energy_j": 320.6
+  },
+  {
+   "loss": "unity",
+   "case": "4S5P",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 11.11,
+   "max_output_energy_j": 320.6
+  },
+  {
+   "loss": "unity",
+   "case": "4S5P",
+   "single_module_open": true,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 10.53,
+   "max_output_energy_j": 320.6
+  },
+  {
+   "loss": "unity",
+   "case": "4S6P",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 12.49,
+   "max_output_energy_j": 320.6
+  },
+  {
+   "loss": "unity",
+   "case": "4S6P",
+   "single_module_open": true,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 12.16,
+   "max_output_energy_j": 320.6
+  },
+  {
+   "loss": "unity",
+   "case": "5S3P",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 9.67,
+   "max_output_energy_j": 320.6
+  },
+  {
+   "loss": "unity",
+   "case": "5S3P",
+   "single_module_open": true,
+   "pass": 225,
+   "of": 230,
+   "min_terminal_v": 7.7,
+   "max_output_energy_j": 320.6
+  },
+  {
+   "loss": "unity",
+   "case": "5S4P",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 14.08,
+   "max_output_energy_j": 320.6
+  },
+  {
+   "loss": "unity",
+   "case": "5S4P",
+   "single_module_open": true,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 13.34,
+   "max_output_energy_j": 320.6
+  },
+  {
+   "loss": "unity",
+   "case": "6S3P",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 15.5,
+   "max_output_energy_j": 320.6
+  },
+  {
+   "loss": "unity",
+   "case": "6S3P",
+   "single_module_open": true,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 14.12,
+   "max_output_energy_j": 320.6
+  },
+  {
+   "loss": "unity",
+   "case": "4S4P 변환기 하한 3 V",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 8.51,
+   "max_output_energy_j": 320.6
+  },
+  {
+   "loss": "unity",
+   "case": "4S4P 변환기 하한 3 V",
+   "single_module_open": true,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 7.08,
+   "max_output_energy_j": 320.6
+  },
+  {
+   "loss": "hold",
+   "case": "4S3P",
+   "single_module_open": false,
+   "pass": 27,
+   "of": 230,
+   "min_terminal_v": 6.08,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S3P",
+   "single_module_open": true,
+   "pass": 5,
+   "of": 230,
+   "min_terminal_v": 6.42,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S4P",
+   "single_module_open": false,
+   "pass": 147,
+   "of": 230,
+   "min_terminal_v": 6.02,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S4P",
+   "single_module_open": true,
+   "pass": 83,
+   "of": 230,
+   "min_terminal_v": 6.02,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S5P",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 6.71,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S5P",
+   "single_module_open": true,
+   "pass": 229,
+   "of": 230,
+   "min_terminal_v": 6.99,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S6P",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 9.67,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S6P",
+   "single_module_open": true,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 9.04,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "5S3P",
+   "single_module_open": false,
+   "pass": 139,
+   "of": 230,
+   "min_terminal_v": 6.03,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "5S3P",
+   "single_module_open": true,
+   "pass": 56,
+   "of": 230,
+   "min_terminal_v": 7.79,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "5S4P",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 8.89,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "5S4P",
+   "single_module_open": true,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 6.86,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "6S3P",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 6.51,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "6S3P",
+   "single_module_open": true,
+   "pass": 199,
+   "of": 230,
+   "min_terminal_v": 9.52,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S4P 변환기 하한 3 V",
+   "single_module_open": false,
+   "pass": 215,
+   "of": 230,
+   "min_terminal_v": 3.03,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S4P 변환기 하한 3 V",
+   "single_module_open": true,
+   "pass": 104,
+   "of": 230,
+   "min_terminal_v": 4.94,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S6P 비모터 +10 %",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 9.16,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S6P 비모터 +10 %",
+   "single_module_open": true,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 8.45,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S6P 충전 4.4 V",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 8.02,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S6P 충전 4.4 V",
+   "single_module_open": true,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 7.22,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S6P 비모터 +10 %·충전 4.4 V",
+   "single_module_open": false,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 7.36,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S6P 비모터 +10 %·충전 4.4 V",
+   "single_module_open": true,
+   "pass": 230,
+   "of": 230,
+   "min_terminal_v": 6.41,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S5P 비모터 +10 %",
+   "single_module_open": false,
+   "pass": 229,
+   "of": 230,
+   "min_terminal_v": 7.36,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S5P 비모터 +10 %",
+   "single_module_open": true,
+   "pass": 227,
+   "of": 230,
+   "min_terminal_v": 6.23,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S5P 충전 4.4 V",
+   "single_module_open": false,
+   "pass": 227,
+   "of": 230,
+   "min_terminal_v": 6.18,
+   "max_output_energy_j": 444.1
+  },
+  {
+   "loss": "hold",
+   "case": "4S5P 충전 4.4 V",
+   "single_module_open": true,
+   "pass": 204,
+   "of": 230,
+   "min_terminal_v": 6.09,
+   "max_output_energy_j": 444.1
+  }
+ ],
+ "over_24_s": 103,
+ "over_25_s": 70,
+ "over_26.18_s": 31
+}

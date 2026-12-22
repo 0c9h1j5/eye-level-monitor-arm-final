@@ -1,0 +1,35 @@
+<mujoco model="gh1_power">
+  <!-- 계산 모델 G-H1(Rev.4i-G-H1) 관성 모델. 원본 URDF sha256 6d05d31d4574adf0d897b62ea49b62c483c31eb8928dde027a059b3c83565fb3의 링크 질량·관성·관절 원점만 옮겼다(형상 메시 제외).
+       G-H1 각도 기준이며 최종 외형 v14 MJCF와 각도 기준 대응은 확인하지 않았다. 정전 복귀 경로의 모터 전력 계산에만 쓴다. -->
+  <compiler angle="radian" autolimits="true"/>
+  <option gravity="0 0 -9.81"><flag constraint="disable"/></option>
+  <worldbody>
+    <body name="base_link">
+      <inertial pos="0.001221 0.028374 0.033172" mass="3.224712" fullinertia="0.01604928 0.00924270 0.01849253 -0.00024139 0.00004944 0.00244359"/>
+      <body name="link_1_turret" pos="0.000000 0.000000 0.088000">
+        <joint name="joint_1_base_yaw" axis="0 0 1" range="-2.967060 2.967060"/>
+        <inertial pos="-0.003362 0.000368 0.066600" mass="0.748282" fullinertia="0.00132798 0.00118369 0.00066833 -0.00000051 0.00005778 -0.00002246"/>
+        <body name="link_2_upper_arm" pos="0.000000 0.000000 0.086000">
+          <joint name="joint_2_shoulder_pitch" axis="1 0 0" range="-0.610865 0.349066"/>
+          <inertial pos="-0.000573 0.003794 0.173235" mass="1.839522" fullinertia="0.04318278 0.04344744 0.00164529 -0.00000400 0.00074453 0.00004735"/>
+          <body name="link_3_forearm" pos="0.000000 0.000000 0.365000">
+            <joint name="joint_3_elbow_pitch" axis="1 0 0" range="-0.994838 0.925025"/>
+            <inertial pos="0.00153927328609 -0.109649851609 0.00320492816171" mass="1.31586938737" fullinertia="0.0141359155776 0.00113519445071 0.0144546231653 -0.000130548904675 4.88252586557e-06 -0.000109779944547"/>
+            <body name="link_4_wrist_pitch" pos="0.000000 -0.235000 0.000000">
+              <joint name="joint_4_wrist_pitch" axis="1 0 0" range="-0.750492 0.837758040957"/>
+              <inertial pos="-0.00114413918149 -0.0350993674733 -0.00430588468632" mass="0.802597226529" fullinertia="0.000874684616799 0.000589005270886 0.000755428181293 4.69650732923e-05 3.64092982366e-06 -7.38350652248e-05"/>
+              <body name="link_5_wrist_pan" pos="0.000000 -0.046000 0.033000">
+                <joint name="joint_5_wrist_pan" axis="0 0 1" range="-1.623156 1.623156"/>
+                <inertial pos="0.000000 -0.028886 -0.008036" mass="0.249296" fullinertia="0.00023861 0.00014307 0.00022035 -0.00000000 0.00000000 -0.00004803"/>
+                <body name="link_6_monitor" pos="0.000000 -0.056500 -0.019000">
+                  <joint name="joint_6_screen_roll" axis="0 1 0" range="-1.605703 1.605703"/>
+                  <inertial pos="0.000394 -0.031966 0.003456" mass="2.886929" fullinertia="0.02876500 0.09581841 0.06794446 -0.00001123 -0.00006799 0.00021795"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+</mujoco>
