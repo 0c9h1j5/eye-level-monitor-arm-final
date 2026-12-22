@@ -18,7 +18,7 @@ def test_supply_and_reserve_design():
     assert (p["bus_v"], p["reserve_layout"], p["reserve_modules"]) == (24, "4S6P", 24)
     assert p["reserve_series"] * p["reserve_parallel"] == p["reserve_modules"]
     assert (p["return_deg_s"], p["descent_s"]) == (10, 30.0)
-    assert p["descent_s"] > p["longest_return_s"] == 27.16  # 2026-12-22 관절 가속 한도 재시간화(이전 26.18 s)
+    assert p["descent_s"] > p["longest_return_s"] == 27.83  # 2026-12-22 관절 가속 한도 재시간화·v14r 쉬는 자세 끝점(이전 26.18·27.16 s)
     assert (p["cap_min_f"], p["esr_max_ohm"]) == (5.2, 0.095)
 
 

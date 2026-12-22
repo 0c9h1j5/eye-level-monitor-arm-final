@@ -40,6 +40,15 @@ def test_segment_time_respects_both_limits():
     assert t == pytest.approx(2 * np.sqrt(1.0 / 6.4)) and ta == pytest.approx(t / 2)
 
 
+def test_retimed_paths_end_at_v14r_rest_pose(idx):
+    # v14r 쉬는 자세(J2 +20, J3 +56.6, J4 0)에서 끝나고, 받침 접근은 J3만 마지막 1.87°를 움직인다
+    rest = [load_config()["rest"][f"j{k}_deg"] for k in range(1, 7)]
+    assert rest[1:4] == [20, 56.6, 0]
+    pts = np.degrees(crp.waypoints(crp.ROUTES["routes"][idx[0]]))
+    np.testing.assert_allclose(pts[-1][1:], rest[1:], atol=1e-9)
+    np.testing.assert_allclose(pts[-1] - pts[-2], [0, 0, P["approach_deg"], 0, 0, 0], atol=1e-9)
+
+
 def test_old_allocation_exceeded_accel_limits(idx):
     # 이전 배분(가속 20°/s²)은 230경로 모두에서 J2~J6 가속 한도를 넘었다. 최장 26.18 s는 이 배분의 값이다
     rows = [crp.timing(crp.ROUTES["routes"][i], old=True) for i in idx]
@@ -52,14 +61,14 @@ def test_retimed_paths_respect_joint_limits_and_deadline(idx):
     assert sum((r[2] > LIMIT + 1e-9).any() for r in rows) == 0          # 가속 한도 위반 0
     assert max(r[1].max() for r in rows) <= P["return_deg_s"] + 1e-9    # 복귀 속도 10°/s 이하
     longest = max(r[0] for r in rows)
-    assert round(longest, 2) == P["longest_return_s"] == 27.16
+    assert round(longest, 2) == P["longest_return_s"] == 27.83
     assert longest < P["descent_s"]
 
 
 def test_reserve_4s6p_passes_all_230_retimed_routes(idx):
     # 가장 보수적인 손실 가정(정지 관절 끝단 유지 동손), 수명 말기·저온, 1 ms 적분
     p, mask = crp.power_set("hold", index=idx)
-    for fault, vmin in ((False, 9.67), (True, 9.04)):
+    for fault, vmin in ((False, 9.50), (True, 8.84)):
         ok, v = crp.check_reserve_bank.bank(p, mask, P["reserve_series"], P["reserve_parallel"], fault)
         assert int(ok.sum()) == 230
         assert round(v, 2) == vmin

@@ -12,7 +12,7 @@ from eye_level_arm.interfaces import Clearances, SelfCheck
 from eye_level_arm.safety.safety import gap_violation
 
 ROOT = Path(__file__).resolve().parents[2]
-REST = (0, 20, 56.6, -43, 0, 0)  # v14 쉬는 자세(D06-3)
+REST = (0, 20, 56.6, 0, 0, 0)  # v14r 쉬는 자세(D06-3): 화면 아랫면이 J1 받침 패드에 면으로 얹힌다
 D = load_config()["power"]["descent_s"]  # 정전 복귀 도착 기한(R-19)
 SAFE = dict(at_rest=True, rest_supported=True, brake_shorted=True)  # 도착·받침 지지·단락 전환 확인
 

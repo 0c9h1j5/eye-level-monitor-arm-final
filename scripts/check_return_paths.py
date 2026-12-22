@@ -1,7 +1,8 @@
 """정전 복귀 경로의 시간 배분과 보조전원 단자전압 전수 검산(D06-4 ⑤, R-19). 작성 최현준.
 
 계산 모델 G-H1의 10°/s 경로 표본 240개(models/gh1/return_routes.json) 가운데 시작 각도가 관절 범위 안인 230개를
-다시 시간화한다. 구간(시작 → 들어 올림 → J5·J6 0° → 경유 자세 → 받침 접근)마다 관절 공간 직선을 따르고, 공통 진행률을
+다시 시간화한다. 끝점은 설정 [rest]의 쉬는 자세(v14r: J2 +20°, J3 +56.6°, J4 0°)이고, 받침 접근은 J3 마지막 1.87°다.
+구간(시작 → 들어 올림 → J5·J6 0° → 경유 자세 → 받침 접근)마다 관절 공간 직선을 따르고, 공통 진행률을
 사다리꼴(또는 삼각) 속도로 움직인다. 구간 시간은 모든 관절이 속도 상한(복귀 10°/s, 받침 접근 1°/s)과
 관절별 가속 한도(config [joint] cmd_accel_deg_s2, 받침 접근은 approach_accel_deg_s2)를 넘지 않는 최소값이다.
 2026-12-22 이전 계산은 가장 많이 움직이는 관절 기준 가속 20°/s²를 모든 관절에 썼고, J2·J3·J4·J5·J6 가속 한도를 넘었다.
@@ -89,22 +90,37 @@ def _sample_old(p0, p1, speed_deg_s):
         yield p0 + direction * d, direction * v, direction * a
 
 
-def waypoints(route):
+REST = CFG["rest"]
+
+
+def waypoints(route, endpoint="rest"):
+    """경유점(rad). endpoint="rest"는 설정 [rest] 쉬는 자세(v14r)로, "gh1"은 G-H1 원래 경유·받침 자세로 끝난다.
+
+    rest: 경유 자세는 쉬는 자세의 J2·J4와 J3 − approach_deg, 받침 접근은 approach_joint(J3)만 approach_deg 움직인다.
+    J1은 시작 각도를 유지한다(기존 계산과 같음).
+    """
     start = np.radians(route["start_deg"])
     lift = start.copy()
     lift[1:4] = np.radians(route["w_deg"])
     align = lift.copy()
     align[4:] = 0.0
     staging = align.copy()
-    staging[1:4] = np.radians(ROUTES["staging_deg"])
-    pad = staging.copy()
-    pad[3] = math.radians(ROUTES["pad_j4_deg"])
+    if endpoint == "gh1":
+        staging[1:4] = np.radians(ROUTES["staging_deg"])
+        pad = staging.copy()
+        pad[3] = math.radians(ROUTES["pad_j4_deg"])
+        return [start, lift, align, staging, pad]
+    rest = np.radians([REST[f"j{k}_deg"] for k in range(1, 7)])
+    pad = align.copy()
+    pad[1:4] = rest[1:4]
+    staging = pad.copy()
+    staging[POWER["approach_joint"] - 1] -= math.radians(POWER["approach_deg"])
     return [start, lift, align, staging, pad]
 
 
 def samples(route, old=False):
-    """(q, v, a) rad 표본을 DT 간격으로 낸다(받침 유지 구간 제외)."""
-    pts = waypoints(route)
+    """(q, v, a) rad 표본을 DT 간격으로 낸다(받침 유지 구간 제외). old=True는 이전 배분·G-H1 끝점."""
+    pts = waypoints(route, "gh1" if old else "rest")
     six = np.ones(6)
     for i, (p0, p1) in enumerate(zip(pts, pts[1:])):
         approach = i == 3
@@ -153,7 +169,7 @@ def motor_power(route, mode="hold", old=False, model=None):
         if mode != "baseline":
             tm = np.where(v == 0.0, tau * still / ratio, tm)
         out.append(float(((tm / km) ** 2).sum() + np.maximum(tau * v, 0).sum() / eta))
-    d.qpos[:] = waypoints(route)[-1]
+    d.qpos[:] = waypoints(route, "gh1" if old else "rest")[-1]
     d.qvel[:] = d.qacc[:] = 0.0
     mujoco.mj_inverse(m, d)
     hold = float(((d.qfrc_inverse / ratio / eta / km) ** 2).sum())

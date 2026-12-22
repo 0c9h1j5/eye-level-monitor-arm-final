@@ -15,7 +15,7 @@
 |---|---|---|---|
 | 1 | 미확인 관절은 None, 외장 전원 하강의 시간은 미확인으로 전한다. | D06-6·R-16~19 | test_hold.py |
 | 2 | 기동 확인을 받기 전에는 이동을 허용하지 않는다. | D06-6·R-16~19 | test_install.py |
-| 3 | Observation은 쉬는 자세 받침의 무전원 지지 확인(`rest_supported`)과 J2·J3·J4 단락 제동 전환 확인(`brake_shorted`)을 따로 전한다. 기본값은 미확인(False)이다. 측정 수단은 미정이며 시뮬레이션 입력값이다. | D08·R-19 | test_hold.py |
+| 3 | Observation은 쉬는 자세 받침의 무전원 지지 확인(`rest_supported`)과 J2·J3·J4 단락 제동 전환 확인(`brake_shorted`)을 따로 전한다. 기본값은 미확인(False)이다. `rest_supported`는 J1 기둥 받침 패드 포켓 안 접촉 스위치(패드가 1~2 mm 눌리면 닫힘)의 신호로 정한다(v14r, 2026-12-22). 실물은 미검증이며 시뮬레이션에서는 입력값이다. | D08·R-19 | test_hold.py |
 
 ## 설정값
 

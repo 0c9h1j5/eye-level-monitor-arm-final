@@ -6,6 +6,6 @@
 |---|---|---|---|
 | 1 | Command | test_hold.py | 통과 |
 | 2 | SelfCheck | test_install.py | 통과 |
-| 3 | Observation.rest_supported·brake_shorted | test_hold.py | 기본 미확인, 차단 조건과 상충 신호 시험에서 확인. 측정 수단 미정 |
+| 3 | Observation.rest_supported·brake_shorted | test_hold.py | 기본 미확인, 차단 조건과 상충 신호 시험에서 확인. rest_supported는 받침 패드 접촉 스위치 신호(v14r 정의, 실물 미검증) |
 
 파이썬 논리와 회귀 시험을 대조했다. 실제 장치의 반응은 미확인이다.
