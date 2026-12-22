@@ -31,6 +31,7 @@
 | `check_j2_soft_limit.py` | J2 소프트 한계와 이동 경로의 틈을 계산해 출력한다 |
 | `check_fk_dh.py` | DH 표 정기구학과 모델이 같은지 출력한다 |
 | `check_basecam.py` | 받침 카메라 시야와 ToF 값을 계산해 출력한다 |
+| `check_base_lens.py` | 최종 확인 장면에서 받침 앞 카메라·화면 위 카메라가 쉬는 자세의 사람과 화면 밑 물건을 보는지 광선으로 확인한다 |
 | `check_cam_visibility.py` | 카메라 가시성 비율을 계산해 출력한다 |
 | `check_webcam.py` | 옛 웹캠 시야를 계산해 출력한다 (4차 장면에는 없다) |
 | `check_links.py` | 문서의 상대 링크가 열리는지 검사한다 (파일을 만들지 않는다) |

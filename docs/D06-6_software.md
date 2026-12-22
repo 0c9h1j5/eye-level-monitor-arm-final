@@ -23,7 +23,7 @@ D06-6 · 소프트웨어 구조 · 작성 최현준 · v2.1 · 2026-12-22
 
 | 층 | 파일 | 함수·자료형 | 입력(단위) | 출력(단위) | 상태 | 시험 | 명세 |
 |---|---|---|---|---|---|---|---|
-| 감지 | perception/perception.py | `read_person(model, data, inputs)` | MuJoCo 모델·상태, 시험 입력(손바닥·정지 입력·확인·물건 치움) | `PersonState`(m) | 미구현 | 없음 | 없음 |
+| 감지 | perception/perception.py | `read_person(model, data, inputs)` | MuJoCo 모델·상태, 시험 입력(손바닥·정지 입력·확인·물건 치움). 쉬는 자세의 받침 앞 카메라 입력은 아직 없음 | `PersonState`(m) | 미구현 | 없음 | 없음 |
 | 감지 | perception/posture.py | `PostureMonitor.__init__(reference)`·`update(person, t)`·`set_reference(person)`·`suppress(person)` | 사람 상태(m), 시각(s) | `PostureEvents`(자세 변화·고개 내밂·자리 비움·숙이기) | 미구현 | 없음 | [perception_posture](spec/perception_posture.md) |
 | 감지 | perception/posture.py | `LeanDetector.__init__(seated)`·`update(person, t)` | 앉기 사람 상태(m), 사람 상태(m), 시각(s) | 숙이기 여부(bool) | 구현 | test_lean_warning.py | [perception_posture](spec/perception_posture.md) |
 | 판단 | decision/fsm.py | `Fsm.step(obs)` | `Observation` | `Command`(상태·행동·문구·전원·기한 s·휴식 목표 °) | 구현 | test_fsm_recline.py, test_fsm_interlock.py, test_lean_warning.py, test_hold.py, test_install.py | [decision_fsm](spec/decision_fsm.md) |
