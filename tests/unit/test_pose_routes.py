@@ -1,0 +1,100 @@
+"""자세 기준각(영상 기준, 2026-12-22)과 쉬는 자세에서 바로 가면 연동을 어기는 세 길(D06-3, D06-5, D07, D08 H-04).
+
+눈 위치는 모델 좌표(mm, J1 축 기준 앞뒤 Y, 바닥 위 높이). 책상 0.72 m, 모델 바닥 Z = −714.5 mm다.
+"""
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from eye_level_arm.config import load_config
+from eye_level_arm.control.motion import (interlock_waypoints, route_duration, trapezoid_duration,
+                                          trapezoid_progress)
+from eye_level_arm.safety.safety import interlock_segment_ok, normal_goal, normal_route
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "final"))
+import kin  # noqa: E402
+
+CFG = load_config()
+REST = tuple(CFG["rest"][f"j{k}_deg"] for k in range(1, 7))
+POSE = CFG["pose_deg"] | {"rest": REST}
+FLOOR_Z = -714.5
+VIDEO_EYE = {"sit": (-760.92, 1198.65), "recline": (-1046.41, 902.11), "stand": (-807.89, 1560.03)}
+SCENE_EYE = {"sit": (-665.98, 1200.0), "recline": (-1025.98, 900.0), "stand": (-665.98, 1560.0)}
+GAZE_DEG = {"sit": 0.0, "recline": 32.0, "stand": 0.0}
+
+
+def rad(q_deg):
+    return tuple(math.radians(v) for v in q_deg)
+
+
+def error_and_distance(name, q_deg, eye):
+    p, _, _ = kin.screen_state(q_deg)
+    dy, dz = p[1] - eye[0], p[2] - (eye[1] + FLOOR_Z)
+    g = math.radians(GAZE_DEG[name])
+    return dz * math.cos(g) - dy * math.sin(g), math.hypot(dy, dz)
+
+
+def ok(name, q_deg, eye):
+    e, d = error_and_distance(name, q_deg, eye)
+    return abs(e) <= 30 and 500 <= d <= 700
+
+
+@pytest.mark.parametrize("name", ["sit", "recline", "retreat", "stand", "scene_stand"])
+def test_reference_poses_keep_ranges_and_interlock(name):
+    assert normal_goal(rad(POSE[name]))
+
+
+@pytest.mark.parametrize("name,err,dist", [("sit", -0.79, 598.12), ("recline", -0.12, 650.72), ("stand", -17.81, 636.79)])
+def test_video_poses_meet_criteria_at_video_eyes(name, err, dist):
+    e, d = error_and_distance(name, POSE[name], VIDEO_EYE[name])
+    assert (e, d) == (pytest.approx(err, abs=0.01), pytest.approx(dist, abs=0.01))
+    assert ok(name, POSE[name], VIDEO_EYE[name])
+
+
+def test_scene_stand_needs_its_own_angles():
+    # 장면 서기 눈은 영상보다 142 mm 화면 쪽이라 영상 각이면 495 mm로 하한 500 mm에 못 미친다
+    _, d = error_and_distance("stand", POSE["stand"], SCENE_EYE["stand"])
+    assert d == pytest.approx(494.95, abs=0.01) and d < 500
+    e, d = error_and_distance("stand", POSE["scene_stand"], SCENE_EYE["stand"])
+    assert d == pytest.approx(502.32, abs=0.01) and abs(e) <= 30
+    assert 500 <= d < 503                     # 여유는 2 mm뿐
+
+
+@pytest.mark.parametrize("name", ["sit", "recline"])
+def test_video_sit_and_recline_also_fit_scene_eyes(name):
+    assert ok(name, POSE[name], SCENE_EYE[name])
+
+
+@pytest.mark.parametrize("goal,total", [("recline", 9.81), ("retreat", 9.01), ("stand", 11.07)])
+def test_rest_to_far_poses_lowers_j4_first(goal, total):
+    q_from, q_goal = rad(REST), rad(POSE[goal])
+    assert not interlock_segment_ok(q_from, q_goal)          # 바로 가면 J3 +41.1° 위에서 J4 상한을 넘는다
+    route = interlock_waypoints(q_from, q_goal, interlock_segment_ok)
+    assert route is not None and route[-1] == q_goal and normal_route(q_from, route)
+    assert len(route) == 2
+    np.testing.assert_allclose(np.degrees(route[0]), POSE[goal][:3] + [0] + POSE[goal][4:], atol=1e-12)
+    assert route_duration(q_from, route) == pytest.approx(total, abs=0.005)
+    # 거꾸로(→ 쉬기)도 J4를 먼저 내리고 시간은 같다
+    back = interlock_waypoints(q_goal, q_from, interlock_segment_ok)
+    assert normal_route(q_goal, back)
+    assert route_duration(q_goal, back) == pytest.approx(total, abs=0.005)
+
+
+@pytest.mark.parametrize("a,b,total,enter", [("sit", "recline", 6.16, 4.41), ("sit", "stand", 6.88, 5.80)])
+def test_trapezoid_enters_criteria_before_six_seconds(a, b, total, enter):
+    qa, qb = np.radians(POSE[a]), np.radians(POSE[b])
+    T = trapezoid_duration(qa, qb)
+    assert T == pytest.approx(total, abs=0.005)
+    first = None
+    for t in np.arange(0, T + 1e-9, 0.005):
+        q = np.degrees(qa + (qb - qa) * trapezoid_progress(qa, qb, t))
+        if ok(b, q, VIDEO_EYE[b]):
+            first = t if first is None else first
+        else:
+            first = None
+    assert first == pytest.approx(enter, abs=0.003)
+    # R-03: 목표 계산 0.1 s를 더해도 6 s 안. 앉기 → 서기는 5.90 s로 여유 0.1 s뿐이다
+    assert first + 0.1 <= 6.0

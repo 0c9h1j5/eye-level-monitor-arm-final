@@ -7,5 +7,9 @@
 | 1 | time_profile | test_motion.py | 통과 |
 | 2 | plan_move, joint_command, alignment_error | 없음 | 장면 형식 인자를 제거했다. 계산은 미구현이다. |
 | 3 | interlock_waypoints | test_interlock.py | 직선 통과 시 목표만, 기대기 → 쉬기는 J4 0°로 먼저 내림, min 값이 막히면 표의 최소 상한(0°)까지 내림, 끝점이 어기면 None. 대표 자세 20개 전환 모두 계획됨 |
+| 4 | trapezoid_duration | test_trapezoid.py·test_pose_routes.py | 앉기 → 기대기 6.16 s(삼각 7.31), 앉기 → 서기 6.88 s(삼각 8.75), 쉬기 → 앉기 5.00 s(같음), 움직임 없으면 0 s |
+| 5 | trapezoid_progress | test_trapezoid.py·test_pose_routes.py | 단조 증가, 관절 속도·가속 한도 이하(가장 빠듯한 관절이 한도에 닿음). 영상 눈 기준 진입 4.41 s·5.80 s |
+| 6 | route_duration | test_pose_routes.py | 쉬기 → 기대기 9.81 s, → 후퇴 9.01 s, → 서기 11.07 s(J4 먼저 내림, 구간 사이 멈춤). 거꾸로도 같은 시간 |
+| 7 | stop_velocity | test_stop_decel.py | 0.15 s 직선 감속, 이동각 = 시작 속도 × 0.15 ÷ 2, 근접 구역 정지 거리 24.5 mm ≤ 25.87 mm |
 
 파이썬 논리와 회귀 시험을 대조했다. 실제 장치의 반응은 미확인이다.

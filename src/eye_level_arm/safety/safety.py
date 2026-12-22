@@ -117,6 +117,21 @@ def gap_violation(clearance: Clearances, previous: Clearances, dt: float) -> boo
     return False
 
 
+def tof_nearest(readings_m) -> float:
+    """화면 아래 거리 센서 값들(m, 없으면 None) → 가장 가까운 값(m).
+
+    값 수가 설정(safety.tof_count)과 다르거나 하나라도 없음·유한하지 않음·0 이하이면 nan이다. nan은
+    gap_violation에서 위반이라 센서 값이 없으면 움직이지 않는다. 근거: D08 H-02, R-08.
+    """
+    values = list(readings_m)
+    if len(values) != SAFETY["tof_count"]:
+        return math.nan
+    for v in values:
+        if v is None or not math.isfinite(v) or v <= 0:
+            return math.nan
+    return min(values)
+
+
 def clearances(model, data) -> Clearances:
     """장면 상태 → 물건·책상, 사람 최단 거리
 

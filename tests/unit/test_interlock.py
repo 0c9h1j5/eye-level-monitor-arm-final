@@ -18,7 +18,7 @@ JOINT, IL = CFG["joint"], CFG["interlock"]
 REST = tuple(CFG["rest"][f"j{k}_deg"] for k in range(1, 7))
 TOL = IL["tol_deg"]
 
-# D07 대표 자세(걸쇠 안쪽면 설치). 숙이기·고개 내밂은 앉기 자세를 유지한다. 작업 자세는 캡처용 표시 자세다
+# 받침을 높이기 전 장면 키프레임(걸쇠 안쪽면 설치). 새 기준각은 config [pose_deg]이고 test_pose_routes.py가 본다. 작업 자세는 캡처용 표시 자세다
 POSES = {
     "sit": (0, -35, 47.8, -22.5, 0, 0),
     "recline": (0, 20, -31.7, 36, 0, 0),

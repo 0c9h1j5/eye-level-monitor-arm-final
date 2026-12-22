@@ -12,6 +12,7 @@
 | interlock_ok | 관절각 6개(rad) | J3 운전 상한과 큰 접힘 연동을 지키는지 | D06-3·D08 H-04 |
 | interlock_segment_ok | 출발·도착 관절각 6개(rad) | 두 자세를 잇는 관절 공간 직선 전체가 정상 범위와 연동을 지키는지 | D06-3·D08 H-04 |
 | normal_route | 출발 관절각, 차례로 지날 자세들(rad) | 길 전체가 정상 범위와 연동을 지키는지 | D06-3·D06-5 |
+| tof_nearest | 화면 아래 거리 센서 값들(m, 없으면 None) | 가장 가까운 값(m). 값이 모자라거나 이상하면 nan | D08 H-02·R-08 |
 
 ## 규칙
 
@@ -28,10 +29,11 @@
 | 9 | j4_interlock_max_deg: 설정 표(J2 −35·−20·−10·0·+10·+20°에서 J4 +8·+8·+7·+6·+4·0°)를 쓴다. 표본 사이 J2는 양 끝 표본 값 중 작은 값을 쓰고, 표본 위의 J2는 이웃 두 구간 중 작은 값을 쓴다(근거 없는 구간은 보수적으로). 범위 밖 J2는 끝 표본으로 자른다. | D06-3, MuJoCo `j3_soft_limit_56_6` | test_interlock.py |
 | 10 | interlock_segment_ok: 두 끝이 normal_goal을 지키고, 직선 위에서 J2가 표본 각도를 지나는 점과 J3가 +41.1°를 지나는 점으로 나눈 각 구간에서 J4 양 끝값이 그 구간의 J4 상한 이하여야 한다. 표본 간격에 기대지 않는 정확한 판정이다. | D06-3·D06-5 | test_interlock.py |
 | 11 | normal_route: 출발 자세와 지날 자세들을 차례로 이은 모든 구간이 interlock_segment_ok여야 한다. 지날 자세가 없으면 거부한다. | D06-5 | test_interlock.py·test_fsm_interlock.py |
+| 12 | tof_nearest: 센서 값 수가 설정(`safety.tof_count`, 2개)과 다르거나, 하나라도 None·유한하지 않음·0 이하이면 nan을 돌려준다. nan은 gap_violation에서 위반이라 **센서 값이 없으면 움직이지 않는다**(판단 층은 S7 정지). 값이 모두 있으면 가장 작은 값이다. 두 센서 사이와 양 끝 근거리 빈틈은 이 함수로 메우지 못한다(D08 남은 위험). | D08 H-02·R-08 | test_sensor_missing.py |
 
 ## 설정값
 
-[arm.toml](../../config/arm.toml)의 joint·interlock·link·safety 값을 쓴다.
+[arm.toml](../../config/arm.toml)의 joint·interlock·link·safety(간격·거리 센서 수) 값을 쓴다.
 
 ## 하지 않는 것
 

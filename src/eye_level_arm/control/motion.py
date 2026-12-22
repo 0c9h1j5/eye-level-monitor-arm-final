@@ -1,4 +1,4 @@
-"""길을 계획하고 매 걸음 관절 명령을 만든다. D06-6 모듈 표대로 만든 빈 틀(9일차). time_profile과 연동 경유점(interlock_waypoints)만 구현했고 나머지는 10일차에 채운다."""
+"""길을 계획하고 매 걸음 관절 명령을 만든다. D06-6 모듈 표대로 만든 빈 틀(9일차). time_profile, 사다리꼴 이동 시간, 정지 감속, 연동 경유점(interlock_waypoints)만 구현했고 나머지는 10일차에 채운다."""
 from __future__ import annotations
 
 import math
@@ -16,6 +16,9 @@ CONFIG = load_config()
 T_MOVE = CONFIG["motion"]["move_s"]
 DT = CONFIG["cycle"]["step_ms"] / 1000
 J4_FLOOR_RAD = math.radians(min(CONFIG["interlock"]["j4_max_deg"]))
+SPEED_RAD = np.radians(CONFIG["joint"]["cmd_speed_deg_s"])
+ACCEL_RAD = np.radians(CONFIG["joint"]["cmd_accel_deg_s2"])
+STOP_DECEL_S = CONFIG["safety"]["stop_decel_s"]
 
 
 def time_profile(duration_s=T_MOVE) -> tuple:
@@ -23,6 +26,60 @@ def time_profile(duration_s=T_MOVE) -> tuple:
     t = np.linspace(0, duration_s, round(duration_s / DT) + 1)
     u = t / duration_s
     return t, 10 * u ** 3 - 15 * u ** 4 + 6 * u ** 5
+
+
+def _progress_limits(q_from, q_goal):
+    d = np.abs(np.asarray(q_goal, float) - np.asarray(q_from, float))
+    moving = d > 0
+    if not moving.any():
+        return None
+    return np.min(SPEED_RAD[moving] / d[moving]), np.min(ACCEL_RAD[moving] / d[moving])
+
+
+def trapezoid_duration(q_from, q_goal) -> float:
+    """출발·목표 관절각(rad) → 모든 관절이 같은 진행률로 움직이는 사다리꼴 속도의 최소 시간(s).
+
+    진행률의 속도·가속 한도는 관절마다 (명령 한도 ÷ 이동각)의 최솟값이다. 최고 속도에 닿기 전에 반을
+    지나면 삼각형이 된다. 근거: D06-5, R-03.
+    """
+    lim = _progress_limits(q_from, q_goal)
+    if lim is None:
+        return 0.0
+    v, a = lim
+    if v * v / a >= 1:
+        return 2 * math.sqrt(1 / a)
+    return 1 / v + v / a
+
+
+def trapezoid_progress(q_from, q_goal, t) -> float:
+    """출발·목표 관절각(rad), 경과 시간(s) → 진행률 0~1 (trapezoid_duration과 같은 사다리꼴)."""
+    lim = _progress_limits(q_from, q_goal)
+    if lim is None:
+        return 1.0
+    v, a = lim
+    total = trapezoid_duration(q_from, q_goal)
+    t = min(max(float(t), 0.0), total)
+    ta = min(v / a, total / 2)
+    vp = a * ta
+    if t < ta:
+        return 0.5 * a * t * t
+    if t <= total - ta:
+        return 0.5 * a * ta * ta + vp * (t - ta)
+    return 1 - 0.5 * a * (total - t) ** 2
+
+
+def route_duration(q_from, route) -> float:
+    """출발 관절각과 차례로 지날 자세들(rad) → 구간마다 멈추며 사다리꼴로 이은 전체 시간(s)."""
+    seq = [q_from, *route]
+    return sum(trapezoid_duration(a, b) for a, b in zip(seq, seq[1:]))
+
+
+def stop_velocity(v_start, t, decel_s=STOP_DECEL_S) -> np.ndarray:
+    """정지 시작 관절 속도(rad/s), 경과 시간(s) → 관절 속도 명령(rad/s).
+
+    정지 감속 시간(설정 safety.stop_decel_s) 동안 직선으로 0까지 줄인다. 근거: D06-4 정지 감속, D08 H-14.
+    """
+    return np.asarray(v_start, float) * max(0.0, 1 - max(float(t), 0.0) / decel_s)
 
 
 def interlock_waypoints(q_from, q_goal, segment_ok):

@@ -15,5 +15,6 @@
 | 9 | j4_interlock_max_deg | test_interlock.py | 표본 위·사이·범위 밖 값 확인 |
 | 10 | interlock_segment_ok | test_interlock.py·test_interlock_routes.py | 끝은 지키고 가운데서 넘는 직선, J2 표본 경계에서 넘는 직선 검출. 정전 복귀 230경로 모든 구간 통과 |
 | 11 | normal_route | test_interlock.py·test_fsm_interlock.py | 대표 자세 20개 전환 길 통과, 빈 길 거부 |
+| 12 | tof_nearest | test_sensor_missing.py·test_sensor_missing_hold.py | 값 하나라도 없음·nan·inf·0 이하·개수 다름이면 nan → gap_violation 위반 → 판단 층 S7 정지. 값이 돌아와도 제거 확인·새 승인 전에는 움직이지 않음. 근거리 빈틈은 이 판정 밖 |
 
 파이썬 논리와 회귀 시험을 대조했다. 실제 장치의 반응은 미확인이다.
