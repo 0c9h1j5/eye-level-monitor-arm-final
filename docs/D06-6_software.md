@@ -1,10 +1,10 @@
 # D06-6 소프트웨어 구조
 
-D06-6 · 소프트웨어 구조 · 작성 최현준 · v2.1 · 2026-12-22
+D06-6 · 소프트웨어 구조 · 작성 최현준 · v2.2 · 2026-12-22
 
 ## 한 걸음의 순서
 
-시뮬레이션 한 걸음은 2 ms다. 자세 인식은 50걸음마다, 보드의 안전 감시는 매 걸음 실행하는 설계다. USB를 통한 PC 입력이 멈춰도 보드의 시간은 계속 흐른다.
+시뮬레이션 한 걸음은 2 ms다. 자세 인식은 50걸음마다, 보드의 안전 감시는 매 걸음 실행하는 설계다. 통합 실행(`run.py`)도 상태 기계를 매 걸음(2 ms), 사람 상태를 10 Hz로 돌린다. 다만 별도 워치독 루프는 없고 상태 기계 안에서 판단한다. USB를 통한 PC 입력이 멈춰도 보드의 시간은 계속 흐른다.
 
 | 층 | 입력과 출력 | 실행 위치 |
 |---|---|---|
@@ -23,17 +23,17 @@ D06-6 · 소프트웨어 구조 · 작성 최현준 · v2.1 · 2026-12-22
 
 | 층 | 파일 | 함수·자료형 | 입력(단위) | 출력(단위) | 상태 | 시험 | 명세 |
 |---|---|---|---|---|---|---|---|
-| 감지 | perception/perception.py | `read_person(model, data, inputs)` | MuJoCo 모델·상태, 시험 입력(손바닥·정지 입력·확인·물건 치움). 쉬는 자세의 받침 앞 카메라 입력은 아직 없음 | `PersonState`(m) | 미구현 | 없음 | 없음 |
+| 감지 | perception/perception.py | `read_person(model, data, inputs)` | MuJoCo 모델·상태, 시험 입력(손바닥·정지 입력·확인·물건 치움). 쉬는 자세의 받침 앞 카메라 입력은 아직 없음 | `PersonState`(m) | 구현(대본 입력) | test_run.py | 없음 |
 | 감지 | perception/posture.py | `PostureMonitor.__init__(reference)`·`update(person, t)`·`set_reference(person)`·`suppress(person)` | 사람 상태(m), 시각(s) | `PostureEvents`(자세 변화·고개 내밂·자리 비움·숙이기) | 미구현 | 없음 | [perception_posture](spec/perception_posture.md) |
 | 감지 | perception/posture.py | `LeanDetector.__init__(seated)`·`update(person, t)` | 앉기 사람 상태(m), 사람 상태(m), 시각(s) | 숙이기 여부(bool) | 구현 | test_lean_warning.py | [perception_posture](spec/perception_posture.md) |
 | 판단 | decision/fsm.py | `Fsm.step(obs)` | `Observation` | `Command`(상태·행동·문구·전원·기한 s·휴식 목표 °) | 구현 | test_fsm_recline.py, test_fsm_interlock.py, test_lean_warning.py, test_hold.py, test_install.py | [decision_fsm](spec/decision_fsm.md) |
-| 행동 | control/target.py | `screen_target(eye, gaze, distance)` | 눈 위치(m), 시선 단위벡터, 눈–화면 거리(m) | 화면 가운데(m), 회전행렬 3×3 | 미구현 | 없음 | [control_target](spec/control_target.md) |
-| 행동 | control/ik.py | `solve(position, rotation, q0)` | 화면 목표(m)·회전행렬, 시작 관절각 6개(rad) | 관절각 6개(rad) 또는 None | 미구현 | 없음 | [control_ik](spec/control_ik.md) |
+| 행동 | control/target.py | `screen_target(eye, gaze, distance)` | 눈 위치(m), 시선 단위벡터, 눈–화면 거리(m) | 화면 가운데(m), 회전행렬 3×3 | 구현 | test_ik.py | [control_target](spec/control_target.md) |
+| 행동 | control/ik.py | `solve(position, rotation, q0)` | 화면 목표(m)·회전행렬, 시작 관절각 6개(rad) | 관절각 6개(rad) 또는 None | 구현(옆면 사슬, 위치 2 mm) | test_ik.py | [control_ik](spec/control_ik.md) |
 | 행동 | control/motion.py | `time_profile(duration_s)` | 이동 시간(s) | 시각(s)·진행률 배열 | 구현 | test_motion.py | [control_motion](spec/control_motion.md) |
 | 행동 | control/motion.py | `interlock_waypoints(q_from, q_goal, segment_ok)` | 출발·목표 관절각(rad), 구간 판정 함수 | 지날 자세들(rad, 마지막이 목표) 또는 None | 구현 | test_interlock.py, test_fsm_interlock.py | [control_motion](spec/control_motion.md) |
-| 행동 | control/motion.py | `plan_move(q_from, eye, gaze)` | 출발 관절각(rad), 눈 위치(m), 시선 단위벡터 | `MovePlan` | 미구현 | 없음 | [control_motion](spec/control_motion.md) |
-| 행동 | control/motion.py | `joint_command(q_from, q_goal, t)` | 출발·목표 관절각(rad), 경과 시간(s) | 관절 명령(rad) | 미구현 | 없음 | [control_motion](spec/control_motion.md) |
-| 행동 | control/motion.py | `alignment_error(screen_center, screen_normal, eye, gaze)` | 화면 가운데(m)·법선, 눈 위치(m)·시선 | 거리(m), 기준선 오차(mm), 화면 면 오차(°) | 미구현 | 없음 | [control_motion](spec/control_motion.md) |
+| 행동 | control/motion.py | `plan_move(q_from, eye, gaze)` | 출발 관절각(rad), 눈 위치(m), 시선 단위벡터 | `MovePlan` | 구현(plan_route로 구간·정지 토크 검사) | test_run.py, test_path_stop.py | [control_motion](spec/control_motion.md) |
+| 행동 | control/motion.py | `joint_command(q_from, q_goal, t)` | 출발·목표 관절각(rad), 경과 시간(s) | 관절 명령(rad) | 구현(route_command와 같은 사다리꼴) | test_run.py | [control_motion](spec/control_motion.md) |
+| 행동 | control/motion.py | `alignment_error(screen_center, screen_normal, eye, gaze)` | 화면 가운데(m)·법선, 눈 위치(m)·시선 | 거리(m), 기준선 오차(mm), 화면 면 오차(°) | 구현 | test_run.py | [control_motion](spec/control_motion.md) |
 | 행동 | control/install.py | `ready(checks)` | `SelfCheck` 또는 None | 기동 허용(bool) | 구현 | test_install.py | [control_install](spec/control_install.md) |
 | 안전 | safety/safety.py | `link_alive(last_heartbeat_s, t, timeout_s)` | 마지막 수신 시각(s), 현재 시각(s), 기한(s) | 연결(bool) | 구현 | test_heartbeat.py | [safety_safety](spec/safety_safety.md) |
 | 안전 | safety/safety.py | `power_source(external, reserve)` | 외장·보조 전원(bool) | "external"·"reserve"·"none" | 구현 | test_power.py | [safety_safety](spec/safety_safety.md) |
@@ -50,18 +50,19 @@ D06-6 · 소프트웨어 구조 · 작성 최현준 · v2.1 · 2026-12-22
 | 안전 | safety/safety.py | `encoder_fault(q_command, q_encoder, limit_rad)` | 명령·엔코더 관절각(rad), 임계(rad, 미정) | 고장(bool) | 미구현 | 없음(상태 기계 시험은 `Observation.encoder_fault` 입력값으로 봄) | [safety_safety](spec/safety_safety.md) |
 | 안전 | safety/safety.py | `j2_within_soft_limit(q_goal)` | 관절각(rad) | 회귀 모델 J2 소프트 한계 안(bool) | 구현(회귀 모델 전용) | test_j2_soft_limit.py | 없음 |
 | 기록 | logging/judge.py | `judge_episode(eye_screen_m, height_err_mm, settle_s, collisions, safety_stop, clearance_violation)` | 거리(m), 오차(mm), 시간(s), 충돌 수, 안전 중단·간격 위반(bool) | "success"·"fail"·"safety_stop" | 구현 | test_judge.py | [logging_judge](spec/logging_judge.md) |
-| 기록 | logging/logger.py | `log_event(path, t, event)`·`write_result(path, row)` | 파일 경로, 시각(s), 사건·결과(dict) | JSON 한 줄, CSV 한 줄 | 미구현 | 없음 | [logging_logger](spec/logging_logger.md) |
+| 기록 | logging/logger.py | `log_event(path, t, event)`·`write_result(path, row)` | 파일 경로, 시각(s), 사건·결과(dict) | JSON 한 줄, CSV 한 줄 | 구현 | test_run.py | [logging_logger](spec/logging_logger.md) |
 | 연결 | io/pc.py | `PCLink.receive(t)` | 보드 수신 시각(s) | 없음(`last_heartbeat_s`에 저장) | 구현 | test_heartbeat.py | [io_pc](spec/io_pc.md) |
-| 연결 | io/notify.py | `show_popup(kind, text)`·`heartbeat(t)` | 알림 종류·문구, 시각(s) | 팝업 요청, 생존 신호 | 미구현 | 없음 | [io_notify](spec/io_notify.md) |
-| 연결 | io/sim.py | (함수 없음) | — | — | 자리만(11일차 통합) | 없음 | 없음 |
+| 연결 | io/notify.py | `show_popup(kind, text)`·`heartbeat(t)` | 알림 종류·문구, 시각(s) | 팝업 요청, 생존 신호 | 구현(통합 실행용, 실제 PC 화면 없음) | test_run.py | [io_notify](spec/io_notify.md) |
+| 연결 | io/sim.py | `ArmSim`·`StopTorqueModel` | 관절 명령(rad), 관절각·속도 | 최소 장면 한 걸음, 정지 토크 비율 | 구현(메시 없는 최소 장면) | test_run.py, test_path_stop.py | [root_run](spec/root_run.md) |
 | 루트 | interfaces.py | `PersonState`·`PostureEvents`·`Clearances`·`MovePlan`·`SelfCheck`·`Observation`·`Command` | 층 사이 자료(m, s, rad) | — | 구현 | test_hold.py, test_install.py, test_fsm_interlock.py | [root_interfaces](spec/root_interfaces.md) |
 | 루트 | config.py | `load_config(path)` | 설정 파일 경로 또는 생략 | 설정 사전 | 구현 | test_power.py | [root_config](spec/root_config.md) |
-| 루트 | run.py | `main()` | — | — | 미구현(11일차 통합) | 없음 | 없음 |
+| 루트 | run.py | `main()`·`run(out)`·`score(trace, sc, out)` | 대본 | 기록(events·trace·score) | 구현(대본 실행) | test_run.py | [root_run](spec/root_run.md) |
 
 **대조에서 나온 차이.** `read_person`(감지), `j2_within_soft_limit`(회귀 전용), `io/sim.py`, `run.py`는 모듈 명세 파일이 없다. 미구현으로 표시한 13줄의 함수는 시험이 없다. 정지 입력은 자료형 이름이 `button`·`button_pressed` 그대로이며 뜻은 PC 정지 단축키·화면 정지다([D03 R-11](D03_requirements.md)).
 
 ## 변경 이력
 
+- v2.2 (2026-12-22) 공개 전 재검수 반영: 모듈 표 현황(구현된 계획·명령·기록·실행), 통합 실행의 실행 주기.
 - v2.1 (2026-12-22) 함수 단위 모듈 표를 넣었다. 이름·인자는 코드, 입력·출력·단위는 모듈 명세, 시험은 시험 파일과 대조했다.
 - v2.0 (2026-12-22) 문서 정리: 작업 판 이름과 값의 변천을 본문에서 빼고 최종 값과 [최종 사양 기준표](final_spec.md) 링크로 맞췄다.
 - 이전 판과 바뀐 기록은 [기록](reference/history/D06-6_software_history.md)에 있다.
