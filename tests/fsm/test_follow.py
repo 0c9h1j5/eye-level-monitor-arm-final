@@ -10,7 +10,7 @@ from eye_level_arm.interfaces import MovePlan, PostureEvents
 from test_fsm_recline import in_state, obs
 
 HOLD = load_config()["follow"]["approach_hold_s"]
-OK = MovePlan("ok", (0, 0, 0, 0, 0, 0))
+OK = MovePlan("ok", (0, 0, 0, 0, 0, 0), q_from=(0.0,) * 6)
 
 
 def following(t=1.0):
@@ -112,7 +112,7 @@ def test_stop_input_turns_follow_off():
     f = following()
     assert f.step(obs(20.0, button=True)).state == "S9"
     f.step(obs(21.0))
-    assert f.step(obs(22.0, palm=True)).state == "S1"          # 해제 뒤 새 손바닥으로 S1
+    assert f.step(obs(22.0, palm=True, stopped=True)).state == "S1"          # 해제 뒤 정지 확인·새 손바닥으로 S1
     assert f._follow is False
     assert f.step(obs(30.0, changed=True, move_toward_person=False)).state == "S2"
 

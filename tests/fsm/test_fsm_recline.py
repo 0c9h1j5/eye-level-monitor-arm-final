@@ -8,10 +8,10 @@ from eye_level_arm.interfaces import MovePlan, Observation, PersonState, Posture
 
 
 def obs(t, *, palm=False, at_recline=False, changed=False, absent=False, **kw):
-    person = PersonState(True, t, (0, 0, 1.2), (0, 1, 0), (-0.2, 0, 1.0), (0.2, 0, 1.0), palm, False, False, False)
+    person = PersonState(True, t, (0, 0, 1.2), (0, 1, 0), (-0.2, 0, 1.0), (0.2, 0, 1.0), palm, False, False)
     base = dict(t=t, person=person, events=PostureEvents(changed, False, absent, False),
                 last_heartbeat_s=t if kw.pop("link_ok", True) else None, button=False, encoder_fault=False, gap_violation=False, gap_recovered=False,
-                plan=None, aligned=False, at_recline=at_recline)
+                plan=None, aligned=False, at_recline=at_recline, q_now=(0.0,) * 6)
     return Observation(**{**base, **kw})
 
 
@@ -84,7 +84,7 @@ def test_release_and_new_palm_required():
     f = in_state("S3")
     assert f.step(obs(0, button=True, palm=True)).state == "S9"
     assert f.step(obs(1, button=False)).state == "S9"
-    assert f.step(obs(2, palm=True)).state == "S1"
+    assert f.step(obs(2, palm=True, stopped=True)).state == "S1"   # 정지 기한(1 s)을 지났으므로 실제 정지 확인이 있어야 한다
 
 
 @pytest.mark.parametrize("state", ["S1", "S2", "S3", "S10"])
@@ -108,7 +108,7 @@ def test_low_reserve_stops_approved_recline(started):
     # R-23: 부족하면 경고하고 기대기·후퇴를 금지한다.
     f = in_state("S2")
     assert f.step(obs(0, palm=True, to_recline=True)).action == "plan"
-    plan = MovePlan("ok", (0.0,) * 6)
+    plan = MovePlan("ok", (0.0,) * 6, q_from=(0.0,) * 6)
     if started:
         assert f.step(obs(0.1, plan=plan)).action == "move"
     c = f.step(obs(0.2, plan=plan, reserve_ok=False))
@@ -132,7 +132,7 @@ def test_low_reserve_warns_when_user_leaves_during_recline_or_retreat(action):
     if action == "move":
         f = in_state("S2")
         assert f.step(obs(0, palm=True, to_recline=True)).action == "plan"
-        plan = MovePlan("ok", (0.0,) * 6)
+        plan = MovePlan("ok", (0.0,) * 6, q_from=(0.0,) * 6)
         moving = f.step(obs(0.1, plan=plan))
     else:
         f = in_state("S1")
@@ -147,7 +147,7 @@ def test_low_reserve_warns_when_user_leaves_during_recline_or_retreat(action):
 def test_low_reserve_blocks_every_move(phase):
     # R-23: 용량이 부족하면 맞춤 이동도 승인·실행 직전·진행 중에 멈추고 경고한다.
     f = in_state("S2")
-    plan = MovePlan("ok", (0.0,) * 6)
+    plan = MovePlan("ok", (0.0,) * 6, q_from=(0.0,) * 6)
     if phase == "approval":
         c = f.step(obs(0, palm=True, reserve_ok=False))
     else:
@@ -164,7 +164,7 @@ def test_button_release_and_palm_in_same_step_is_rejected():
     f = in_state("S1")
     assert f.step(obs(0, button=True)).state == "S9"
     assert f.step(obs(1, palm=True)).state == "S9"      # 해제와 같은 관측
-    assert f.step(obs(2, palm=True)).state == "S1"      # 그 뒤 새 손바닥
+    assert f.step(obs(2, palm=True, stopped=True)).state == "S1"      # 그 뒤 새 손바닥(정지 기한을 지나 정지 확인 필요)
 
 
 def test_blocked_plan_needs_removal_then_later_palm():
@@ -190,13 +190,15 @@ def test_final_range_boundary_in_radian_plan():
     # D06-3: J3 운전 상한 +56.6°(기구 +58.5°, 허용 오차 1e-6°), J5 ±93°. 라디안 계획 입력에서 경계는 받고 바로 밖은 거부한다.
     j3, j5 = math.radians(56.6), math.radians(93)
     for angle, wrist, action in (
-        (j3, j5, "move"),
+        (j3, 0, "move"),
         (j3 + math.radians(2e-6), 0, "hold"),
         (math.radians(58.5), 0, "hold"),
-        (j3, math.nextafter(j5, math.inf), "hold"),
-        (j3, -j5, "move"),
+        (0, j5, "move"),                              # J3 0° 이하에서는 J5 전 범위
+        (0, math.nextafter(j5, math.inf), "hold"),
+        (0, -j5, "move"),
+        (j3, j5, "hold"),                             # 여섯 축 규칙: J3 > 0°에서 J5를 돌리면 화면이 기둥·긴 팔과 닿는다(메시 반례)
     ):
-        plan = MovePlan("ok", (0, 0, angle, 0, wrist, 0))
+        plan = MovePlan("ok", (0, 0, angle, 0, wrist, 0), q_from=(0.0,) * 6)
         assert in_state("S3").step(obs(1, plan=plan)).action == action
 
 
@@ -216,7 +218,7 @@ def test_final_range_boundary_in_radian_plan():
     ((0, 0), "hold"),
 ])
 def test_plan_must_respect_working_limits(angles, action):
-    plan = MovePlan("ok", tuple(map(math.radians, angles)))
+    plan = MovePlan("ok", tuple(map(math.radians, angles)), q_from=(0.0,) * 6)
     cmd = in_state("S3").step(obs(1, plan=plan))
     assert cmd.action == action
     if action == "hold":

@@ -15,7 +15,6 @@ class PersonState:
     shoulder_l: tuple[float, float, float]
     shoulder_r: tuple[float, float, float]
     palm_new: bool
-    button_pressed: bool  # 정지 입력: PC 정지 단축키·화면 정지(R-11). 받침 버튼은 없다
     confirm: bool  # S8에서 사람이 원인을 확인한 입력(시뮬 입력값)
     item_removed: bool  # S4에서 물건을 치운 입력(시뮬 입력값)
 
@@ -81,6 +80,9 @@ class Observation:
     posture_held_s: float = 0.0  # 새 자세가 유지된 시간(s)
     move_toward_person: bool | None = None  # 목표 경로에서 사람–화면 거리가 줄어드는지. None은 판정 불가(다가감으로 본다)
     person_closing: bool = False  # 이동 중 사람이 다시 앉거나 화면 쪽으로 옴
+    q_now: tuple[float, ...] | None = None  # 현재 엔코더 관절각 6개(rad). 없으면 이동을 승인하지 않는다
+    reserve_wait_s: float | None = None  # 보조전원 감시가 추정한, 막혀 버틸 수 있는 남은 시간(s). 없으면 설정값만 쓴다
+    stop_input_ok: bool = True  # PC 생존 신호에 실린 정지 입력 장치 상태. 거짓이면 정지 입력이 죽은 것으로 보고 멈춘다
 
 
 @dataclass(frozen=True)

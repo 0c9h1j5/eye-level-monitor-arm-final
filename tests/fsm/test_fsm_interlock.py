@@ -18,7 +18,7 @@ def rad(q_deg):
 
 
 def step(plan):
-    return in_state("S3").step(obs(1, plan=plan))
+    return in_state("S3").step(obs(1, plan=plan, q_now=plan.q_from))
 
 
 @pytest.mark.parametrize("goal,action", [
@@ -29,14 +29,14 @@ def step(plan):
     ((0, 20, 41.1, 48, 0, 0), "move"),
 ])
 def test_goal_must_keep_interlock(goal, action):
-    cmd = step(MovePlan("ok", rad(goal)))
+    cmd = step(MovePlan("ok", rad(goal), q_from=(0.0,) * 6))
     assert cmd.action == action
     if action == "hold":
         assert cmd.state == "S7" and cmd.message
 
 
 def test_waypoint_breaking_interlock_is_rejected():
-    plan = MovePlan("ok", rad(REST), waypoints=(rad((0, 20, 50, 5, 0, 0)),))
+    plan = MovePlan("ok", rad(REST), q_from=(0.0,) * 6, waypoints=(rad((0, 20, 50, 5, 0, 0)),))
     assert step(plan).action == "hold"
 
 

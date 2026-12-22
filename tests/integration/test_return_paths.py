@@ -72,3 +72,13 @@ def test_reserve_4s6p_passes_all_230_retimed_routes(idx):
         ok, v = crp.check_reserve_bank.bank(p, mask, P["reserve_series"], P["reserve_parallel"], fault)
         assert int(ok.sum()) == 230
         assert round(v, 2) == vmin
+
+
+def test_all_230_endpoints_are_rest_with_free_j1(idx):
+    # 쉬는 자세 정의 하나: J2~J6은 설정 [rest], J1은 출발 각도 그대로(받침 패드가 기둥과 함께 돈다, 명세 decision_fsm 19)
+    rest = np.array([load_config()["rest"][f"j{k}_deg"] for k in range(1, 7)])
+    for i in idx:
+        route = crp.ROUTES["routes"][i]
+        end = np.degrees(crp.waypoints(route)[-1])
+        np.testing.assert_allclose(end[1:], rest[1:], atol=1e-9)
+        assert end[0] == pytest.approx(route["start_deg"][0], abs=1e-9)

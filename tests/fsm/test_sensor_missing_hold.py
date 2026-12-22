@@ -13,7 +13,7 @@ def violation(readings):
 
 def test_missing_sensor_stops_a_move():
     f = in_state("S3")
-    c = f.step(obs(1.0, plan=MovePlan("ok", (0, 0, 0, 0, 0, 0)), gap_violation=violation([0.5, None])))
+    c = f.step(obs(1.0, plan=MovePlan("ok", (0, 0, 0, 0, 0, 0), q_from=(0.0,) * 6), gap_violation=violation([0.5, None])))
     assert (c.state, c.action) == ("S7", "hold")
     c = f.step(obs(1.1, gap_violation=violation([0.5, 0.5])))
     assert c.action == "hold"                                  # 값이 돌아와도 바로 움직이지 않는다

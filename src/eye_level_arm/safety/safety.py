@@ -101,6 +101,21 @@ def normal_route(q_from, points) -> bool:
     return len(seq) > 1 and all(interlock_segment_ok(a, b) for a, b in zip(seq, seq[1:]))
 
 
+def six_axis_ok(q_rad) -> bool:
+    """여섯 축 형상 규칙(명세 safety 13). J3가 j3_wrist_free_max_deg보다 크면 J5·J6는 0°여야 한다.
+
+    큰 접힘 연동은 J5 0°에서 계산한 경계라 화면을 돌린 자세를 보지 못한다. STEP 메시 격자 검사에서
+    J3 > 0°이면 J5·J6를 조금만 돌려도 화면이 기둥·긴 팔과 닿는 자세가 있어, 그 구간은 손목을 0°로만 둔다.
+    J3 ≤ 0°는 격자·무작위 표본에서 J5·J6 전 범위가 닿지 않았다(근거: D06-3 여섯 축 형상 검사).
+    """
+    if len(q_rad) != 6:
+        return False
+    j3, j5, j6 = (math.degrees(float(q_rad[k])) for k in (2, 4, 5))
+    if j3 <= INTERLOCK["j3_wrist_free_max_deg"]:
+        return True
+    return abs(j5) <= INTERLOCK["tol_deg"] and abs(j6) <= INTERLOCK["tol_deg"]
+
+
 def gap_violation(clearance: Clearances, previous: Clearances, dt: float) -> bool:
     """R-08·10. 등감속 정지 거리와 감지 지연을 반영해 접근을 예측한다."""
     if not math.isfinite(dt) or dt <= 0:
@@ -117,14 +132,21 @@ def gap_violation(clearance: Clearances, previous: Clearances, dt: float) -> boo
     return False
 
 
-def tof_nearest(readings_m) -> float:
-    """화면 아래 거리 센서 값들(m, 없으면 None) → 가장 가까운 값(m).
+def tof_nearest(readings_m, ages_s=None, faults=None) -> float:
+    """화면 아래 거리 센서 값들(m, 없으면 None), 값의 나이(s), 고장 표시 → 가장 가까운 값(m).
 
-    값 수가 설정(safety.tof_count)과 다르거나 하나라도 없음·유한하지 않음·0 이하이면 nan이다. nan은
-    gap_violation에서 위반이라 센서 값이 없으면 움직이지 않는다. 근거: D08 H-02, R-08.
+    값 수가 설정(safety.tof_count)과 다르거나 하나라도 없음·유한하지 않음·0 이하이거나, 나이가
+    safety.tof_max_age_s를 넘거나, 고장 표시가 참이면 nan이다. nan은 gap_violation에서 위반이라
+    센서 값이 없으면 움직이지 않는다. 근거: D08 H-02, R-08.
     """
     values = list(readings_m)
     if len(values) != SAFETY["tof_count"]:
+        return math.nan
+    if ages_s is not None:
+        ages = list(ages_s)
+        if len(ages) != len(values) or any(a is None or not math.isfinite(a) or a < 0 or a > SAFETY["tof_max_age_s"] for a in ages):
+            return math.nan
+    if faults is not None and (len(list(faults)) != len(values) or any(faults)):
         return math.nan
     for v in values:
         if v is None or not math.isfinite(v) or v <= 0:

@@ -70,6 +70,7 @@
 | 단위 `unit/` | test_sensor_missing.py | 거리 센서 값이 없거나 이상하면 간격 위반 |
 | 전이 `fsm/` | test_fsm_recline.py | 기대기 출발 순서, 정지와 재승인, 예비 용량 부족 시 거부 |
 | 전이 `fsm/` | test_fsm_interlock.py | S3 이동 계획의 연동 위반 거부와 J4 먼저 내리는 길 승인 |
+| 전이 `fsm/` | test_safety_counterexamples.py | 안전 논리 반례: 여섯 축, 출발각, 확인 의무, 정지 기한, 정지 입력 장치, 안착 신호 순서, 정전 막힘 대기, 고개 내밂, 센서 나이·고장 |
 | 전이 `fsm/` | test_follow.py | 따라가기 켜기·끄기, 멀어지는 이동 즉시·다가감 1 s 유지 뒤 출발, 되돌아옴 정지, 선 뒤 보정, 후퇴 대안 |
 | 전이 `fsm/` | test_sensor_missing_hold.py | 센서 값이 빠지면 S7 정지, 값이 돌아와도 재승인 전 대기 |
 | 전이 `fsm/` | test_lean_warning.py | R-13·T-13 숙이기 경고 (자세 감지기 단위 시험도 함께 들어 있다) |

@@ -28,6 +28,8 @@
 | `check_torque_paths.py` | 전환 경로 전체의 토크를 계산해 출력한다 |
 | `check_gas_spring.py` | J2·J3 가스 스프링 보상을 계산해 출력한다 |
 | `check_clamp.py` | 클램프 당김력과 넘어짐 여유를 계산해 출력한다 |
+| `search_stop_limits.py` | 150 ms 정지의 J2~J4 토크 비율을 모든 도달 상태에서 탐색하고 축별 속도 비율을 찾는다(`uv run --group analysis`, scipy 필요) |
+| `check_block_wait.py` | 정전 하강 중 막혀 버틸 수 있는 시간(보조전원 4S6P, 230경로)을 계산한다 |
 | `check_stop_decel.py` | 정지 감속 50·100·150·200 ms의 J2~J4 토크, 걸쇠 하중, 화면 모서리 정지 거리, 기준 자세 J2 정적 토크를 계산해 출력한다(최종 외형 질량) |
 | `check_j2_soft_limit.py` | J2 소프트 한계와 이동 경로의 틈을 계산해 출력한다 |
 | `check_fk_dh.py` | DH 표 정기구학과 모델이 같은지 출력한다 |

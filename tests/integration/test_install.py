@@ -34,7 +34,7 @@ def test_registration_precedes_first_proposal_and_approval(sample):
     c = f.step(sample(2, events=changed))
     assert (c.state, c.action) == ("S1", "hold")
     assert f.step(sample(3, palm=True, at_recline=True)).action == "hold"
-    plan = MovePlan("ok", (0.0,) * 6)
+    plan = MovePlan("ok", (0.0,) * 6, q_from=(0.0,) * 6)
     assert f.step(sample(4, plan=plan, palm=True)).action == "hold"
     cmd = f.step(sample(5, registered=True, palm=True))
     assert (cmd.state, cmd.action) == ("S2", "hold")

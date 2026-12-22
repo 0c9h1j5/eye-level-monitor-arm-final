@@ -14,7 +14,7 @@ from eye_level_arm.perception.posture import LeanDetector
 
 def person(y, t=0.0, palm=False, z=1.0):
     return PersonState(True, t, (0, 0, z + 0.2), (0, 1, 0), (-0.2, y, z), (0.2, y, z),
-                       palm, False, False, False)
+                       palm, False, False)
 
 
 def test_lean_limits_follow_config():

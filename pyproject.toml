@@ -8,6 +8,9 @@ dependencies = [
 ]
 
 [dependency-groups]
+analysis = [
+    "scipy>=1.14",
+]
 dev = [
     "imageio-ffmpeg>=0.8.2",
     "pillow>=13.0.0",
