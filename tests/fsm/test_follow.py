@@ -19,7 +19,7 @@ def following(t=1.0):
     c = f.step(obs(t, palm=True))
     assert (c.state, c.action) == ("S3", "plan")
     assert f.step(obs(t + 0.1, plan=OK)).action == "move"
-    assert f.step(obs(t + 5.0, aligned=True)).state == "S1"
+    assert f.step(obs(t + 5.0, aligned=True, stopped=True)).state == "S1"   # 기준에 들어와 멈춤
     return f
 
 
@@ -71,7 +71,7 @@ def test_stand_correction_replans_once_with_measured_eye():
     assert f.step(obs(20.1, plan=OK, posture_moving=True)).action == "move"
     c = f.step(obs(23.0, plan=OK, posture_held_s=HOLD))
     assert (c.state, c.action, c.target) == ("S3", "plan", "measured")
-    assert f.step(obs(23.1, plan=OK, posture_held_s=HOLD + 0.1)).action == "move"   # 보정은 한 번
+    assert f.step(obs(23.1, plan=OK, posture_held_s=HOLD + 0.1, stopped=True)).action == "move"   # 보정은 한 번(멈춘 것을 본 뒤 출발)
     assert f.step(obs(25.0, aligned=True)).state == "S1"
 
 

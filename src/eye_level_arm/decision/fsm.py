@@ -1,12 +1,16 @@
-"""D06-5. 보드의 정지·하강 판단이 PC의 맞춤 승인보다 우선한다."""
+"""D06-5. 보드의 정지·하강 판단이 PC의 맞춤 승인보다 우선한다.
+
+한 관측의 판단 순서(명세 decision_fsm 26): 입력 유효성 검사 → 관측 이력 갱신 → 상태 판단(후보 명령) → 정전 대기 예산
+→ 최종 출력 확정 → 확정된 출력만 이력에 기록. 후보 명령은 이력을 바꾸지 못한다.
+"""
 from __future__ import annotations
+
+import math
 
 from eye_level_arm.config import load_config
 from eye_level_arm.control.install import ready
-from eye_level_arm.interfaces import Command, Observation
-import math
-
 from eye_level_arm.control.motion import stop_checked_duration, trapezoid_duration
+from eye_level_arm.interfaces import Command, Observation, PersonState, PostureEvents, SelfCheck
 from eye_level_arm.safety.safety import (link_alive, normal_goal, normal_route, power_source, recovery_segment_ok,
                                          six_axis_ok, six_axis_segment_ok)
 
@@ -20,9 +24,12 @@ REST = tuple(CONFIG["rest"].get(f"j{axis}_deg") for axis in range(1, 7))
 REST_CMD = (None, *REST[1:])
 BLOCK_WAIT_S = CONFIG["power"]["block_wait_s"]
 RESUME_CLEAR_S = CONFIG["power"]["resume_clear_s"]
+PREDICT_MAX_S = CONFIG["power"]["budget_predict_max_s"]
 START_MATCH_RAD = math.radians(MOTION["start_match_deg"])
 RECOVERY_SCALE = CONFIG["joint"]["recovery_speed_scale"]
 STOP_STATES = ("S6", "S7", "S8", "S9", "outage")
+EPS = 1e-9
+BRAKE_MSG = "보조전원 한도: 단락 제동으로 천천히 내려앉습니다"
 
 
 def _finite_pose(q) -> bool:
@@ -33,76 +40,158 @@ def _finite_pose(q) -> bool:
 
 
 def _snapshot(plan):
-    """승인한 계획의 불변 사본. 승인 뒤 같은 객체의 값이 바뀌면 다른 계획으로 본다(명세 decision_fsm 9)."""
+    """계획 내용의 불변 사본. 형식이 틀리면 None(명세 decision_fsm 9)."""
     def tup(v):
         return None if v is None else tuple(tuple(map(float, x)) if isinstance(x, (tuple, list)) else float(x) for x in v)
-    return (plan.result, tup(plan.q_goal), tup(plan.q_from), tuple(tup(w) for w in plan.waypoints), tup(plan.durations_s))
+    try:
+        return (str(plan.result), tup(plan.q_goal), tup(plan.q_from), tuple(tup(w) for w in plan.waypoints),
+                tup(plan.durations_s))
+    except Exception:  # noqa: BLE001 — 어떤 형식 오류도 "알 수 없는 계획"으로 본다
+        return None
+
+
+def _flag(v, default: bool) -> bool:
+    """참·거짓 입력. 형식이 틀리면(None 등) 안전 쪽 기본값."""
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, int) and v in (0, 1):
+        return bool(v)
+    if getattr(getattr(v, "dtype", None), "kind", None) == "b":
+        return bool(v)
+    return default
+
+
+def _num(v, default=None):
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return default
+    return x if math.isfinite(x) else default
+
+
+# 형식이 틀린 참·거짓 입력의 안전 쪽 기본값: 정지 원인은 켜진 것으로, 확인 신호는 꺼진 것으로 본다.
+_FLAG_DEFAULTS = dict(button=True, encoder_fault=True, gap_violation=True, gap_recovered=False, aligned=False,
+                      at_recline=False, to_recline=False, registered=False, external_power=False, reserve_power=False,
+                      reserve_ok=False, collision=True, stopped=False, at_rest=False, rest_supported=False,
+                      brake_shorted=False, follow_off=False, posture_moving=False, person_closing=False,
+                      stop_input_ok=False)
+
+
+def _clean(obs) -> Observation | None:
+    """입력 유효성 검사(판단 순서 ①). 시각이 유한하지 않으면 None, 나머지 형식 오류는 안전 쪽 기본값으로 바꾼다."""
+    t = _num(getattr(obs, "t", None))
+    if t is None:
+        return None
+    p = getattr(obs, "person", None)
+    person = PersonState(_flag(getattr(p, "face_visible", False), False), _num(getattr(p, "last_seen_s", None), t),
+                         getattr(p, "eye", None), getattr(p, "gaze", None), getattr(p, "shoulder_l", None),
+                         getattr(p, "shoulder_r", None), _flag(getattr(p, "palm_new", False), False),
+                         _flag(getattr(p, "confirm", False), False), _flag(getattr(p, "item_removed", False), False))
+    e = getattr(obs, "events", None)
+    events = PostureEvents(*(_flag(getattr(e, k, False), False)
+                             for k in ("posture_changed", "head_forward", "absent", "shoulder_forward")))
+    flags = {k: _flag(getattr(obs, k, d), d) for k, d in _FLAG_DEFAULTS.items()}
+    q = getattr(obs, "q_now", None)
+    checks = getattr(obs, "checks", None)
+    toward = getattr(obs, "move_toward_person", None)
+    wait = getattr(obs, "reserve_wait_s", None)
+    return Observation(
+        t=t, person=person, events=events, last_heartbeat_s=_num(getattr(obs, "last_heartbeat_s", None)),
+        plan=getattr(obs, "plan", None), checks=checks if isinstance(checks, SelfCheck) else None,
+        q_now=tuple(float(v) for v in q) if _finite_pose(q) else None,
+        posture_held_s=max(0.0, _num(getattr(obs, "posture_held_s", 0.0), 0.0)),
+        move_toward_person=toward if isinstance(toward, bool) else None,
+        reserve_wait_s=None if wait is None else _num(wait, 0.0),   # 읽을 수 없는 추정은 0(남은 대기 없음)으로 본다
+        **flags)
 
 
 class Track:
-    """매 관측에서 분기보다 먼저 갱신하는 이력(명세 decision_fsm 26). 모든 분기가 이 값만 보고 판단한다.
+    """관측 이력(명세 decision_fsm 26). observe는 판단 전에, commit은 최종 출력이 정해진 뒤에만 부른다.
 
-    - 정지: 정지 요청이 있었는지, 기한, 요청 뒤 처음 정지를 확인한 시각(그 뒤 관측의 승인만 받는다).
-    - 정전 한 번의 이력: 첫 관측부터 본 받침 접촉·단락 응답의 값과 상승, 단락 명령 시각, 고착 의심,
-      막힘이 처음 시작된 시각·마지막으로 막힌 시각, 막힘 뒤 버티는 데 쓴 시간(해제 확인·재정지 포함).
+    - 정지: 정지 요청이 남았는지, 기한, 지금까지 이어진 정지가 시작된 시각.
+    - 막힘: 정전 한 번 동안 마지막으로 막힌 시각.
+    - 안착 순서(stage): 0 없음 → 2 도착·정지인 채 접촉이 켜짐(직전 관측에서 접촉·응답이 꺼져 있었음. 도착·정지와 같은 관측 포함)
+      → 3 단락 명령을 실제로 냄 → 4 그 뒤 관측에서 응답 켜짐. 도착·정지·접촉·응답 가운데 하나라도 꺼지거나 응답이 명령보다
+      먼저 켜지면 0으로 돌아가고, 접촉이 다시 꺼졌다 켜져야 한다.
+    - 정전 한 번: 정지 원인(막힘·정지 입력·엔코더·충돌, 정전 직전부터 남은 정지 입력·장애물 정지 포함)이 생긴 뒤 버틴 시간 합.
     """
 
     def __init__(self):
         self.t_prev = None
+        self.dt = 0.0
+        self.last_state = None
+        self.last_action = None
         self.stop_pending = False
         self.stop_by = None
-        self.stop_confirmed_t = None
+        self.stop_since = None
+        self.moved = False            # 이동 명령을 낸 뒤 아직 정지를 보지 못함(새 실행은 정지를 본 뒤에만)
+        self.last_block_t = None
+        self.stage = 0
+        self.prev_low = False
+        self.short_cmd_t = None
+        self.suspect = False
         self.new_outage()
 
-    def new_outage(self):
+    def new_outage(self, latched=False):
         self.first = True
-        self.stuck = False
-        self.contact_low = False
-        self.contact_rise = False
-        self.short_cmd_t = None
-        self.brake_low_after_cmd = False
-        self.brake_rise = False
-        self.block_first_t = None
-        self.last_block_t = None
+        self.cause = latched          # 정전 직전부터 남은 정지 원인이 있으면 첫 관측부터 센다
         self.wait_used = 0.0
-        self.holding = False
+        self.last_block_t = None      # 정전 전 막힘은 1 s 비움으로 풀지 않는다(새 승인 필요, R-08). 예산은 위에서 센다
 
-    def request_stop(self, t, by):
-        if not self.stop_pending:
-            self.stop_pending, self.stop_by, self.stop_confirmed_t = True, by, None
-
-    def stop_done_before(self, t) -> bool:
-        """정지 요청 뒤 실제 정지가 확인됐고, 그 확인이 이번 관측보다 앞섰는지."""
-        return not self.stop_pending and (self.stop_confirmed_t is None or self.stop_confirmed_t < t)
+    def stop_ok(self, t) -> bool:
+        """정지 요청이 남지 않았고, 이번 관측보다 앞선 관측부터 지금까지 정지가 이어졌는지."""
+        return not self.stop_pending and self.stop_since is not None and self.stop_since < t
 
     def observe(self, obs, outage, blocked):
         dt = 0.0 if self.t_prev is None else max(0.0, obs.t - self.t_prev)
-        self.t_prev = obs.t
-        if self.stop_pending and obs.stopped:
-            self.stop_pending, self.stop_confirmed_t = False, obs.t
-        if not outage:
-            return
-        signal = obs.rest_supported or obs.brake_shorted
-        if self.first or (signal and not obs.at_rest):
-            self.stuck = self.stuck or signal          # 첫 관측부터 켜졌거나 도착 전에 켜지면 고착 의심
-        if not obs.rest_supported:
-            self.contact_low = True
-        elif self.contact_low and obs.at_rest:
-            self.contact_rise = True                    # 꺼져 있는 것을 본 뒤 도착한 채 켜짐
-        if self.short_cmd_t is not None:
-            if not obs.brake_shorted:
-                self.brake_low_after_cmd = True
-            elif self.brake_low_after_cmd:
-                self.brake_rise = True
-        elif obs.brake_shorted:
-            self.stuck = True                           # 단락 명령 전에 단락 응답
-        if self.holding and self.block_first_t is not None:
-            self.wait_used += dt                        # 막힘 뒤 버틴 시간(해제 확인·재정지 포함)
+        self.dt, self.t_prev = dt, obs.t
+        if outage and self.cause and not self.first and self.last_state == "outage" and self.last_action == "hold":
+            self.wait_used += dt                    # 정지 원인이 생긴 뒤, 직전 최종 출력이 버팀이었던 시간
+        if outage and blocked:
+            self.cause = True
+        # 정지: 멈춰 있어야 할 때 다시 움직이면 확인을 무효로 하고 새 기한으로 다시 요구한다
+        if obs.stopped:
+            if self.stop_since is None:
+                self.stop_since = obs.t
+            self.stop_pending = False
+            self.moved = False
+        else:
+            if (self.stop_since is not None and not self.stop_pending and self.last_state in STOP_STATES
+                    and self.last_action == "hold"):
+                self.stop_pending, self.stop_by = True, obs.t + STOP_S
+            self.stop_since = None
         if blocked:
-            if self.block_first_t is None:
-                self.block_first_t = obs.t
             self.last_block_t = obs.t
-        self.first = False
+        # 안착 순서
+        contact, response = obs.rest_supported, obs.brake_shorted
+        if not (obs.at_rest and obs.stopped):
+            self.stage = 0
+        elif self.stage in (0, 1):
+            self.stage = 2 if (contact and not response and self.prev_low) else (1 if not (contact or response) else 0)
+        elif self.stage == 2:
+            self.stage = 0 if (response or not contact) else 2
+        elif self.stage == 3:
+            self.stage = 0 if not contact else (4 if response else 3)
+        elif self.stage == 4:
+            self.stage = 4 if (contact and response) else 0
+        if self.stage < 3:
+            self.short_cmd_t = None
+        self.prev_low = not (contact or response)
+        self.suspect = (contact or response) and self.stage in (0, 1)
+        if outage:
+            self.first = False
+
+    def commit(self, cmd, obs):
+        """확정된 출력만 이력에 남긴다."""
+        if cmd.state in STOP_STATES and cmd.state != self.last_state and not self.stop_pending:
+            self.stop_pending, self.stop_by = True, cmd.stop_by_s or obs.t + STOP_S
+        if cmd.state in STOP_STATES and cmd.state != self.last_state:
+            self.stop_since = None              # 요청 뒤의 정지 확인만 센다
+        if cmd.action == "move":
+            self.moved = True
+        if cmd.action == "short" and self.stage == 2:
+            self.stage, self.short_cmd_t = 3, obs.t
+        self.last_state, self.last_action = cmd.state, cmd.action
 
 
 class Fsm:
@@ -113,6 +202,7 @@ class Fsm:
         self._approved = None
         self._approved_snap = None
         self.track = Track()
+        self.guard_trips = 0          # 내부 판단 오류 보호가 쓰인 횟수(불변 조건 시험에서 0이어야 한다)
         self.state = "S0"
         self._entered = 0.0
         self._lean_warned = False
@@ -146,24 +236,32 @@ class Fsm:
         self._head_warned = False
 
     def _to(self, state, obs, action="hold", message=None, **kw) -> Command:
-        if state in STOP_STATES and self.state != state:
-            self.track.request_stop(obs.t, kw.get("stop_by_s") or obs.t + STOP_S)
         if state != "S3":
             self._approved = self._approved_snap = None   # 멈추거나 떠나면 승인을 버린다
         self.state, self._entered = state, obs.t
         return Command(state, action, message, **kw)
 
     def step(self, obs: Observation) -> Command:
-        cmd = self._step(obs)
+        if self.state == "off":
+            return Command("off", "power_off", power="off")
+        clean = _clean(obs)                                            # ① 입력 유효성 검사
+        if clean is None or (self.track.t_prev is not None and clean.t < self.track.t_prev):
+            # 시각을 믿을 수 없으면 이력을 바꾸지 않고 그 자리에서 버틴다(정전 중이면 예산은 다음 유효 관측에서 센다)
+            return Command(self.state, "hold", "입력 시각 오류", True)
+        try:
+            cmd = self._step(clean)                                    # ② 이력 갱신 → ③ 판단 → ④ 예산
+        except Exception:  # noqa: BLE001 — 마지막 보호. 불변 조건 시험에서는 한 번도 쓰이지 않아야 한다
+            self.guard_trips += 1
+            cmd = Command(self.state, "hold", "내부 판단 오류", True)
+        self.track.commit(cmd, clean)                                  # ⑤·⑥ 확정된 출력만 기록
         if cmd.action != "move":
             self._approved = self._approved_snap = None   # 멈추거나 다른 동작이면 승인을 버린다(다음에는 처음부터 검사)
         return cmd
 
     def _step(self, obs: Observation) -> Command:
         source = power_source(obs.external_power, obs.reserve_power)
-        if self.state == "off":
-            return Command("off", "power_off", power="off")
         if source == "none" or self.state == "unpowered":
+            self.track.observe(obs, False, True)
             return self._to("unpowered", obs, "unpowered", "전원 상실로 낙하 위험", power="none")
 
         connected = link_alive(obs.last_heartbeat_s, obs.t)
@@ -175,7 +273,7 @@ class Fsm:
         was_stopped, self._stopped = self._stopped, obs.stopped
         outage = source == "reserve" or self.state == "outage"
         if outage and self.state != "outage":
-            self.track.new_outage()
+            self.track.new_outage(self._button_latched or self._obstacle_stop)
         self.track.observe(obs, outage, pressed or obs.encoder_fault or obs.gap_violation or obs.collision)
         # 제거 확인과 손바닥이 같은 관측이면 제거 이후의 새 신호를 기다린다.
         obstacle_ready = not self._obstacle_stop or self._obstacle_cleared
@@ -184,7 +282,7 @@ class Fsm:
                     and not was_pressed and obstacle_ready)
         if outage or self.state == "S6":
             # 하강 재승인은 정지 확인이나 정지 입력 해제와 다른 관측에서 받는다.
-            approved = approved and was_stopped and obs.stopped and not was_pressed
+            approved = approved and was_stopped and self.track.stop_ok(obs.t) and not was_pressed
         if pressed:
             self._button_latched = True
         elif approved:
@@ -201,7 +299,7 @@ class Fsm:
 
         # 정전은 진행 중인 안전모드보다 우선한다. 복전만으로 맞춤을 재개하지 않는다.
         if outage:
-            return self._budget(obs, self._emergency(obs, "outage", source, approved), source)
+            return self._budget(obs, self._emergency(obs, "outage", source, approved), source)   # ④ 예산
         if self.state == "S0":
             self._resume = "S0"
         if pressed and self.state != "S6":
@@ -226,8 +324,8 @@ class Fsm:
                 return Command(self.state, "hold", "정지 기한 초과", True, stop_by_s=tr.stop_by)
             obstacle_ok = self._obstacle_cleared if self._obstacle_stop else True
             confirm_ok = not self._need_confirm or obs.person.confirm
-            # 정지 요청 뒤 실제 정지가 확인되고, 그 다음 관측의 새 승인만 받는다(명세 decision_fsm 22)
-            stop_ok = tr.stop_done_before(obs.t)
+            # 정지 요청 뒤 실제 정지가 확인되어 지금까지 이어지고, 그 다음 관측의 새 승인만 받는다(명세 decision_fsm 22)
+            stop_ok = tr.stop_ok(obs.t)
             if obstacle_ok and confirm_ok and stop_ok and not self._button_latched and approved:
                 self._obstacle_stop = False
                 self._obstacle_cleared = False
@@ -251,7 +349,7 @@ class Fsm:
             self._descending_since = None
             self._elapsed = 0.0
             self._stop_late = False
-            self._landing_reported = outage and (obs.rest_supported or obs.brake_shorted)
+            self._landing_reported = outage and (obs.rest_supported or obs.brake_shorted) and self.track.stage < 2
             last = obs.last_heartbeat_s
             self._stop_by = obs.t + STOP_S if outage else (obs.t if last is None else last) + STOP_S
             self._waiting_stop = True
@@ -317,23 +415,22 @@ class Fsm:
             if outage:
                 self._descending_since = obs.t  # 도착 뒤 확인을 기다리는 동안에도 기한 시간은 흐른다
                 tr = self.track
-                if tr.stuck:
-                    # 정전 첫 관측부터, 도착 전에, 또는 단락 명령 전에 켜진 신호로는 안착을 증명할 수 없다. 차단하지 않는다.
-                    return Command(state, "hold", "받침·단락 신호 고착 의심", True, power=source)
-                if obs.stopped and tr.contact_rise and obs.rest_supported and tr.short_cmd_t is None:
-                    # 꺼져 있던 접촉이 도착한 채 켜졌다 → 단락 명령(명세 decision_fsm 5 (다)).
-                    tr.short_cmd_t = obs.t
-                    tr.brake_low_after_cmd = not obs.brake_shorted   # 명령 때 꺼져 있어야 이후 상승을 응답으로 본다
-                    return Command(state, "short", power=source)
-                if obs.stopped and obs.rest_supported and obs.brake_shorted and tr.brake_rise:
+                if tr.stage == 4:
+                    # 도착·정지 → 접촉 상승 → 실제로 낸 단락 명령 → 응답 상승이 끊기지 않고 이어졌다(명세 decision_fsm 5 (다)).
                     late = elapsed > DESCENT_S or self._stop_late
-                    # 네 확인이 한 관측에서 모두 참이면 남은 기한을 기다리지 않고 차단한다(모의 명령).
                     return self._to("off", obs, "power_off", "복귀 확인 지연" if late else None,
                                     warning_sound=late, power="off")
+                if tr.stage == 2:
+                    # 도착·정지 뒤 꺼져 있던 접촉이 켜졌다 → 단락 명령. 최종 출력이 short일 때만 이력에 남는다.
+                    return Command(state, "short", power=source)
                 if remaining == 0:
                     missing = [name for ok, name in ((obs.stopped, "정지"), (obs.rest_supported, "받침 지지"),
                                                      (obs.brake_shorted, "단락 전환")) if not ok]
-                    return Command(state, "hold", "확인 대기: " + "·".join(missing), True, power=source)
+                    if missing:
+                        return Command(state, "hold", "확인 대기: " + "·".join(missing), True, power=source)
+                if tr.suspect or remaining == 0:
+                    # 순서 없이 켜진 접촉·응답으로는 안착을 증명할 수 없다. 차단하지 않는다.
+                    return Command(state, "hold", "받침·단락 신호 고착 의심", True, power=source)
                 return Command(state, "hold", "정지 기한 초과" if first_stop_late else None,
                                first_stop_late, power=source)
             if obs.stopped and approved:
@@ -395,12 +492,17 @@ class Fsm:
             if obs.plan is None:
                 self._approved = self._approved_snap = None
                 return Command("S3", "hold")
-            if obs.plan is self._approved and _snapshot(obs.plan) == self._approved_snap:
-                # 승인한 그대로의 계획을 실행하는 동안에는 출발 자세 일치를 다시 보지 않는다(움직이면 당연히 어긋난다)
+            snap = _snapshot(obs.plan)
+            if self._approved_snap is not None and snap == self._approved_snap:
+                # 승인한 내용 그대로의 실행: 출발각 일치는 다시 보지 않지만(움직이면 어긋난다) 현재각은 매 관측 본다
+                if obs.q_now is None:
+                    self._need_confirm = True
+                    return self._to("S8", obs, message="관절 위치를 확인하세요")
                 return Command("S3", "move", speed_scale=self._plan_scale)
-            self._approved = self._approved_snap = None   # 값이 바뀐 계획은 처음부터 다시 검사한다
-            if obs.plan.result != "ok" or not self._plan_safe(obs.plan, obs.q_now):
-                blocked = obs.plan.result == "blocked"
+            self._approved = self._approved_snap = None   # 내용이 바뀐 계획은 새 실행으로 처음부터 다시 검사한다
+            result = snap[0] if snap is not None else None
+            if result != "ok" or not self._plan_safe(obs.plan, obs.q_now):
+                blocked = result == "blocked"
                 if blocked and self._follow and self._follow_away and self._follow_from_recline:
                     # 기대기에서 바로 서기로 갈 길이 막히면 후퇴가 대안이다.
                     self._follow_away = self._follow_correct = False
@@ -409,7 +511,10 @@ class Fsm:
                     self._obstacle_stop, self._obstacle_cleared = True, False
                 return self._to("S7", obs, message="안전한 이동 경로를 확인할 수 없습니다",
                                 warning_sound=blocked)
-            self._approved, self._approved_snap = obs.plan, _snapshot(obs.plan)
+            if self.track.moved:
+                # 이동 명령 뒤 아직 정지를 보지 못했다: 멈춘 것을 본 뒤에만 새 실행을 시작한다(명세 decision_fsm 9)
+                return Command("S3", "hold", "정지 확인 뒤 새 계획을 실행합니다")
+            self._approved, self._approved_snap = obs.plan, snap
             return Command("S3", "move", speed_scale=self._plan_scale)
         if self._follow and self.state in ("S1", "S2"):
             started = self._follow_start(obs)
@@ -453,14 +558,17 @@ class Fsm:
         지키고, 길 전체도 지키는지(D06-3, D08 H-04, 명세 decision_fsm 9)."""
         try:
             points = (*plan.waypoints, plan.q_goal)
-        except TypeError:
+        except Exception:  # noqa: BLE001 — 형식 오류는 거부
             return False
         if not (_finite_pose(plan.q_from) and _finite_pose(q_now) and all(_finite_pose(q) for q in points)):
             return False                                   # 길이 6, 유한값(NaN·무한대 거부)
         if plan.durations_s is not None:
             d = plan.durations_s
-            if len(d) != len(points) or not all(isinstance(x, (int, float)) and math.isfinite(x) and x > 0 for x in d):
-                return False                               # 구간 시간은 구간 수만큼, 유한한 양수
+            try:
+                if len(d) != len(points) or not all(isinstance(x, (int, float)) and math.isfinite(x) and x > 0 for x in d):
+                    return False                           # 구간 시간은 구간 수만큼, 유한한 양수
+            except TypeError:
+                return False
         if max(abs(a - b) for a, b in zip(plan.q_from, q_now)) > START_MATCH_RAD:
             return False
         if not all(normal_goal(q) and six_axis_ok(q) for q in points):
@@ -494,21 +602,24 @@ class Fsm:
         return True
 
     def _budget(self, obs, cmd, source) -> Command:
-        """정전 중 버티는 모든 분기에서 남은 대기 예산을 본다(명세 decision_fsm 21). 막힘 뒤 버틴 시간이 한도에 닿거나
-        보조전원 감시가 남은 대기를 0으로 알리면 세 관절 단락 제동으로 넘어가고 되돌리지 않는다."""
+        """정전 대기 예산(명세 decision_fsm 21, 판단 순서 ④). 정전 첫 관측부터 버틴 시간 합이 한도에 닿으면(하강 후보보다 먼저),
+        지금 버티면 다음 관측까지 한도를 넘게 되면, 보조전원 감시가 남은 대기를 0으로 알리면 세 관절 단락 제동으로 넘어가고
+        되돌리지 않는다. 단락 명령·차단은 그대로 둔다."""
         tr = self.track
-        if cmd.action in ("power_off", "unpowered"):
-            return cmd
+        if cmd.state not in ("outage", "off"):
+            return cmd                                  # 정전에서 벗어나는 승인(쉬는 자세에서 손바닥)
         if self._braked:
-            return Command("outage", "short_brake", "보조전원 한도: 단락 제동으로 천천히 내려앉습니다", True, power=source)
-        holding = cmd.action != "descend"
-        over = tr.block_first_t is not None and tr.wait_used >= BLOCK_WAIT_S - 1e-9
-        empty = obs.reserve_wait_s is not None and obs.reserve_wait_s <= 0
-        if holding and (over or empty) and cmd.action != "short":
+            return Command("outage", "short_brake", BRAKE_MSG, True, power=source)
+        if cmd.action in ("short", "power_off"):
+            return cmd
+        holding = cmd.action == "hold"
+        reached = tr.wait_used >= BLOCK_WAIT_S - EPS
+        # 관측 간격이 판단 주기(2 ms~100 ms) 안이면 다음 관측까지 버틴 시간을 미리 본다
+        ahead = holding and tr.dt <= PREDICT_MAX_S + EPS and tr.wait_used + tr.dt > BLOCK_WAIT_S + EPS
+        empty = holding and obs.reserve_wait_s is not None and obs.reserve_wait_s <= 0
+        if reached or ahead or empty:
             self._braked = True
-            tr.holding = False
-            return Command("outage", "short_brake", "보조전원 한도: 단락 제동으로 천천히 내려앉습니다", True, power=source)
-        tr.holding = holding
+            return Command("outage", "short_brake", BRAKE_MSG, True, power=source)
         return cmd
 
     def _low_reserve(self, obs) -> Command:

@@ -411,7 +411,7 @@ def test_slow_reapproval_is_not_a_late_stop(sample):
     assert f.step(sample(0.5, external_power=False)).action == "descend"
     f.step(sample(1, external_power=False, gap_violation=True))
     f.step(sample(1.5, external_power=False, gap_recovered=True))
-    c = f.step(sample(5, external_power=False, palm=True))
+    c = f.step(sample(4.9, external_power=False, palm=True))   # 막힘부터 버틴 시간이 4.0 s에 닿기 전(닿으면 제동이 먼저)
     assert c.action == "descend" and not c.warning_sound
     assert f.step(sample(6 - PRE, external_power=False, **CONTACT)).action == "short"
     c = f.step(sample(6, external_power=False, **SAFE))
