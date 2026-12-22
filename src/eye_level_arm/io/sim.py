@@ -109,7 +109,8 @@ class ArmSim:
         return self.data.qvel.copy()
 
     def screen(self):
-        """화면 가운데(m)와 사람 쪽 법선(단위벡터)."""
+        """화면 가운데(m)와 사람 쪽 법선(단위벡터). 지금 관절각으로 위치를 다시 계산해 각도와 같은 시각의 값을 준다."""
+        mujoco.mj_kinematics(self.model, self.data)
         c = self.data.site_xpos[self._panel].copy()
         n = -self.data.site_xmat[self._panel].reshape(3, 3)[:, 1]
         return c, n

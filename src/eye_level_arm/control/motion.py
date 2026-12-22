@@ -19,6 +19,7 @@ J4_FLOOR_RAD = math.radians(min(CONFIG["interlock"]["j4_max_deg"]))
 SPEED_RAD = np.radians(CONFIG["joint"]["cmd_speed_deg_s"])
 ACCEL_RAD = np.radians(CONFIG["joint"]["cmd_accel_deg_s2"])
 STOP_DECEL_S = CONFIG["safety"]["stop_decel_s"]
+MIN_SEGMENT_S = CONFIG["motion"]["min_segment_s"]
 
 
 def time_profile(duration_s=T_MOVE) -> tuple:
@@ -174,17 +175,46 @@ def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=(0.60
     route = interlock_waypoints(q_from, goal, segment_ok) if segment_ok else (goal,)
     if route is None:
         return MovePlan("blocked", goal, q_from=q_from)
-    seq = (q_from, *route)
+    return plan_route(q_from, route, segment_ok or (lambda a, b: True), ratio_fn, 1.0, goal)
+
+
+def plan_route(q_from, points, segment_ok, ratio_fn=None, scale=1.0, result_goal=None):
+    """출발 자세와 차례로 지날 자세들 → 구간 검사·시간을 붙인 MovePlan. 이동·하강·되돌림이 같은 함수로 계획한다.
+
+    segment_ok(a, b)는 안전 층의 구간 판정(연동·여섯 축 등)을 묶어 받는다. 구간 시간은 속도 비율 scale의 사다리꼴과
+    정지 토크 검사(ratio_fn이 있으면) 가운데 긴 쪽이다. 구간 판정을 못 지키면 "blocked", 정지 토크로 못 늘리면 "torque".
+    """
+    from eye_level_arm.interfaces import MovePlan
+    seq = [tuple(map(float, q_from))]
+    for p in points:                       # 같은 자세가 이어지면 하나로 줄인다(길이 0 구간 없음)
+        if tuple(map(float, p)) != seq[-1]:
+            seq.append(tuple(map(float, p)))
+    if len(seq) == 1:
+        seq.append(seq[0])                 # 움직일 것이 없으면 짧은 제자리 구간 하나
+    goal = seq[-1] if result_goal is None else result_goal
+    if not all(segment_ok(a, b) for a, b in zip(seq, seq[1:])):
+        return MovePlan("blocked", goal, q_from=seq[0])
     durations = []
     for a, b in zip(seq, seq[1:]):
-        if ratio_fn is None:
-            durations.append(trapezoid_duration(a, b))
-            continue
-        need = stop_checked_duration(a, b, ratio_fn)
-        if need is None:
-            return MovePlan("torque", goal, q_from=q_from)
-        durations.append(need[0])
-    return MovePlan("ok", goal, q_from=q_from, waypoints=tuple(route[:-1]), durations_s=tuple(durations))
+        dur = max(trapezoid_duration(a, b, scale), MIN_SEGMENT_S)
+        if ratio_fn is not None:
+            need = stop_checked_duration(a, b, ratio_fn)
+            if need is None:
+                return MovePlan("torque", goal, q_from=seq[0])
+            dur = max(dur, need[0])
+        durations.append(dur)
+    return MovePlan("ok", goal, q_from=seq[0], waypoints=tuple(seq[1:-1]), durations_s=tuple(durations))
+
+
+def return_points(q_from, rest, segment_ok):
+    """하강 경유점: 손목(J5·J6)을 먼저 0°로 → 연동을 지키는 길로 쉬는 자세(J1은 그대로). 정전 복귀 경로와 같은 순서다."""
+    q = tuple(map(float, q_from))
+    align = q[:4] + (0.0, 0.0)
+    goal = (q[0], *[float(v) for v in rest[1:]])
+    route = interlock_waypoints(align, goal, segment_ok)
+    if route is None:
+        return None
+    return ((align,) if align != q else ()) + tuple(route)
 
 
 def route_command(q_from, points, durations, t) -> np.ndarray:

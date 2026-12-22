@@ -35,13 +35,30 @@ def rule_time(q0):
 
 
 def grid(j3_min):
-    j3s = np.unique(np.r_[np.arange(J["j3_min_deg"], 58.5, 10.0), 58.5, 53.0])
+    # 10° 간격 격자에 운전 하한(−85°) 경계를 넣는다(빠뜨리면 −84.2°가 최저가 되어 최장을 놓친다)
+    j3s = np.unique(np.r_[np.arange(J["j3_min_deg"], 58.5, 10.0), 58.5, 53.0, J["j3_operating_min_deg"]])
     for j2, j3, j4, j5, j6 in itertools.product((-35, -20, 0, 20), j3s, (-43, -20, 0, 20, 48), (-93, 0, 93), (-92, 0, 92)):
         if j3 >= j3_min - 1e-9:
             yield [0.0, j2, float(j3), j4, j5, j6]
 
 
+def routes_under_current_rules():
+    """230경로의 출발 자세 가운데 지금 운전 규칙(여섯 축 규칙)을 지키는 것과 그 최장 시간."""
+    from eye_level_arm.safety.safety import normal_goal, six_axis_ok
+    idx = crp.valid_routes()
+    keep = []
+    for i in idx:
+        route = crp.ROUTES["routes"][i]
+        start = crp.waypoints(route)[0]
+        if normal_goal(start) and six_axis_ok(start):
+            keep.append((crp.timing(route)[0], int(i)))
+    return len(idx), keep
+
+
 def main():
+    n, keep = routes_under_current_rules()
+    t, i = max(keep)
+    print(f"230경로 중 새 운전 규칙 안 {len(keep)}개(밖 {n - len(keep)}개), 그 가운데 최장 {t:.2f} s(경로 {i})")
     for name, lo in (("전 기구 범위", J["j3_min_deg"]), ("J3 운전 범위", J["j3_operating_min_deg"])):
         t, q = max((rule_time(q), q) for q in grid(lo))
         print(f"{name}(J3 ≥ {lo}°): 최장 {t:.2f} s, 시작 {np.round(q, 1).tolist()}")

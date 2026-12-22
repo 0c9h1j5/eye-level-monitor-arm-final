@@ -118,3 +118,18 @@ def test_retreat_moves_screen_67_74_mm_back_in_2_s():
     assert b[1] - a[1] == pytest.approx(67.74, abs=0.01)
     assert (b[1], b[2]) == (pytest.approx(-426.76, abs=0.01), pytest.approx(507.69, abs=0.01))
     assert trapezoid_duration(rad(POSE["recline"]), rad(POSE["retreat"])) == pytest.approx(2.0, abs=1e-6)
+
+
+def test_descent_route_aligns_wrist_first_and_keeps_six_axis_rule():
+    # 재검수 반례: (0,0,−5,0,60,0)°에서 쉬는 자세로 곧장 가면 중간에 J3 > 0°·J5 ≠ 0°다. 하강도 이동과 같은 함수로 계획한다
+    from eye_level_arm.control.motion import plan_route, return_points
+    from eye_level_arm.safety.safety import six_axis_segment_ok
+
+    def seg(a, b):
+        return interlock_segment_ok(a, b) and six_axis_segment_ok(a, b)
+    start = rad((0, 0, -5, 0, 60, 0))
+    pts = return_points(start, rad(REST), seg)
+    assert pts[0][4] == 0 and pts[0][5] == 0 and pts[0][2] == start[2]          # 손목 먼저
+    plan = plan_route(start, pts, seg)
+    assert plan.result == "ok" and all(d > 0 for d in plan.durations_s)
+    assert not six_axis_segment_ok(start, rad(REST))                             # 곧장 가면 규칙 위반

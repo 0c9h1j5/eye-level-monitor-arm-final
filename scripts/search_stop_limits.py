@@ -104,14 +104,16 @@ def main():
     ap.add_argument("--scale", default="1,1,1,1,1,1")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--move", action="store_true", help="5 s 이동 요구 토크(J3 전 범위와 운전 범위)")
+    ap.add_argument("--quick", action="store_true", help="--move를 J2 하나, 운전 범위, 씨앗 하나로(실행 시험용)")
     a = ap.parse_args()
     if a.report:
         report()
         return
     if a.move:
-        for lo in (LO[2], CFG["joint"]["j3_operating_min_deg"]):
-            r = move_requirement(lo)
-            print(f"J3 ≥ {lo:7.1f}°  J2~J4 요구 {np.round(r, 2)} N·m, 전류 한도 대비 여유 {np.round((cs.LIMIT - r) / cs.LIMIT * 100, 1)} %")
+        ranges = (CFG["joint"]["j3_operating_min_deg"],) if a.quick else (LO[2], CFG["joint"]["j3_operating_min_deg"])
+        for lo in ranges:
+            r = move_requirement(lo, seeds=(7,), joints=(0,)) if a.quick else move_requirement(lo)
+            print(f"J3 ≥ {lo:7.1f}°  J2~J4 요구 {np.round(r, 2)} N·m, 전류 한도 대비 여유 {np.round((cs.LIMIT[:len(r)] - r) / cs.LIMIT[:len(r)] * 100, 1)} %")
         return
     scale = [float(x) for x in a.scale.split(",")]
     for k in range(3):
@@ -119,11 +121,8 @@ def main():
         print(f"J{k + 2} {r:.3f}  q {np.round(q, 1)}  v {np.round(v, 1)}")
 
 
-if __name__ == "__main__":
-    main()
 
-
-def move_requirement(j3_lo, j3_hi=HI[2], seeds=SEEDS):
+def move_requirement(j3_lo, j3_hi=HI[2], seeds=SEEDS, joints=(0, 1, 2)):
     """5 s 이동 요구 토크(D06-4 표): 1.35 × (|중력| + 질량행렬 행 × 가속 상한 + 속도 부호 32종의 속도항 최대). J1·J5·J6 0°."""
     import itertools
     import mujoco
@@ -141,8 +140,12 @@ def move_requirement(j3_lo, j3_hi=HI[2], seeds=SEEDS):
         return cs.FACTOR * (abs(g[1 + joint]) + dyn[joint] + c)
 
     out = []
-    for joint in range(3):
+    for joint in joints:
         best = max(-differential_evolution(lambda x: -req(x, joint), [(LO[1], HI[1]), (j3_lo, j3_hi), (LO[3], HI[3])],
                                            seed=s, tol=1e-8, polish=True).fun for s in seeds)
         out.append(best)
     return np.array(out)
+
+
+if __name__ == "__main__":
+    main()
