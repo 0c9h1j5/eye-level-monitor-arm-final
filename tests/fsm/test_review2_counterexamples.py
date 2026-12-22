@@ -16,7 +16,7 @@ OUT = dict(external_power=False, link_ok=False)
 
 
 def moving_fsm():
-    """등록 뒤 손바닥으로 S3에 든 상태 기계(재검수 probes.py의 init과 같은 순서)."""
+    """자기 점검 → 등록 → 손바닥 순서로 S3에 든 상태 기계."""
     f = Fsm()
     f.step(obs(-3, checks=SelfCheck(True, True, True)))
     f.step(obs(-2, registered=True))

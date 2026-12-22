@@ -5,8 +5,9 @@
 
 한 걸음(2 ms)마다: 생존 신호·정지 입력 → 관측(엔코더 각·정지 여부·정렬) → 상태 기계 → 사다리꼴 명령 → mj_step.
 사람 상태(눈·자세 변화)는 10 Hz로 갱신한다(D06-6). 이동·하강·되돌림은 모두 같은 계획 함수(control/motion.py plan_route)로
-경로 검사·정지 토크 검사·구간 시간을 붙이고, 실행기는 그 시간 그대로 같은 사다리꼴 함수로 명령한다. 이동 중 다시 계획하면
-150 ms로 감속해 멈춘 뒤 새 계획으로 다시 출발한다.
+경로 검사·정지 토크 검사·구간 시간을 붙이고, 실행기는 그 시간 그대로 같은 사다리꼴 함수로 명령한다. 계획 요청이 오면
+명령을 150 ms로 감속하고 모의 관절이 실제로 멈춘 것을 본 뒤에 새 계획으로 출발한다. 끝난 경로는 바로 비워,
+맞춤을 마친 뒤 연결이 끊겨도 하강 계획을 세운다.
 
 기본 대본: 쉬는 자세 → 등록 → 손바닥 → 앉기 → 기대기(따라가기) → 일어서기(따라가기, 선 뒤 보정) → 다시 앉기(따라가기)
 → 이동 중 PC 정지 입력 → 해제·정지 확인 뒤 손바닥 → 기대기(따라가기 꺼짐이라 제안 → 손바닥) → 이동 중 PC 연결 끊김 → 정지
@@ -65,15 +66,17 @@ def segment_ok(a, b):
 class Scenario:
     """시각 → 사람 입력(눈·시선·손바닥·자세 변화·정지 입력)과 생존 신호."""
 
-    def __init__(self):
+    def __init__(self, script=None):
+        script = SCRIPT if script is None else script
+        self.end_t = script[-1][0]
         self.posture, self.prev, self.change_t = "sit", "sit", -10.0
-        self.palm_ts = [w for w, e in SCRIPT if e == "palm"]
-        self.palm_t = self.palm_ts[0]
-        self.register_t = next(w for w, e in SCRIPT if e == "register")
-        self.button_on_t = next((w for w, e in SCRIPT if e == "button_on"), None)
-        self.button_off_t = next((w for w, e in SCRIPT if e == "button_off"), None)
-        self.loss_t = next((w for w, e in SCRIPT if e == "link_loss"), None)
-        self.changes = [(w, e[3:]) for w, e in SCRIPT if e.startswith("to_")]
+        self.palm_ts = [w for w, e in script if e == "palm"]
+        self.palm_t = self.palm_ts[0] if self.palm_ts else None
+        self.register_t = next((w for w, e in script if e == "register"), math.inf)
+        self.button_on_t = next((w for w, e in script if e == "button_on"), None)
+        self.button_off_t = next((w for w, e in script if e == "button_off"), None)
+        self.loss_t = next((w for w, e in script if e == "link_loss"), None)
+        self.changes = [(w, e[3:]) for w, e in script if e.startswith("to_")]
 
     def update(self, t):
         for when, posture in self.changes:
@@ -98,7 +101,7 @@ class Scenario:
         return any(0 <= t - p < DT / 2 for p in self.palm_ts)
 
     def button(self, t):
-        return self.button_on_t is not None and self.button_on_t <= t < self.button_off_t
+        return self.button_on_t is not None and self.button_on_t <= t < (self.button_off_t or math.inf)
 
     def heartbeat_ok(self, t):
         return self.loss_t is None or t < self.loss_t
@@ -116,7 +119,7 @@ class Executor:
 
     def __init__(self, q0):
         self.q_cmd = np.array(q0, float)
-        self.route = None       # (출발, 지날 자세들, 구간 시간, 시작 시각)
+        self.route = None       # (출발, 지날 자세들, 구간 시간, 시작 시각). 시간상 끝나면 마지막 명령을 낸 뒤 비운다
         self.ramp = None        # (감속 시작 시각, 시작 속도)
 
     def start(self, plan, t):
@@ -140,6 +143,8 @@ class Executor:
         if self.route is not None:
             q0, pts, durs, t0 = self.route
             self.q_cmd = route_command(q0, pts, durs, min(t - t0, sum(durs)))
+            if t - t0 >= sum(durs):
+                self.route = None   # 끝난 경로를 남겨 두면 다음 하강 계획을 막는다
         elif self.ramp is not None:
             t_stop, v0 = self.ramp
             self.q_cmd = self.q_cmd + stop_velocity(v0, t - t_stop) * DT
@@ -148,7 +153,11 @@ class Executor:
         return self.q_cmd
 
 
-def run(out_dir):
+def at_rest_cmd(q):
+    return bool(np.max(np.abs(np.asarray(q)[1:] - REST[1:])) < 1e-6)
+
+
+def run(out_dir, script=None):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     for f in ("events.jsonl", "trace.csv", "score.csv", "command.csv"):
@@ -156,7 +165,7 @@ def run(out_dir):
     stop_model = StopTorqueModel()
     sim = ArmSim(REST)
     fsm = Fsm(stop_ratio=stop_model.ratio)
-    sc = Scenario()
+    sc = Scenario(script)
     ex = Executor(REST)
     trace, ok_series = [], []
     last_state = None
@@ -166,7 +175,8 @@ def run(out_dir):
     finishing = False
     last_aligned_t = -1.0
     person = direction = None
-    steps = int(SCRIPT[-1][0] / DT)
+    rest_logged = False
+    steps = int(sc.end_t / DT)
     for k in range(steps + 1):
         t = k * DT
         sc.update(t)
@@ -191,11 +201,14 @@ def run(out_dir):
         hb = heartbeat(t) if hb_ok else None
         stopped = bool(np.max(np.abs(np.degrees(sim.qd))) < 0.5)
         at_rest = bool(np.max(np.abs(np.degrees(q_now[1:] - REST[1:]))) < 0.5)
-        if want_target is not None and not ex.busy(t):
+        if sc.palm(t):
+            log_event(out / "events.jsonl", t, {"palm": True})
+        if want_target is not None and not ex.busy(t) and stopped:     # 명령 감속이 끝나고 관절도 멈춘 뒤
             pending_plan = plan_move(ex.q_cmd, *want_target, segment_ok, stop_model.ratio)
             log_event(out / "events.jsonl", t, {"plan": pending_plan.result, "goal_deg": None if pending_plan.q_goal is None
                                                  else np.round(np.degrees(pending_plan.q_goal), 2).tolist(),
-                                                 "durations_s": pending_plan.durations_s, "after_stop": True})
+                                                 "durations_s": pending_plan.durations_s,
+                                                 "joint_speed_deg_s": round(float(np.max(np.abs(np.degrees(sim.qd)))), 3)})
             want_target = None
         held = sc.held_s(t)
         obs = Observation(
@@ -223,28 +236,31 @@ def run(out_dir):
             aligned_since = None            # 새 목표: 기준 1 s 유지를 처음부터 다시 잰다
             target = (EYES["stand"] if cmd.target == "stored" else (eye, gaze))
             if ex.busy(t):
-                ex.stop(t)                  # 움직이는 중이면 감속해 멈춘 뒤 다시 계획한다(속도 불연속 없음)
-                want_target = target
-            else:
-                pending_plan = plan_move(ex.q_cmd, *target, segment_ok, stop_model.ratio)
-                log_event(out / "events.jsonl", t, {"plan": pending_plan.result, "goal_deg": None if pending_plan.q_goal is None
-                                                     else np.round(np.degrees(pending_plan.q_goal), 2).tolist(),
-                                                     "durations_s": pending_plan.durations_s})
+                ex.stop(t)                  # 움직이는 중이면 명령을 감속한다(속도 불연속 없음)
+            want_target = target            # 명령 감속이 끝나고 관절이 멈춘 걸음에서 계획한다
             active_plan = None
         elif cmd.action == "move":
             if submitted is not active_plan:
                 active_plan = submitted
                 ex.start(active_plan, t)
         elif cmd.action == "descend":
-            if ex.route is None and ex.ramp is None:
+            want_target = None
+            if ex.route is None and ex.ramp is None and at_rest_cmd(ex.q_cmd):
+                if not rest_logged:         # 이미 쉬는 자세: 계획하지 않고 그대로 둔다
+                    log_event(out / "events.jsonl", t, {"descend_plan": "already_at_rest"})
+                    rest_logged = True
+            elif ex.route is None and ex.ramp is None:
                 pts = return_points(ex.q_cmd, REST, segment_ok)
                 plan = None if pts is None else plan_route(ex.q_cmd, pts, segment_ok, stop_model.ratio, RETURN_SCALE)
                 log_event(out / "events.jsonl", t, {"descend_plan": None if plan is None else plan.result,
                                                      "durations_s": None if plan is None else plan.durations_s})
                 if plan is not None and plan.result == "ok":
                     ex.start(plan, t)
+                    rest_logged = True      # 하강 계획을 세웠다(끝나면 쉬는 자세라 다시 계획하지 않는다)
             active_plan = None
         else:   # hold 등
+            if cmd.state != "S3":
+                want_target = None          # 계획 요청이 취소됐다(정지·연결 끊김 등)
             if active_plan is not None and obs.aligned and cmd.state == "S1":
                 finishing, last_aligned_t = True, t            # 기준에 들어와 끝난 맞춤: 남은 사다리꼴을 그대로 마친다
             if ex.running(t) and (not finishing or cmd.state in ("S6", "S7", "S8", "S9", "outage")):
@@ -272,65 +288,100 @@ def _row(item, req, value, unit, verdict, note=""):
 
 
 def score(trace, sc, out):
-    """같은 기록에서 요구별로 채점한다. 값과 판정을 다른 열에 두고, 대본이 다루지 않은 요구는 "미판정"이다."""
+    """같은 기록에서 요구별로 채점한다. 값과 판정을 다른 열에 두고, 대본이 다루지 않은 요구는 "미판정"이다.
+
+    입력 시각은 대본의 예정이 아니라 기록에 실제로 남은 값(정지 입력·연결 열, 손바닥 사건)을 쓴다."""
     rows = []
     events = []
     ev_path = Path(out) / "events.jsonl"
     if ev_path.exists():
         events = [json.loads(x) for x in ev_path.read_text(encoding="utf-8").splitlines() if x.strip()]
     plans = [e["t"] for e in events if e.get("plan") == "ok"]
+    palms = sorted(e["t"] for e in events if e.get("palm")) or list(getattr(sc, "palm_ts", []))
     trace = [{**r, **{k: float(r[k]) for k in r if k not in ("state", "action", "posture")}} for r in trace]
+    tol_m, tol_mm = 1e-4, 0.01     # 기록 반올림 폭(거리 4자리, 오차 2자리)
+
+    def measured_ok(r):
+        inside = A["min_m"] + tol_m <= r["dist_m"] <= A["max_m"] - tol_m and abs(r["err_mm"]) <= A["error_mm"] - tol_mm
+        outside = not (A["min_m"] - tol_m <= r["dist_m"] <= A["max_m"] + tol_m and abs(r["err_mm"]) <= A["error_mm"] + tol_mm)
+        return inside, outside
 
     def entry(start, end, posture):
         sel = [r for r in trace if start <= r["t"] < end and r["posture"] == posture]
+        bad = [r["t"] for r in sel if (r["ok"] and measured_ok(r)[1]) or (not r["ok"] and measured_ok(r)[0])]
         e = first_stable_entry([r["t"] for r in sel], [r["ok"] for r in sel])
         last = next((r for r in reversed(sel) if r["ok"]), sel[-1] if sel else None)
-        return (None if e is None else round(e - start, 2)), last
+        return (None if e is None else round(e - start, 2)), last, bad
 
     align = []
-    for name, start, end, posture in [("앉기(손바닥 승인부터)", sc.palm_t, 12.0, "sit"),
+    first_palm = palms[0] if palms else getattr(sc, "palm_t", None)
+    for name, start, end, posture in [("앉기(손바닥 승인부터)", first_palm, 12.0, "sit"),
                                       ("기대기(따라가기, 1 s 유지 뒤 출발부터)", 12.0, 25.0, "recline"),
                                       ("서기(따라가기, 일어서기 시작부터)", 25.0, 38.0, "stand")]:
+        if start is None:
+            rows.append(_row(name + " 최초 진입", "R-03", None, "s", "미판정", "기록에 손바닥 없음"))
+            align.append(False)
+            continue
         if "유지 뒤" in name:
             start = next((p for p in plans if start <= p < end), start)
-        e, last = entry(start, end, posture)
-        ok = e is not None and e <= A["deadline_s"]   # 시계가 이미 계획 요청·계산 시간을 포함한다(0.1 s를 다시 더하지 않음)
-        align.append(ok)
-        rows.append(_row(name + " 최초 진입", "R-03", e, "s", "합격" if ok else "불합격"))
+        e, last, bad = entry(start, end, posture)
+        note = f"기록 불일치: 맞춤 표시와 거리·오차가 다른 표본 {len(bad)}개" if bad else ""
+        ok3 = e is not None and e <= A["deadline_s"] and not bad   # 시계가 이미 계획 요청·계산 시간을 포함한다
+        rows.append(_row(name + " 최초 진입", "R-03", e, "s", "합격" if ok3 else "불합격", note))
+        ok1 = ok2 = False
         if last is not None:
-            rows.append(_row(name + " 거리", "R-01", last["dist_m"], "m",
-                             "합격" if e is not None and A["min_m"] <= last["dist_m"] <= A["max_m"] else "불합격"))
-            rows.append(_row(name + " 높이 오차", "R-02", last["err_mm"], "mm",
-                             "합격" if e is not None and abs(last["err_mm"]) <= A["error_mm"] else "불합격"))
+            ok1 = e is not None and not bad and A["min_m"] <= last["dist_m"] <= A["max_m"]
+            ok2 = e is not None and not bad and abs(last["err_mm"]) <= A["error_mm"]
+            rows.append(_row(name + " 거리", "R-01", last["dist_m"], "m", "합격" if ok1 else "불합격", note))
+            rows.append(_row(name + " 높이 오차", "R-02", last["err_mm"], "mm", "합격" if ok2 else "불합격", note))
+        align.append(ok3 and ok1 and ok2)
 
     within = CFG["safety"]["stop_within_s"]
     r11 = False
-    if getattr(sc, "button_on_t", None) is not None:
-        after = [r for r in trace if r["t"] >= sc.button_on_t]
-        moving = bool(after) and not after[0]["stopped"]
+    pressed = [r for r in trace if r.get("button")]
+    if pressed:
+        b_on = pressed[0]["t"]
+        b_off = next((r["t"] for r in trace if r["t"] > b_on and not r.get("button")), None)
+        after = [r for r in trace if r["t"] >= b_on]
+        moving = not after[0]["stopped"]
         stop_t = next((r["t"] for r in after if r["stopped"]), None)
-        dt = None if stop_t is None else round(stop_t - sc.button_on_t, 2)
-        r11 = moving and dt is not None and dt <= within
-        rows.append(_row("이동 중 PC 정지 입력부터 정지", "R-11", dt, "s", "합격" if r11 else ("미판정" if not moving else "불합격"),
-                         "" if moving else "입력 때 이미 멈춰 있음"))
-        resumed = next((r["t"] for r in trace if r["t"] > sc.button_off_t and r["state"] == "S1"), None)
-        rows.append(_row("해제·정지 확인 뒤 새 손바닥으로 재개", "R-12", resumed, "s",
-                         "합격" if resumed is not None and resumed >= sc.palm_ts[1] else "불합격"))
+        resumed = None if b_off is None else next((r["t"] for r in trace if r["t"] > b_off and r["state"] == "S1"), None)
+        until = resumed if resumed is not None else trace[-1]["t"]
+        kept = stop_t is not None and all(r["stopped"] for r in trace if stop_t <= r["t"] <= until)
+        dt = None if stop_t is None else round(stop_t - b_on, 2)
+        r11 = moving and dt is not None and dt <= within and kept
+        note = "" if moving else "입력 때 이미 멈춰 있음"
+        if moving and stop_t is not None and not kept:
+            note = "정지한 뒤 재개 전에 다시 움직임"
+        rows.append(_row("이동 중 PC 정지 입력부터 정지", "R-11", dt, "s",
+                         "합격" if r11 else ("미판정" if not moving else "불합격"), note))
+        palm_after = None if b_off is None else next((p for p in palms if p > b_off), None)
+        ok12 = resumed is not None and palm_after is not None and palm_after <= resumed + 1e-9 and kept
+        why = ("" if ok12 else "입력 해제 뒤 기록된 손바닥 없음" if palm_after is None
+               else "재개 없음" if resumed is None else "손바닥보다 먼저 재개" if palm_after > resumed
+               else "정지가 이어지지 않음")
+        rows.append(_row("해제·정지 확인 뒤 새 손바닥으로 재개", "R-12", resumed, "s", "합격" if ok12 else "불합격", why))
     else:
-        rows.append(_row("PC 정지 입력부터 정지", "R-11", None, "", "미판정", "대본에 정지 입력 없음"))
+        rows.append(_row("PC 정지 입력부터 정지", "R-11", None, "", "미판정", "기록에 정지 입력 없음"))
+        rows.append(_row("해제·정지 확인 뒤 새 손바닥으로 재개", "R-12", None, "", "미판정", "기록에 정지 입력 없음"))
 
-    if getattr(sc, "loss_t", None) is not None:
-        after = [r for r in trace if r["t"] >= sc.loss_t]
+    lost = [r for r in trace if "link" in r and not r["link"]]
+    loss_t = lost[0]["t"] if lost else (None if "link" in (trace[0] if trace else {}) else getattr(sc, "loss_t", None))
+    if loss_t is not None:
+        after = [r for r in trace if r["t"] >= loss_t]
         moving = bool(after) and not after[0]["stopped"]
         stop_t = next((r["t"] for r in after if r["state"] == "S6" and r["stopped"]), None)
-        dt = None if stop_t is None else round(stop_t - sc.loss_t, 2)
+        dt = None if stop_t is None else round(stop_t - loss_t, 2)
         r18 = moving and dt is not None and dt <= within
         rows.append(_row("이동 중 PC 연결 끊김부터 정지", "R-18", dt, "s", "합격" if r18 else ("미판정" if not moving else "불합격"),
                          "" if moving else "끊김 때 이미 멈춰 있음"))
-        rest_t = next((r["t"] for r in after if abs(r["q2_deg"] - 20) < 0.5 and abs(r["q3_deg"] - 56.6) < 0.5
-                       and abs(r["q4_deg"]) < 0.5), None)
-        rows.append(_row("외장 전원으로 쉬는 자세 도착", "R-18", None if rest_t is None else round(rest_t - sc.loss_t, 2), "s",
-                         "합격" if rest_t is not None else "불합격"))
+        rest = np.degrees(REST)
+        rest_t = next((r["t"] for r in after
+                       if all(abs(r[f"q{j}_deg"] - rest[j - 1]) < 0.5 for j in range(2, 7))), None)
+        rows.append(_row("외장 전원으로 쉬는 자세 도착(J2~J6)", "R-18", None if rest_t is None else round(rest_t - loss_t, 2),
+                         "s", "합격" if rest_t is not None else "불합격"))
+    else:
+        rows.append(_row("PC 연결 끊김부터 정지", "R-18", None, "", "미판정", "기록에 연결 끊김 없음"))
 
     model = StopTorqueModel()
     q = np.radians([[r[f"q{j}_deg"] for j in range(1, 7)] for r in trace])
@@ -341,9 +392,9 @@ def score(trace, sc, out):
     worst = max(float(np.max(np.abs(model.torque(qi, vi, ai)[1:4]) / margin)) for qi, vi, ai in zip(q, v, a))
     rows.append(_row("실행 궤적 필요 토크 × 1.35 ÷ 전류 한도 최대", "R-15", round(worst, 3), "비율",
                      "합격" if worst <= 1.0 else "불합격"))
-    r15 = all(align) and bool(r11) and worst <= 1.0
+    r15 = bool(align) and all(align) and bool(r11) and worst <= 1.0
     rows.append(_row("2.5 kg 화면으로 R-01~03·R-11 동시 충족", "R-15", None, "", "합격" if r15 else "불합격",
-                     "" if r15 else "세 맞춤·정지 입력·토크 가운데 합격이 아닌 것이 있음"))
+                     "" if r15 else "세 맞춤(거리·높이 오차·진입)·정지 입력·토크 가운데 합격이 아닌 것이 있음"))
     for req, why in [("R-06", "고개 내밂 감지 없음(상태 기계 처리만 함수 시험)"),
                      ("R-08·R-10", "사람·물건 간격 계산(clearances) 없음, 간격 위반은 이 대본에서 거짓 고정"),
                      ("R-13", "숙임 감지기 입력을 이 대본에서 쓰지 않음(함수 시험만)"),

@@ -4,6 +4,7 @@
 따로 넣어 따로 채점하고, 대본이 다루지 않은 요구는 "미판정"이다.
 """
 import csv
+import json
 
 import numpy as np
 import pytest
@@ -75,3 +76,73 @@ def test_record_files(result):
     out, _ = result
     assert (out / "events.jsonl").read_text(encoding="utf-8").count('"state"') >= 8
     assert '"descend_plan": "ok"' in (out / "events.jsonl").read_text(encoding="utf-8")
+
+
+def _rescore(result, name, change, palms_kept=None):
+    """같은 기록을 한 가지씩만 바꿔 다시 채점한다(재검수 채점 교란)."""
+    out, _ = result
+    trace = list(csv.DictReader(open(out / "trace.csv", encoding="utf-8")))
+    for r in trace:
+        change(r, float(r["t"]))
+    d = out / name
+    d.mkdir()
+    lines = (out / "events.jsonl").read_text(encoding="utf-8").splitlines()
+    if palms_kept is not None:
+        palms = [x for x in lines if '"palm"' in x]
+        lines = [x for x in lines if '"palm"' not in x or x in palms[:palms_kept]]
+    (d / "events.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return score(trace, Scenario(), d)
+
+
+def verdict(rows, req, word=""):
+    return [r["verdict"] for r in by_req(rows, req) if word in r["item"]]
+
+
+def test_r15_needs_r01_r02_and_flags_inconsistent_records(result):
+    rows = _rescore(result, "r01", lambda r, t: r.update(dist_m="0.74") if t < 12 else None)
+    assert "불합격" in verdict(rows, "R-01", "앉기")
+    assert verdict(rows, "R-15", "동시") == ["불합격"]
+
+
+def test_stop_input_is_taken_from_the_record_not_the_script(result):
+    rows = _rescore(result, "nobutton", lambda r, t: r.update(button="0"))
+    assert verdict(rows, "R-11") == ["미판정"] and verdict(rows, "R-12") == ["미판정"]
+    assert verdict(rows, "R-15", "동시") == ["불합격"]
+
+
+def test_stop_must_be_kept_until_resume(result):
+    rows = _rescore(result, "moved", lambda r, t: r.update(stopped="0") if 42.6 <= t < 43.6 else None)
+    assert verdict(rows, "R-11") == ["불합격"] and verdict(rows, "R-12") == ["불합격"]
+
+
+def test_rest_arrival_checks_all_of_j2_to_j6(result):
+    rows = _rescore(result, "wrist", lambda r, t: r.update(q6_deg="5"))
+    assert verdict(rows, "R-18", "쉬는 자세") == ["불합격"]
+
+
+def test_missing_second_palm_fails_without_exception(result):
+    rows = _rescore(result, "onepalm", lambda r, t: None, palms_kept=1)
+    assert verdict(rows, "R-12") == ["불합격"]
+
+
+def test_replanning_waits_for_joints_to_stop(result):
+    out, _ = result
+    ev = [json.loads(x) for x in (out / "events.jsonl").read_text(encoding="utf-8").splitlines()]
+    speeds = [e["joint_speed_deg_s"] for e in ev if "joint_speed_deg_s" in e]
+    assert len(speeds) >= 4 and max(speeds) < 0.5             # 모든 계획(보정 포함)은 관절이 멈춘 뒤
+
+
+@pytest.mark.parametrize("script,planned", [
+    ([(0.5, "register"), (1.0, "palm"), (8.0, "link_loss"), (36.0, "end")], True),    # 앉기 맞춤을 마친 뒤 끊김
+    ([(0.5, "register"), (2.0, "link_loss"), (5.0, "end")], False),                  # 쉬는 자세에서 끊김
+])
+def test_link_loss_always_ends_at_rest(tmp_path, script, planned):
+    run(tmp_path, script)
+    ev = (tmp_path / "events.jsonl").read_text(encoding="utf-8")
+    trace = list(csv.DictReader(open(tmp_path / "trace.csv", encoding="utf-8")))
+    last = trace[-1]
+    rest = (20, 56.6, 0, 0, 0)
+    assert all(abs(float(last[f"q{j}_deg"]) - v) < 0.5 for j, v in zip(range(2, 7), rest))
+    assert ev.count('"descend_plan": "ok"') == (1 if planned else 0)     # 이미 쉬는 자세면 계획하지 않고 그대로
+    if planned:
+        assert '"state": "S1"' in ev.split('"state": "S6"')[0]               # 맞춤을 마친(S1) 뒤에 끊겼다
