@@ -229,29 +229,30 @@ def main():
         combos.append(dict(q_deg=q, self_hits=[h["pair"] for h in r["self_hits"]], desk_hits=r["desk_hits"]))
     nself = sum(bool(c["self_hits"]) for c in combos); ndesk = sum(bool(c["desk_hits"]) for c in combos)
     inter = {}
+    J3MAX = JOINTS[2][4]
     for j2 in (20, 10, 0, -10, -20, -35):
         j4ok = None
         for j4 in np.arange(48, -43.01, -0.5):
-            if not chk.check([0, j2, 58.5, float(j4), 0, 0])["self_hits"]:
+            if not chk.check([0, j2, J3MAX, float(j4), 0, 0])["self_hits"]:
                 j4ok = float(j4); break
         inter[f"J2={j2}"] = dict(max_free_J4_at_J3_58_5_J5_0=j4ok)
     for j2 in (20, -35):
         j5ok = None
         for j5 in np.arange(0, 93.01, 0.5):
-            if not chk.check([0, j2, 58.5, 48, float(j5), 0])["self_hits"] and not chk.check([0, j2, 58.5, 48, -float(j5), 0])["self_hits"]:
+            if not chk.check([0, j2, J3MAX, 48, float(j5), 0])["self_hits"] and not chk.check([0, j2, J3MAX, 48, -float(j5), 0])["self_hits"]:
                 j5ok = float(j5); break
         j3ok = None
-        for j3 in np.arange(58.5, JOINTS[2][3] - 0.01, -0.5):
+        for j3 in np.arange(J3MAX, JOINTS[2][3] - 0.01, -0.5):
             if not chk.check([0, j2, float(j3), 48, 0, 0])["self_hits"]:
                 j3ok = float(j3); break
         inter[f"J2={j2}"].update(min_abs_J5_free_at_J3_58_5_J4_48=j5ok, max_free_J3_at_J4_48_J5_0=j3ok)
     demo = {}
     for j2, j4 in ((20, -4), (-35, 4)):
-        q = [0, j2, 58.5, j4, 0, 0]; demo[f"J2={j2},J4={j4}"] = chk.check(q, True)
-    R["collision_sweep"] = dict(method="FCL triangle-mesh interference on STEP tessellation (0.1 mm), 7 components = 21 pairs; desk slab 1500x700x30 mm separately",
+        q = [0, j2, J3MAX, j4, 0, 0]; demo[f"J2={j2},J4={j4}"] = chk.check(q, True)
+    R["collision_sweep"] = dict(j3_max_deg=J3MAX, method="FCL triangle-mesh interference on STEP tessellation (0.1 mm), 7 components = 21 pairs; desk slab 1500x700x30 mm separately",
                                 combos=72, self_collisions=nself, desk_collisions=ndesk, results=combos,
                                 interlock_scan=inter, interlock_rule_check=demo,
-                                rule_doc="J3 큰 구간: J2=+20이면 J4<=-4, J2=-35이면 J4<=+4. J4 +48은 J5≠0 뒤에만. 하강: J4 음수 -> J5·J6 0 -> 하강 (설계안, 미구현)")
+                                rule_doc="확정 규칙은 config/arm.toml의 joint.j3_operating_max_deg와 [interlock] 표(D06-3). 키 이름의 J3_58_5는 j3_max_deg 값으로 읽는다")
     # --- 5 s move sit -> stand (synchronized triangle profile)
     P = poses["clamp_inner_134"]
     qa, qb = np.array(REST, float), np.array(P["sit"]["q_deg"])

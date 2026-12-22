@@ -1,6 +1,7 @@
-"""길을 계획하고 매 걸음 관절 명령을 만든다. D06-6 모듈 표대로 만든 빈 틀(9일차). time_profile만 구현했고 나머지는 10일차에 채운다."""
+"""길을 계획하고 매 걸음 관절 명령을 만든다. D06-6 모듈 표대로 만든 빈 틀(9일차). time_profile과 연동 경유점(interlock_waypoints)만 구현했고 나머지는 10일차에 채운다."""
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -14,6 +15,7 @@ if TYPE_CHECKING:
 CONFIG = load_config()
 T_MOVE = CONFIG["motion"]["move_s"]
 DT = CONFIG["cycle"]["step_ms"] / 1000
+J4_FLOOR_RAD = math.radians(min(CONFIG["interlock"]["j4_max_deg"]))
 
 
 def time_profile(duration_s=T_MOVE) -> tuple:
@@ -21,6 +23,31 @@ def time_profile(duration_s=T_MOVE) -> tuple:
     t = np.linspace(0, duration_s, round(duration_s / DT) + 1)
     u = t / duration_s
     return t, 10 * u ** 3 - 15 * u ** 4 + 6 * u ** 5
+
+
+def interlock_waypoints(q_from, q_goal, segment_ok):
+    """출발·목표 관절각(rad) → 차례로 지날 자세들(마지막이 목표) 또는 None(계획 거부).
+
+    직선이 segment_ok를 지나면 그대로 간다. 아니면 J4를 먼저 내린다: J4만 내림 → J4를 둔 채 나머지를
+    목표로 → J4만 목표로. 내릴 값은 min(출발, 목표 J4), 안 되면 연동 표의 가장 작은 상한까지 낮춘 값이다.
+    segment_ok는 안전 층의 구간 판정(interlock_segment_ok)을 인자로 받는다. 근거: D06-3, D06-5, D08 H-04.
+    """
+    q_from, q_goal = tuple(map(float, q_from)), tuple(map(float, q_goal))
+    if segment_ok(q_from, q_goal):
+        return (q_goal,)
+    lows = []
+    for low in (min(q_from[3], q_goal[3]), min(q_from[3], q_goal[3], J4_FLOOR_RAD)):
+        if low not in lows:
+            lows.append(low)
+    for low in lows:
+        route = []
+        for p in (q_from[:3] + (low,) + q_from[4:], q_goal[:3] + (low,) + q_goal[4:], q_goal):
+            if p != (route[-1] if route else q_from):
+                route.append(p)
+        seq = [q_from, *route]
+        if all(segment_ok(a, b) for a, b in zip(seq, seq[1:])):
+            return tuple(route)
+    return None
 
 
 def plan_move(q_from, eye, gaze) -> MovePlan:

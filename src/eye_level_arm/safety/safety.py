@@ -9,6 +9,7 @@ from eye_level_arm.interfaces import Clearances
 CONFIG = load_config()
 SAFETY = CONFIG["safety"]
 JOINT = CONFIG["joint"]
+INTERLOCK = CONFIG["interlock"]
 
 
 def link_alive(last_heartbeat_s, t, timeout_s=CONFIG["link"]["timeout_s"]) -> bool:
@@ -24,7 +25,7 @@ def power_source(external: bool, reserve: bool) -> str:
 
 
 def working_limits(j2_deg, j3_deg, j5_deg) -> bool:
-    """D06-3 최종 외형 모델 v14의 J2·J3·J5 정상 범위(deg). 경계는 포함한다."""
+    """D06-3 최종 외형 모델의 J2·J3·J5 기구 범위(deg). 경계는 포함한다. 운전 상한과 연동은 normal_goal이 본다."""
     return _working_limits(j2_deg, j3_deg, j5_deg, lambda degrees: degrees)
 
 
@@ -35,14 +36,69 @@ def _working_limits(j2, j3, j5, angle) -> bool:
 
 
 def normal_goal(q_rad) -> bool:
-    """정상 이동 목표(rad)가 6축 범위 안인지 본다. 큰 접힘의 관절 연동 조건은 아직 넣지 않았다(D06-5)."""
+    """정상 이동 목표(rad)가 6축 기구 범위, J3 운전 상한, 큰 접힘 연동을 지키는지 본다(D06-3, D08 H-04)."""
     if q_rad is None or len(q_rad) != 6 or not all(map(math.isfinite, q_rad)):
         return False
     j1, j2, j3, j4, j5, j6 = q_rad
     return (abs(j1) <= math.radians(JOINT["j1_limit_deg"])
             and math.radians(JOINT["j4_min_deg"]) <= j4 <= math.radians(JOINT["j4_max_deg"])
             and abs(j6) <= math.radians(JOINT["j6_limit_deg"])
-            and _working_limits(j2, j3, j5, math.radians))
+            and _working_limits(j2, j3, j5, math.radians)
+            and interlock_ok(q_rad))
+
+
+def j4_interlock_max_deg(j2_deg) -> float:
+    """큰 접힘 구간(J3 > interlock.j3_above_deg)의 J4 상한(deg).
+
+    설정 표의 J2 표본 사이는 양 끝 값 중 작은 값, 표본 위는 이웃 두 구간 중 작은 값을 쓴다.
+    범위 밖 J2는 끝 표본으로 자른다. 근거: MuJoCo j3_soft_limit_56_6(J3 +56.6°, J5 0°).
+    """
+    xs, vs = INTERLOCK["j2_deg"], INTERLOCK["j4_max_deg"]
+    j2 = min(max(float(j2_deg), xs[0]), xs[-1])
+    return min(min(vs[i], vs[i + 1]) for i in range(len(xs) - 1) if xs[i] <= j2 <= xs[i + 1])
+
+
+def interlock_ok(q_rad) -> bool:
+    """J3 운전 상한과 큰 접힘 연동(D06-3, D08 H-04). 경계는 허용 오차 tol_deg를 두고 포함한다."""
+    _, j2, j3, j4, _, _ = (math.degrees(float(v)) for v in q_rad)
+    tol = INTERLOCK["tol_deg"]
+    if j3 > JOINT["j3_operating_max_deg"] + tol:
+        return False
+    return j3 <= INTERLOCK["j3_above_deg"] + tol or j4 <= j4_interlock_max_deg(j2) + tol
+
+
+def interlock_segment_ok(q_from, q_to) -> bool:
+    """두 자세(rad)를 잇는 관절 공간 직선 전체가 정상 범위와 연동을 지키는지 정확히 본다.
+
+    끝점이 normal_goal을 지키면 범위·J3 상한은 직선 전체에서 지켜진다. 연동은 J2가 표본 각도를,
+    J3가 연동 시작 각도를 지나는 점으로 직선을 나눠, 구간마다 J4 양 끝값을 그 구간의 상한과 비교한다.
+    """
+    if not (normal_goal(q_from) and normal_goal(q_to)):
+        return False
+    a = [math.degrees(float(v)) for v in q_from]
+    d = [math.degrees(float(v)) - x for v, x in zip(q_to, a)]
+    tol, above = INTERLOCK["tol_deg"], INTERLOCK["j3_above_deg"]
+    cuts = {0.0, 1.0}
+    for k, level in [(1, x) for x in INTERLOCK["j2_deg"]] + [(2, above + tol)]:
+        if d[k]:
+            s = (level - a[k]) / d[k]
+            if 0.0 < s < 1.0:
+                cuts.add(s)
+    points = sorted(cuts)
+    for s0, s1 in zip(points, points[1:]):
+        mid = (s0 + s1) / 2
+        if a[2] + d[2] * mid <= above + tol:
+            continue
+        limit = j4_interlock_max_deg(a[1] + d[1] * mid) + tol
+        if max(a[3] + d[3] * s0, a[3] + d[3] * s1) > limit:
+            return False
+    return True
+
+
+def normal_route(q_from, points) -> bool:
+    """출발 자세(rad)에서 points를 차례로 잇는 길 전체가 정상 범위와 연동을 지키는지 본다."""
+    seq = [q_from, *points]
+    return len(seq) > 1 and all(interlock_segment_ok(a, b) for a, b in zip(seq, seq[1:]))
 
 
 def gap_violation(clearance: Clearances, previous: Clearances, dt: float) -> bool:

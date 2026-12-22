@@ -4,7 +4,7 @@ Joint axes/origins: models/final/monitor_arm_joints.txt. Positive angle = right-
 import os
 import numpy as np
 
-VARIANT = os.environ.get("ARM_VARIANT", "final")  # final: rest J4 0 on the column pad; previous: rest J4 -43 (history)
+VARIANT = os.environ.get("ARM_VARIANT", "final")  # final: rest J4 0 on the column pad; final_j3_operating: same with J3 upper limit +56.6 (operating limit); previous: rest J4 -43 (history)
 
 JOINTS = [  # name, axis, origin (mm), lo, hi (deg), rest (deg)
     ("J1", (0, 0, 1), (0, 0, 89), -170.0, 170.0, 0.0),
@@ -14,8 +14,10 @@ JOINTS = [  # name, axis, origin (mm), lo, hi (deg), rest (deg)
     ("J5", (0, 0, 1), (0, -281, 572), -93.0, 93.0, 0.0),
     ("J6", (0, 1, 0), (0, -333, 553), -92.0, 92.0, 0.0),
 ]
-if VARIANT == "final":  # monitor_arm_joints.txt: same origins/ranges, rest J4 0 (screen on tilted pad)
+if VARIANT in ("final", "final_j3_operating"):  # monitor_arm_joints.txt: same origins/ranges, rest J4 0 (screen on tilted pad)
     JOINTS[3] = ("J4", (1, 0, 0), (0, -235, 539), -43.0, 48.0, 0.0)
+if VARIANT == "final_j3_operating":  # J3 operating (software) limit +56.6 = rest value; mechanical range unchanged
+    JOINTS[2] = ("J3", (1, 0, 0), (0, 0, 539), -164.2, 56.6, 56.6)
 SUFFIX = "" if VARIANT == "final" else f"_{VARIANT}"
 BODIES = ["base", "column", "link1", "link2", "wrist", "gimbal", "monitor"]  # body k moves with J1..Jk
 SOLIDS = {

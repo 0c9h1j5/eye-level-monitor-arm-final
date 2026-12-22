@@ -152,3 +152,18 @@
 | 관절 연동 경계 | J2 +20°·J3 +58.5°·J5 0°에서 기존 설계안 J4 −4°는 받침 패드와 닿는다. 간섭 없는 경계 J4 ≤ −5.5°(화면–패드 1.05 mm, 화면–받침 3.27 mm). 최종 규칙(J3 소프트웨어 상한 +56.6° 포함)은 확정 전 |
 
 렌더·MuJoCo 그림과 영상은 바꾸지 않았다(직전 형상에서 만든 그림, 다시 만드는 중). 시험 값은 바꾸지 않았다.
+
+## 12월 22일 관절 연동 확정과 구현
+
+최종 형상 재계산(J3 운전 상한 +56.6° 기준 연동 경계, J2 +20°에서 J4 전 구간 틈)을 받아 J3 운전 상한과 큰 접힘 관절 연동을 확정하고 명세 → 시험 → 코드 순서로 넣었다.
+
+| 모듈 | 테스트 | 바뀐 것 | 조치 |
+|---|---|---|---|
+| config `[joint]`·`[interlock]` | test_interlock.py | J3 운전 상한 +56.6°(기구 +58.5° 유지), J3 > +41.1°에서 J2별 J4 상한(+20° → 0°, +10° → +4°, 0° → +6°, −10° → +7°, −20°·−35° → +8°), 허용 오차 1e-6° | 출처는 `docs/reference/final/mujoco_results.json`의 `j3_soft_limit_56_6`. 표본 사이 J2는 양 끝 중 작은 값 |
+| safety/safety | test_interlock.py·test_interlock_routes.py | `interlock_ok`·`j4_interlock_max_deg`·`interlock_segment_ok`·`normal_route` 추가, `normal_goal`에 운전 상한과 연동 포함 | 길 판정은 J2 표본·J3 +41.1° 교차점으로 직선을 나눠 정확히 본다. 쉬는 자세는 두 경계 위라 허용 오차로 받는다 |
+| control/motion | test_interlock.py | `interlock_waypoints`: 직선이 어기면 J4를 먼저 내리는 경유점, 안 되면 None | 구간 판정 함수는 인자로 받아 행동 층이 안전 층을 부르지 않는다 |
+| interfaces·decision/fsm | test_fsm_interlock.py | MovePlan에 `q_from`·`waypoints`(기본 None·빈 묶음), S3가 목표·지날 자세·길 전체를 판정 | 기본값이라 기존 계획 시험은 그대로 |
+| 시험 test_fsm_recline.py | — | 라디안 경계 시험의 J3 경계를 기구 상한 +58.5°에서 운전 상한 +56.6°로 바꾸고 +58.5°는 거부로 넣었다 | 명세(J3 운전 상한)를 바꾼 데 따른 시험 수정. 다른 값과 단언은 그대로 |
+| 스크립트 scripts/final | — | 운전 상한 기준 재계산(`ARM_VARIANT=final_j3_operating`)과 J4 전 구간 틈 계산(`interlock_scan.py`) 추가 | 결과 JSON에 `interlock_j4_scan`·`j3_soft_limit_56_6` 추가 |
+
+대표 자세 5개 사이 20개 전환은 모두 계획되고(기대기 → 쉬기는 J4를 먼저 0°로 내림), 정전 복귀 230경로는 모든 구간이 연동을 지킨다. 책상 충돌 18건은 연동으로 막지 않는다. 그림은 바꾸지 않았다.

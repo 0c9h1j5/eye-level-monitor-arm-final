@@ -35,6 +35,18 @@ FONT, FONTB = _find_font()
 f = lambda s, b=False: ImageFont.truetype(FONTB if b else FONT, s)
 LINE = (0.0, 0.17, 0.23, 1.0); EYE = (0.21, 0.42, 0.51, 1.0)
 VAR = R.get("variant", "final")
+
+
+def wrap(dr, text, font, maxw):
+    """Wrap at spaces so numbers are never split."""
+    out, line = [], ""
+    for w in text.split(" "):
+        t = (line + " " + w).strip()
+        if dr.textlength(t, font=font) <= maxw:
+            line = t
+        else:
+            out.append(line); line = w
+    return out + ([line] if line else [])
 v = View(MJ / f"scene_desk_{VAR}.xml", 1600, 1200)
 
 
@@ -185,11 +197,12 @@ pl = Image.open("tmp_plot.png").convert("RGB"); y0 = 90 + 2 * (ph + 8) + 16
 S.paste(pl, (8, y0)); dr = ImageDraw.Draw(S)
 segtxt = " → ".join(f"{s['name']} {s['duration_s']:.2f} s" for s in PL["segments"])
 yy = y0 + pl.size[1] + 6
-for t in [segtxt[:95], segtxt[95:],
+for t in [*wrap(dr, segtxt, f(21), S.size[0] - 60),
           f"시작 {tuple(PL['start_deg'])} → 끝 쉬는 자세(J1 유지). 경로 위 자기·책상 충돌 없음, 화면–책상 최소 {PL['min_monitor_desk_gap_mm']:.1f} mm.",
-          (f"유효 230경로 {PL['duration_range_s'][0]}~{PL['duration_range_s'][1]} s 모두 충돌 없음. 저장소 재시간화(관절별 가속 한도) 그대로, 쉬는 자세에서 화면–받침 패드 {PL['rest_monitor_column_gap_mm']:.2f} mm 면 접촉."
+          (f"유효 230경로 {PL['duration_range_s'][0]}~{PL['duration_range_s'][1]} s 모두 충돌 없음. 관절별 가속 한도 안에서 시간 배분. 쉬는 자세에서 화면–받침 패드 {PL['rest_monitor_column_gap_mm']:.2f} mm 면 접촉."
            if "source" in PL else f"구간 시간은 D06-4(G-H1 계산 모델) 값. 각도 배분은 이 재현에서 정함(각도 기준 대응 미확인), 받침 접촉은 형상에 없음.")]:
-    dr.text((24, yy), t.replace("\u2212", "-"), font=f(21), fill=NAVY); yy += 32
+    for ln in wrap(dr, t, f(21), S.size[0] - 60):
+        dr.text((24, yy), ln.replace("\u2212", "-"), font=f(21), fill=NAVY); yy += 32
 save(S, "c_power_loss_return.png")
 
 # ---------- (d) top camera
@@ -246,10 +259,10 @@ il = CS["interlock_scan"]
 txt = [("결과", True), (f"자기 충돌 {CS['self_collisions']}/72 (주황 칸): 모두 긴 팔–화면, J3 +58.5 · J4 +48 · J5 0", False),
        (f"책상 충돌 {CS['desk_collisions']}/72 (‘책’ 표시): 책상 판 1500 × 700 × 30 mm 가정", False),
        ("연동 조건 확인(J3 +58.5, J5 0, 0.5° 간격)", True),
-       (f"J2 +20: J4 ≤ {il['J2=20']['max_free_J4_at_J3_58_5_J5_0']:+.1f}° 간섭 없음 (설계안 −4°" + (", 새 받침 패드와 간섭하므로 바꿔야 함)" if CS["interlock_rule_check"]["J2=20,J4=-4"]["self_hits"] else ")"), False),
-       (f"J2 −35: J4 ≤ {il['J2=-35']['max_free_J4_at_J3_58_5_J5_0']:+.1f}° 간섭 없음 (설계안 +4°)", False),
+       (f"J2 +20: J4 ≤ {il['J2=20']['max_free_J4_at_J3_58_5_J5_0']:+.1f}° 간섭 없음", False),
+       (f"J2 −35: J4 ≤ {il['J2=-35']['max_free_J4_at_J3_58_5_J5_0']:+.1f}° 간섭 없음", False),
        (f"J4 +48: |J5| ≥ {il['J2=20']['min_abs_J5_free_at_J3_58_5_J4_48']:.0f}° 필요, 또는 J3 ≤ {il['J2=20']['max_free_J3_at_J4_48_J5_0']:+.1f}°", False),
-       ("제어 순서(설계안, 미구현): J4 먼저 내림", False), ("→ J5·J6 0 복귀 → 하강", False)]
+       ("제어 순서: J4 먼저 내림", False), ("→ J5·J6 0 복귀 → 하강", False)]
 txt[6:9] = [(txt[6][0] + " · " + txt[7][0] + " " + txt[8][0], False)]
 for t, b in txt:
     dr.text((ix, iy), t.replace("\u2212", "-"), font=f(21, b), fill=NAVY); iy += 38

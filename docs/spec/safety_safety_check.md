@@ -1,15 +1,19 @@
 # 명세 점검 — safety/safety
 
-[명세](./safety_safety.md) · D08·D06-3 · 2026-12-17
+[명세](./safety_safety.md) · D08·D06-3 · 2026-12-22 재점검
 
 | 규칙 | 확인한 코드 | 시험 | 결과 |
 |---|---|---|---|
 | 1 | link_alive | test_heartbeat.py | 통과 |
 | 2 | power_source | test_power.py | 통과 |
 | 3 | gap_violation | test_hold.py | 통과 |
-| 4 | working_limits | test_motion.py | 관절별 범위 통과. 관절 연동 조건은 미구현·시험 없음 |
+| 4 | working_limits | test_motion.py | 기구 범위 통과 |
 | 5 | LoopWatchdog | test_loop_watchdog.py | 통과 |
 | 6 | encoder_fault | 없음 | 미구현, 임계 미확인 |
-| 7 | normal_goal | test_fsm_recline.py | J3 58.5°·J5 93° 경계와 라디안에서 바로 바깥인 계획의 승인·거부 확인 |
+| 7 | normal_goal | test_fsm_recline.py·test_interlock.py | J3 운전 상한 56.6°·J5 93° 경계 승인, 허용 오차 밖·기구 상한 58.5° 거부, 대표 자세 5개 승인 |
+| 8 | interlock_ok | test_interlock.py | 쉬는 자세(두 경계 위)와 1e-12 rad·tol/2 오차 승인, J2별 J4 경계 안팎, J3 +41.1° 경계, \|J5\| 예외 없음 확인 |
+| 9 | j4_interlock_max_deg | test_interlock.py | 표본 위·사이·범위 밖 값 확인 |
+| 10 | interlock_segment_ok | test_interlock.py·test_interlock_routes.py | 끝은 지키고 가운데서 넘는 직선, J2 표본 경계에서 넘는 직선 검출. 정전 복귀 230경로 모든 구간 통과 |
+| 11 | normal_route | test_interlock.py·test_fsm_interlock.py | 대표 자세 20개 전환 길 통과, 빈 길 거부 |
 
 파이썬 논리와 회귀 시험을 대조했다. 실제 장치의 반응은 미확인이다.

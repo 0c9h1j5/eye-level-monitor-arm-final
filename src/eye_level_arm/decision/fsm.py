@@ -4,7 +4,7 @@ from __future__ import annotations
 from eye_level_arm.config import load_config
 from eye_level_arm.control.install import ready
 from eye_level_arm.interfaces import Command, Observation
-from eye_level_arm.safety.safety import link_alive, normal_goal, power_source
+from eye_level_arm.safety.safety import link_alive, normal_goal, normal_route, power_source
 
 CONFIG = load_config()
 MOTION = CONFIG["motion"]
@@ -217,7 +217,7 @@ class Fsm:
                 return self._to("S1", obs)
             if obs.plan is None:
                 return Command("S3", "hold")
-            if obs.plan.result != "ok" or not normal_goal(obs.plan.q_goal):
+            if obs.plan.result != "ok" or not self._plan_safe(obs.plan):
                 blocked = obs.plan.result == "blocked"
                 if blocked:  # 막힌 경로는 제거 확인 뒤에만 다시 승인받는다
                     self._obstacle_stop, self._obstacle_cleared = True, False
@@ -237,6 +237,14 @@ class Fsm:
         if self.state == "S1" and obs.events.posture_changed:
             return self._to("S2", obs, message="맞출까요?")
         return Command(self.state, "hold")
+
+    @staticmethod
+    def _plan_safe(plan) -> bool:
+        """목표와 지날 자세가 정상 범위·J3 운전 상한·큰 접힘 연동을 지키고, 출발 자세가 있으면 길 전체도 지키는지(D06-3, D08 H-04)."""
+        points = (*plan.waypoints, plan.q_goal)
+        if not all(normal_goal(q) for q in points):
+            return False
+        return plan.q_from is None or normal_route(plan.q_from, points)
 
     def _low_reserve(self, obs) -> Command:
         return self._to("S1", obs, message="예비 전원 용량을 확인하세요", warning_sound=True)

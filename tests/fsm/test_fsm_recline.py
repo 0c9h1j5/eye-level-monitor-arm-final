@@ -187,11 +187,12 @@ def test_unreachable_plan_warns_without_sound_and_next_palm_returns(result):
 
 
 def test_final_range_boundary_in_radian_plan():
-    # D06-3: v14 J3 상한 +58.5°, J5 ±93°. 라디안 계획 입력에서 경계는 받고 바로 밖은 거부한다.
-    j3, j5 = math.radians(58.5), math.radians(93)
+    # D06-3: J3 운전 상한 +56.6°(기구 +58.5°, 허용 오차 1e-6°), J5 ±93°. 라디안 계획 입력에서 경계는 받고 바로 밖은 거부한다.
+    j3, j5 = math.radians(56.6), math.radians(93)
     for angle, wrist, action in (
         (j3, j5, "move"),
-        (math.nextafter(j3, math.inf), 0, "hold"),
+        (j3 + math.radians(2e-6), 0, "hold"),
+        (math.radians(58.5), 0, "hold"),
         (j3, math.nextafter(j5, math.inf), "hold"),
         (j3, -j5, "move"),
     ):

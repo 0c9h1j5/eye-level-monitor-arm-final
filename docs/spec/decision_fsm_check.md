@@ -12,7 +12,7 @@
 | 6 | step / unpowered, _emergency | test_hold.py | 통과 |
 | 7 | step / S9, 막힌 계획 S7 | test_fsm_recline.py·test_hold.py·test_install.py | 해제·제거 확인과 같은 관측의 손바닥 거부, 다음 관측 재승인, 막힘 경고음, 해 없음·토크 복귀 확인 |
 | 8 | step / _resume | test_install.py | 통과 |
-| 9 | _normal / normal_goal | test_fsm_recline.py | 통과 |
+| 9 | _normal / _plan_safe(normal_goal·normal_route) | test_fsm_recline.py·test_fsm_interlock.py | 통과. 운전 상한·연동 밖 목표, 연동을 어기는 지날 자세, 받침 쪽을 지나는 직선 길, 운전 범위 밖 출발 자세는 S7로 거부하고 J4 먼저 내리는 길은 받는다(2026-12-22) |
 | 10 | _emergency / blocked | test_hold.py | 통과 |
 | 11 | step / 제거·정지 확인, 버튼 해제, _emergency / 재승인 | test_hold.py | 정전·단절에서 제거·첫 정지 확인이나 버튼 해제와 같은 관측의 손바닥 거부, 이후 무입력 시 유지 및 재승인 시 하강 잔여 시간 확인 |
 | 12 | _normal / head_forward | 없음 | 미구현 |

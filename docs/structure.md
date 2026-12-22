@@ -62,14 +62,17 @@
 | 단위 `unit/` | test_power.py | 전원 선택, 보조전원 4S6P 후보 설정, 이상 방전량 산술, 최대 요구 10경로 단자전압 검산, 잘못된 입력 거부 |
 | 단위 `unit/` | test_torque.py | `check_torque` 계산 함수 |
 | 단위 `unit/` | test_heartbeat.py | USB 생존 신호 경계와 재연결 |
-| 단위 `unit/` | test_motion.py | R-03 이동 시간, 최종 관절별 범위(연동 조건은 미구현) |
+| 단위 `unit/` | test_motion.py | R-03 이동 시간, 최종 관절별 기구 범위 |
+| 단위 `unit/` | test_interlock.py | J3 운전 상한과 큰 접힘 관절 연동, 길 판정, J4 먼저 내리는 경유점 |
 | 전이 `fsm/` | test_fsm_recline.py | 기대기 출발 순서, 정지와 재승인, 예비 용량 부족 시 거부 |
+| 전이 `fsm/` | test_fsm_interlock.py | S3 이동 계획의 연동 위반 거부와 J4 먼저 내리는 길 승인 |
 | 전이 `fsm/` | test_lean_warning.py | R-13·T-13 숙이기 경고 (자세 감지기 단위 시험도 함께 들어 있다) |
 | 통합 `integration/` | test_scene_sensors.py | 장면·모델·센서를 이은 회귀 시험 |
 | 통합 `integration/` | test_exterior_v4.py | 모델과 확인 코드 값을 이은 회귀 시험 |
 | 통합 `integration/` | test_torque_paths.py | 경로와 토크를 이은 회귀 시험 |
 | 통합 `integration/` | test_hold.py | 안전모드·정전·막힘·차단과 간격 예측 |
 | 통합 `integration/` | test_return_paths.py | 정전 복귀 230경로 재시간화(가속 한도)와 보조전원 4S6P 전수 검산 |
+| 통합 `integration/` | test_interlock_routes.py | 정전 복귀 230경로가 J3 운전 상한과 관절 연동에 막히지 않음 |
 | 통합 `integration/` | test_install.py | 기동 자기 점검과 첫 승인 |
 | 시스템 `system/` | (아직 없음) | D04의 T 시험(30회 평가)은 12일차에 넣는다 |
 
