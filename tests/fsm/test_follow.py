@@ -111,7 +111,7 @@ def test_follow_off_during_move_stops():
 def test_stop_input_turns_follow_off():
     f = following()
     assert f.step(obs(20.0, button=True)).state == "S9"
-    f.step(obs(21.0))
+    f.step(obs(21.0, stopped=True))                                    # 정지 확인이 승인보다 먼저(명세 decision_fsm 22)
     assert f.step(obs(22.0, palm=True, stopped=True)).state == "S1"          # 해제 뒤 정지 확인·새 손바닥으로 S1
     assert f._follow is False
     assert f.step(obs(30.0, changed=True, move_toward_person=False)).state == "S2"

@@ -123,6 +123,8 @@ def test_descent_rejects_palm_with_first_stop_confirmation_or_button_release(sam
     def step(t, **kw):
         if external and t < 7:
             kw.setdefault("last_heartbeat_s", None)
+        if not external and t > 6:
+            t = 6 + (t - 6) / 2   # 정전에서는 막힘 뒤 버틴 시간(4 s 예산) 안에서 같은 순서를 본다
         return f.step(sample(t, external_power=external, **kw))
 
     assert step(3, stopped=False).action == "hold"

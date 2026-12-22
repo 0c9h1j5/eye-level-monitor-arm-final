@@ -83,7 +83,7 @@ def test_absent_stops_and_returns_to_waiting(state):
 def test_release_and_new_palm_required():
     f = in_state("S3")
     assert f.step(obs(0, button=True, palm=True)).state == "S9"
-    assert f.step(obs(1, button=False)).state == "S9"
+    assert f.step(obs(1, button=False, stopped=True)).state == "S9"   # 정지 확인은 승인보다 앞선 관측에서
     assert f.step(obs(2, palm=True, stopped=True)).state == "S1"   # 정지 기한(1 s)을 지났으므로 실제 정지 확인이 있어야 한다
 
 
@@ -163,7 +163,7 @@ def test_button_release_and_palm_in_same_step_is_rejected():
     # R-12: 버튼을 풀고 그 뒤에 새 손바닥이 있어야 다시 움직인다.
     f = in_state("S1")
     assert f.step(obs(0, button=True)).state == "S9"
-    assert f.step(obs(1, palm=True)).state == "S9"      # 해제와 같은 관측
+    assert f.step(obs(1, palm=True, stopped=True)).state == "S9"      # 해제와 같은 관측
     assert f.step(obs(2, palm=True, stopped=True)).state == "S1"      # 그 뒤 새 손바닥(정지 기한을 지나 정지 확인 필요)
 
 
@@ -183,7 +183,8 @@ def test_unreachable_plan_warns_without_sound_and_next_palm_returns(result):
     f = in_state("S3")
     c = f.step(obs(0, plan=MovePlan(result, None)))
     assert c.state == "S7" and c.message and not c.warning_sound
-    assert f.step(obs(1, palm=True)).state == "S1"
+    assert f.step(obs(0.5, stopped=True)).state == "S7"   # S7에 들면 실제 정지 확인을 먼저 받는다
+    assert f.step(obs(1, palm=True, stopped=True)).state == "S1"
 
 
 def test_final_range_boundary_in_radian_plan():

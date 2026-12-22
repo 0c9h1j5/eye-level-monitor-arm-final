@@ -190,6 +190,11 @@ def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=(0.60
 def route_command(q_from, points, durations, t) -> np.ndarray:
     """출발 자세, 차례로 지날 자세들, 구간 시간(s), 경과 시간(s) → 관절 명령(rad). 구간마다 멈추는 사다리꼴(같은 시간 함수)."""
     seq = [np.asarray(q_from, float), *[np.asarray(p, float) for p in points]]
+    durations = list(durations)
+    if len(durations) != len(seq) - 1 or not all(math.isfinite(d) and d > 0 for d in durations):
+        raise ValueError("구간 시간은 구간 수만큼의 유한한 양수여야 한다")
+    if not all(np.all(np.isfinite(q)) and q.shape == (6,) for q in seq) or not math.isfinite(t):
+        raise ValueError("관절각과 시각은 유한한 값이어야 한다")
     for a, b, dur in zip(seq, seq[1:], durations):
         if t <= dur:
             base = trapezoid_duration(a, b)

@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from eye_level_arm.config import load_config
-from eye_level_arm.control.motion import stop_checked_duration, stop_ratio_along, trapezoid_duration
+from eye_level_arm.control.motion import route_command, stop_checked_duration, stop_ratio_along, trapezoid_duration
 from eye_level_arm.decision.fsm import Fsm
 from eye_level_arm.interfaces import MovePlan, Observation, PersonState, PostureEvents, SelfCheck
 from eye_level_arm.io.sim import StopTorqueModel
@@ -84,16 +84,23 @@ def test_fsm_accepts_representative_transition_at_minimum_time():
 def test_recovery_from_below_operating_floor_moves_only_j3_slowly():
     start = tuple(rad((0, -20, -120, 0, 30, 0)))           # 손으로 밀었거나 이전 기록: J3 −120° (운전 하한 −85° 밖)
     inside = tuple(rad((0, -20, -80, 0, 30, 0)))           # J3만 올림
-    f = _fsm()
-    f._stop_ratio = None
-    c = f.step(obs(1, plan=MovePlan("ok", inside, q_from=start), q_now=start))
-    assert c.action == "move" and c.speed_scale == CFG["joint"]["recovery_speed_scale"]
+    k = CFG["joint"]["recovery_speed_scale"]
+    slow = trapezoid_duration(start, inside, k)
+    c = _fsm().step(obs(1, plan=MovePlan("ok", inside, q_from=start, durations_s=(slow,)), q_now=start))
+    assert c.action == "move" and c.speed_scale == k
+    # 실행기는 계획 시간을 쓰므로, 최소 시간(×1.0)으로 보낸 되돌림은 속도 비율을 넘어 거부한다
+    fast = stop_checked_duration(start, inside, RATIO)[0]
+    assert _fsm().step(obs(1, plan=MovePlan("ok", inside, q_from=start, durations_s=(fast,)), q_now=start)).action == "hold"
+    assert _fsm().step(obs(1, plan=MovePlan("ok", inside, q_from=start), q_now=start)).action == "hold"
+    # 계획 시간으로 실행한 명령의 J3 최고 속도는 명령 상한 × 0.10 이하다
+    t = np.linspace(0, slow, 2001)
+    q = np.array([route_command(start, [inside], [slow], x) for x in t])
+    peak = np.degrees(np.max(np.abs(np.diff(q[:, 2]) / np.diff(t))))
+    assert peak <= CFG["joint"]["cmd_speed_deg_s"][2] * k + 1e-6
     moved_j2 = tuple(rad((0, -10, -80, 0, 30, 0)))
-    f = _fsm()
-    f._stop_ratio = None
-    assert f.step(obs(1, plan=MovePlan("ok", moved_j2, q_from=start), q_now=start)).action == "hold"
+    assert _fsm().step(obs(1, plan=MovePlan("ok", moved_j2, q_from=start, durations_s=(slow * 2,)), q_now=start)).action == "hold"
     # 되돌리는 속도(×0.10)에서는 정지 토크가 95 % 안이다
-    assert stop_ratio_along(start, inside, RATIO, scale=CFG["joint"]["recovery_speed_scale"]) <= 0.95
+    assert stop_ratio_along(start, inside, RATIO, scale=k) <= 0.95
 
 
 def test_operating_floor():

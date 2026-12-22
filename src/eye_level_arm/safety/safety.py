@@ -174,8 +174,10 @@ def tof_nearest(readings_m, ages_s=None, faults=None) -> float:
         ages = list(ages_s)
         if len(ages) != len(values) or any(a is None or not math.isfinite(a) or a < 0 or a > SAFETY["tof_max_age_s"] for a in ages):
             return math.nan
-    if faults is not None and (len(list(faults)) != len(values) or any(faults)):
-        return math.nan
+    if faults is not None:
+        faults = list(faults)            # 반복자도 한 번만 읽는다
+        if len(faults) != len(values) or any(faults):
+            return math.nan
     for v in values:
         if v is None or not math.isfinite(v) or v <= 0:
             return math.nan
