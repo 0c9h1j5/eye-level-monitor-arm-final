@@ -1,6 +1,6 @@
 # 최종 외형 v14 — 렌더와 MuJoCo 확인 자료
 
-최종 외형 모델 v14의 STEP([models/final/monitor_arm_v14.step](../../../models/final/monitor_arm_v14.step))을 형상 변경 없이 메시로 바꿔 만든 렌더와 MuJoCo 확인 자료다. 사양·자세·관절 범위·정전 복귀 경로는 [최종 사양](../../final_spec.md), [D06-3](../../D06-3_mechanism.md), [D06-4](../../D06-4_drive_sensor_bom_plan.md), `config/arm.toml`, `scenes/desk.xml`을 따른다. 결과 요약과 판정은 [D07 장면 구성표](../../D07_scene.md#최종-외형-v14-mujoco-확인)에 있다. 모든 수치는 형상·운동학 계산이며 실측이 아니다.
+이전 형상(v14)의 STEP([models/history/monitor_arm_v14.step](../../../models/history/monitor_arm_v14.step))을 형상 변경 없이 메시로 바꿔 만든 렌더와 MuJoCo 확인 자료다. 사양·자세·관절 범위·정전 복귀 경로는 [최종 사양](../../final_spec.md), [D06-3](../../D06-3_mechanism.md), [D06-4](../../D06-4_drive_sensor_bom_plan.md), `config/arm.toml`, `scenes/desk.xml`을 따른다. 결과 요약과 판정은 [D07 장면 구성표](../../D07_scene.md#최종-외형-v14-mujoco-확인)에 있다. 모든 수치는 형상·운동학 계산이며 실측이 아니다.
 
 ## 파일 자리
 

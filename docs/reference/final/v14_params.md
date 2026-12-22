@@ -1,6 +1,6 @@
 # 최종 외형 모델 v14 사용자 매개변수
 
-Fusion 매개변수 모델 v14의 사용자 매개변수 이름과 식이다(길이 mm, 각도 deg). v13c 대비 `Arm1_L`, `Wall_Min`, `Run_Gap`, `Bearing_Run_Gap`, `Link2_Tip_Chamfer`(C2.5), `Wrist_Ear_X`(귀 외면 ±32.2), `Wrist_Bot_Dz`, `Edge_C`(모서리 C0.6), `Pad_R`(패드 R2), 천공 부채꼴 간격이 추가·변경됐다. [최종 사양](../../final_spec.md) · [v13c 매개변수표](v13c_params.md) · [STEP](../../../models/final/monitor_arm_v14.step)
+Fusion 매개변수 모델 v14의 사용자 매개변수 이름과 식이다(길이 mm, 각도 deg). v13c 대비 `Arm1_L`, `Wall_Min`, `Run_Gap`, `Bearing_Run_Gap`, `Link2_Tip_Chamfer`(C2.5), `Wrist_Ear_X`(귀 외면 ±32.2), `Wrist_Bot_Dz`, `Edge_C`(모서리 C0.6), `Pad_R`(패드 R2), 천공 부채꼴 간격이 추가·변경됐다. [최종 사양](../../final_spec.md) · [v13c 매개변수표](v13c_params.md) · [STEP](../../../models/final/monitor_arm.step)
 
 | 이름 | 값 또는 식 |
 |---|---|

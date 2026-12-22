@@ -11,4 +11,4 @@
 | 무엇을 시험하고 무엇이 남았는가 | [시험](D04_tests.md) · [계획·위험](D05_plan.md) · [장면](D07_scene.md) |
 | 코드를 어디서 보고 어떻게 실행하는가 | [환경](D02-2_env.md) · [구조](structure.md) · [명세](spec/) · [개발 기록](dev_log.md) |
 
-[이전 설계 기록](reference/history/) · [회귀 모델 자료](reference/exterior_v4/report.md) · [v14 매개변수표](reference/final/v14_params.md) · [최종 STEP](../models/final/monitor_arm_v14.step)
+[이전 설계 기록](reference/history/) · [회귀 모델 자료](reference/exterior_v4/report.md) · [v14 매개변수표](reference/final/v14_params.md) · [최종 STEP](../models/final/monitor_arm.step)

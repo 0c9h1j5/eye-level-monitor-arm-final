@@ -2,7 +2,7 @@
 
 D06-3 · 기구 설계 · 6일차 · 03 Design ③ · 작성 최현준(기구) · 검토 독립 디자인 검토 + 독립 교차 검토 · 상태 검토 · v1.4 · 2026-12-22 · 관련 R-01·02·14·15 / T-01~03·25
 
-6일차 산출물은 이 문서(관절 · 치수 · 닿는지 확인 · 결정 · 남은 위험), 모델 파일([models/final/monitor_arm_v14.step](../models/final/monitor_arm_v14.step)), 확인 그림(`docs/img/final/`, 렌더 `docs/img/final_v14/renders/`), MuJoCo 모델([models/final/monitor_arm_v14.xml](../models/final/monitor_arm_v14.xml)), 도달 추정 스크립트([check_reach_final.py](../scripts/check_reach_final.py)), [장면 갱신](D07_scene.md)이다. 최종 형상은 Fusion 매개변수 모델 v14(v13c에 독립 디자인 검토 지적을 반영)다. 숫자는 [최종 사양 기준표](final_spec.md)와 [v14 매개변수표](reference/final/v14_params.md)를 따른다.
+6일차 산출물은 이 문서(관절 · 치수 · 닿는지 확인 · 결정 · 남은 위험), 모델 파일([models/final/monitor_arm.step](../models/final/monitor_arm.step)), 확인 그림(`docs/img/final/`, 렌더 `docs/img/final_v14/renders/`), MuJoCo 모델([models/final/monitor_arm_v14.xml](../models/final/monitor_arm_v14.xml)), 도달 추정 스크립트([check_reach_final.py](../scripts/check_reach_final.py)), [장면 갱신](D07_scene.md)이다. 최종 형상은 Fusion 매개변수 모델 v14(v13c에 독립 디자인 검토 지적을 반영)다. 숫자는 [최종 사양 기준표](final_spec.md)와 [v14 매개변수표](reference/final/v14_params.md)를 따른다.
 
 ## 자유도와 관절
 
@@ -90,9 +90,19 @@ D06-3 · 기구 설계 · 6일차 · 03 Design ③ · 작성 최현준(기구) �
 
 **걸쇠와 책상 두께(v14r).** 설치는 걸쇠 안쪽면이 책상 끝에 닿는 한 가지다. 아래 패드 윗면을 상판 아랫면에 맞추도록 걸쇠 치수를 매개변수로 묶었고(v14의 4 mm 겹침 해소), 나사 노출 길이 범위에서 **책상 두께 26~53 mm**를 지원한다. 18~25 mm 얇은 상판은 지원하지 않는다(나사를 늘리면 가능).
 
-![쉬는 자세 렌더](img/final_v14/renders/v14_A_rest34_4x3.png)
+| 쉬는 자세 옆 | 쉬는 자세 앞 3/4 | 화면 아랫면–받침 패드 |
+|---|---|---|
+| ![쉬는 자세 옆](img/final/fusion_rest_side.png) | ![쉬는 자세 앞 3/4](img/final/fusion_rest_front34.png) | ![받침 패드 접촉](img/final/fusion_rest_contact.png) |
 
-*이전 v14 쉬는 자세 렌더(J4 −43°). v14r 쉬는 자세(J4 0°, 패드 면 접촉) 렌더는 다시 만드는 중이다.*
+| J2 끝 멈춤 +20° | J2 끝 멈춤 −35° | 접촉 스위치 자리 |
+|---|---|---|
+| ![J2 끝 멈춤 +20°](img/final/fusion_stop_p20.png) | ![J2 끝 멈춤 −35°](img/final/fusion_stop_m35.png) | ![접촉 스위치 자리](img/final/fusion_switch_seat.png) |
+
+| 걸쇠 3/4 | 걸쇠 옆 |
+|---|---|
+| ![걸쇠 3/4](img/final/fusion_clamp_34.png) | ![걸쇠 옆](img/final/fusion_clamp_side.png) |
+
+*최종 외형 모델의 Fusion 캡처. 끝 멈춤은 J2 원통 끝면의 Ø6 핀이 긴 팔 귀 안쪽 호 슬롯 끝에 닿는 구조로 바깥에서 보이지 않는다(반투명 표시). 매개변수는 [monitor_arm_params.md](../models/final/monitor_arm_params.md).*
 
 ## 결정
 

@@ -50,7 +50,7 @@
 | 모따기 | 긴 팔 C6, 짧은 팔 C4.5, J4 혀 끝 원통 C2.5(클램프링 벽 2.10 mm, 덮개 나사 벽 2.87 mm) | `Link1_Chamfer`, `Link2_Chamfer` | 확정 |
 | 전체 질량 | 11.067 kg (화면 2.5 kg 포함) | 계산 모델 G-H1 | 계산 |
 
-전체 매개변수는 [v14 매개변수표](reference/final/v14_params.md), 모델은 [models/final/monitor_arm_v14.step](../models/final/monitor_arm_v14.step)에 있다. 화면 수직 조건은 J2 + J3 + J4 = 0이다.
+전체 매개변수는 [v14 매개변수표](reference/final/v14_params.md), 모델은 [models/final/monitor_arm.step](../models/final/monitor_arm.step)에 있다. 화면 수직 조건은 J2 + J3 + J4 = 0이다.
 
 ## 4. 관절 범위와 쉬는 자세
 

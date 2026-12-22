@@ -34,7 +34,7 @@
 
 | 설계 문서의 것 | 저장소 자리 |
 |---|---|
-| 기구 모델 (D06-3·D06-4) | 회귀 모델 `models/monitor_arm_v4.xml` 등 기존 그대로. 최종 외형 v14는 `models/final/`(STEP, MJCF `monitor_arm_v14.xml`, 메시 `meshes_v14/`, 질량 근사 `mass_estimate_v14.json`). 정전 복귀 전력 계산용 G-H1 관성 모델과 230경로 입력은 `models/gh1/`(검산 `scripts/check_return_paths.py`) |
+| 기구 모델 (D06-3·D06-4) | 회귀 모델 `models/monitor_arm_v4.xml` 등 기존 그대로. 최종 외형 모델은 `models/final/`(STEP `monitor_arm.step`, 매개변수·관절 표, 이전 형상에서 만든 MJCF `monitor_arm_v14.xml`·메시·질량 근사). 이전 형상 STEP은 `models/history/`. 정전 복귀 전력 계산용 G-H1 관성 모델과 230경로 입력은 `models/gh1/`(검산 `scripts/check_return_paths.py`) |
 | 장면 (D07) | 시험용 회귀 장면 `scenes/desk.xml` 등 기존 그대로. v14 확인용 장면 `scenes/desk_v14.xml` |
 | 숫자: 주기 2 ms·인식 50걸음마다·PC 신호 0.4 s (D06) | `config/arm.toml` |
 | 숫자: 6축 정상 범위와 쉬는 자세, 정전 복귀 예산, 6초 판정과 5초 이동 (D03·D06-3·D08, [최종 사양](final_spec.md)) | `config/arm.toml` |
@@ -95,8 +95,13 @@ eye-level-monitor-arm/
 │  ├─ gh1/
 │  │  ├─ gh1_power.xml
 │  │  └─ return_routes.json
+│  ├─ history/
+│  │  └─ monitor_arm_v14.step
 │  └─ final/
-│     ├─ monitor_arm_v14.step
+│     ├─ README.md
+│     ├─ monitor_arm.step
+│     ├─ monitor_arm_params.md
+│     ├─ monitor_arm_joints.txt
 │     ├─ monitor_arm_v14.xml
 │     ├─ mass_estimate_v14.json
 │     └─ meshes_v14/

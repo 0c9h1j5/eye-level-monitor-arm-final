@@ -14,9 +14,9 @@ D01-1 · 외형 기준 · 2일차 보충 · 작성 최현준(기구) · 검토 �
 |---|---|---|
 | ![앞](img/final/final_a_front.png) | ![옆 렌더](img/final_v14/renders/v14_A_side_4x3.png) | ![3/4 뒤 렌더](img/final_v14/renders/v14_A_back34_4x3.png) |
 
-| 이전 쉬는 자세 (J2 +20°, J3 +56.6°, J4 −43°, v14r은 J4 0°로 바뀜) | 앉기 자세 (J2 −35°, J3 +47.8°, J4 −22.5°) | 서기 최선 (J2 −16°, J3 −41.7°, J4 +48°, 높이 82.8 mm 부족) |
+| 쉬는 자세 (J2 +20°, J3 +56.6°, J4 0°, Fusion 캡처) | 앉기 자세 (J2 −35°, J3 +47.8°, J4 −22.5°) | 서기 최선 (J2 −16°, J3 −41.7°, J4 +48°, 높이 82.8 mm 부족) |
 |---|---|---|
-| ![쉬는 자세 렌더](img/final_v14/renders/v14_A_rest34_4x3.png) | ![앉기 렌더](img/final_v14/renders/v14_A_sit34_4x3.png) | ![서기 렌더](img/final_v14/renders/v14_A_stand34_4x3.png) |
+| ![쉬는 자세 Fusion 캡처](img/final/fusion_rest_front34.png) | ![앉기 렌더](img/final_v14/renders/v14_A_sit34_4x3.png) | ![서기 렌더](img/final_v14/renders/v14_A_stand34_4x3.png) |
 
 *앉기·서기 자세는 MuJoCo v14 확인에서 고른 관절각이다([D07](D07_scene.md#최종-외형-v14-mujoco-확인)). Fusion 작업 자세(J2 10°, J3 15°, J4 −25°)의 CAD 캡처는 [기록](img/final/final_a_work34.png)으로 남긴다.*
 
@@ -37,7 +37,7 @@ D01-1 · 외형 기준 · 2일차 보충 · 작성 최현준(기구) · 검토 �
 | 화면 | 위 가운데 카메라 턱을 일체로 올린 얇은 화면 | 612 × 364 × 19 mm |
 | 받침 | 쐐기형, 경사면 천공 데크 | 판 8 mm, 천공 Ø2.5 × 154, 걸쇠 폭 80 mm |
 
-치수 전체는 [v14 매개변수표](reference/final/v14_params.md)와 [최종 사양](final_spec.md#3-외형과-치수-최종-외형-모델-v14), 모델은 [STEP](../models/final/monitor_arm_v14.step)에 있다.
+치수 전체는 [v14 매개변수표](reference/final/v14_params.md)와 [최종 사양](final_spec.md#3-외형과-치수-최종-외형-모델-v14), 모델은 [STEP](../models/final/monitor_arm.step)에 있다.
 
 ## 형태가 바뀐 과정
 
