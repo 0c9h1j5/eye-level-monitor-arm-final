@@ -26,8 +26,8 @@ def triangle_duration(a, b):
     ("rest", "sit", 5.00, 5.00),        # J2 55°가 속도 한도에 딱 닿는 경계라 같다
     ("sit", "recline", 7.31, 6.16),
     ("sit", "stand", 8.75, 6.88),
-    ("recline", "retreat", 1.94, 1.94),
-    ("retreat", "stand", 3.57, 3.57),
+    ("recline", "retreat", 2.00, 2.00),     # 67.74 mm 후퇴, 2.0 s
+    ("retreat", "stand", 3.52, 3.52),
     ("stand", "rest", 6.14, 5.57),
 ])
 def test_trapezoid_is_never_slower_than_triangle(a, b, tri, trap):

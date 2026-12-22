@@ -146,6 +146,30 @@ def instant(q, v, dur):
     return tip_moment(r), np.abs(r[7:10])
 
 
+# J1 ±90°로 옆으로 뻗은 경우(전역 탐색에서 찾은 가장 나쁜 상태). 옆으로 넘어짐은 고무 바닥 옆 끝(X ±73.417 mm)이 받침점이고
+# 패드(X = 0)까지 지레 73.417 mm다. 볼트군은 걸쇠 세로판 위 M6 3개(X 0·±26.67 mm, Y 약 139.5 mm)로 보고, 수평력과
+# 수직축 비틀림을 모두 볼트가 받는다고 둔 상한이다(실제로는 고무 바닥 마찰이 먼저 받는다).
+SIDE_LEVER, BOLT_Y, BOLT_X = 0.07341728764, 0.1395, 0.02667
+SIDE = {0.05: ((90, -12.1, -116.3, 2.5, 25.9, 62.4), (36, -20.1, -32, -16, -36, 29.2)),
+        0.15: ((90, -32.0, -124.2, -1.2, 16.5, 59.9), (36, -7.2, -32, -16, -36, 30.4))}
+SIDE_STATIC = (90, -35, -145, 7, 0, 0)
+BOLT_WORST = ((90, -34.9, -141.3, 12.2, -3.5, -11.6), (-36, -1.3, -24.2, -16, 36, 36))
+
+
+def moment_at(r, point):
+    return r[3:6] - np.cross(point, r[:3])
+
+
+def side_tip(r):
+    """+90°로 돌린 팔이 −X 쪽 고무 끝을 축으로 넘어지려는 모멘트"""
+    return moment_at(r, np.array([-SIDE_LEVER, 0, DESK_Z])) @ np.array([0, 1.0, 0])
+
+
+def bolt_shear(r):
+    Mz = moment_at(r, np.array([0, BOLT_Y, DESK_Z]))[2]
+    return max(np.hypot(r[0] / 3, r[1] / 3 + Mz * x / (2 * BOLT_X ** 2)) for x in (-BOLT_X, 0, BOLT_X)), Mz
+
+
 def main():
     print("[1] 검수 반례, 감속 구간 전체 최댓값")
     print("  감속   모멘트  패드 힘  조임   판 SF  볼트 SF | J2~J4 ×1.35 (N·m)       한도 대비")
@@ -180,6 +204,18 @@ def main():
     for name, q in [("rest", rest)] + [(k, CFG["pose_deg"][k]) for k in ("sit", "recline", "retreat", "stand")]:
         g = abs(rne(q)[7])
         print(f"  {name:8s} {g:6.2f}  ×1.35 {g*FACTOR:6.2f}  정격 대비 {g/RATED_J2*100:5.1f} %")
+
+
+    print("[5] J1 ±90° 옆으로 뻗음 (지레 73.4 mm, 최소 축력 1,233 N과 비교)")
+    print(f"  정적(J2 −35, J3 −145, J4 7) 모멘트 {side_tip(rne(SIDE_STATIC)):.2f} N·m")
+    for dur, (q, v) in SIDE.items():
+        r = rne(q, np.radians(v), -np.radians(v) / dur)
+        M = side_tip(r); F = M / SIDE_LEVER
+        print(f"  {dur*1000:3.0f} ms 모멘트 {M:6.2f} N·m 패드 {F:4.0f} N(1,233 N의 {F/1233*100:4.1f} %) 조임 상당 {0.2*F*0.018:4.2f} "
+              f"볼트 축력 SF {640*20.1/(F*33.5/5.5/3):5.2f} | 이 상태 볼트 전단 {bolt_shear(r)[0]:4.0f} N")
+    q, v = BOLT_WORST
+    sh, Mz = bolt_shear(rne(q, np.radians(v), -np.radians(v) / 0.15))
+    print(f"  150 ms 볼트군 비틀림 최대: 수직축 모멘트 {Mz:.2f} N·m, 볼트 하나 전단 {sh:.0f} N(전단 항복 {0.577*640*20.1:.0f} N, 여유 {0.577*640*20.1/sh:.1f}배)")
 
 
 if __name__ == "__main__":

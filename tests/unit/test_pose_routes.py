@@ -68,7 +68,7 @@ def test_video_sit_and_recline_also_fit_scene_eyes(name):
     assert ok(name, POSE[name], SCENE_EYE[name])
 
 
-@pytest.mark.parametrize("goal,total", [("recline", 9.81), ("retreat", 9.01), ("stand", 11.07)])
+@pytest.mark.parametrize("goal,total", [("recline", 9.81), ("retreat", 9.80), ("stand", 11.07)])
 def test_rest_to_far_poses_lowers_j4_first(goal, total):
     q_from, q_goal = rad(REST), rad(POSE[goal])
     assert not interlock_segment_ok(q_from, q_goal)          # 바로 가면 J3 +41.1° 위에서 J4 상한을 넘는다
