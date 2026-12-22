@@ -6,18 +6,22 @@ import numpy as np
 
 VARIANT = os.environ.get("ARM_VARIANT", "final")  # final: rest J4 0 on the column pad; final_j3_operating: same with J3 upper limit +56.6 (operating limit); previous: rest J4 -43 (history)
 
+# Final height: base +35 mm and column +30 mm, so J1 origin 89 -> 124 and J2..J6 +65 mm (models/final/monitor_arm_joints.txt).
+# ARM_BASE=low rebuilds the earlier lower base (J2 174 mm) that the current repository MJCF was made from.
+LOW_BASE = os.environ.get("ARM_BASE") == "low"
+J1_Z, DZ = (89, 0) if LOW_BASE else (124, 65)
 JOINTS = [  # name, axis, origin (mm), lo, hi (deg), rest (deg)
-    ("J1", (0, 0, 1), (0, 0, 89), -170.0, 170.0, 0.0),
-    ("J2", (1, 0, 0), (0, 0, 174), -35.0, 20.0, 20.0),
-    ("J3", (1, 0, 0), (0, 0, 539), -164.2, 58.5, 56.6),
-    ("J4", (1, 0, 0), (0, -235, 539), -43.0, 48.0, -43.0),
-    ("J5", (0, 0, 1), (0, -281, 572), -93.0, 93.0, 0.0),
-    ("J6", (0, 1, 0), (0, -333, 553), -92.0, 92.0, 0.0),
+    ("J1", (0, 0, 1), (0, 0, J1_Z), -170.0, 170.0, 0.0),
+    ("J2", (1, 0, 0), (0, 0, 174 + DZ), -35.0, 20.0, 20.0),
+    ("J3", (1, 0, 0), (0, 0, 539 + DZ), -164.2, 58.5, 56.6),
+    ("J4", (1, 0, 0), (0, -235, 539 + DZ), -43.0, 48.0, -43.0),
+    ("J5", (0, 0, 1), (0, -281, 572 + DZ), -93.0, 93.0, 0.0),
+    ("J6", (0, 1, 0), (0, -333, 553 + DZ), -92.0, 92.0, 0.0),
 ]
 if VARIANT in ("final", "final_j3_operating"):  # monitor_arm_joints.txt: same origins/ranges, rest J4 0 (screen on tilted pad)
-    JOINTS[3] = ("J4", (1, 0, 0), (0, -235, 539), -43.0, 48.0, 0.0)
+    JOINTS[3] = ("J4", (1, 0, 0), (0, -235, 539 + DZ), -43.0, 48.0, 0.0)
 if VARIANT == "final_j3_operating":  # J3 operating (software) limit +56.6 = rest value; mechanical range unchanged
-    JOINTS[2] = ("J3", (1, 0, 0), (0, 0, 539), -164.2, 56.6, 56.6)
+    JOINTS[2] = ("J3", (1, 0, 0), (0, 0, 539 + DZ), -164.2, 56.6, 56.6)
 SUFFIX = "" if VARIANT == "final" else f"_{VARIANT}"
 BODIES = ["base", "column", "link1", "link2", "wrist", "gimbal", "monitor"]  # body k moves with J1..Jk
 SOLIDS = {
@@ -35,8 +39,8 @@ WORK = [0.0, 10.0, 15.0, -25.0, 0.0, 0.0]          # Fusion capture work pose (s
 DESK_Z = 5.5                                         # desk top in model frame (mm)
 CLAMP_INNER_Y, CLAMP_OUTER_Y = 134.017, 145.017      # desk back edge touches inner face (physical) / outer face
 J6_ORIGIN = np.array(JOINTS[5][2], float)
-PANEL_FRONT = J6_ORIGIN + np.array([0.0, -52.9, 0.0])   # panel front centre at zero pose (mm), J6 origin + 52.9 mm (y -385.9, z 553)
-CAMERA_PT = J6_ORIGIN + np.array([0.0, -53.5, 191.5])   # camera window centre (y -386.5, z 744.5)
+PANEL_FRONT = J6_ORIGIN + np.array([0.0, -52.9, 0.0])   # panel front centre at zero pose (mm), J6 origin + 52.9 mm toward the user
+CAMERA_PT = J6_ORIGIN + np.array([0.0, -53.5, 191.5])   # camera window centre, J6 origin + (0, -53.5, 191.5)
 
 
 def rot(axis, deg):

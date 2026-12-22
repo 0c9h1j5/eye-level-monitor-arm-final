@@ -4,6 +4,8 @@
 카메라 위치에서 눈·목·어깨·들어 올린 손, 쉬는 자세 화면 밑 물건까지 광선을 쏴 가림을 보고,
 렌즈 축에 대한 각도로 시야 안팎을 판정한다. 렌즈 자리·기울기·시야는 config/arm.toml [base_camera]에서 읽는다.
 시야(가로 120°·세로 90°)는 형번이 정해지기 전의 가정이다.
+장면 MJCF가 받침을 높이기 전(J2 174 mm)이면 설정 scene_arm_raise_mm만큼 기둥 위 팔 전체를 올려 계산한다
+(받침 쐐기 메시는 그대로라 렌즈 바로 앞의 받침 가림은 근사다).
 
 실행: uv run python scripts/check_base_lens.py
 """
@@ -21,6 +23,7 @@ from eye_level_arm.config import load_config  # noqa: E402
 SCENE = ROOT / "scenes/desk_final.xml"
 CAM = load_config()["base_camera"]
 DESK_TOP_Z = 0.72                    # scenes/desk.xml 책상 윗면(m)
+CHEST_LOCAL = np.array([0.0, 0.09, 0.10])   # 가슴: 몸통 상자 앞면(+y 0.09 m), 몸통 중심에서 위 0.10 m
 HANDS = {"손(가슴 높이)": np.array([0.0, 0.20, -0.10]),   # 내민 손 가정: 오른쪽 어깨에서 몸 앞(+y) 0.20 m, 아래 0.10 m
          "손(어깨 위)": np.array([0.0, 0.20, 0.10])}     # 같은 자리에서 어깨보다 0.10 m 위
 SLACK_M = 0.03                       # 목표 점 바로 앞 3 cm 안의 맞음은 목표 자체로 본다
@@ -54,6 +57,17 @@ def verdict(blocked, body, az, el):
     return f"가림({body})" if blocked else "보임"
 
 
+def load_scene():
+    """장면을 읽고, 필요하면 기둥(column) 몸체를 위로 올린다."""
+    spec = mujoco.MjSpec.from_file(str(SCENE))
+    raise_m = CAM.get("scene_arm_raise_mm", 0) / 1000
+    if raise_m:
+        col = spec.body("column")
+        col.pos = [col.pos[0], col.pos[1], col.pos[2] + raise_m]
+    m = spec.compile()
+    return m, mujoco.MjData(m)
+
+
 def set_pose(m, d, arm_key, person_key):
     mujoco.mj_resetDataKeyframe(m, d, mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_KEY, arm_key))
     j = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_KEY, person_key)
@@ -63,9 +77,10 @@ def set_pose(m, d, arm_key, person_key):
 
 
 def main():
-    m = mujoco.MjModel.from_xml_path(str(SCENE))
-    d = mujoco.MjData(m)
+    m, d = load_scene()
     mujoco.mj_forward(m, d)
+    print(f"장면 {SCENE.name}, 기둥 위 팔 올림 {CAM.get('scene_arm_raise_mm', 0)} mm, 렌즈 책상 위 "
+          f"{(CAM['height_mm'] - 5.5):.1f} mm, 위 {CAM['tilt_up_deg']}°")
     base = d.body("arm_base").xpos.copy()
     lens = base + np.array([0.0, -CAM["forward_mm"], CAM["height_mm"]]) / 1000
 
@@ -87,6 +102,7 @@ def main():
             "눈": d.site("user_eye").xpos,
             "목": d.geom("user_neck").xpos,
             "오른 어깨": d.site("user_shoulder_r").xpos,
+            "가슴": d.geom("user_torso").xpos + d.geom("user_torso").xmat.reshape(3, 3) @ CHEST_LOCAL,
         }
         for k, off in HANDS.items():
             parts[k] = d.site("user_shoulder_r").xpos + off
@@ -98,7 +114,7 @@ def main():
 
     print("[3] 받침 앞 카메라: 쉬는 자세 화면 밑 물건(높이 mm, 좌우 x m, 받침 앞 y m)")
     set_pose(m, d, "rest", "sit")
-    for h in (0.06, 0.10):
+    for h in (0.06, 0.10, 0.12):
         for x in (0.0, 0.15, 0.30):
             cells = []
             for y in (0.10, 0.20, 0.30, 0.45):

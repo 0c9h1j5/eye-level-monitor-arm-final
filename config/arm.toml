@@ -38,12 +38,13 @@ j2_deg = [-35, -20, -10, 0, 10, 20]  # J4 상한을 계산한 J2 값(오름차�
 j4_max_deg = [8, 8, 7, 6, 4, 0]      # J3 +56.6°·J5 0°에서 간섭 없는 J4 최대. 표본 사이 J2는 양 끝 중 작은 값을 쓴다
 tol_deg = 1e-6        # 부동소수 허용 오차. 쉬는 자세(J2 +20, J3 +56.6, J4 0)가 두 경계 위에 있다
 
-[base_camera] # 받침 앞 카메라(2026-12-22 결정, D06-4). 모델 좌표 기준, 확인 스크립트 scripts/check_base_lens.py
-forward_mm = 74          # J1 축에서 앞(사용자 쪽)으로
-height_mm = 50           # 받침 바닥 원점(모델 z 0) 기준. 책상 윗면에서는 약 44.5 mm
-tilt_up_deg = 15.6       # 렌즈 축이 수평에서 위로
+[base_camera] # 받침 앞 카메라(D06-4). 모델 좌표 기준(models/final/monitor_arm_joints.txt), 확인 스크립트 scripts/check_base_lens.py
+forward_mm = 74.2        # J1 축에서 앞(사용자 쪽)으로, 렌즈 중심
+height_mm = 69.3         # 받침 바닥 원점(모델 z 0) 기준. 책상 윗면에서는 63.8 mm
+tilt_up_deg = 15.8       # 렌즈 축이 수평에서 위로(받침 앞 경사면 법선)
 hfov_deg = 120           # 가로 시야(가정, 형번 미정). 렌즈 축 좌우 ±60°
 vfov_deg = 90            # 세로 시야(가정, 형번 미정)
+scene_arm_raise_mm = 65  # 장면 MJCF가 받침을 높이기 전(J2 174 mm)이라 기둥 위 팔 전체를 이만큼 올려 계산한다. 최종 높이 장면으로 바꾸면 0
 
 [safety]
 loop_timeout_s = 0.05  # R-21 제안

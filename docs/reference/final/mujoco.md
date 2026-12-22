@@ -1,5 +1,7 @@
 # 최종 외형 — MuJoCo 확인 자료
 
+> 이 자료의 MJCF와 값은 받침을 높이기 전(J2 축 174 mm) 최종 외형 STEP에서 만든 것이다. 최종 높이(J2 축 239 mm) STEP은 [models/final/monitor_arm.step](../../../models/final/monitor_arm.step)이고, 장면 MJCF는 최종 높이로 바꾼 뒤 다시 낸다.
+
 최종 외형 모델 STEP([models/final/monitor_arm.step](../../../models/final/monitor_arm.step))을 형상 변경 없이 메시로 바꿔 MuJoCo 장면에 넣고 자세·충돌·이동 시간·정전 복귀 경로를 확인한 자료다. 결과 요약과 판정은 [D07 장면 구성표](../../D07_scene.md#최종-외형-mujoco-확인)에 있다. 모든 수치는 형상·운동학 계산이며 실측이 아니다. 렌더와 MuJoCo 그림·영상은 직전 형상(쉬는 자세 J4 −43°)에서 만든 것이 아직 쓰이고 있으며 다시 만드는 중이다. 직전 형상 자료는 [기록](../history/final_v14/v14_mujoco.md)에 있다.
 
 ## 파일 자리

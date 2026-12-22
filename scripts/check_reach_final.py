@@ -1,8 +1,9 @@
-"""최종 외형 모델 v14의 세 자세 도달 추정(6일차 기구 설계 확인). 작성 최현준.
+"""최종 외형 모델의 세 자세 도달 추정(6일차 기구 설계 확인). 작성 최현준.
 
 MJCF가 아직 없어 J2·J3·J4가 같은 수평축(X)이라는 점을 이용해 옆면(y·z) 평면 사슬로 계산한다(J1·J5·J6 = 0).
-- 관절 원점(영점, mm): J2 (0, 174), J3 (0, 539), J4 (−235, 539), J5 (−281, 572), J6 (−333, 553). 출처 v14 조인트 표.
-- 화면 기준점 두 가지: J6 원점, 화면 패널 앞면(J6 원점에서 화면 법선 방향 52.9 mm, v14 STEP Monitor_Panel).
+- 관절 원점(영점, mm): J2 (0, 239), J3 (0, 604), J4 (−235, 604), J5 (−281, 637), J6 (−333, 618). 출처 models/final/monitor_arm_joints.txt.
+  받침을 35 mm, 기둥을 30 mm 높인 최종 치수다. 이전(J2 174 mm) 값은 J2_Z_MM만 바꿔 다시 낼 수 있다.
+- 화면 기준점 두 가지: J6 원점, 화면 패널 앞면(J6 원점에서 화면 법선 방향 52.9 mm, STEP Monitor_Panel).
 - J1 축 위치 두 가지: 걸쇠 바깥면(책상 뒤 끝에서 145.0 mm)과 안쪽면(134.0 mm)이 책상 끝에 닿는 경우.
 - 판정: R-01 눈–화면 거리(설정 alignment.min_m~max_m)를 먼저 만족한 후보 중 R-02 높이 오차 최솟값.
   앉기·서기는 화면 기울기(J2+J3+J4) ±10°, 기대기는 시선 32° 위에 맞춰 +32° ±10°(화면이 아래를 향하는 부호).
@@ -22,7 +23,8 @@ from eye_level_arm.config import load_config  # noqa: E402
 
 CFG = load_config()
 J, ALIGN = CFG["joint"], CFG["alignment"]
-DESK_TOP, DESK_BACK, DESK_Z_MODEL = 0.72, 0.35, 5.5       # scenes/desk.xml, v14 Desk_Z
+DESK_TOP, DESK_BACK, DESK_Z_MODEL = 0.72, 0.35, 5.5       # scenes/desk.xml(고정 책상 0.72 m, 사용자 1명), 모델 Desk_Z
+J2_Z_MM = 239.0                                             # J2 축 높이(모델 좌표), models/final/monitor_arm_joints.txt
 CLAMP_FACES_M = {"걸쇠 바깥면": 0.145, "걸쇠 안쪽면": 0.134}  # Base_End_Y 145.017, 안쪽 134.017 mm
 SCREEN_REF_MM = {"J6 원점": 0.0, "패널 앞면": 52.9}
 RECLINE_GAZE_DEG, TILT_TOL_DEG, STEP_DEG = 32, 10, 0.5
@@ -38,7 +40,7 @@ def grid():
 def screen_points(off_mm):
     """옆면 사슬: (J1 축에서 사용자 쪽 수평 거리 m, 책상면 위 높이 m, 화면 기울기 deg)."""
     q2, q3, q4 = grid()
-    y, z = np.zeros_like(q2), np.full_like(q2, 174.0)
+    y, z = np.zeros_like(q2), np.full_like(q2, J2_Z_MM)
     a = np.zeros_like(q2)
     for (vy, vz), dq in (((0, 365), q2), ((-235, 0), q3), ((-46, 33), q4), ((-52 - off_mm, -19), None)):
         if dq is not None:

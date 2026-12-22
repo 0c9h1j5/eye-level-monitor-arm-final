@@ -1,15 +1,33 @@
-조인트 표 — 최종 외형 모델(monitor_arm.step) (축 / 원점 mm / 범위 / 쉬는 자세)
-J1 Z (0,0,89)      -170 ~ +170           쉼 0
-J2 X (0,0,174)     -35 ~ +20             쉼 +20    끝 멈춤: J2 원통 끝면 핀 Ø6 + 긴 팔 귀 안쪽 호 슬롯, -35·+20에서 접촉
-J3 X (0,0,539)     -164.2 ~ +58.5        쉼 +56.6   운전 상한 +56.6(쉬는 자세 값), J3 > +41.1이면 J4 상한(config/arm.toml [interlock])
-J4 X (0,-235,539)  -43 ~ +48             쉼 0
-J5 Z (0,-281,572)  -93 ~ +93             쉼 0
-J6 Y (0,-333,553)  -92 ~ +92             쉼 0
-화면 수직 조건: J2+J3+J4 = 0 (쉬는 자세는 76.6°로 화면이 앞으로 숙여 앞면이 책상 쪽(아래), 뒷면이 위를 향한다)
+monitor_arm.step — joint and point table (최종 외형 모델 관절·점 표)
+frame: STEP/Fusion model frame, mm. +Z up, user at -Y, J1 axis at X=Y=0. desk top Z = 5.5 (desk edge = clamp back inner face Y = 134.0).
+pose: zero pose (all joints 0). axes are unit vectors in the model frame at zero pose.
 
-쉬는 자세 (0, 20, 56.6, 0, 0, 0): 화면 쉘 아랫면이 J1 받침 패드 앞면(13.4° 기울임)에 0.10 mm 평행 면 접촉.
-패드 한 곳이 J3·J4를 함께 받는다(법선 9.9 N, 필요 마찰계수 0.07). J2 +20 끝 멈춤이 10.1 N·m(핀 약 340 N)를 받는다.
-접촉 감지 스위치 자리: 패드 포켓 바닥 가운데 x 0, z 110, y -38에서 안쪽으로 12 x 12 x 6.
-화면-책상 95.1 mm, 화면-기둥 5.5 mm, 화면-받침 앞 유리 14.1 mm.
+joint  origin_x  origin_y  origin_z   axis_x  axis_y  axis_z   min_deg  max_deg
+J1        0.000     0.000   124.000    0.000   0.000   1.000    -170.0    170.0
+J2        0.000     0.000   239.000    1.000   0.000   0.000     -35.0     20.0
+J3        0.000     0.000   604.000    1.000   0.000   0.000    -164.2     58.5
+J4        0.000  -235.000   604.000    1.000   0.000   0.000     -43.0     48.0
+J5        0.000  -281.000   637.000    0.000   0.000   1.000     -93.0     93.0
+J6        0.000  -333.000   618.000    0.000   1.000   0.000     -92.0     92.0
 
-다른 자세(docs/reference/final/mujoco_results.json, 걸쇠 안쪽면 설치): 앉기 (0,-35,47.8,-22.5) / 기대기 (0,20,-31.7,36) / 서기 (0,-16,-41.7,48): 부품 간·책상 교차 0.
+base camera lens (fixed to Base)
+  centre on the front slope face       0.000   -74.208    69.305
+  view direction (face normal)       0.00000  -0.96215   0.27250   (up 15.81 deg from horizontal)
+  window dia 19.0, lens circle dia 7.0, glass face 0.3 below the slope face
+  status LED centre                    6.500   -73.440    69.090
+
+distance sensors under the screen (fixed to J6_Monitor, zero pose), VL53L7CX, window 10 x 5.5
+  Monitor_ToF_1  window outer face centre  -153.000  -378.500   436.300   direction 0 0 -1
+  Monitor_ToF_2  window outer face centre   153.000  -378.500   436.300   direction 0 0 -1
+
+speakers (fixed to Base, CE28N-4, not modelled; dot band centre on the front slope face)
+  L  centre on face   -33.600   -74.208    69.305   axis out  0.00000 -0.96215  0.27250
+  R  centre on face    33.600   -74.208    69.305   axis out  0.00000 -0.96215  0.27250
+
+rest pad front face (fixed to J1_Column, zero pose; at rest the monitor bottom sits 0.1 mm off this face)
+  face centre     0.000   -48.991   175.000   normal  0.00000 -0.97278  0.23175   area 983.3 mm2
+  face bbox x -20.00..20.00  y -51.85..-46.13  z 163.00..187.00
+
+rest pose (J1..J6) = (0, 20, 56.6, 0, 0, 0): monitor bottom sits 0.1 mm off the rest pad front face; monitor-desk 160.1 mm, monitor-base 42.6 mm.
+J3 operating limit +56.6 (mechanical +58.5); above J3 +41.1 the J4 upper limit depends on J2 (config/arm.toml [interlock]).
+screen vertical when J2 + J3 + J4 = 0; at rest J2 + J3 + J4 = 76.6, so the screen front faces the desk and the back faces up.
