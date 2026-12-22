@@ -64,8 +64,13 @@
 | 단위 `unit/` | test_heartbeat.py | USB 생존 신호 경계와 재연결 |
 | 단위 `unit/` | test_motion.py | R-03 이동 시간, 최종 관절별 기구 범위 |
 | 단위 `unit/` | test_interlock.py | J3 운전 상한과 큰 접힘 관절 연동, 길 판정, J4 먼저 내리는 경유점 |
+| 단위 `unit/` | test_trapezoid.py | 사다리꼴 전환 시간, 관절 속도·가속 한도 |
+| 단위 `unit/` | test_pose_routes.py | 자세 기준각의 거리·오차, 장면 서기 각, 쉬는 자세 → 기대기·후퇴·서기 경유점과 시간, 기준 진입 시각 |
+| 단위 `unit/` | test_stop_decel.py | 정지 감속 150 ms, 간격 예측·근접 구역 정지 거리 |
+| 단위 `unit/` | test_sensor_missing.py | 거리 센서 값이 없거나 이상하면 간격 위반 |
 | 전이 `fsm/` | test_fsm_recline.py | 기대기 출발 순서, 정지와 재승인, 예비 용량 부족 시 거부 |
 | 전이 `fsm/` | test_fsm_interlock.py | S3 이동 계획의 연동 위반 거부와 J4 먼저 내리는 길 승인 |
+| 전이 `fsm/` | test_sensor_missing_hold.py | 센서 값이 빠지면 S7 정지, 값이 돌아와도 재승인 전 대기 |
 | 전이 `fsm/` | test_lean_warning.py | R-13·T-13 숙이기 경고 (자세 감지기 단위 시험도 함께 들어 있다) |
 | 통합 `integration/` | test_scene_sensors.py | 장면·모델·센서를 이은 회귀 시험 |
 | 통합 `integration/` | test_exterior_v4.py | 모델과 확인 코드 값을 이은 회귀 시험 |
