@@ -62,6 +62,6 @@ uv run python -m eye_level_arm.run    # 한 장면 통합 실행. results/run/�
 
 ## 더 보기
 
-[문서 지도와 일차별 문서](docs/README.md) · [최종 사양 기준표](docs/final_spec.md) · [모델](models/final/README.md) · [설정](config/arm.toml) · [구조 대응표](docs/structure.md) · [작업 규칙](CONTRIBUTING.md)
+[발표자료(PDF·사용 영상)](발표자료/README.md) · [문서 지도와 일차별 문서](docs/README.md) · [최종 사양 기준표](docs/final_spec.md) · [모델](models/final/README.md) · [설정](config/arm.toml) · [구조 대응표](docs/structure.md) · [작업 규칙](CONTRIBUTING.md)
 
 시험은 판단·안전 논리의 회귀 시험이며 제품 검증이 아니다.
