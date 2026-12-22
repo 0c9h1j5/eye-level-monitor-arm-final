@@ -9,7 +9,7 @@
     <quality shadowsize="4096"/>
   </visual>
 
-  <include file="../models/final/monitor_arm_v14.xml"/>
+  <include file="../../models/history/v14_mjcf/monitor_arm_v14.xml"/>
 
   <asset>
     <texture type="skybox" builtin="gradient" rgb1="0.75 0.82 0.9" rgb2="0.95 0.95 0.95" width="256" height="256"/>

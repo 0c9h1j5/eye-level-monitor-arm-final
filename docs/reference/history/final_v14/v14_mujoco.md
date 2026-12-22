@@ -1,18 +1,20 @@
 # 최종 외형 v14 — 렌더와 MuJoCo 확인 자료
 
-이전 형상(v14)의 STEP([models/history/monitor_arm_v14.step](../../../models/history/monitor_arm_v14.step))을 형상 변경 없이 메시로 바꿔 만든 렌더와 MuJoCo 확인 자료다. 사양·자세·관절 범위·정전 복귀 경로는 [최종 사양](../../final_spec.md), [D06-3](../../D06-3_mechanism.md), [D06-4](../../D06-4_drive_sensor_bom_plan.md), `config/arm.toml`, `scenes/desk.xml`을 따른다. 결과 요약과 판정은 [D07 장면 구성표](../../D07_scene.md#최종-외형-v14-mujoco-확인)에 있다. 모든 수치는 형상·운동학 계산이며 실측이 아니다.
+> 기록: 최종 형상 이전(쉬는 자세 J4 −43°) 자료다. 최종 MJCF 확인 자료는 [mujoco.md](../../final/mujoco.md)에 있다.
+
+이전 형상(v14)의 STEP([models/history/monitor_arm_v14.step](../../../../models/history/monitor_arm_v14.step))을 형상 변경 없이 메시로 바꿔 만든 렌더와 MuJoCo 확인 자료다. 사양·자세·관절 범위·정전 복귀 경로는 [최종 사양](../../../final_spec.md), [D06-3](../../../D06-3_mechanism.md), [D06-4](../../../D06-4_drive_sensor_bom_plan.md), `config/arm.toml`, `scenes/desk.xml`을 따른다. 결과 요약과 판정은 [D07 장면 구성표](../../../D07_scene.md#최종-외형-v14-mujoco-확인)에 있다. 모든 수치는 형상·운동학 계산이며 실측이 아니다.
 
 ## 파일 자리
 
 | 자리 | 내용 |
 |---|---|
-| [docs/img/final_v14/renders/](../../img/final_v14/renders/) | Cycles 렌더 11컷(4:3, 1600 × 1200). 발표용 16:9 원본은 저장소 밖 자료에 둔다 |
-| [docs/img/final_v14/mujoco/](../../img/final_v14/mujoco/) | MuJoCo 그림 (a)~(e)와 자세별 3/4 그림 12장 |
-| [docs/media/final_v14/](../../media/final_v14/) | 5초 이동(실제 속도), 정전 복귀(3배속) mp4·gif |
-| [models/final/monitor_arm_v14.xml](../../../models/final/monitor_arm_v14.xml) | v14 팔 MJCF. 메시 19개는 `models/final/meshes_v14/`(몸체별 관절 원점 기준, m), 질량 근사는 `models/final/mass_estimate_v14.json` |
-| [scenes/desk_v14.xml](../../../scenes/desk_v14.xml) | 회귀 장면 `scenes/desk.xml`의 책상·의자·물건·사람에 v14 팔을 넣은 장면. 키프레임 앉기·숙이기·기대기·서기·고개 내밂·쉬는 자세·작업 자세 |
+| [docs/img/final_v14/renders/](../../../img/final_v14/renders/) | Cycles 렌더 11컷(4:3, 1600 × 1200). 발표용 16:9 원본은 저장소 밖 자료에 둔다 |
+| [docs/img/final_v14/mujoco/](../../../img/final_v14/mujoco/) | MuJoCo 그림 (a)~(e)와 자세별 3/4 그림 12장 |
+| [docs/media/final_v14/](../../../media/final_v14/) | 5초 이동(실제 속도), 정전 복귀(3배속) mp4·gif |
+| [models/final/monitor_arm_v14.xml](../../../../models/history/v14_mjcf/monitor_arm_v14.xml) | v14 팔 MJCF. 메시 19개는 `models/final/meshes_v14/`(몸체별 관절 원점 기준, m), 질량 근사는 `models/final/mass_estimate_v14.json` |
+| [scenes/desk_v14.xml](../../../../scenes/history/desk_v14.xml) | 회귀 장면 `scenes/desk.xml`의 책상·의자·물건·사람에 v14 팔을 넣은 장면. 키프레임 앉기·숙이기·기대기·서기·고개 내밂·쉬는 자세·작업 자세 |
 | [v14_mujoco_results.json](v14_mujoco_results.json) | 자세별 관절각·눈–화면 거리·높이 오차·충돌, 72조합 충돌 표, 연동 조건 확인, 자세 전환 최소 시간, 5초 이동·정전 복귀 궤적 |
-| [scripts/final_v14/](../../../scripts/final_v14/) | 재현 스크립트(아래 "재현") |
+| [scripts/final_v14/](../../../../scripts/history/final_v14/) | 재현 스크립트(아래 "재현") |
 
 ## 렌더 목록
 
@@ -50,7 +52,7 @@
 - 관절: 축·원점·범위는 v14 그대로이고 양의 각은 축에 대한 오른손 회전이다(J1 Z, J2·J3·J4 X, J5 Z, J6 Y). Fusion의 72조합 충돌 6건이 그대로 재현되어 축 방향을 확인했다.
 - 충돌: MuJoCo 접촉(볼록 껍질 근사) 대신 STEP 삼각형 메시끼리 정밀 간섭 검사(FCL)를 썼다. 부품 7개 21쌍과 책상 판이다. 책상 위 물건과 사람은 검사하지 않았다.
 - 그림·영상은 관절각 재생(운동학)이다. MJCF에는 위치 서보를 넣었지만 중력 보상이 없어 동역학으로 돌리면 J3·J4가 약 2.5° 처진다.
-- 자세 전환 최소 시간은 [최종 사양 5절](../../final_spec.md#5-구동)의 관절 속도·가속 한도 안에서 삼각 속도 프로파일로 필요한 시간이다.
+- 자세 전환 최소 시간은 [최종 사양 5절](../../../final_spec.md#5-구동)의 관절 속도·가속 한도 안에서 삼각 속도 프로파일로 필요한 시간이다.
 - 정전 복귀 경로의 시작 각도와 구간 시간은 D06-4(계산 모델 G-H1) 값이다. v14 각도에서의 구간별 관절 배분과 끝 자세(v14 쉬는 자세, J1 유지)는 이 재현에서 정했다.
 - 질량은 표시용 근사다. 몸체마다 2 mm 알루미늄 외피(2700 kg/m³) 질량을 구하고 화면을 뺀 몸체에 같은 배율(×2.83)을 곱해 전체를 11.067 kg(화면 2.5 kg 포함)에 맞췄다. 받침 3.50 · 기둥 0.69 · 긴 팔 1.92 · 짧은 팔 1.40 · 손목 0.74 · J5 0.31 · 화면 2.50 kg.
 
@@ -65,7 +67,7 @@
 | 최장 | 46.2 s, 시작 (0, −35, −164.2, +48, −93, −92)°, 구간 10.66 + 9.99 + 22.67 s + 2.87 s |
 | 문서 시작점 비교 | (−69.1, −35, 53, −13, 90, −92)°에서 재현 규칙 23.96 s, 문서 계산 26.18 s(구간 배분이 달라 절대값은 참고) |
 
-전 범위 최장은 30 s 기한을 넘는다. 판단과 후속 과제는 [D08](../../D08_risk.md#정전-복귀-시작-자세-조건)에 있다.
+전 범위 최장은 30 s 기한을 넘는다. 판단과 후속 과제는 [D08](../../../D08_risk.md#정전-복귀-시작-자세-조건)에 있다.
 
 ## 한계
 

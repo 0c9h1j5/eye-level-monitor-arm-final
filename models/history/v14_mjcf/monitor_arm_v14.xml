@@ -1,9 +1,9 @@
 <mujoco model="monitor_arm_v14">
   <!-- 최종 외형 모델 v14 (Fusion STEP 그대로 메시화). 단위 m·kg·rad. 관절 축·범위: docs/final_spec.md 4절, docs/D06-3_mechanism.md.
-       장면에는 scenes/desk_v14.xml처럼 <include file="../models/final/monitor_arm_v14.xml"/>로 넣는다(메시 경로는 scenes/ 기준).
+       이전 형상 기록. 장면 scenes/history/desk_v14.xml에서 연다(메시 경로는 scenes/history/ 기준).
        질량: 2 mm 알루미늄 외피 근사(밀도 2700)를 비율로 키워 전체 11.067 kg(final_spec 3절, 화면 2.5 kg 포함)에 맞춘 값. 실측 아님.
        접촉: 팔 메시는 접촉 계산을 끄고(contype 0) 간섭은 별도 삼각형 메시 검사(FCL)로 본다. 색: CMF 안 A. -->
-  <compiler angle="radian" meshdir="../models/final/meshes_v14" autolimits="true"/>
+  <compiler angle="radian" meshdir="../../models/history/v14_mjcf/meshes_v14" autolimits="true"/>
   <default>
     <default class="arm">
       <geom contype="0" conaffinity="0" group="1"/>

@@ -34,15 +34,15 @@
 
 | 설계 문서의 것 | 저장소 자리 |
 |---|---|
-| 기구 모델 (D06-3·D06-4) | 회귀 모델 `models/monitor_arm_v4.xml` 등 기존 그대로. 최종 외형 모델은 `models/final/`(STEP `monitor_arm.step`, 매개변수·관절 표, 이전 형상에서 만든 MJCF `monitor_arm_v14.xml`·메시·질량 근사). 이전 형상 STEP은 `models/history/`. 정전 복귀 전력 계산용 G-H1 관성 모델과 230경로 입력은 `models/gh1/`(검산 `scripts/check_return_paths.py`) |
-| 장면 (D07) | 시험용 회귀 장면 `scenes/desk.xml` 등 기존 그대로. 최종 외형 확인용 장면 `scenes/desk_v14.xml`(직전 형상 MJCF) |
+| 기구 모델 (D06-3·D06-4) | 회귀 모델 `models/monitor_arm_v4.xml` 등 기존 그대로. 최종 외형 모델은 `models/final/`(STEP `monitor_arm.step`, 매개변수·관절 표, MJCF `monitor_arm.xml`·메시 `meshes/`·질량 근사 `mass_estimate.json`). 이전 형상 STEP과 MJCF는 `models/history/`(MJCF는 `models/history/v14_mjcf/`). 정전 복귀 전력 계산용 G-H1 관성 모델과 230경로 입력은 `models/gh1/`(검산 `scripts/check_return_paths.py`) |
+| 장면 (D07) | 시험용 회귀 장면 `scenes/desk.xml` 등 기존 그대로. 최종 외형 확인용 장면 `scenes/desk_final.xml`. 직전 형상 장면은 `scenes/history/desk_v14.xml` |
 | 숫자: 주기 2 ms·인식 50걸음마다·PC 신호 0.4 s (D06) | `config/arm.toml` |
 | 숫자: 6축 정상 범위와 쉬는 자세, 정전 복귀 예산, 6초 판정과 5초 이동 (D03·D06-3·D08, [최종 사양](final_spec.md)) | `config/arm.toml` |
 | 숫자: 사람 간격 50 mm·물건 간격 40 mm·정지 1 s 안·일찍 감지 0.60 s·감지 지연 상한 0.1 s (D08) | `config/arm.toml` |
 | 모듈 표 한 줄 (D06-6·D09) | `docs/spec/<층>_<파일>.md`, 점검표는 `docs/spec/<층>_<파일>_check.md` |
 | 상태 기계 시작점 | `src/eye_level_arm/run.py` |
 | 시험 U·S·I·T (D04) | `tests/unit/`·`tests/fsm/`·`tests/integration/`·`tests/system/` |
-| 그림·영상 | `docs/img/generated/<스크립트>/`, 손으로 만든 것은 `docs/img/manual/`, 영상은 `docs/media/generated/<스크립트>/`. 렌더·MuJoCo 그림은 `docs/img/final_v14/{renders,mujoco}/`, 최종 외형 Fusion 캡처는 `docs/img/final/fusion_*.png`, 영상은 `docs/media/final_v14/`(재현 스크립트 `scripts/final_v14/`, 결과 `docs/reference/final/v14_mujoco_results.json`) |
+| 그림·영상 | `docs/img/generated/<스크립트>/`, 손으로 만든 것은 `docs/img/manual/`, 영상은 `docs/media/generated/<스크립트>/`. 렌더·MuJoCo 그림은 `docs/img/final_v14/{renders,mujoco}/`, 최종 외형 Fusion 캡처는 `docs/img/final/fusion_*.png`, 영상은 `docs/media/final_v14/`. 렌더·MuJoCo 그림과 영상은 직전 형상에서 만든 것이다. 최종 MJCF 확인 재현 스크립트는 `scripts/final/`, 결과는 `docs/reference/final/mujoco_results.json`, 직전 형상 스크립트는 `scripts/history/final_v14/` |
 | 번호 없는 참고 설명 | `docs/reference/` |
 
 기존 장면의 J2 소프트 한계는 회귀용이다. 최종 외형 모델은 `working_limits`·`normal_goal`로 6축 정상 범위를 판정한다.
@@ -97,21 +97,23 @@ eye-level-monitor-arm/
 │  │  └─ return_routes.json
 │  ├─ history/
 │  │  ├─ README.md
-│  │  └─ monitor_arm_v14.step
+│  │  ├─ monitor_arm_v14.step
+│  │  └─ v14_mjcf/
 │  └─ final/
 │     ├─ README.md
 │     ├─ monitor_arm.step
 │     ├─ monitor_arm_params.md
 │     ├─ monitor_arm_joints.txt
-│     ├─ monitor_arm_v14.xml
-│     ├─ mass_estimate_v14.json
-│     └─ meshes_v14/
+│     ├─ monitor_arm.xml
+│     ├─ mass_estimate.json
+│     └─ meshes/
 ├─ scenes/
 │  ├─ desk.xml
-│  ├─ desk_v14.xml
+│  ├─ desk_final.xml
 │  ├─ desk_exterior_v4.xml
 │  ├─ monitor.xml
-│  └─ arm/
+│  ├─ arm/
+│  └─ history/
 ├─ src/
 │  └─ eye_level_arm/
 │     ├─ __init__.py
@@ -171,7 +173,7 @@ eye-level-monitor-arm/
 └─ results/
 ```
 
-트리에서 자세한 파일 목록은 생략한 폴더가 있다(`models/exterior_v4/`·`models/final/meshes_v14/` 안의 메시·JSON, `scenes/arm/`, `scripts/`·`blender/`의 파일, `docs/`의 D 문서 파일들, `docs/img/generated/` 아래 스크립트별 폴더의 그림들, `tests/` 수준 폴더 안의 시험 파일들). 폴더와 위에서 이름 든 파일은 실제 자리와 같다.
+트리에서 자세한 파일 목록은 생략한 폴더가 있다(`models/exterior_v4/`·`models/final/meshes/`·`models/history/v14_mjcf/` 안의 메시·JSON, `scenes/history/`, `scenes/arm/`, `scripts/`·`blender/`의 파일, `docs/`의 D 문서 파일들, `docs/img/generated/` 아래 스크립트별 폴더의 그림들, `tests/` 수준 폴더 안의 시험 파일들). 폴더와 위에서 이름 든 파일은 실제 자리와 같다.
 
 ## 통합할 때 확인할 것
 
