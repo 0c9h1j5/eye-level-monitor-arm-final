@@ -35,21 +35,21 @@
 | 설계 문서의 것 | 저장소 자리 |
 |---|---|
 | 기구 모델 (D06-3·D06-4) | 회귀 모델 `models/monitor_arm_v4.xml` 등 기존 그대로. 최종 외형 모델은 `models/final/`(STEP `monitor_arm.step`, 매개변수·관절 표, 이전 형상에서 만든 MJCF `monitor_arm_v14.xml`·메시·질량 근사). 이전 형상 STEP은 `models/history/`. 정전 복귀 전력 계산용 G-H1 관성 모델과 230경로 입력은 `models/gh1/`(검산 `scripts/check_return_paths.py`) |
-| 장면 (D07) | 시험용 회귀 장면 `scenes/desk.xml` 등 기존 그대로. v14 확인용 장면 `scenes/desk_v14.xml` |
+| 장면 (D07) | 시험용 회귀 장면 `scenes/desk.xml` 등 기존 그대로. 최종 외형 확인용 장면 `scenes/desk_v14.xml`(직전 형상 MJCF) |
 | 숫자: 주기 2 ms·인식 50걸음마다·PC 신호 0.4 s (D06) | `config/arm.toml` |
 | 숫자: 6축 정상 범위와 쉬는 자세, 정전 복귀 예산, 6초 판정과 5초 이동 (D03·D06-3·D08, [최종 사양](final_spec.md)) | `config/arm.toml` |
 | 숫자: 사람 간격 50 mm·물건 간격 40 mm·정지 1 s 안·일찍 감지 0.60 s·감지 지연 상한 0.1 s (D08) | `config/arm.toml` |
 | 모듈 표 한 줄 (D06-6·D09) | `docs/spec/<층>_<파일>.md`, 점검표는 `docs/spec/<층>_<파일>_check.md` |
 | 상태 기계 시작점 | `src/eye_level_arm/run.py` |
 | 시험 U·S·I·T (D04) | `tests/unit/`·`tests/fsm/`·`tests/integration/`·`tests/system/` |
-| 그림·영상 | `docs/img/generated/<스크립트>/`, 손으로 만든 것은 `docs/img/manual/`, 영상은 `docs/media/generated/<스크립트>/`. 최종 외형 v14 렌더·MuJoCo 그림은 `docs/img/final_v14/{renders,mujoco}/`, 영상은 `docs/media/final_v14/`(재현 스크립트 `scripts/final_v14/`, 결과 `docs/reference/final/v14_mujoco_results.json`) |
+| 그림·영상 | `docs/img/generated/<스크립트>/`, 손으로 만든 것은 `docs/img/manual/`, 영상은 `docs/media/generated/<스크립트>/`. 렌더·MuJoCo 그림은 `docs/img/final_v14/{renders,mujoco}/`, 최종 외형 Fusion 캡처는 `docs/img/final/fusion_*.png`, 영상은 `docs/media/final_v14/`(재현 스크립트 `scripts/final_v14/`, 결과 `docs/reference/final/v14_mujoco_results.json`) |
 | 번호 없는 참고 설명 | `docs/reference/` |
 
-기존 장면의 J2 소프트 한계는 회귀용이다. 최종 외형 모델 v14는 `working_limits`·`normal_goal`로 6축 정상 범위를 판정한다.
+기존 장면의 J2 소프트 한계는 회귀용이다. 최종 외형 모델은 `working_limits`·`normal_goal`로 6축 정상 범위를 판정한다.
 
 ## 시험 파일 배정
 
-이전 장면의 계산 회귀 시험은 최종 외형 모델 v14의 성능 판정에 쓰지 않는다.
+이전 장면의 계산 회귀 시험은 최종 외형 모델의 성능 판정에 쓰지 않는다.
 
 | 수준 | 파일 | 근거 |
 |---|---|---|
@@ -62,7 +62,7 @@
 | 단위 `unit/` | test_power.py | 전원 선택, 보조전원 4S6P 후보 설정, 이상 방전량 산술, 최대 요구 10경로 단자전압 검산, 잘못된 입력 거부 |
 | 단위 `unit/` | test_torque.py | `check_torque` 계산 함수 |
 | 단위 `unit/` | test_heartbeat.py | USB 생존 신호 경계와 재연결 |
-| 단위 `unit/` | test_motion.py | R-03 이동 시간, v14 관절별 범위(연동 조건은 미구현) |
+| 단위 `unit/` | test_motion.py | R-03 이동 시간, 최종 관절별 범위(연동 조건은 미구현) |
 | 전이 `fsm/` | test_fsm_recline.py | 기대기 출발 순서, 정지와 재승인, 예비 용량 부족 시 거부 |
 | 전이 `fsm/` | test_lean_warning.py | R-13·T-13 숙이기 경고 (자세 감지기 단위 시험도 함께 들어 있다) |
 | 통합 `integration/` | test_scene_sensors.py | 장면·모델·센서를 이은 회귀 시험 |
@@ -96,6 +96,7 @@ eye-level-monitor-arm/
 │  │  ├─ gh1_power.xml
 │  │  └─ return_routes.json
 │  ├─ history/
+│  │  ├─ README.md
 │  │  └─ monitor_arm_v14.step
 │  └─ final/
 │     ├─ README.md
@@ -146,16 +147,19 @@ eye-level-monitor-arm/
 │  ├─ unit/
 │  ├─ fsm/
 │  ├─ integration/
-│  └─ system/
+│  ├─ system/
+│  └─ data/
 ├─ docs/
-│  ├─ README.md  structure.md  dev_log.md
+│  ├─ README.md  structure.md  dev_log.md  final_spec.md  cmf.md  days.md
 │  ├─ D01~D09 문서와 D06-4_summary.html
 │  ├─ spec/
 │  ├─ reference/
 │  ├─ img/
+│  │  ├─ brand/
 │  │  ├─ final/
 │  │  ├─ final_v14/
 │  │  ├─ generated/
+│  │  ├─ history/
 │  │  └─ manual/
 │  └─ media/
 │     ├─ final_v14/

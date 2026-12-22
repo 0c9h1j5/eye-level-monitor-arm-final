@@ -1,4 +1,4 @@
-"""외형 4차(exterior v4) 정렬 시험: 모델·scripts의 값이 docs/reference/exterior_v4_alignment.md의 표와 같다.
+"""외형 4차(exterior v4) 정렬 시험: 모델·scripts의 값이 docs/reference/history/exterior_v4_alignment_history.md의 표와 같다.
 
 원본(별도 작업 트리의 외형 4차 docs/reference/exterior_v4/*.md, models/exterior_v4/)은 읽기만 했고 models/exterior_v4/는 그 복사본이다.
 못 맞추는 값(J2 70% 규칙, stand 눈 시야 -1.1°, 현 센서 0.60 s 감지)은 실패 그대로 못 박았다.

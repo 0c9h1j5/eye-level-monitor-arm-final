@@ -1,6 +1,6 @@
 """경로 기반 토크 재확인(scripts/check_torque_paths.py)과 기대기 출발 순서(scripts/recline_leave.py)의 외형 4차 회귀 시험.
 
-값은 외형 4차 원본 docs/reference/exterior_v4/torque2.md·torque3.md와 같은 방법·같은 모델 가정(D06-4 질량, 7 kg)의 결과다. J2 이상적 보상 90%·J3 80%는 설계하지 않은 가정이다.
+값은 외형 4차 원본 docs/reference/history/torque2_history.md·torque3_history.md와 같은 방법·같은 모델 가정(D06-4 질량, 7 kg)의 결과다. J2 이상적 보상 90%·J3 80%는 설계하지 않은 가정이다.
 """
 import sys
 from pathlib import Path
