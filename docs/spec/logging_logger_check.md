@@ -5,3 +5,4 @@
 | 규칙 | 확인한 코드 | 시험 | 결과 |
 |---|---|---|---|
 | R1~R2 | log_event, write_result | 없음 | 경로와 기록 내용을 받는 함수 입구만 확인했다. 파일 기록은 미구현이다. |
+| L1 | log_event, write_result | test_run.py | JSONL·CSV 생성 |

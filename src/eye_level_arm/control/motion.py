@@ -145,50 +145,77 @@ def interlock_waypoints(q_from, q_goal, segment_ok):
     return None
 
 
-def plan_move(q_from, eye, gaze) -> MovePlan:
-    """현재 관절각, 눈, 시선 → 목표 관절각과 결과(ok·해 없음·토크 초과·길 막힘)
+def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=(0.60, 0.63, 0.57, 0.66, 0.54, 0.68, 0.52)) -> MovePlan:
+    """현재 관절각(rad), 눈(m), 시선 → MovePlan(목표·지날 자세·구간 시간).
 
-    Args:
-        q_from: 출발 관절각 6개(rad).
-        eye: 눈 위치 x·y·z (m).
-        gaze: 시선 방향 단위벡터.
-
-    Returns:
-        목표 관절각과 결과(ok·해 없음·토크 초과·길 막힘).
-
-    단위: m, rad. 근거: D06-5 TR-15·16·19, R-08·R-10, R-13.
+    화면 목표(target.screen_target)를 거리 후보 순서로 역기구학(ik.solve)에 넣어 첫 해를 쓴다. 길은 interlock_waypoints
+    (segment_ok는 안전 층의 구간 판정을 인자로 받는다), 구간 시간은 ratio_fn이 있으면 stop_checked_duration, 없으면
+    사다리꼴 최소 시간이다. 해가 없으면 "no_solution", 길이 없으면 "blocked", 정지 토크로 못 늘리면 "torque"다.
+    근거: D06-5, R-01~03, D06-4 정지 감속.
     """
-    raise NotImplementedError
+    from eye_level_arm.control import ik
+    from eye_level_arm.control.target import screen_target
+    from eye_level_arm.interfaces import MovePlan
+    q_from = tuple(map(float, q_from))
+    goal = None
+    # 시작값: 지금 자세, 자세 기준각들(설정 pose_deg)과 쉬는 자세. 거리 후보는 기준 범위(0.50~0.70 m) 안쪽에서 고른다
+    seeds = [np.asarray(q_from, float)] + [np.radians(v) for v in CONFIG["pose_deg"].values()]
+    for d in distances:
+        center, rot = screen_target(eye, gaze, d)
+        tilt = math.atan2(-rot[2, 1], -rot[1, 1])
+        found = [sol for sol in (ik.solve(center, rot, seed) for seed in seeds) if sol is not None]
+        if found:
+            # 화면이 눈을 가장 바로 보는 해(기울기 오차 최소), 같으면 지금 자세에 가까운 해
+            best = min(found, key=lambda q: (round(abs(ik.panel(q)[2] - tilt), 3), float(np.abs(q - np.asarray(q_from)).sum())))
+            goal = tuple(map(float, best))
+            break
+    if goal is None:
+        return MovePlan("no_solution", None, q_from=q_from)
+    route = interlock_waypoints(q_from, goal, segment_ok) if segment_ok else (goal,)
+    if route is None:
+        return MovePlan("blocked", goal, q_from=q_from)
+    seq = (q_from, *route)
+    durations = []
+    for a, b in zip(seq, seq[1:]):
+        if ratio_fn is None:
+            durations.append(trapezoid_duration(a, b))
+            continue
+        need = stop_checked_duration(a, b, ratio_fn)
+        if need is None:
+            return MovePlan("torque", goal, q_from=q_from)
+        durations.append(need[0])
+    return MovePlan("ok", goal, q_from=q_from, waypoints=tuple(route[:-1]), durations_s=tuple(durations))
+
+
+def route_command(q_from, points, durations, t) -> np.ndarray:
+    """출발 자세, 차례로 지날 자세들, 구간 시간(s), 경과 시간(s) → 관절 명령(rad). 구간마다 멈추는 사다리꼴(같은 시간 함수)."""
+    seq = [np.asarray(q_from, float), *[np.asarray(p, float) for p in points]]
+    for a, b, dur in zip(seq, seq[1:], durations):
+        if t <= dur:
+            base = trapezoid_duration(a, b)
+            scale = base / dur if dur > 0 and base > 0 else 1.0
+            s, _ = trapezoid_state(a, b, t, scale)
+            return a + (b - a) * s
+        t -= dur
+    return seq[-1].copy()
 
 
 def joint_command(q_from, q_goal, t) -> np.ndarray:
-    """이동 시작·목표, 경과 시간 → 관절 명령
-
-    Args:
-        q_from: 출발 관절각 6개(rad).
-        q_goal: 목표 관절각 6개(rad).
-        t: 시각 또는 경과 시간(s).
-
-    Returns:
-        구동 층에 전달할 관절 명령 배열.
-
-    단위: rad, s. 근거: R-03, D08-D09 기획안 5절.
-    """
-    raise NotImplementedError
+    """이동 시작·목표(rad), 경과 시간(s) → 관절 명령(rad). 사다리꼴 최소 시간(R-03, D06-5)."""
+    a, b = np.asarray(q_from, float), np.asarray(q_goal, float)
+    return a + (b - a) * trapezoid_progress(a, b, t)
 
 
 def alignment_error(screen_center, screen_normal, eye, gaze) -> tuple:
-    """화면 자세, 눈, 시선 → (눈–화면 거리 m, 기준선 오차 mm, 화면 면 오차 deg)
+    """화면 가운데(m)·법선, 눈(m)·시선 → (눈–화면 거리 m, 기준선 오차 mm, 화면 면 오차 °).
 
-    Args:
-        screen_center: 화면 가운데 위치 x·y·z (m).
-        screen_normal: 화면 법선 단위벡터.
-        eye: 눈 위치 x·y·z (m).
-        gaze: 시선 방향 단위벡터.
-
-    Returns:
-        (눈–화면 거리 m, 기준선 오차 mm, 화면 면 오차 deg).
-
-    단위: m, mm, deg. 근거: R-01, R-02, R-14.
+    기준선 오차는 시선에 수직인 위쪽 방향 성분(D03 R-02: 시선이 위로 기울면 시선 선에서 벗어난 거리)이다.
     """
-    raise NotImplementedError
+    c, n, e, g = (np.asarray(v, float) for v in (screen_center, screen_normal, eye, gaze))
+    g = g / np.linalg.norm(g)
+    d = c - e
+    up = np.array([0.0, -g[2], g[1]]) if abs(g[0]) < 1e-9 else np.cross(np.cross(g, [0, 0, 1.0]), g)
+    up = up / np.linalg.norm(up)
+    err_mm = float(d @ up) * 1000
+    face = math.degrees(math.acos(max(-1.0, min(1.0, float(-n @ g) / np.linalg.norm(n)))))
+    return float(np.linalg.norm(d)), err_mm, face

@@ -32,3 +32,20 @@ def judge_episode(eye_screen_m, height_err_mm, settle_s, collisions,
           and abs(height_err_mm) <= LIMIT["error_mm"]
           and 0.0 <= settle_s <= LIMIT["deadline_s"])
     return "success" if ok else "fail"
+
+
+def first_stable_entry(times, ok, hold_s=None):
+    """시각 목록과 기준 안 여부 → 처음 들어와 hold_s(기본 1 s) 동안 계속 기준 안인 구간의 들어온 시각, 없으면 None.
+
+    R-03: 기준에 들어온 뒤 1 s 유지되면 처음 들어온 시점을 쓴다.
+    """
+    hold_s = 1.0 if hold_s is None else hold_s
+    start = None
+    for t, good in zip(times, ok):
+        if good:
+            start = t if start is None else start
+            if t - start >= hold_s - 1e-9:
+                return start
+        else:
+            start = None
+    return None

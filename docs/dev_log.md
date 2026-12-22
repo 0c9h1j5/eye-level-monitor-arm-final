@@ -296,3 +296,13 @@
 | 경로 정지 토크 | `io/sim.py` StopTorqueModel(최종 외형 질량), `stop_checked_duration`(400점, 95 % 넘으면 시간 연장), 상태 기계 `Fsm(stop_ratio=...)`가 계획 구간 시간을 검사. 대표 전환 8개는 그대로(J4 최대 76.7 %) |
 | 구간 여섯 축 | 끝점만 보던 여섯 축 규칙을 구간으로 넓힘(`six_axis_segment_ok`) |
 | 5 s 이동 요구 | J3 운전 범위에서 J2 29.76, J3 18.72, J4 5.57 N·m(여유 22.7·51.4·25.9 %), `search_stop_limits.py --move` |
+
+## 12월 22일 최소 통합 실행
+
+| 항목 | 바뀐 것 |
+|---|---|
+| 실행 | `uv run python -m eye_level_arm.run`(패키지 설치를 위해 pyproject에 빌드 설정 추가). 최소 MuJoCo 장면(최종 높이 관절표·질량, 위치 서보, 중력 보상)에서 시뮬레이션 입력 → 상태 기계 → 목표·역기구학 → 연동 경유점·정지 토크 검사 → 사다리꼴 명령 → mj_step → 기록 |
+| 채점 | 같은 기록에서 앉기 4.0 s, 기대기 5.0 s, 서기 3.4 s 진입(R-01·02·03 합격), 이동 중 끊김부터 정지 0.9 s, 쉬는 자세 도착, 궤적 토크 × 1.35 ÷ 전류 한도 0.706 |
+| 구현 | `control/ik.py`·`target.py`, `motion.plan_move`·`route_command`·`joint_command`·`alignment_error`, `logging/logger.py`, `judge.first_stable_entry`, `io/notify.py`, `perception.read_person`(시뮬레이션 입력), `io/sim.py` ArmSim |
+| 상태 기계 | 승인한 계획을 실행하는 동안에는 출발 자세 일치를 다시 보지 않게 함(움직이면 어긋남) |
+| 빈 함수 | 18개 → 7개(clearances·path_clearances·encoder_fault, PostureMonitor 4개). 이유는 D09-1 4.1 |

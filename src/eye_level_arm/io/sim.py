@@ -54,3 +54,62 @@ class StopTorqueModel:
         q, v = np.asarray(q, float), np.asarray(v, float)
         tau = self.torque(q, v, -v / self._decel)
         return np.abs(tau[1:4]) * self._margin / self._limit
+
+
+class ArmSim:
+    """통합 실행용 최소 MuJoCo 장면: 책상 판, 최종 외형 팔(관절표·질량·관성, 위치 서보), 화면 판, 사용자 눈(모캡).
+
+    메시 외형·사람 몸·물건은 넣지 않았다(장면 MJCF가 최종 높이로 바뀌면 그쪽으로 옮긴다). 중력은 켜고 각 링크에
+    중력 보상(gravcomp)을 둬 서보는 동적 추종만 맡는다. 관절 토크·처짐을 실물처럼 재는 모델이 아니다.
+    """
+
+    def __init__(self, q0_rad, dt=None):
+        bodies = json.loads((ROOT / "models/final/inertia_exterior.json").read_text(encoding="utf-8"))["bodies"]
+        joints = np.loadtxt(ROOT / "models/final/monitor_arm_joints.txt", skiprows=5, max_rows=6, usecols=range(1, 7))
+        iref = json.loads((ROOT / "models/gh1/return_routes.json").read_text(encoding="utf-8"))["IREF_kgm2"]
+        dt = dt or CONFIG["cycle"]["step_ms"] / 1000
+        xml = (f'<mujoco><option timestep="{dt}" integrator="implicitfast"/><worldbody>'
+               '<geom name="desk" type="box" size="0.75 0.35 0.015" pos="0 -0.21598 -0.0095" rgba="0.8 0.7 0.55 1"/>'
+               '<body name="eye" mocap="true" pos="0 -0.76 0.48"><site name="eye" size="0.012" rgba="0.1 0.1 0.1 1"/></body>'
+               '<body name="base">')
+        prev = np.zeros(3)
+        for j, b in enumerate(bodies):
+            if j:
+                v = joints[j - 1, :3] / 1000
+                xml += (f'<body name="link{j}" pos="{" ".join(map(str, v - prev))}" gravcomp="1">'
+                        f'<joint name="j{j}" axis="{b["joint"]}" armature="{iref[j - 1]}" damping="0.5"/>')
+                prev = v
+            xml += ET.tostring(ET.Element("inertial", b["inertia"]), encoding="unicode")
+        xml += ('<geom type="box" size="0.306 0.0095 0.182" pos="0 -0.043 0" rgba="0.95 0.95 0.95 1" contype="0" conaffinity="0"/>'
+                '<site name="panel" pos="0 -0.0529 0" size="0.01"/>')
+        xml += "</body>" * 7 + "</worldbody><actuator>"
+        for k, kp in zip(range(1, 7), (300, 3000, 2000, 400, 100, 60)):
+            xml += f'<position joint="j{k}" kp="{kp}" kv="{kp / 10}"/>'
+        xml += "</actuator></mujoco>"
+        self.model = mujoco.MjModel.from_xml_string(xml)
+        self.data = mujoco.MjData(self.model)
+        self.data.qpos[:] = q0_rad
+        self.data.ctrl[:] = q0_rad
+        mujoco.mj_forward(self.model, self.data)
+        self._panel = self.model.site("panel").id
+
+    def set_eye(self, eye_m):
+        self.data.mocap_pos[0] = eye_m
+
+    def step(self, q_cmd):
+        self.data.ctrl[:] = q_cmd
+        mujoco.mj_step(self.model, self.data)
+
+    @property
+    def q(self):
+        return self.data.qpos.copy()
+
+    @property
+    def qd(self):
+        return self.data.qvel.copy()
+
+    def screen(self):
+        """화면 가운데(m)와 사람 쪽 법선(단위벡터)."""
+        c = self.data.site_xpos[self._panel].copy()
+        n = -self.data.site_xmat[self._panel].reshape(3, 3)[:, 1]
+        return c, n

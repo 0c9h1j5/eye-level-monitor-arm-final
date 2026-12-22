@@ -29,6 +29,7 @@ class Fsm:
         # stop_ratio(q, v): 정지 토크 비율 모델(연결 층). 주면 계획 구간 시간마다 정지 토크 검사를 한다(명세 decision_fsm 24).
         self._stop_ratio = stop_ratio
         self._plan_scale = None
+        self._approved = None
         self.state = "S0"
         self._entered = 0.0
         self._lean_warned = False
@@ -315,6 +316,9 @@ class Fsm:
                 return Command("S3", "plan", target="measured")
             if obs.plan is None:
                 return Command("S3", "hold")
+            if obs.plan is self._approved:
+                # 승인한 계획을 실행하는 동안에는 출발 자세 일치를 다시 보지 않는다(움직이면 당연히 어긋난다)
+                return Command("S3", "move", speed_scale=self._plan_scale)
             if obs.plan.result != "ok" or not self._plan_safe(obs.plan, obs.q_now):
                 blocked = obs.plan.result == "blocked"
                 if blocked and self._follow and self._follow_away and self._follow_from_recline:
@@ -325,6 +329,7 @@ class Fsm:
                     self._obstacle_stop, self._obstacle_cleared = True, False
                 return self._to("S7", obs, message="안전한 이동 경로를 확인할 수 없습니다",
                                 warning_sound=blocked)
+            self._approved = obs.plan
             return Command("S3", "move", speed_scale=self._plan_scale)
         if self._follow and self.state in ("S1", "S2"):
             started = self._follow_start(obs)

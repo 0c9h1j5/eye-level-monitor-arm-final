@@ -1,26 +1,17 @@
-"""장면 값을 읽어 사람 상태와 입력값을 만든다(10 Hz). D06-6 모듈 표대로 만든 빈 틀(9일차). 내용은 10일차에 채운다."""
+"""장면 값을 읽어 사람 상태를 만든다(10 Hz). 통합 실행에서 사람의 눈·손바닥·확인 입력은 **시뮬레이션 값**이다
+(시험 대본이 준다). 실제 카메라 인식은 만들지 않았다. D06 인터페이스 ①②."""
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    import mujoco
-    import numpy as np
-
-    from eye_level_arm.interfaces import PersonState
+from eye_level_arm.interfaces import PersonState
 
 
 def read_person(model, data, inputs) -> PersonState:
-    """장면, 시험 입력(손바닥·정지 입력) → 사람 상태
+    """장면(쓰지 않음), 시험 입력 → 사람 상태.
 
-    Args:
-        model: MuJoCo 모델(mujoco.MjModel).
-        data: MuJoCo 상태(mujoco.MjData).
-        inputs: 시험 대본의 입력값(손바닥, 정지 입력(PC 정지 단축키·화면 정지), 확인, 물건 치움).
-
-    Returns:
-        사람 상태.
-
-    단위: m, s. 근거: D06 인터페이스 ①②.
+    inputs: dict(t, eye(m), gaze, palm, confirm). 어깨는 눈 아래 0.2 m, 좌우 0.2 m로 둔다(시뮬레이션 값).
     """
-    raise NotImplementedError
+    eye = tuple(inputs["eye"])
+    shoulder_z = eye[2] - 0.2
+    return PersonState(True, inputs["t"], eye, tuple(inputs["gaze"]),
+                       (-0.2, eye[1], shoulder_z), (0.2, eye[1], shoulder_z),
+                       bool(inputs.get("palm", False)), bool(inputs.get("confirm", False)), False)

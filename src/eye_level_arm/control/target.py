@@ -1,17 +1,14 @@
-"""눈과 시선에서 화면 목표를 정한다. D06-6 모듈 표대로 만든 빈 틀(9일차). 내용은 10일차에 채운다."""
+"""눈과 시선에서 화면 목표를 정한다(R-01·02·14). 화면 가운데를 시선 위 거리 distance에 두고 화면 법선이 눈을 보게 한다."""
 from __future__ import annotations
 
+import numpy as np
+
+
 def screen_target(eye, gaze, distance) -> tuple:
-    """눈 위치, 시선 방향, 눈–화면 거리 → (화면 가운데 위치, 회전행렬 3×3)
-
-    Args:
-        eye: 눈 위치 x·y·z (m).
-        gaze: 시선 방향 단위벡터.
-        distance: 눈–화면 거리(m).
-
-    Returns:
-        (화면 가운데 위치, 회전행렬 3×3).
-
-    단위: m. 근거: R-01, R-02, R-14, D03 ②.
-    """
-    raise NotImplementedError
+    """눈 위치(m), 시선 방향 단위벡터, 눈–화면 거리(m) → (화면 가운데 위치, 회전행렬 3×3, 1열이 눈을 향한 화면 법선)."""
+    g = np.asarray(gaze, float); g = g / np.linalg.norm(g)
+    center = np.asarray(eye, float) + g * distance
+    normal = -g
+    x = np.array([1.0, 0.0, 0.0])
+    up = np.cross(x, normal); up = up / np.linalg.norm(up)
+    return center, np.column_stack([x, normal, up])

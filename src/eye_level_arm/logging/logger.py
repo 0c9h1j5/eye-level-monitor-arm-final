@@ -1,26 +1,26 @@
-"""이벤트와 시험 결과를 남긴다. D06-6 모듈 표대로 만든 빈 틀(9일차). 내용은 10일차에 채운다."""
+"""이벤트와 시험 결과를 남긴다(D06-5 상태 변화, D06 인터페이스 ⑧). 결과는 results/·logs/에만 쓰고 저장소에 올리지 않는다."""
 from __future__ import annotations
 
+import csv
+import json
+from pathlib import Path
+
+
 def log_event(path, t, event) -> None:
-    """시각, 이벤트 → JSON 한 줄
-
-    Args:
-        path: 쓸 파일 경로.
-        t: 시각 또는 경과 시간(s).
-        event: 이벤트 내용(dict).
-
-    단위: s. 근거: D06-5(상태가 바뀔 때).
-    """
-    raise NotImplementedError
+    """시각(s), 이벤트(dict) → JSON 한 줄을 덧붙인다."""
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with p.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"t": round(float(t), 4), **event}, ensure_ascii=False) + "\n")
 
 
 def write_result(path, row) -> None:
-    """시험 값 → logs/results.csv 한 줄
-
-    Args:
-        path: 쓸 파일 경로.
-        row: 시험 값(dict, D06 인터페이스 ⑧).
-
-    단위: m, mm, s. 근거: R-07, D06 ⑧.
-    """
-    raise NotImplementedError
+    """시험 값(dict) → CSV 한 줄. 파일이 없으면 머리줄을 먼저 쓴다."""
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    new = not p.exists()
+    with p.open("a", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(row))
+        if new:
+            w.writeheader()
+        w.writerow(row)

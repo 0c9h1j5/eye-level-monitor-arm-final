@@ -82,7 +82,7 @@
 | 통합 `integration/` | test_interlock_routes.py | 정전 복귀 230경로가 J3 운전 상한과 관절 연동에 막히지 않음 |
 | 통합 `integration/` | test_path_stop.py | 계획 경로 정지 토크 검사(최종 외형 질량 MuJoCo 모델), J3 운전 하한과 되돌림 |
 | 통합 `integration/` | test_install.py | 기동 자기 점검과 첫 승인 |
-| 시스템 `system/` | (아직 없음) | D04의 T 시험(30회 평가)은 12일차에 넣는다 |
+| 시스템 `system/` | test_run.py | 통합 실행 한 장면(`python -m eye_level_arm.run`)과 같은 기록의 R-01·02·03·11·15 채점. D04의 30회 평가는 아직 |
 
 ## 폴더 트리
 
