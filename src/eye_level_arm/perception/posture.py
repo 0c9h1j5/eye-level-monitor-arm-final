@@ -1,4 +1,4 @@
-"""자세 변화·고개 내밂·자리 비움을 시간으로 판단한다. D06-6 모듈 표대로 만든 빈 틀(9일차). 내용은 10일차에 채운다."""
+"""자세 변화·고개 내밂·자리 비움을 시간으로 판단한다(D06-6). PostureMonitor는 빈 틀이다: 통합 실행은 카메라 인식 대신 시험 대본의 자세 입력을 쓴다. LeanDetector(숙임)는 구현돼 있다."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

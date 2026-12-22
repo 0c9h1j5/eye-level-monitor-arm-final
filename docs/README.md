@@ -9,6 +9,32 @@
 5. [D07 장면 구성표](D07_scene.md) → [D04 시험 목록](D04_tests.md) → [D08 위험성 평가](D08_risk.md) → [D05 계획·위험](D05_plan.md) — 무엇을 확인했고 무엇이 남았는가
 6. [D02-2 개발 환경](D02-2_env.md) → [D09 개발 기준](D09_development.md) · [D09-1 상세 WBS](D09-1_wbs.md) → [구조 대응표](structure.md) → [모듈 명세](spec/) → [개발 기록](dev_log.md) — 코드를 어디서 보고 어떻게 실행하는가
 
+## 일차별 문서
+
+| 문서 | 내용 |
+|---|---|
+| [D01 문제 정의서](D01_problem.md) · [D01-1 외형 기준](D01-1_look_reference.md) | 누구의 어떤 불편을 푸는가, 외형 |
+| [D02 팀 차터](D02_charter.md) · [D02-1 산출물 목록](D02-1_register.md) · [D02-2 개발 환경](D02-2_env.md) | 목표·범위, 문서 목록, 환경 |
+| [D03 요구사항 명세](D03_requirements.md) | 요구 R-01~R-25와 요구를 바꾼 기록 |
+| [D04 시험 목록](D04_tests.md) | 시험과 요구 추적 |
+| [D05 계획·위험 목록](D05_plan.md) | 일정과 프로젝트 위험 |
+| [D06 시스템 구조](D06_architecture.md) · [D06-1 기능](D06-1_functions.md) · [D06-2 개념](D06-2_concept.md) | 구조·인터페이스, 기능 분해, 개념 설계 |
+| [D06-3 기구 설계](D06-3_mechanism.md) · [D06-4 구동·센서·부품표](D06-4_drive_sensor_bom_plan.md) | 관절·치수·받침, 구동·정지 감속·보조전원·BOM |
+| [D06-5 동작 설계](D06-5_behavior.md) · [D06-6 소프트웨어 구조](D06-6_software.md) | 상태 기계, 프로그램 층 |
+| [D07 장면 구성표](D07_scene.md) | 장면, 자세 기준각, 전환 시간표 |
+| [D08 위험성 평가](D08_risk.md) · [D09 개발 기준](D09_development.md) · [D09-1 상세 WBS](D09-1_wbs.md) | 안전 위험·실측 통과 조건, 개발 절차 |
+
+## 모델·그림·코드 위치
+
+| 무엇 | 어디 |
+|---|---|
+| 최종 외형 모델(STEP·매개변수·관절 표·질량) | [models/final/](../models/final/README.md) |
+| 최종 렌더 / 이전 렌더·MuJoCo 그림 | `img/final/portfolio/` / `img/final_v14/` |
+| 장면 | `scenes/desk.xml`(시험용 회귀 장면), `scenes/desk_final.xml`(최종 외형 확인용, 이전 높이 MJCF), 통합 실행은 `src/eye_level_arm/io/sim.py`의 최소 장면 |
+| 코드 | `src/eye_level_arm/`(감지·판단·행동·안전·기록·연결 층), 통합 실행 `run.py` |
+| 계산 스크립트 | `scripts/`([안내](../scripts/README.md)) |
+| 시험 | `tests/unit`·`fsm`·`integration`·`system` |
+
 일차별로 찾으려면 [1~8일차 문서 안내](days.md), 문서 목록과 판은 [D02-1 산출물 목록](D02-1_register.md), 한 장으로 보려면 [한 장 요약](D06-4_summary.html)을 연다.
 
 ## 폴더
@@ -40,3 +66,16 @@ docs/
 ```
 
 모델 파일은 [models/final/](../models/final/README.md), 이전 형상 STEP은 [models/history/](../models/history/README.md)에 있다.
+
+## 용어
+
+| 말 | 뜻 |
+|---|---|
+| G-H1, Rev.4j 등 | 저장소 밖 설계 검토 판의 이름. 계산 모델(질량·관성·경로 표본)의 출처를 가리킨다 |
+| 230경로 | 계산 모델 G-H1의 정전 복귀 시작 자세 240개 중 관절 범위 안 230개 |
+| EOL | 사용 연한 끝(End of Life). 보조전원 용량을 수명 말기 값(초기의 70 %)으로 본다 |
+| ESR | 등가 직렬 저항. 커패시터 안쪽 저항 |
+| ToF | 빛이 돌아오는 시간으로 거리를 재는 센서(화면 아래 거리 센서 VL53L7CX) |
+| CMF | 색·소재·마감(Color, Material, Finish) |
+| 따라가기 | 맞춤 손바닥 승인 한 번으로 켜고, 자세가 바뀌면 다시 묻지 않고 화면을 옮기는 동작(R-25) |
+| 운전 범위 | 정상 운전에서 쓰는 관절 범위. 기구 범위보다 좁다(J3 −85°~+56.6°) |

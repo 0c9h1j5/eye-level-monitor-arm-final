@@ -16,7 +16,7 @@
 | 간격·연결·전원·관절 범위·루프 감시 `gap_violation`·`link_alive`·`power_source`·`normal_goal`·`working_limits`·`interlock_ok`·`interlock_segment_ok`·`normal_route`·`j4_interlock_max_deg`·`LoopWatchdog` | 안전 | `src/eye_level_arm/safety/safety.py` |
 | 사용자 PC의 USB 생존 신호 수신 `PCLink` (보드 시각) | 연결 | `src/eye_level_arm/io/pc.py` |
 | PC 팝업 (미구현) | 연결 | `src/eye_level_arm/io/notify.py` |
-| 시뮬레이터 연결 (`mj_step`) | 연결 | `src/eye_level_arm/io/sim.py` (11일차 통합 때 채운다) |
+| 시뮬레이터 연결 (`mj_step`) | 연결 | `src/eye_level_arm/io/sim.py`(최소 장면 ArmSim, 정지 토크 모델), 통합 실행 `run.py` |
 | 기록 `log_event`·`write_result` | 기록 | `src/eye_level_arm/logging/logger.py` |
 | 판정 `judge_episode` | 기록 | `src/eye_level_arm/logging/judge.py` |
 | 주고받는 값 `PersonState` 등 | 패키지 루트 | `src/eye_level_arm/interfaces.py` |

@@ -1,4 +1,4 @@
-"""길을 계획하고 매 걸음 관절 명령을 만든다. D06-6 모듈 표대로 만든 빈 틀(9일차). time_profile, 사다리꼴 이동 시간, 정지 감속, 연동 경유점(interlock_waypoints)만 구현했고 나머지는 10일차에 채운다."""
+"""길을 계획하고 매 걸음 관절 명령을 만든다(D06-5·D06-6). 사다리꼴 시간 함수, 연동 경유점, 정지 토크 검사, 계획(plan_move)과 명령(route_command)이 같은 시간 함수를 쓴다."""
 from __future__ import annotations
 
 import math
