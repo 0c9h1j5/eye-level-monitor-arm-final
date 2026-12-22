@@ -40,6 +40,7 @@ class MovePlan:
     blocked_item: str | None = None
     q_from: tuple[float, ...] | None = None  # 출발 관절각(rad). None이면 길 구간 판정을 하지 않는다
     waypoints: tuple[tuple[float, ...], ...] = ()  # 목표 전에 차례로 지날 자세(rad), 큰 접힘 연동 순서(D06-3)
+    durations_s: tuple[float, ...] | None = None  # 구간마다 계획한 시간(s). 정지 토크 검사가 켜져 있으면 필요하다
 
 
 @dataclass(frozen=True)
@@ -95,4 +96,5 @@ class Command:
     stop_by_s: float | None = None
     rest_deg: tuple[float | None, ...] | None = None
     remaining_s: float | None = None  # 정전 하강에 남은 시간. 안전모드 속도는 미확인.
+    speed_scale: float | None = None  # 이 이동의 속도 비율(운전 하한 밖에서 되돌릴 때)
     target: str | None = None  # 계획 목표: "stored" 저장된 선 눈높이, "measured" 실제 눈(R-25)

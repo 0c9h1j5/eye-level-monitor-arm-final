@@ -10,6 +10,7 @@
 | 4 | trapezoid_duration | test_trapezoid.py·test_pose_routes.py | 앉기 → 기대기 6.16 s(삼각 7.31), 앉기 → 서기 6.88 s(삼각 8.75), 쉬기 → 앉기 5.00 s(같음), 움직임 없으면 0 s |
 | 5 | trapezoid_progress | test_trapezoid.py·test_pose_routes.py | 단조 증가, 관절 속도·가속 한도 이하(가장 빠듯한 관절이 한도에 닿음). 영상 눈 기준 진입 4.41 s·5.80 s |
 | 6 | route_duration | test_pose_routes.py | 쉬기 → 기대기 9.81 s, → 후퇴 9.80 s, → 서기 11.07 s(J4 먼저 내림, 구간 사이 멈춤). 거꾸로도 같은 시간 |
+| 8 | stop_ratio_along, stop_checked_duration | test_path_stop.py | 대표 전환 8개 시간 그대로(최대 J4 76.7 %), 가장 나쁜 경로는 최소 시간 98 % → 시간 늘려 95 % 안 |
 | 7 | stop_velocity | test_stop_decel.py | 0.15 s 직선 감속, 이동각 = 시작 속도 × 0.15 ÷ 2, 근접 구역 정지 거리 24.5 mm ≤ 25.87 mm |
 
 파이썬 논리와 회귀 시험을 대조했다. 실제 장치의 반응은 미확인이다.

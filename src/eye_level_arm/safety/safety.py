@@ -59,12 +59,32 @@ def j4_interlock_max_deg(j2_deg) -> float:
 
 
 def interlock_ok(q_rad) -> bool:
-    """J3 운전 상한과 큰 접힘 연동(D06-3, D08 H-04). 경계는 허용 오차 tol_deg를 두고 포함한다."""
+    """J3 운전 범위(−85°~+56.6°)와 큰 접힘 연동(D06-3, D08 H-04). 경계는 허용 오차 tol_deg를 두고 포함한다."""
     _, j2, j3, j4, _, _ = (math.degrees(float(v)) for v in q_rad)
     tol = INTERLOCK["tol_deg"]
-    if j3 > JOINT["j3_operating_max_deg"] + tol:
+    if j3 > JOINT["j3_operating_max_deg"] + tol or j3 < JOINT["j3_operating_min_deg"] - tol:
         return False
     return j3 <= INTERLOCK["j3_above_deg"] + tol or j4 <= j4_interlock_max_deg(j2) + tol
+
+
+def mechanical_ok(q_rad) -> bool:
+    """관절 6개(rad)가 기구 범위 안인지(운전 범위·연동은 보지 않음)."""
+    if q_rad is None or len(q_rad) != 6 or not all(map(math.isfinite, q_rad)):
+        return False
+    j1, j2, j3, j4, j5, j6 = q_rad
+    return (abs(j1) <= math.radians(JOINT["j1_limit_deg"]) and abs(j6) <= math.radians(JOINT["j6_limit_deg"])
+            and math.radians(JOINT["j4_min_deg"]) <= j4 <= math.radians(JOINT["j4_max_deg"])
+            and _working_limits(j2, j3, j5, math.radians))
+
+
+def recovery_segment_ok(q_from, q_to) -> bool:
+    """운전 하한 밖(J3 < −85°, 기구 범위 안)에서 켜졌을 때의 되돌림 구간: J3만 올려 운전 범위 안 자세로 간다(명세 safety 17)."""
+    if not (mechanical_ok(q_from) and normal_goal(q_to) and six_axis_ok(q_to)):
+        return False
+    if math.degrees(q_from[2]) >= JOINT["j3_operating_min_deg"] - INTERLOCK["tol_deg"]:
+        return False
+    same = all(abs(a - b) <= math.radians(INTERLOCK["tol_deg"]) for k, (a, b) in enumerate(zip(q_from, q_to)) if k != 2)
+    return same and q_to[2] > q_from[2]
 
 
 def interlock_segment_ok(q_from, q_to) -> bool:
@@ -114,6 +134,14 @@ def six_axis_ok(q_rad) -> bool:
     if j3 <= INTERLOCK["j3_wrist_free_max_deg"]:
         return True
     return abs(j5) <= INTERLOCK["tol_deg"] and abs(j6) <= INTERLOCK["tol_deg"]
+
+
+def six_axis_segment_ok(q_from, q_to) -> bool:
+    """관절 공간 직선 구간이 여섯 축 형상 규칙을 지키는지. J3가 경계를 넘는 부분이 있으면 양 끝 J5·J6가 0°여야 한다."""
+    lim, tol = INTERLOCK["j3_wrist_free_max_deg"], INTERLOCK["tol_deg"]
+    if max(math.degrees(q_from[2]), math.degrees(q_to[2])) <= lim:
+        return True
+    return all(abs(math.degrees(q[k])) <= tol for q in (q_from, q_to) for k in (4, 5))
 
 
 def gap_violation(clearance: Clearances, previous: Clearances, dt: float) -> bool:

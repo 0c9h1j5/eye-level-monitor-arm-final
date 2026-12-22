@@ -8,6 +8,7 @@ min(명령 속도 상한 × 축별 비율, 한도 가속으로 관절 끝에서 
 
 실행: uv run --group analysis python scripts/search_stop_limits.py [--j3-min -85] [--scale 1,1,1,1,1,1]
        uv run --group analysis python scripts/search_stop_limits.py --report   # D06-4 표의 값들
+       uv run --group analysis python scripts/search_stop_limits.py --move     # 5 s 이동 요구 토크(운전 범위)
 """
 from __future__ import annotations
 
@@ -102,9 +103,15 @@ def main():
     ap.add_argument("--j3-min", type=float, default=LO[2])
     ap.add_argument("--scale", default="1,1,1,1,1,1")
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--move", action="store_true", help="5 s 이동 요구 토크(J3 전 범위와 운전 범위)")
     a = ap.parse_args()
     if a.report:
         report()
+        return
+    if a.move:
+        for lo in (LO[2], CFG["joint"]["j3_operating_min_deg"]):
+            r = move_requirement(lo)
+            print(f"J3 ≥ {lo:7.1f}°  J2~J4 요구 {np.round(r, 2)} N·m, 전류 한도 대비 여유 {np.round((cs.LIMIT - r) / cs.LIMIT * 100, 1)} %")
         return
     scale = [float(x) for x in a.scale.split(",")]
     for k in range(3):
@@ -114,3 +121,28 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def move_requirement(j3_lo, j3_hi=HI[2], seeds=SEEDS):
+    """5 s 이동 요구 토크(D06-4 표): 1.35 × (|중력| + 질량행렬 행 × 가속 상한 + 속도 부호 32종의 속도항 최대). J1·J5·J6 0°."""
+    import itertools
+    import mujoco
+    from eye_level_arm.io.sim import StopTorqueModel
+    model = StopTorqueModel()
+    m, d = model._m, model._d
+    signs = np.array([[1, *s] for s in itertools.product([-1, 1], repeat=5)], float)
+
+    def req(x, joint):
+        q = np.radians([0.0, *x, 0.0, 0.0])
+        g = model.torque(q, np.zeros(6), np.zeros(6))
+        mujoco.mj_crb(m, d); M = np.zeros((6, 6)); mujoco.mj_fullM(m, d, M)
+        dyn = np.abs(M[1:4]) @ cs.ACC
+        c = max(np.abs(model.torque(q, s * cs.SPEED, np.zeros(6))[1:4] - g[1:4])[joint] for s in signs)
+        return cs.FACTOR * (abs(g[1 + joint]) + dyn[joint] + c)
+
+    out = []
+    for joint in range(3):
+        best = max(-differential_evolution(lambda x: -req(x, joint), [(LO[1], HI[1]), (j3_lo, j3_hi), (LO[3], HI[3])],
+                                           seed=s, tol=1e-8, polish=True).fun for s in seeds)
+        out.append(best)
+    return np.array(out)

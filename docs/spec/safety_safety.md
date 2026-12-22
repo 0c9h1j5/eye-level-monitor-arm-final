@@ -26,7 +26,7 @@
 | 5 | 한 걸음 전체 완료만 인정하고 중단 시 정지·유지를 요청한다(R-21 제안). | D08·D06-3 | test_loop_watchdog.py |
 | 6 | 엔코더 오차 임계를 넘으면 고장으로 본다(H-05, 임계 미확인). | D08·D06-3 | 없음 |
 | 7 | normal_goal은 관절각 6개(rad)의 수와 유한성, 최종 외형 모델의 6축 기구 범위(J1 ±170, J2 −35~+20, J3 −164.2~+58.5, J4 −43~+48, J5 ±93, J6 ±92°)를 검사한다. 설정 한계를 라디안으로 바꿔 비교하며 경계는 포함한다. 그다음 interlock_ok를 지켜야 한다. | D06-3 | test_fsm_recline.py·test_interlock.py |
-| 8 | interlock_ok: J3는 운전 상한 +56.6°(쉬는 자세 값, 설정 `joint.j3_operating_max_deg`)를 넘지 않는다. J3가 +41.1°(설정 `interlock.j3_above_deg`)보다 크면 J4 ≤ j4_interlock_max_deg(J2)여야 한다. 두 비교 모두 부동소수 허용 오차 1e-6°(설정 `interlock.tol_deg`)를 둬 쉬는 자세(J2 +20, J3 +56.6, J4 0)가 경계에서 거부되지 않게 한다. J5·J6 값과 무관하게 같은 경계를 쓴다(\|J5\| ≥ 88° 예외는 쓰지 않는다). | D06-3·D08 H-04, MuJoCo `j3_soft_limit_56_6` | test_interlock.py |
+| 8 | interlock_ok: J3는 운전 범위 −85°~+56.6°(설정 `joint.j3_operating_min_deg`·`j3_operating_max_deg`, 하한은 2026-12-22 확정)를 벗어나지 않는다. J3가 +41.1°(설정 `interlock.j3_above_deg`)보다 크면 J4 ≤ j4_interlock_max_deg(J2)여야 한다. 두 비교 모두 부동소수 허용 오차 1e-6°(설정 `interlock.tol_deg`)를 둬 쉬는 자세(J2 +20, J3 +56.6, J4 0)가 경계에서 거부되지 않게 한다. J5·J6 값과 무관하게 같은 경계를 쓴다(\|J5\| ≥ 88° 예외는 쓰지 않는다). | D06-3·D08 H-04, MuJoCo `j3_soft_limit_56_6` | test_interlock.py |
 | 9 | j4_interlock_max_deg: 설정 표(J2 −35·−20·−10·0·+10·+20°에서 J4 +8·+8·+7·+6·+4·0°)를 쓴다. 표본 사이 J2는 양 끝 표본 값 중 작은 값을 쓰고, 표본 위의 J2는 이웃 두 구간 중 작은 값을 쓴다(근거 없는 구간은 보수적으로). 범위 밖 J2는 끝 표본으로 자른다. | D06-3, MuJoCo `j3_soft_limit_56_6` | test_interlock.py |
 | 10 | interlock_segment_ok: 두 끝이 normal_goal을 지키고, 직선 위에서 J2가 표본 각도를 지나는 점과 J3가 +41.1°를 지나는 점으로 나눈 각 구간에서 J4 양 끝값이 그 구간의 J4 상한 이하여야 한다. 표본 간격에 기대지 않는 정확한 판정이다. | D06-3·D06-5 | test_interlock.py |
 | 11 | normal_route: 출발 자세와 지날 자세들을 차례로 이은 모든 구간이 interlock_segment_ok여야 한다. 지날 자세가 없으면 거부한다. | D06-5 | test_interlock.py·test_fsm_interlock.py |
@@ -35,6 +35,8 @@
 | 14 | tof_nearest는 값의 나이가 `safety.tof_max_age_s`(0.1 s)를 넘거나 고장 표시가 참이어도 nan이다. 센서 값 → 간격 판정 → 판단 층 S7까지 종단 시험을 둔다. | D08 H-02 | test_safety_counterexamples.py |
 | 15 | **안착 전용 근접 예외(명세만, 코드 없음).** 쉬는 자세 안착 때만 28.52 mm 근접 금지를 풀어 화면 아랫면이 받침 패드 앞면 한 곳에 닿도록 허용한다. 마지막 접근은 J3만 1.87°를 1 °/s·2 °/s²로 움직이고(설정 power.approach_*), 패드 밖 기둥·받침과의 거리는 5.5 mm 이상을 지켜야 한다(받침을 높이기 전 형상의 화면–기둥 5.55 mm, 최종 높이 재측정 필요). 접촉 신호·단락 응답이 순서에 맞지 않으면 차단하지 않고 버틴다(decision_fsm 5 (다)). 스위치 행정과 실제 하중 이관은 실물 확인 항목이다. | D03 R-08·R-19, D06-3 | 없음 |
 | 16 | **두 번째 정지 수단(명세).** 받침 정지 버튼은 두지 않는다. 제어 보드가 화면 아래 거리 센서 2개를 PC 없이 직접 읽어 간격 판정을 하므로, 센서 앞에 손을 대면 PC와 무관하게 S7로 멈춘다. 범위는 각 센서의 60° 시야 안이고, 화면 아래 0.265 m 안의 두 센서 사이(50 mm에서 가운데 약 248 mm)와 양 끝, 화면 위·옆·뒤는 이 수단으로 멈출 수 없다. 정지 입력만 죽는 고장은 생존 신호의 정지 입력 장치 상태로 찾는다(decision_fsm 23). | D08 H-08·H-02 | test_safety_counterexamples.py(장치 상태만) |
+| 17 | recovery_segment_ok·mechanical_ok: 운전 하한 밖(J3 < −85°, 기구 범위 안)에서 켜졌으면, 다른 관절은 그대로 두고 J3만 올려 운전 범위 안(normal_goal·six_axis_ok)으로 가는 구간만 받는다. | D06-4 정지 감속 | test_path_stop.py |
+| 18 | six_axis_segment_ok: 직선 구간에서 J3가 경계(0°)를 넘는 부분이 있으면 양 끝 J5·J6가 0°여야 한다(끝점만 보면 구간 중간을 놓친다). | D06-3 | test_path_stop.py·test_safety_counterexamples.py |
 
 ## 설정값
 

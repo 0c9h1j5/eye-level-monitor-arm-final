@@ -6,7 +6,9 @@ from eye_level_arm.control.install import ready
 from eye_level_arm.interfaces import Command, Observation
 import math
 
-from eye_level_arm.safety.safety import link_alive, normal_goal, normal_route, power_source, six_axis_ok
+from eye_level_arm.control.motion import stop_checked_duration
+from eye_level_arm.safety.safety import (link_alive, normal_goal, normal_route, power_source, recovery_segment_ok,
+                                         six_axis_ok, six_axis_segment_ok)
 
 CONFIG = load_config()
 MOTION = CONFIG["motion"]
@@ -19,10 +21,14 @@ REST_CMD = (None, *REST[1:])
 BLOCK_WAIT_S = CONFIG["power"]["block_wait_s"]
 RESUME_CLEAR_S = CONFIG["power"]["resume_clear_s"]
 START_MATCH_RAD = math.radians(MOTION["start_match_deg"])
+RECOVERY_SCALE = CONFIG["joint"]["recovery_speed_scale"]
 
 
 class Fsm:
-    def __init__(self) -> None:
+    def __init__(self, stop_ratio=None) -> None:
+        # stop_ratio(q, v): 정지 토크 비율 모델(연결 층). 주면 계획 구간 시간마다 정지 토크 검사를 한다(명세 decision_fsm 24).
+        self._stop_ratio = stop_ratio
+        self._plan_scale = None
         self.state = "S0"
         self._entered = 0.0
         self._lean_warned = False
@@ -319,7 +325,7 @@ class Fsm:
                     self._obstacle_stop, self._obstacle_cleared = True, False
                 return self._to("S7", obs, message="안전한 이동 경로를 확인할 수 없습니다",
                                 warning_sound=blocked)
-            return Command("S3", "move")
+            return Command("S3", "move", speed_scale=self._plan_scale)
         if self._follow and self.state in ("S1", "S2"):
             started = self._follow_start(obs)
             if started is not None:
@@ -357,8 +363,7 @@ class Fsm:
         self._follow_from_recline = obs.at_recline
         return self._to("S3", obs, "plan", target="stored" if away else "measured")
 
-    @staticmethod
-    def _plan_safe(plan, q_now=None) -> bool:
+    def _plan_safe(self, plan, q_now=None) -> bool:
         """출발 자세가 있고 현재 엔코더 자세와 맞으며, 목표와 지날 자세가 정상 범위·J3 운전 상한·큰 접힘 연동·여섯 축 형상 규칙을
         지키고, 길 전체도 지키는지(D06-3, D08 H-04, 명세 decision_fsm 9)."""
         if plan.q_from is None or q_now is None or len(q_now) != 6 or len(plan.q_from) != 6:
@@ -368,7 +373,30 @@ class Fsm:
         points = (*plan.waypoints, plan.q_goal)
         if not all(normal_goal(q) and six_axis_ok(q) for q in points):
             return False
-        return normal_route(plan.q_from, points)
+        start, rest, self._plan_scale = plan.q_from, points, None
+        if not normal_goal(plan.q_from):
+            # 운전 범위 밖(J3 < −85°)에서 켜졌으면 J3만 안쪽으로 천천히 되돌리는 첫 구간만 받는다(명세 decision_fsm 25).
+            if not recovery_segment_ok(plan.q_from, points[0]):
+                return False
+            start, rest, self._plan_scale = points[0], points[1:], RECOVERY_SCALE
+        if rest and not normal_route(start, rest):
+            return False
+        seq = (plan.q_from, *points)
+        if not all(six_axis_segment_ok(a, b) for a, b in zip(seq, seq[1:])):
+            return False
+        return self._stop_check(plan, seq)
+
+    def _stop_check(self, plan, seq) -> bool:
+        """구간마다 계획 시간이 정지 토크 검사(150 ms 정지, × 1.35, 전류 한도 95 %)를 통과하는 시간 이상인지(D06-4)."""
+        if self._stop_ratio is None:
+            return True
+        if plan.durations_s is None or len(plan.durations_s) != len(seq) - 1:
+            return False
+        for (a, b), given in zip(zip(seq, seq[1:]), plan.durations_s):
+            need = stop_checked_duration(a, b, self._stop_ratio)
+            if need is None or given < need[0] - 1e-6:
+                return False
+        return True
 
     def _low_reserve(self, obs) -> Command:
         return self._to("S1", obs, message="예비 전원 용량을 확인하세요", warning_sound=True)

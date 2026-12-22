@@ -35,6 +35,8 @@
 | 21 | **정전 중 막힘 대기.** 정전 하강이 막혀 멈춰 버티는 동안도 보조전원을 쓴다. 처음 막힌 관측부터 `power.block_wait_s`(4.0 s, 230경로 모두 6 V 위를 지키는 출발 전 대기, 모듈 하나 개방 기준)나 보조전원 감시의 추정(`reserve_wait_s`) 가운데 짧은 쪽이 지나면 세 관절 단락 제동(`short_brake`)으로 넘어가 천천히 내려앉는다(되돌리지 않음, 경고). 막힘이 풀리고 `power.resume_clear_s`(1 s) 동안 비어 있으며 정지가 확인되면 손바닥 없이 이어 내려간다(PC가 꺼지면 손바닥을 볼 수 없다). 정지 입력으로 막힌 경우는 해제와 새 손바닥이 있어야 한다. PC 연결 끊김 하강(S6)은 기존처럼 제거 확인과 새 손바닥이 필요하다. | D06-4·D08 H-11 | test_hold.py·test_safety_counterexamples.py |
 | 22 | **정지 기한 피드백.** 정지 입력(S9) 뒤 `safety.stop_within_s`가 지났는데 `stopped`가 거짓이면 "정지 기한 초과"를 경고하고 S1로 풀지 않는다. 멈춤 요청(`hold`)과 실제 정지를 구별한다. | D03 R-11·D08 H-08 | test_safety_counterexamples.py·test_fsm_recline.py |
 | 23 | **정지 입력 장치 상태.** PC 생존 신호에 실린 정지 입력 장치 상태(`stop_input_ok`)가 거짓이면 정지 입력과 같이 S9로 멈추고 "정지 입력 장치를 확인하세요"를 알린다. 장치가 돌아오고 새 손바닥이 있어야 풀린다. | D03 R-11·D08 H-08 | test_safety_counterexamples.py |
+| 24 | **계획 정지 토크 검사.** 상태 기계에 정지 비율 모델(`stop_ratio`)을 주면, 계획의 구간 시간(`MovePlan.durations_s`)이 구간마다 `stop_checked_duration`의 시간 이상일 때만 승인한다. 시간이 없거나 짧으면 거부한다. 이동 중 다시 계획할 때도 같은 검사를 거친다. 모델을 주지 않으면(회귀 시험) 검사하지 않는다. | D06-4 | test_path_stop.py |
+| 25 | **운전 범위 밖에서 시작.** 출발 자세가 운전 범위 밖(J3 < −85°, 기구 범위 안)이면 첫 구간이 J3만 올려 범위 안으로 가는 경우(safety 17)만 승인하고, 명령에 `speed_scale` = `joint.recovery_speed_scale`(0.10)을 실는다. | D06-4 | test_path_stop.py |
 | 18 | 따라가기가 켜져 있어도 숙임은 따라가지 않고 알리기만 하며(규칙 2), 간격 위반·센서 값 없음(S7), 정지 입력(S9)은 그대로 먼저다. | D03 R-13·D08 | test_follow.py |
 
 ## 설정값

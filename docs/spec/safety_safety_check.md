@@ -18,6 +18,7 @@
 | 12 | tof_nearest | test_sensor_missing.py·test_sensor_missing_hold.py | 값 하나라도 없음·nan·inf·0 이하·개수 다름이면 nan → gap_violation 위반 → 판단 층 S7 정지. 값이 돌아와도 제거 확인·새 승인 전에는 움직이지 않음. 근거리 빈틈은 이 판정 밖 |
 | 13 | six_axis_ok | test_safety_counterexamples.py | J3 ≤ 0° 손목 전 범위, J3 > 0° J5·J6 0°만, 반례 2개 거부 |
 | 14 | tof_nearest(나이·고장) | test_safety_counterexamples.py | 오래된 값·고장·결측이면 S7까지 |
+| 17·18 | recovery_segment_ok, six_axis_segment_ok | test_path_stop.py | 되돌림 구간, 구간 여섯 축 |
 | 15·16 | 명세 | 없음 | 코드 없음(안착 예외 수치·두 번째 정지 수단 범위) |
 
 파이썬 논리와 회귀 시험을 대조했다. 실제 장치의 반응은 미확인이다.

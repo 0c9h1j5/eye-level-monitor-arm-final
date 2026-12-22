@@ -80,6 +80,7 @@
 | 통합 `integration/` | test_hold.py | 안전모드·정전·막힘·차단과 간격 예측 |
 | 통합 `integration/` | test_return_paths.py | 정전 복귀 230경로 재시간화(가속 한도)와 보조전원 4S6P 전수 검산 |
 | 통합 `integration/` | test_interlock_routes.py | 정전 복귀 230경로가 J3 운전 상한과 관절 연동에 막히지 않음 |
+| 통합 `integration/` | test_path_stop.py | 계획 경로 정지 토크 검사(최종 외형 질량 MuJoCo 모델), J3 운전 하한과 되돌림 |
 | 통합 `integration/` | test_install.py | 기동 자기 점검과 첫 승인 |
 | 시스템 `system/` | (아직 없음) | D04의 T 시험(30회 평가)은 12일차에 넣는다 |
 

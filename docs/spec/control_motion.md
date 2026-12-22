@@ -16,6 +16,7 @@
 | trapezoid_progress | 출발·목표 관절각(rad), 경과 시간(s) | 진행률 0~1 | D06-5·R-03 |
 | route_duration | 출발 관절각, 차례로 지날 자세들(rad) | 구간마다 사다리꼴로 이은 전체 시간(s) | D06-5 |
 | stop_velocity | 정지 시작 관절 속도(rad/s), 경과 시간(s) | 그 시각의 관절 속도 명령(rad/s) | D06-4 정지 감속·D08 H-14 |
+| trapezoid_state, stop_ratio_along, stop_checked_duration | 출발·목표 관절각(rad), 정지 비율 함수 | 진행률·속도, 최대 정지 비율, (시간, 속도 비율, 최대 비율) 또는 None | D06-4 |
 
 ## 규칙
 
@@ -28,6 +29,7 @@
 | 5 | trapezoid_progress는 0에서 1까지 단조 증가하고, 시작·끝 속도가 0이며, 각 관절의 속도·가속이 한도 이하다. 시간 밖은 0과 1로 자른다. | D06-5·R-03 | test_trapezoid.py |
 | 6 | route_duration은 출발→첫 자세→…→마지막 자세의 구간마다 trapezoid_duration을 더한다(구간 사이에서 멈춘다). | D06-5 | test_pose_routes.py |
 | 7 | stop_velocity: 정지 감속 시간(설정 `safety.stop_decel_s`, 0.15 s) 동안 속도를 시작값에서 0까지 직선으로 줄이고 그 뒤에는 0이다. 감속 중 움직인 각도는 시작 속도 × 감속 시간 ÷ 2다. | D06-4 정지 감속·D08 H-14 | test_stop_decel.py |
+| 8 | **정지 토크 검사.** stop_ratio_along은 사다리꼴 경로(`trapezoid_state`, 계획과 명령이 같은 시간 함수)를 `drive.path_check_points`(400)점으로 나눠 각 점의 관절각·속도에서 정지 비율 함수(연결 층 모델)를 불러 최댓값을 돌려준다. stop_checked_duration은 최소 시간 경로가 `drive.stop_ratio_max`(0.95)를 넘으면 속도 비율을 이진 탐색으로 줄여(시간은 1/비율, 가속은 비율²) 한도 안에 드는 가장 짧은 시간을 돌려주고, 비율 0.05에서도 안 되면 None(거부)이다. | D06-4 정지 감속 | test_path_stop.py |
 
 ## 설정값
 

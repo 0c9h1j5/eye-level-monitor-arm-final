@@ -28,6 +28,8 @@
 | 22 | step / S9 | test_safety_counterexamples.py·test_fsm_recline.py | 기한 뒤 미정지는 경고하고 풀지 않음 |
 | 23 | step / stop_input_ok | test_safety_counterexamples.py | 장치 이상이면 S9, 복구 뒤 손바닥으로 S1 |
 | 5 (다) | _emergency / 안착 순서 | test_hold.py·test_safety_counterexamples.py | 접촉 → 단락 명령 → 응답 순서로만 차단, 도착 전 참·명령 전 응답은 고착 |
+| 24 | _stop_check | test_path_stop.py | 최소 시간 가장 나쁜 경로 거부, 늘린 시간 승인, 시간 없음 거부, 대표 전환 승인 |
+| 25 | _plan_safe / 되돌림 | test_path_stop.py | J3만 올리는 되돌림 승인(0.10배), J2도 움직이면 거부 |
 | 9 | _plan_safe | test_safety_counterexamples.py | 출발각 없음·0.5° 넘게 어긋남·현재 자세 없음 거부, 여섯 축 반례 2개 거부 |
 
 파이썬 논리와 회귀 시험을 대조했다. 실제 장치의 반응은 미확인이다.

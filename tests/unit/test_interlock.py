@@ -75,7 +75,9 @@ def test_rest_pose_on_both_boundaries_is_accepted():
     ((0, 20, 41.2, 48, 0, 0), False),
     ((0, 20, 41.2, 48, 90, 0), False),             # |J5| ≥ 88° 예외는 쓰지 않는다
     ((0, -35, 41.2, 48, -93, 0), False),
-    ((0, 20, -164.2, 48, 0, 0), True),
+    ((0, 20, -164.2, 48, 0, 0), False),            # 기구 하한이지만 운전 하한 −85° 밖(2026-12-22 확정)
+    ((0, 20, -85, 48, 0, 0), True),
+    ((0, 20, -85.01, 48, 0, 0), False),
 ])
 def test_interlock_boundary(q_deg, ok):
     assert interlock_ok(rad(q_deg)) is ok

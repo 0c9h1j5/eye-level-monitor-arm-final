@@ -82,3 +82,9 @@ def test_all_230_endpoints_are_rest_with_free_j1(idx):
         end = np.degrees(crp.waypoints(route)[-1])
         np.testing.assert_allclose(end[1:], rest[1:], atol=1e-9)
         assert end[0] == pytest.approx(route["start_deg"][0], abs=1e-9)
+
+
+def test_all_230_starts_are_inside_j3_operating_range(idx):
+    # J3 운전 하한 −85°(2026-12-22 확정)를 넣어도 정전 복귀 230경로의 출발 자세는 모두 범위 안이다
+    lo = load_config()["joint"]["j3_operating_min_deg"]
+    assert min(crp.ROUTES["routes"][i]["start_deg"][2] for i in idx) >= lo

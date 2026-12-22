@@ -286,3 +286,13 @@
 | 기타 | 고개 내밂(R-06) 연결, `PersonState.button_pressed`·`_recline_move` 삭제, 센서 나이·고장 → 정지 종단 시험, 축별 속도 상한 탐색 코드(`search_stop_limits.py`, scipy는 `analysis` 묶음) |
 
 `uv run pytest -q` 450 passed, 링크 검사 실패 0건.
+
+## 12월 22일 J3 운전 하한 −85°와 경로 정지 토크 검사
+
+| 항목 | 바뀐 것 |
+|---|---|
+| J3 운전 하한 | −85°로 확정(기구 −164.2° 그대로). 설정 `joint.j3_operating_min_deg`, `interlock_ok`가 막음. 기존 시험의 J3 −164.2° "정상" 기대를 거부로 고치고 −85° 경계를 넣음 |
+| 되돌림 | 하한 밖에서 켜지면 J3만 올리는 구간을 속도 0.10배로만 승인(`recovery_segment_ok`, `Command.speed_scale`) |
+| 경로 정지 토크 | `io/sim.py` StopTorqueModel(최종 외형 질량), `stop_checked_duration`(400점, 95 % 넘으면 시간 연장), 상태 기계 `Fsm(stop_ratio=...)`가 계획 구간 시간을 검사. 대표 전환 8개는 그대로(J4 최대 76.7 %) |
+| 구간 여섯 축 | 끝점만 보던 여섯 축 규칙을 구간으로 넓힘(`six_axis_segment_ok`) |
+| 5 s 이동 요구 | J3 운전 범위에서 J2 29.76, J3 18.72, J4 5.57 N·m(여유 22.7·51.4·25.9 %), `search_stop_limits.py --move` |
