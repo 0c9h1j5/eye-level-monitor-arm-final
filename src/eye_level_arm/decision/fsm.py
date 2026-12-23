@@ -195,9 +195,12 @@ class Track:
 
 
 class Fsm:
-    def __init__(self, stop_ratio=None) -> None:
+    def __init__(self, stop_ratio=None, return_check=None) -> None:
         # stop_ratio(q, v): 정지 토크 비율 모델(연결 층). 주면 계획 구간 시간마다 정지 토크 검사를 한다(명세 decision_fsm 24).
         self._stop_ratio = stop_ratio
+        # return_check(q_goal): 목표 자세에서 사람 세 자세 모두에 대해 정전 복귀 순서가 있는지(명세 decision_fsm 28).
+        # 주지 않으면 검사하지 않는다(판정 자료는 미리 계산한 표로 채울 남은 일).
+        self._return_check = return_check
         self._plan_scale = None
         self._approved = None
         self._approved_snap = None
@@ -587,7 +590,16 @@ class Fsm:
         seq = (plan.q_from, *points)
         if not all(six_axis_segment_ok(a, b) for a, b in zip(seq, seq[1:])):
             return False
-        return self._stop_check(plan, seq)
+        return self._stop_check(plan, seq) and self._return_ok(plan.q_goal)
+
+    def _return_ok(self, q_goal) -> bool:
+        """목표 자세에서 정전 복귀 경로가 사람 세 자세 모두에 대해 있는지. 판정이 거짓이거나 실패하면 가지 않는다(명세 decision_fsm 28)."""
+        if self._return_check is None:
+            return True
+        try:
+            return self._return_check(tuple(q_goal)) is True
+        except Exception:  # noqa: BLE001 — 판정하지 못한 목표는 승인하지 않는다
+            return False
 
     def _stop_check(self, plan, seq) -> bool:
         """구간마다 계획 시간이 정지 토크 검사(150 ms 정지, × 1.35, 전류 한도 95 %)를 통과하는 시간 이상인지(D06-4)."""

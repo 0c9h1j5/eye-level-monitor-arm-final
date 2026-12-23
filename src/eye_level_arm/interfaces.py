@@ -43,6 +43,16 @@ class MovePlan:
     durations_s: tuple[float, ...] | None = None  # 구간마다 계획한 시간(s). 정지 토크 검사가 켜져 있으면 필요하다
 
 
+@dataclass
+class ReturnCheck:
+    """정전 복귀 순서 하나를 한 출발 자세에서 계산한 결과(D06-4, safety_return_route)."""
+
+    person_min_m: dict[str, float]  # 사람 자세(sit·recline·stand)별 팔·화면–사람 최소 거리(m)
+    collisions: int  # 자기·책상 충돌 표본 수
+    interlock_violations: int  # 큰 접힘 연동 위반 표본 수
+    duration_s: float  # 받침 유지를 포함한 복귀 시간(s)
+
+
 @dataclass(frozen=True)
 class SelfCheck:
     drives_ok: bool

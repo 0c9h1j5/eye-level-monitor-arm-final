@@ -15,6 +15,7 @@
 |---|---|---|---|
 | 1 | 경로가 없으면 저장소 config/arm.toml을 읽는다. | D09 | test_power.py |
 | 2 | 지정한 경로에서 설정을 읽는다. | D09 | 없음 |
+| 3 | `[return_order]`는 정전 복귀 후보 순서의 차례(`sequence`)와 복귀 순서가 통과해야 할 사람 자세(`postures`: 앉기·기대기·서기)를 둔다. | D06-4·D08 H-03 | test_return_route.py |
 
 ## 설정값
 
