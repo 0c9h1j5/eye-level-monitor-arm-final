@@ -170,12 +170,14 @@ def test_tof_item_sees_desk_in_sit(model):
 
 
 def test_basecam_sees_eyes_except_stand_at_v4(capsys):
-    """받침 카메라(위 15°, 가로 110°)는 sit·lean·recline·head_forward에서 눈·어깨가 보인다. stand의 눈은 -1.1°로 시야 밖이다(미충족, 외형 4차 원본 safety.md와 같은 결과)."""
+    """받침 카메라(위 15°, 가로 110°)는 sit·lean·recline·head_forward에서 눈이 보인다. stand의 눈은 -1.1°로 시야 밖이다(미충족, 외형 4차 원본 safety.md와 같은 결과).
+    기대기 어깨 두 점은 키보드에 가린다. 기대기 허벅지가 상판을 뚫던 장면에서는 광선이 허벅지에 먼저 닿아 "보임"으로 셌다(장면 고침 뒤 다시 잰 값)."""
     rc = cb.main([SCENE])
     out = capsys.readouterr().out
     assert rc == 1                                       # 어긋남 있음
     assert "stand         눈L 보임 여유 -1.1°" in out
-    assert out.count("눈L 보임 여유 +") == 4 and "가려짐 0점" in out
+    assert out.count("눈L 보임 여유 +") == 4 and "가려짐 2점" in out
+    assert "어깨L 가려짐(item_keyboard_geom)" in out
 
 
 def test_check_scene_still_passes():
