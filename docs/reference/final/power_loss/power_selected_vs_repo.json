@@ -1,578 +1,254 @@
 {
- "selected|stall0|baseline": {
-  "duration_s_incl_pad_hold": [
+ "selected|passed|0": {
+  "n": 218,
+  "elapsed": [
    11.38,
-   29.96
+   29.86
   ],
-  "over_30s": 0,
-  "max_energy_j": 274.6,
-  "peak_motor_w": 11.6,
-  "max_stall_hold_w": 13.49,
-  "bank": {
-   "4S6P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 13.36
-   },
-   "4S6P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 13.1
-   },
-   "4S5P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 12.28
-   },
-   "4S5P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 11.84
-   }
-  }
+  "over30": 0,
+  "max_energy_hold": 414.3,
+  "baseline:4S6P": 218,
+  "baseline:4S6P_open1": 218,
+  "baseline:4S5P": 218,
+  "baseline:4S5P_open1": 218,
+  "unity:4S6P": 218,
+  "unity:4S6P_open1": 218,
+  "unity:4S5P": 218,
+  "unity:4S5P_open1": 218,
+  "hold:4S6P": 218,
+  "hold:4S6P_open1": 218,
+  "hold:4S5P": 218,
+  "hold:4S5P_open1": 218
  },
- "selected|stall0|unity": {
-  "duration_s_incl_pad_hold": [
+ "selected|passed|5": {
+  "n": 218,
+  "elapsed": [
+   16.38,
+   34.86
+  ],
+  "over30": 79,
+  "max_energy_hold": 514.7,
+  "baseline:4S6P": 218,
+  "baseline:4S6P_open1": 218,
+  "baseline:4S5P": 218,
+  "baseline:4S5P_open1": 218,
+  "unity:4S6P": 218,
+  "unity:4S6P_open1": 218,
+  "unity:4S5P": 218,
+  "unity:4S5P_open1": 218,
+  "hold:4S6P": 218,
+  "hold:4S6P_open1": 218,
+  "hold:4S5P": 168,
+  "hold:4S5P_open1": 148
+ },
+ "selected|passed|10": {
+  "n": 218,
+  "elapsed": [
+   21.38,
+   39.86
+  ],
+  "over30": 171,
+  "max_energy_hold": 615.1,
+  "baseline:4S6P": 218,
+  "baseline:4S6P_open1": 218,
+  "baseline:4S5P": 208,
+  "baseline:4S5P_open1": 161,
+  "unity:4S6P": 218,
+  "unity:4S6P_open1": 218,
+  "unity:4S5P": 152,
+  "unity:4S5P_open1": 136,
+  "hold:4S6P": 164,
+  "hold:4S6P_open1": 149,
+  "hold:4S5P": 125,
+  "hold:4S5P_open1": 111
+ },
+ "selected|all230|0": {
+  "n": 230,
+  "elapsed": [
    11.38,
-   29.96
+   29.86
   ],
-  "over_30s": 0,
-  "max_energy_j": 326.4,
-  "peak_motor_w": 12.7,
-  "max_stall_hold_w": 13.49,
-  "bank": {
-   "4S6P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 12.38
-   },
-   "4S6P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 12.04
-   },
-   "4S5P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 10.95
-   },
-   "4S5P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 10.35
-   }
-  }
+  "over30": 0,
+  "max_energy_hold": 451.0,
+  "baseline:4S6P": 230,
+  "baseline:4S6P_open1": 230,
+  "baseline:4S5P": 230,
+  "baseline:4S5P_open1": 230,
+  "unity:4S6P": 230,
+  "unity:4S6P_open1": 230,
+  "unity:4S5P": 230,
+  "unity:4S5P_open1": 230,
+  "hold:4S6P": 230,
+  "hold:4S6P_open1": 230,
+  "hold:4S5P": 230,
+  "hold:4S5P_open1": 229
  },
- "selected|stall0|hold": {
-  "duration_s_incl_pad_hold": [
-   11.38,
-   29.96
-  ],
-  "over_30s": 0,
-  "max_energy_j": 451.0,
-  "peak_motor_w": 14.9,
-  "max_stall_hold_w": 13.49,
-  "bank": {
-   "4S6P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 9.5
-   },
-   "4S6P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 8.84
-   },
-   "4S5P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 6.37
-   },
-   "4S5P_open1": {
-    "pass_n": 229,
-    "of": 230,
-    "min_v": 6.86
-   }
-  }
- },
- "selected|stall5|baseline": {
-  "duration_s_incl_pad_hold": [
+ "selected|all230|5": {
+  "n": 230,
+  "elapsed": [
    16.38,
-   34.96
+   34.86
   ],
-  "over_30s": 103,
-  "max_energy_j": 375.0,
-  "peak_motor_w": 13.5,
-  "max_stall_hold_w": 13.49,
-  "bank": {
-   "4S6P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 11.37
-   },
-   "4S6P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 10.94
-   },
-   "4S5P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 9.51
-   },
-   "4S5P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 8.69
-   }
-  }
+  "over30": 84,
+  "max_energy_hold": 551.7,
+  "baseline:4S6P": 230,
+  "baseline:4S6P_open1": 230,
+  "baseline:4S5P": 230,
+  "baseline:4S5P_open1": 230,
+  "unity:4S6P": 230,
+  "unity:4S6P_open1": 230,
+  "unity:4S5P": 230,
+  "unity:4S5P_open1": 230,
+  "hold:4S6P": 230,
+  "hold:4S6P_open1": 229,
+  "hold:4S5P": 175,
+  "hold:4S5P_open1": 153
  },
- "selected|stall5|unity": {
-  "duration_s_incl_pad_hold": [
-   16.38,
-   34.96
-  ],
-  "over_30s": 103,
-  "max_energy_j": 427.1,
-  "peak_motor_w": 13.5,
-  "max_stall_hold_w": 13.49,
-  "bank": {
-   "4S6P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 10.16
-   },
-   "4S6P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 9.6
-   },
-   "4S5P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 7.62
-   },
-   "4S5P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 6.33
-   }
-  }
- },
- "selected|stall5|hold": {
-  "duration_s_incl_pad_hold": [
-   16.38,
-   34.96
-  ],
-  "over_30s": 103,
-  "max_energy_j": 551.7,
-  "peak_motor_w": 14.9,
-  "max_stall_hold_w": 13.49,
-  "bank": {
-   "4S6P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 6.08
-   },
-   "4S6P_open1": {
-    "pass_n": 229,
-    "of": 230,
-    "min_v": 6.53
-   },
-   "4S5P": {
-    "pass_n": 175,
-    "of": 230,
-    "min_v": 6.05
-   },
-   "4S5P_open1": {
-    "pass_n": 153,
-    "of": 230,
-    "min_v": 6.04
-   }
-  }
- },
- "selected|stall10|baseline": {
-  "duration_s_incl_pad_hold": [
+ "selected|all230|10": {
+  "n": 230,
+  "elapsed": [
    21.38,
-   39.96
+   39.86
   ],
-  "over_30s": 187,
-  "max_energy_j": 475.3,
-  "peak_motor_w": 13.5,
-  "max_stall_hold_w": 13.49,
-  "bank": {
-   "4S6P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 8.87
-   },
-   "4S6P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 8.13
-   },
-   "4S5P": {
-    "pass_n": 219,
-    "of": 230,
-    "min_v": 6.12
-   },
-   "4S5P_open1": {
-    "pass_n": 168,
-    "of": 230,
-    "min_v": 6.01
-   }
-  }
+  "over30": 179,
+  "max_energy_hold": 652.4,
+  "baseline:4S6P": 230,
+  "baseline:4S6P_open1": 230,
+  "baseline:4S5P": 219,
+  "baseline:4S5P_open1": 168,
+  "unity:4S6P": 230,
+  "unity:4S6P_open1": 230,
+  "unity:4S5P": 157,
+  "unity:4S5P_open1": 141,
+  "hold:4S6P": 170,
+  "hold:4S6P_open1": 154,
+  "hold:4S5P": 126,
+  "hold:4S5P_open1": 112
  },
- "selected|stall10|unity": {
-  "duration_s_incl_pad_hold": [
-   21.38,
-   39.96
-  ],
-  "over_30s": 187,
-  "max_energy_j": 527.8,
-  "peak_motor_w": 13.5,
-  "max_stall_hold_w": 13.49,
-  "bank": {
-   "4S6P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 7.17
-   },
-   "4S6P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 6.07
-   },
-   "4S5P": {
-    "pass_n": 157,
-    "of": 230,
-    "min_v": 6.18
-   },
-   "4S5P_open1": {
-    "pass_n": 141,
-    "of": 230,
-    "min_v": 6.04
-   }
-  }
- },
- "selected|stall10|hold": {
-  "duration_s_incl_pad_hold": [
-   21.38,
-   39.96
-  ],
-  "over_30s": 187,
-  "max_energy_j": 652.4,
-  "peak_motor_w": 14.9,
-  "max_stall_hold_w": 13.49,
-  "bank": {
-   "4S6P": {
-    "pass_n": 170,
-    "of": 230,
-    "min_v": 6.11
-   },
-   "4S6P_open1": {
-    "pass_n": 154,
-    "of": 230,
-    "min_v": 6.11
-   },
-   "4S5P": {
-    "pass_n": 126,
-    "of": 230,
-    "min_v": 6.05
-   },
-   "4S5P_open1": {
-    "pass_n": 111,
-    "of": 230,
-    "min_v": 6.03
-   }
-  }
- },
- "repo_O1|stall0|baseline": {
-  "duration_s_incl_pad_hold": [
+ "repo_O1|passed|0": {
+  "n": 218,
+  "elapsed": [
    14.27,
    27.83
   ],
-  "over_30s": 0,
-  "max_energy_j": 279.9,
-  "peak_motor_w": 10.2,
-  "max_stall_hold_w": 13.49,
-  "bank": {
-   "4S6P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 13.27
-   },
-   "4S6P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 13.0
-   },
-   "4S5P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 12.16
-   },
-   "4S5P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 11.71
-   }
-  }
+  "over30": 0,
+  "max_energy_hold": 418.6,
+  "baseline:4S6P": 218,
+  "baseline:4S6P_open1": 218,
+  "baseline:4S5P": 218,
+  "baseline:4S5P_open1": 218,
+  "unity:4S6P": 218,
+  "unity:4S6P_open1": 218,
+  "unity:4S5P": 218,
+  "unity:4S5P_open1": 218,
+  "hold:4S6P": 218,
+  "hold:4S6P_open1": 218,
+  "hold:4S5P": 218,
+  "hold:4S5P_open1": 218
  },
- "repo_O1|stall0|unity": {
-  "duration_s_incl_pad_hold": [
+ "repo_O1|passed|5": {
+  "n": 218,
+  "elapsed": [
+   19.27,
+   32.83
+  ],
+  "over30": 87,
+  "max_energy_hold": 518.4,
+  "baseline:4S6P": 218,
+  "baseline:4S6P_open1": 218,
+  "baseline:4S5P": 218,
+  "baseline:4S5P_open1": 218,
+  "unity:4S6P": 218,
+  "unity:4S6P_open1": 218,
+  "unity:4S5P": 218,
+  "unity:4S5P_open1": 218,
+  "hold:4S6P": 218,
+  "hold:4S6P_open1": 218,
+  "hold:4S5P": 109,
+  "hold:4S5P_open1": 68
+ },
+ "repo_O1|passed|10": {
+  "n": 218,
+  "elapsed": [
+   24.27,
+   37.83
+  ],
+  "over30": 186,
+  "max_energy_hold": 618.2,
+  "baseline:4S6P": 218,
+  "baseline:4S6P_open1": 218,
+  "baseline:4S5P": 195,
+  "baseline:4S5P_open1": 103,
+  "unity:4S6P": 218,
+  "unity:4S6P_open1": 218,
+  "unity:4S5P": 72,
+  "unity:4S5P_open1": 39,
+  "hold:4S6P": 100,
+  "hold:4S6P_open1": 66,
+  "hold:4S5P": 13,
+  "hold:4S5P_open1": 1
+ },
+ "repo_O1|all230|0": {
+  "n": 230,
+  "elapsed": [
    14.27,
    27.83
   ],
-  "over_30s": 0,
-  "max_energy_j": 326.4,
-  "peak_motor_w": 10.5,
-  "max_stall_hold_w": 13.49,
-  "bank": {
-   "4S6P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 12.38
-   },
-   "4S6P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 12.04
-   },
-   "4S5P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 10.95
-   },
-   "4S5P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 10.35
-   }
-  }
+  "over30": 0,
+  "max_energy_hold": 451.0,
+  "baseline:4S6P": 230,
+  "baseline:4S6P_open1": 230,
+  "baseline:4S5P": 230,
+  "baseline:4S5P_open1": 230,
+  "unity:4S6P": 230,
+  "unity:4S6P_open1": 230,
+  "unity:4S5P": 230,
+  "unity:4S5P_open1": 230,
+  "hold:4S6P": 230,
+  "hold:4S6P_open1": 230,
+  "hold:4S5P": 230,
+  "hold:4S5P_open1": 229
  },
- "repo_O1|stall0|hold": {
-  "duration_s_incl_pad_hold": [
-   14.27,
-   27.83
-  ],
-  "over_30s": 0,
-  "max_energy_j": 451.0,
-  "peak_motor_w": 14.8,
-  "max_stall_hold_w": 13.49,
-  "bank": {
-   "4S6P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 9.5
-   },
-   "4S6P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 8.84
-   },
-   "4S5P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 6.37
-   },
-   "4S5P_open1": {
-    "pass_n": 229,
-    "of": 230,
-    "min_v": 6.65
-   }
-  }
- },
- "repo_O1|stall5|baseline": {
-  "duration_s_incl_pad_hold": [
+ "repo_O1|all230|5": {
+  "n": 230,
+  "elapsed": [
    19.27,
    32.83
   ],
-  "over_30s": 92,
-  "max_energy_j": 379.7,
-  "peak_motor_w": 13.5,
-  "max_stall_hold_w": 13.49,
-  "bank": {
-   "4S6P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 11.27
-   },
-   "4S6P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 10.83
-   },
-   "4S5P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 9.35
-   },
-   "4S5P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 8.5
-   }
-  }
+  "over30": 92,
+  "max_energy_hold": 551.7,
+  "baseline:4S6P": 230,
+  "baseline:4S6P_open1": 230,
+  "baseline:4S5P": 230,
+  "baseline:4S5P_open1": 230,
+  "unity:4S6P": 230,
+  "unity:4S6P_open1": 230,
+  "unity:4S5P": 230,
+  "unity:4S5P_open1": 230,
+  "hold:4S6P": 230,
+  "hold:4S6P_open1": 229,
+  "hold:4S5P": 116,
+  "hold:4S5P_open1": 73
  },
- "repo_O1|stall5|unity": {
-  "duration_s_incl_pad_hold": [
-   19.27,
-   32.83
-  ],
-  "over_30s": 92,
-  "max_energy_j": 427.1,
-  "peak_motor_w": 13.5,
-  "max_stall_hold_w": 13.49,
-  "bank": {
-   "4S6P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 10.16
-   },
-   "4S6P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 9.6
-   },
-   "4S5P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 7.62
-   },
-   "4S5P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 6.33
-   }
-  }
- },
- "repo_O1|stall5|hold": {
-  "duration_s_incl_pad_hold": [
-   19.27,
-   32.83
-  ],
-  "over_30s": 92,
-  "max_energy_j": 551.7,
-  "peak_motor_w": 14.8,
-  "max_stall_hold_w": 13.49,
-  "bank": {
-   "4S6P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 6.08
-   },
-   "4S6P_open1": {
-    "pass_n": 229,
-    "of": 230,
-    "min_v": 6.38
-   },
-   "4S5P": {
-    "pass_n": 116,
-    "of": 230,
-    "min_v": 6.01
-   },
-   "4S5P_open1": {
-    "pass_n": 73,
-    "of": 230,
-    "min_v": 6.04
-   }
-  }
- },
- "repo_O1|stall10|baseline": {
-  "duration_s_incl_pad_hold": [
+ "repo_O1|all230|10": {
+  "n": 230,
+  "elapsed": [
    24.27,
    37.83
   ],
-  "over_30s": 194,
-  "max_energy_j": 479.5,
-  "peak_motor_w": 13.5,
-  "max_stall_hold_w": 13.49,
-  "bank": {
-   "4S6P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 8.74
-   },
-   "4S6P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 7.98
-   },
-   "4S5P": {
-    "pass_n": 206,
-    "of": 230,
-    "min_v": 6.0
-   },
-   "4S5P_open1": {
-    "pass_n": 110,
-    "of": 230,
-    "min_v": 6.03
-   }
-  }
- },
- "repo_O1|stall10|unity": {
-  "duration_s_incl_pad_hold": [
-   24.27,
-   37.83
-  ],
-  "over_30s": 194,
-  "max_energy_j": 527.8,
-  "peak_motor_w": 13.5,
-  "max_stall_hold_w": 13.49,
-  "bank": {
-   "4S6P": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 7.17
-   },
-   "4S6P_open1": {
-    "pass_n": 230,
-    "of": 230,
-    "min_v": 6.07
-   },
-   "4S5P": {
-    "pass_n": 77,
-    "of": 230,
-    "min_v": 6.05
-   },
-   "4S5P_open1": {
-    "pass_n": 44,
-    "of": 230,
-    "min_v": 6.0
-   }
-  }
- },
- "repo_O1|stall10|hold": {
-  "duration_s_incl_pad_hold": [
-   24.27,
-   37.83
-  ],
-  "over_30s": 194,
-  "max_energy_j": 652.4,
-  "peak_motor_w": 14.8,
-  "max_stall_hold_w": 13.49,
-  "bank": {
-   "4S6P": {
-    "pass_n": 106,
-    "of": 230,
-    "min_v": 6.02
-   },
-   "4S6P_open1": {
-    "pass_n": 71,
-    "of": 230,
-    "min_v": 6.09
-   },
-   "4S5P": {
-    "pass_n": 14,
-    "of": 230,
-    "min_v": 6.02
-   },
-   "4S5P_open1": {
-    "pass_n": 2,
-    "of": 230,
-    "min_v": 6.03
-   }
-  }
+  "over30": 194,
+  "max_energy_hold": 652.4,
+  "baseline:4S6P": 230,
+  "baseline:4S6P_open1": 230,
+  "baseline:4S5P": 206,
+  "baseline:4S5P_open1": 110,
+  "unity:4S6P": 230,
+  "unity:4S6P_open1": 230,
+  "unity:4S5P": 77,
+  "unity:4S5P_open1": 44,
+  "hold:4S6P": 106,
+  "hold:4S6P_open1": 71,
+  "hold:4S5P": 14,
+  "hold:4S5P_open1": 2
  }
 }
