@@ -1,0 +1,1229 @@
+{
+ "usual_starts": {
+  "n": 67,
+  "no_order_all_postures": 0,
+  "no_order_sit": 0,
+  "start_below_50_sit": 0,
+  "no_order_recline": 0,
+  "start_below_50_recline": 0,
+  "no_order_stand": 0,
+  "start_below_50_stand": 0,
+  "blocked_routes": [],
+  "by_order": {
+   "O1_repo": {
+    "fail": {
+     "sit": 0,
+     "recline": 0,
+     "stand": 0
+    },
+    "interference_routes": 0,
+    "interlock_routes": 0,
+    "over_30s": 0,
+    "duration_s": [
+     13.86,
+     18.08
+    ],
+    "person_min_mm": {
+     "sit": 96.3,
+     "recline": 56.8,
+     "stand": 51.1
+    }
+   },
+   "O3_align_skip_lift": {
+    "fail": {
+     "sit": 35,
+     "recline": 35,
+     "stand": 35
+    },
+    "interference_routes": 0,
+    "interlock_routes": 35,
+    "over_30s": 0,
+    "duration_s": [
+     3.98,
+     13.81
+    ],
+    "person_min_mm": {
+     "sit": 55.2,
+     "recline": 90.4,
+     "stand": 13.5
+    }
+   },
+   "O4_align_fold_then_J2": {
+    "fail": {
+     "sit": 11,
+     "recline": 11,
+     "stand": 11
+    },
+    "interference_routes": 0,
+    "interlock_routes": 11,
+    "over_30s": 0,
+    "duration_s": [
+     4.22,
+     18.55
+    ],
+    "person_min_mm": {
+     "sit": 55.2,
+     "recline": 90.4,
+     "stand": 13.5
+    }
+   },
+   "O6_fold_then_align_J2": {
+    "fail": {
+     "sit": 11,
+     "recline": 11,
+     "stand": 11
+    },
+    "interference_routes": 0,
+    "interlock_routes": 11,
+    "over_30s": 0,
+    "duration_s": [
+     4.22,
+     18.55
+    ],
+    "person_min_mm": {
+     "sit": 55.2,
+     "recline": 90.4,
+     "stand": 13.5
+    }
+   },
+   "R50_retreat": {
+    "fail": {
+     "sit": 9,
+     "recline": 9,
+     "stand": 9
+    },
+    "interference_routes": 0,
+    "interlock_routes": 9,
+    "over_30s": 0,
+    "duration_s": [
+     13.32,
+     20.56
+    ],
+    "person_min_mm": {
+     "sit": 120.0,
+     "recline": 90.4,
+     "stand": 51.1
+    }
+   },
+   "R100_retreat": {
+    "fail": {
+     "sit": 7,
+     "recline": 7,
+     "stand": 7
+    },
+    "interference_routes": 0,
+    "interlock_routes": 7,
+    "over_30s": 0,
+    "duration_s": [
+     13.79,
+     21.69
+    ],
+    "person_min_mm": {
+     "sit": 155.9,
+     "recline": 90.4,
+     "stand": 51.1
+    }
+   },
+   "O5_front_J56_J34_J1_J2": {
+    "fail": {
+     "sit": 11,
+     "recline": 11,
+     "stand": 11
+    },
+    "interference_routes": 0,
+    "interlock_routes": 11,
+    "over_30s": 0,
+    "duration_s": [
+     4.22,
+     18.55
+    ],
+    "person_min_mm": {
+     "sit": 55.2,
+     "recline": 90.4,
+     "stand": 13.5
+    }
+   }
+  },
+  "selected_order_count": {
+   "O3_align_skip_lift": 32,
+   "O1_repo": 7,
+   "O4_align_fold_then_J2": 24,
+   "R50_retreat": 2,
+   "R100_retreat": 2
+  }
+ },
+ "routes_230_valid_thighs": {
+  "n": 230,
+  "no_order_all_postures": 12,
+  "no_order_sit": 2,
+  "start_below_50_sit": 2,
+  "no_order_recline": 0,
+  "start_below_50_recline": 0,
+  "no_order_stand": 12,
+  "start_below_50_stand": 9,
+  "blocked_routes": [
+   14,
+   75,
+   94,
+   113,
+   115,
+   124,
+   160,
+   168,
+   172,
+   185,
+   207,
+   231
+  ],
+  "by_order": {
+   "O1_repo": {
+    "fail": {
+     "sit": 44,
+     "recline": 0,
+     "stand": 75
+    },
+    "interference_routes": 0,
+    "interlock_routes": 0,
+    "over_30s": 0,
+    "duration_s": [
+     14.28,
+     27.84
+    ],
+    "person_min_mm": {
+     "sit": 0.0,
+     "recline": 181.9,
+     "stand": 0.0
+    }
+   },
+   "O3_align_skip_lift": {
+    "fail": {
+     "sit": 119,
+     "recline": 114,
+     "stand": 124
+    },
+    "interference_routes": 0,
+    "interlock_routes": 114,
+    "over_30s": 0,
+    "duration_s": [
+     9.14,
+     25.14
+    ],
+    "person_min_mm": {
+     "sit": 0.0,
+     "recline": 151.7,
+     "stand": 0.0
+    }
+   },
+   "O4_align_fold_then_J2": {
+    "fail": {
+     "sit": 43,
+     "recline": 38,
+     "stand": 48
+    },
+    "interference_routes": 0,
+    "interlock_routes": 38,
+    "over_30s": 0,
+    "duration_s": [
+     12.78,
+     28.18
+    ],
+    "person_min_mm": {
+     "sit": 0.0,
+     "recline": 151.7,
+     "stand": 0.0
+    }
+   },
+   "O6_fold_then_align_J2": {
+    "fail": {
+     "sit": 160,
+     "recline": 160,
+     "stand": 162
+    },
+    "interference_routes": 146,
+    "interlock_routes": 38,
+    "over_30s": 0,
+    "duration_s": [
+     12.78,
+     28.18
+    ],
+    "person_min_mm": {
+     "sit": 0.0,
+     "recline": 0.0,
+     "stand": 0.0
+    }
+   },
+   "R50_retreat": {
+    "fail": {
+     "sit": 29,
+     "recline": 26,
+     "stand": 34
+    },
+    "interference_routes": 0,
+    "interlock_routes": 25,
+    "over_30s": 1,
+    "duration_s": [
+     15.38,
+     30.19
+    ],
+    "person_min_mm": {
+     "sit": 11.2,
+     "recline": 162.6,
+     "stand": 0.0
+    }
+   },
+   "R100_retreat": {
+    "fail": {
+     "sit": 20,
+     "recline": 18,
+     "stand": 28
+    },
+    "interference_routes": 0,
+    "interlock_routes": 12,
+    "over_30s": 6,
+    "duration_s": [
+     16.72,
+     31.21
+    ],
+    "person_min_mm": {
+     "sit": 11.2,
+     "recline": 162.6,
+     "stand": 0.0
+    }
+   },
+   "O5_front_J56_J34_J1_J2": {
+    "fail": {
+     "sit": 134,
+     "recline": 129,
+     "stand": 139
+    },
+    "interference_routes": 0,
+    "interlock_routes": 38,
+    "over_30s": 115,
+    "duration_s": [
+     15.07,
+     43.36
+    ],
+    "person_min_mm": {
+     "sit": 0.0,
+     "recline": 151.7,
+     "stand": 0.0
+    }
+   }
+  },
+  "selected_order_count": {
+   "O1_repo": 90,
+   "R100_retreat": 25,
+   "O3_align_skip_lift": 7,
+   "R50_retreat": 24,
+   "O4_align_fold_then_J2": 35,
+   "None": 12,
+   "O6_fold_then_align_J2": 3,
+   "O5_front_J56_J34_J1_J2": 34
+  }
+ },
+ "routes_230_repo_mannequin": {
+  "n": 230,
+  "no_order_all_postures": 52,
+  "no_order_sit": 2,
+  "start_below_50_sit": 2,
+  "no_order_recline": 42,
+  "start_below_50_recline": 1,
+  "no_order_stand": 12,
+  "start_below_50_stand": 9,
+  "blocked_routes": [
+   1,
+   2,
+   8,
+   14,
+   20,
+   21,
+   24,
+   33,
+   37,
+   38,
+   43,
+   44,
+   50,
+   55,
+   62,
+   64,
+   66,
+   75,
+   82,
+   83,
+   85,
+   87,
+   94,
+   112,
+   113,
+   115,
+   125,
+   124,
+   135,
+   137,
+   138,
+   141,
+   145,
+   146,
+   154,
+   162,
+   160,
+   168,
+   172,
+   183,
+   185,
+   187,
+   194,
+   196,
+   202,
+   207,
+   209,
+   216,
+   218,
+   233,
+   231,
+   239
+  ],
+  "by_order": {
+   "O1_repo": {
+    "fail": {
+     "sit": 44,
+     "recline": 132,
+     "stand": 75
+    },
+    "interference_routes": 0,
+    "interlock_routes": 0,
+    "over_30s": 0,
+    "duration_s": [
+     14.28,
+     27.84
+    ],
+    "person_min_mm": {
+     "sit": 0.0,
+     "recline": 15.1,
+     "stand": 0.0
+    }
+   },
+   "O3_align_skip_lift": {
+    "fail": {
+     "sit": 119,
+     "recline": 161,
+     "stand": 124
+    },
+    "interference_routes": 0,
+    "interlock_routes": 114,
+    "over_30s": 0,
+    "duration_s": [
+     9.14,
+     25.14
+    ],
+    "person_min_mm": {
+     "sit": 0.0,
+     "recline": 8.8,
+     "stand": 0.0
+    }
+   },
+   "O4_align_fold_then_J2": {
+    "fail": {
+     "sit": 43,
+     "recline": 96,
+     "stand": 48
+    },
+    "interference_routes": 0,
+    "interlock_routes": 38,
+    "over_30s": 0,
+    "duration_s": [
+     12.78,
+     28.18
+    ],
+    "person_min_mm": {
+     "sit": 0.0,
+     "recline": 8.8,
+     "stand": 0.0
+    }
+   },
+   "O6_fold_then_align_J2": {
+    "fail": {
+     "sit": 160,
+     "recline": 188,
+     "stand": 162
+    },
+    "interference_routes": 146,
+    "interlock_routes": 38,
+    "over_30s": 0,
+    "duration_s": [
+     12.78,
+     28.18
+    ],
+    "person_min_mm": {
+     "sit": 0.0,
+     "recline": 0.0,
+     "stand": 0.0
+    }
+   },
+   "R50_retreat": {
+    "fail": {
+     "sit": 29,
+     "recline": 86,
+     "stand": 34
+    },
+    "interference_routes": 0,
+    "interlock_routes": 25,
+    "over_30s": 1,
+    "duration_s": [
+     15.38,
+     30.19
+    ],
+    "person_min_mm": {
+     "sit": 11.2,
+     "recline": 18.7,
+     "stand": 0.0
+    }
+   },
+   "R100_retreat": {
+    "fail": {
+     "sit": 20,
+     "recline": 84,
+     "stand": 28
+    },
+    "interference_routes": 0,
+    "interlock_routes": 12,
+    "over_30s": 6,
+    "duration_s": [
+     16.72,
+     31.21
+    ],
+    "person_min_mm": {
+     "sit": 11.2,
+     "recline": 18.7,
+     "stand": 0.0
+    }
+   },
+   "O5_front_J56_J34_J1_J2": {
+    "fail": {
+     "sit": 134,
+     "recline": 143,
+     "stand": 139
+    },
+    "interference_routes": 0,
+    "interlock_routes": 38,
+    "over_30s": 115,
+    "duration_s": [
+     15.07,
+     43.36
+    ],
+    "person_min_mm": {
+     "sit": 0.0,
+     "recline": 8.8,
+     "stand": 0.0
+    }
+   }
+  },
+  "selected_order_count": {
+   "O1_repo": 89,
+   "None": 52,
+   "O5_front_J56_J34_J1_J2": 69,
+   "R50_retreat": 12,
+   "O4_align_fold_then_J2": 4,
+   "R100_retreat": 4
+  }
+ },
+ "blocked_detail": [
+  {
+   "route": 14,
+   "start_deg": [
+    46.0,
+    15.0,
+    -55.0,
+    35.0,
+    90.0,
+    -60.0
+   ],
+   "start_too_close": {
+    "sit": false,
+    "recline": false,
+    "stand": false
+   },
+   "per_posture_best": {
+    "sit": "O1_repo",
+    "recline": "O1_repo",
+    "stand": null
+   },
+   "best_person_by_order": {
+    "O1_repo": {
+     "sit": 85.6,
+     "recline": 184.7,
+     "stand": 33.5
+    },
+    "O3_align_skip_lift": {
+     "sit": 83.5,
+     "recline": 187.8,
+     "stand": 33.1
+    },
+    "O4_align_fold_then_J2": {
+     "sit": 105.6,
+     "recline": 188.5,
+     "stand": 33.1
+    },
+    "O6_fold_then_align_J2": {
+     "sit": 119.2,
+     "recline": 15.9,
+     "stand": 119.2
+    },
+    "R50_retreat": {
+     "sit": 119.2,
+     "recline": 188.5,
+     "stand": 46.7
+    },
+    "R100_retreat": {
+     "sit": 119.2,
+     "recline": 188.5,
+     "stand": 70.4
+    },
+    "O5_front_J56_J34_J1_J2": {
+     "sit": 105.6,
+     "recline": 194.2,
+     "stand": 33.1
+    }
+   }
+  },
+  {
+   "route": 75,
+   "start_deg": [
+    -13.9,
+    15.0,
+    0.0,
+    -5.0,
+    -30.0,
+    -30.0
+   ],
+   "start_too_close": {
+    "sit": true,
+    "recline": false,
+    "stand": true
+   },
+   "per_posture_best": {
+    "sit": null,
+    "recline": "R50_retreat",
+    "stand": null
+   },
+   "best_person_by_order": {
+    "O1_repo": {
+     "sit": 12.1,
+     "recline": 183.0,
+     "stand": 0.0
+    },
+    "O3_align_skip_lift": {
+     "sit": 26.9,
+     "recline": 187.0,
+     "stand": 0.0
+    },
+    "O4_align_fold_then_J2": {
+     "sit": 26.9,
+     "recline": 197.0,
+     "stand": 0.0
+    },
+    "O6_fold_then_align_J2": {
+     "sit": 12.5,
+     "recline": 137.0,
+     "stand": 0.0
+    },
+    "R50_retreat": {
+     "sit": 26.9,
+     "recline": 210.9,
+     "stand": 0.0
+    },
+    "R100_retreat": {
+     "sit": 26.9,
+     "recline": 210.9,
+     "stand": 0.0
+    },
+    "O5_front_J56_J34_J1_J2": {
+     "sit": 26.9,
+     "recline": 197.0,
+     "stand": 0.0
+    }
+   }
+  },
+  {
+   "route": 94,
+   "start_deg": [
+    -0.8,
+    10.0,
+    -35.0,
+    35.0,
+    -93.0,
+    30.0
+   ],
+   "start_too_close": {
+    "sit": false,
+    "recline": false,
+    "stand": true
+   },
+   "per_posture_best": {
+    "sit": "R100_retreat",
+    "recline": "R100_retreat",
+    "stand": null
+   },
+   "best_person_by_order": {
+    "O1_repo": {
+     "sit": 0.0,
+     "recline": 185.0,
+     "stand": 0.0
+    },
+    "O3_align_skip_lift": {
+     "sit": 74.6,
+     "recline": 203.3,
+     "stand": 0.0
+    },
+    "O4_align_fold_then_J2": {
+     "sit": 74.6,
+     "recline": 215.0,
+     "stand": 0.0
+    },
+    "O6_fold_then_align_J2": {
+     "sit": 20.0,
+     "recline": 57.3,
+     "stand": 0.0
+    },
+    "R50_retreat": {
+     "sit": 122.4,
+     "recline": 215.0,
+     "stand": 0.0
+    },
+    "R100_retreat": {
+     "sit": 122.4,
+     "recline": 215.0,
+     "stand": 0.0
+    },
+    "O5_front_J56_J34_J1_J2": {
+     "sit": 74.6,
+     "recline": 215.0,
+     "stand": 0.0
+    }
+   }
+  },
+  {
+   "route": 113,
+   "start_deg": [
+    13.8,
+    15.0,
+    -15.0,
+    -10.0,
+    60.0,
+    30.0
+   ],
+   "start_too_close": {
+    "sit": false,
+    "recline": false,
+    "stand": true
+   },
+   "per_posture_best": {
+    "sit": "R50_retreat",
+    "recline": "R50_retreat",
+    "stand": null
+   },
+   "best_person_by_order": {
+    "O1_repo": {
+     "sit": 0.0,
+     "recline": 183.0,
+     "stand": 0.0
+    },
+    "O3_align_skip_lift": {
+     "sit": 41.9,
+     "recline": 185.5,
+     "stand": 0.0
+    },
+    "O4_align_fold_then_J2": {
+     "sit": 41.9,
+     "recline": 196.3,
+     "stand": 0.0
+    },
+    "O6_fold_then_align_J2": {
+     "sit": 0.0,
+     "recline": 66.9,
+     "stand": 0.0
+    },
+    "R50_retreat": {
+     "sit": 112.9,
+     "recline": 211.0,
+     "stand": 0.0
+    },
+    "R100_retreat": {
+     "sit": 112.9,
+     "recline": 211.0,
+     "stand": 0.0
+    },
+    "O5_front_J56_J34_J1_J2": {
+     "sit": 41.9,
+     "recline": 196.3,
+     "stand": 0.0
+    }
+   }
+  },
+  {
+   "route": 115,
+   "start_deg": [
+    -0.1,
+    0.0,
+    5.0,
+    -10.0,
+    -93.0,
+    0.0
+   ],
+   "start_too_close": {
+    "sit": false,
+    "recline": false,
+    "stand": true
+   },
+   "per_posture_best": {
+    "sit": "R100_retreat",
+    "recline": "O4_align_fold_then_J2",
+    "stand": null
+   },
+   "best_person_by_order": {
+    "O1_repo": {
+     "sit": 0.0,
+     "recline": 185.1,
+     "stand": 0.0
+    },
+    "O3_align_skip_lift": {
+     "sit": 22.4,
+     "recline": 197.1,
+     "stand": 8.8
+    },
+    "O4_align_fold_then_J2": {
+     "sit": 22.4,
+     "recline": 215.0,
+     "stand": 8.8
+    },
+    "O6_fold_then_align_J2": {
+     "sit": 90.4,
+     "recline": 48.0,
+     "stand": 22.2
+    },
+    "R50_retreat": {
+     "sit": 92.5,
+     "recline": 215.0,
+     "stand": 32.1
+    },
+    "R100_retreat": {
+     "sit": 94.0,
+     "recline": 215.0,
+     "stand": 32.1
+    },
+    "O5_front_J56_J34_J1_J2": {
+     "sit": 22.4,
+     "recline": 215.0,
+     "stand": 8.8
+    }
+   }
+  },
+  {
+   "route": 124,
+   "start_deg": [
+    14.6,
+    20.0,
+    -55.0,
+    25.0,
+    -90.0,
+    60.0
+   ],
+   "start_too_close": {
+    "sit": false,
+    "recline": false,
+    "stand": true
+   },
+   "per_posture_best": {
+    "sit": "R100_retreat",
+    "recline": "R100_retreat",
+    "stand": null
+   },
+   "best_person_by_order": {
+    "O1_repo": {
+     "sit": 0.0,
+     "recline": 182.9,
+     "stand": 0.0
+    },
+    "O3_align_skip_lift": {
+     "sit": 61.8,
+     "recline": 190.9,
+     "stand": 0.0
+    },
+    "O4_align_fold_then_J2": {
+     "sit": 61.8,
+     "recline": 190.9,
+     "stand": 0.0
+    },
+    "O6_fold_then_align_J2": {
+     "sit": 0.0,
+     "recline": 0.0,
+     "stand": 0.0
+    },
+    "R50_retreat": {
+     "sit": 73.0,
+     "recline": 204.3,
+     "stand": 0.0
+    },
+    "R100_retreat": {
+     "sit": 73.0,
+     "recline": 210.5,
+     "stand": 0.0
+    },
+    "O5_front_J56_J34_J1_J2": {
+     "sit": 61.8,
+     "recline": 190.9,
+     "stand": 0.0
+    }
+   }
+  },
+  {
+   "route": 160,
+   "start_deg": [
+    -12.1,
+    15.0,
+    20.0,
+    -40.0,
+    90.0,
+    0.0
+   ],
+   "start_too_close": {
+    "sit": true,
+    "recline": false,
+    "stand": true
+   },
+   "per_posture_best": {
+    "sit": null,
+    "recline": "R50_retreat",
+    "stand": null
+   },
+   "best_person_by_order": {
+    "O1_repo": {
+     "sit": 0.0,
+     "recline": 183.2,
+     "stand": 0.0
+    },
+    "O3_align_skip_lift": {
+     "sit": 11.2,
+     "recline": 175.2,
+     "stand": 0.0
+    },
+    "O4_align_fold_then_J2": {
+     "sit": 11.2,
+     "recline": 186.1,
+     "stand": 0.0
+    },
+    "O6_fold_then_align_J2": {
+     "sit": 0.0,
+     "recline": 14.1,
+     "stand": 0.0
+    },
+    "R50_retreat": {
+     "sit": 11.2,
+     "recline": 212.0,
+     "stand": 0.0
+    },
+    "R100_retreat": {
+     "sit": 11.2,
+     "recline": 212.0,
+     "stand": 0.0
+    },
+    "O5_front_J56_J34_J1_J2": {
+     "sit": 11.2,
+     "recline": 186.1,
+     "stand": 0.0
+    }
+   }
+  },
+  {
+   "route": 168,
+   "start_deg": [
+    12.2,
+    20.0,
+    -50.0,
+    45.0,
+    -15.0,
+    -92.0
+   ],
+   "start_too_close": {
+    "sit": false,
+    "recline": false,
+    "stand": false
+   },
+   "per_posture_best": {
+    "sit": "O1_repo",
+    "recline": "O1_repo",
+    "stand": null
+   },
+   "best_person_by_order": {
+    "O1_repo": {
+     "sit": 86.5,
+     "recline": 183.2,
+     "stand": 31.6
+    },
+    "O3_align_skip_lift": {
+     "sit": 54.2,
+     "recline": 197.0,
+     "stand": 0.0
+    },
+    "O4_align_fold_then_J2": {
+     "sit": 54.2,
+     "recline": 197.0,
+     "stand": 0.0
+    },
+    "O6_fold_then_align_J2": {
+     "sit": 13.8,
+     "recline": 151.5,
+     "stand": 0.0
+    },
+    "R50_retreat": {
+     "sit": 100.1,
+     "recline": 210.1,
+     "stand": 23.6
+    },
+    "R100_retreat": {
+     "sit": 138.9,
+     "recline": 211.9,
+     "stand": 61.2
+    },
+    "O5_front_J56_J34_J1_J2": {
+     "sit": 54.2,
+     "recline": 197.0,
+     "stand": 0.0
+    }
+   }
+  },
+  {
+   "route": 172,
+   "start_deg": [
+    -28.1,
+    0.0,
+    -5.0,
+    -5.0,
+    -45.0,
+    30.0
+   ],
+   "start_too_close": {
+    "sit": false,
+    "recline": false,
+    "stand": true
+   },
+   "per_posture_best": {
+    "sit": "R50_retreat",
+    "recline": "O5_front_J56_J34_J1_J2",
+    "stand": null
+   },
+   "best_person_by_order": {
+    "O1_repo": {
+     "sit": 16.9,
+     "recline": 181.9,
+     "stand": 0.0
+    },
+    "O3_align_skip_lift": {
+     "sit": 72.8,
+     "recline": 188.4,
+     "stand": 35.8
+    },
+    "O4_align_fold_then_J2": {
+     "sit": 101.4,
+     "recline": 198.6,
+     "stand": 35.8
+    },
+    "O6_fold_then_align_J2": {
+     "sit": 78.3,
+     "recline": 99.8,
+     "stand": 8.6
+    },
+    "R50_retreat": {
+     "sit": 116.4,
+     "recline": 198.6,
+     "stand": 35.8
+    },
+    "R100_retreat": {
+     "sit": 116.4,
+     "recline": 198.6,
+     "stand": 35.8
+    },
+    "O5_front_J56_J34_J1_J2": {
+     "sit": 101.4,
+     "recline": 215.0,
+     "stand": 35.8
+    }
+   }
+  },
+  {
+   "route": 185,
+   "start_deg": [
+    7.1,
+    15.0,
+    -25.0,
+    20.0,
+    93.0,
+    -60.0
+   ],
+   "start_too_close": {
+    "sit": false,
+    "recline": false,
+    "stand": true
+   },
+   "per_posture_best": {
+    "sit": "R100_retreat",
+    "recline": "R50_retreat",
+    "stand": null
+   },
+   "best_person_by_order": {
+    "O1_repo": {
+     "sit": 0.0,
+     "recline": 184.0,
+     "stand": 0.0
+    },
+    "O3_align_skip_lift": {
+     "sit": 0.0,
+     "recline": 195.7,
+     "stand": 0.0
+    },
+    "O4_align_fold_then_J2": {
+     "sit": 0.0,
+     "recline": 205.5,
+     "stand": 0.0
+    },
+    "O6_fold_then_align_J2": {
+     "sit": 49.6,
+     "recline": 0.0,
+     "stand": 22.4
+    },
+    "R50_retreat": {
+     "sit": 55.2,
+     "recline": 214.8,
+     "stand": 0.0
+    },
+    "R100_retreat": {
+     "sit": 121.1,
+     "recline": 214.8,
+     "stand": 0.0
+    },
+    "O5_front_J56_J34_J1_J2": {
+     "sit": 0.0,
+     "recline": 205.5,
+     "stand": 0.0
+    }
+   }
+  },
+  {
+   "route": 207,
+   "start_deg": [
+    34.4,
+    20.0,
+    -40.0,
+    15.0,
+    -15.0,
+    -30.0
+   ],
+   "start_too_close": {
+    "sit": false,
+    "recline": false,
+    "stand": false
+   },
+   "per_posture_best": {
+    "sit": "R100_retreat",
+    "recline": "R100_retreat",
+    "stand": null
+   },
+   "best_person_by_order": {
+    "O1_repo": {
+     "sit": 49.9,
+     "recline": 182.2,
+     "stand": 3.5
+    },
+    "O3_align_skip_lift": {
+     "sit": 41.2,
+     "recline": 186.0,
+     "stand": 0.0
+    },
+    "O4_align_fold_then_J2": {
+     "sit": 41.2,
+     "recline": 186.0,
+     "stand": 0.0
+    },
+    "O6_fold_then_align_J2": {
+     "sit": 111.7,
+     "recline": 168.5,
+     "stand": 70.5
+    },
+    "R50_retreat": {
+     "sit": 58.9,
+     "recline": 193.7,
+     "stand": 15.1
+    },
+    "R100_retreat": {
+     "sit": 82.5,
+     "recline": 193.7,
+     "stand": 44.7
+    },
+    "O5_front_J56_J34_J1_J2": {
+     "sit": 41.2,
+     "recline": 186.0,
+     "stand": 0.0
+    }
+   }
+  },
+  {
+   "route": 231,
+   "start_deg": [
+    -23.7,
+    0.0,
+    5.0,
+    -20.0,
+    -60.0,
+    30.0
+   ],
+   "start_too_close": {
+    "sit": false,
+    "recline": false,
+    "stand": true
+   },
+   "per_posture_best": {
+    "sit": "R100_retreat",
+    "recline": "O5_front_J56_J34_J1_J2",
+    "stand": null
+   },
+   "best_person_by_order": {
+    "O1_repo": {
+     "sit": 1.0,
+     "recline": 182.0,
+     "stand": 0.0
+    },
+    "O3_align_skip_lift": {
+     "sit": 75.7,
+     "recline": 186.6,
+     "stand": 37.2
+    },
+    "O4_align_fold_then_J2": {
+     "sit": 75.7,
+     "recline": 202.4,
+     "stand": 37.2
+    },
+    "O6_fold_then_align_J2": {
+     "sit": 76.1,
+     "recline": 86.5,
+     "stand": 13.9
+    },
+    "R50_retreat": {
+     "sit": 113.0,
+     "recline": 202.4,
+     "stand": 38.5
+    },
+    "R100_retreat": {
+     "sit": 123.4,
+     "recline": 202.4,
+     "stand": 38.5
+    },
+    "O5_front_J56_J34_J1_J2": {
+     "sit": 75.7,
+     "recline": 215.0,
+     "stand": 37.2
+    }
+   }
+  }
+ ]
+}

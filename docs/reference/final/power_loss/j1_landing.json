@@ -1,0 +1,5775 @@
+[
+ {
+  "j1": -169,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 156.0,
+   "speaker": 236.5,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -168,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 153.8,
+   "speaker": 240.1,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -167,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 151.6,
+   "speaker": 243.9,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -166,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 149.7,
+   "speaker": 247.8,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -165,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 147.9,
+   "speaker": 251.7,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -164,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 146.3,
+   "speaker": 255.8,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -163,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 144.8,
+   "speaker": 260.1,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -162,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 143.6,
+   "speaker": 264.4,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -161,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 142.5,
+   "speaker": 268.7,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -160,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 141.6,
+   "speaker": 273.0,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -159,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 141.0,
+   "speaker": 277.5,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -158,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 140.5,
+   "speaker": 282.0,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -157,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 140.2,
+   "speaker": 286.6,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -156,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 140.1,
+   "speaker": 291.3,
+   "keyboard": 271.0
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -155,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 140.1,
+   "speaker": 296.0,
+   "keyboard": 266.3
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -154,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 140.1,
+   "speaker": 300.0,
+   "keyboard": 261.7
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -153,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 140.1,
+   "speaker": 300.0,
+   "keyboard": 257.1
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -152,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 140.1,
+   "speaker": 300.0,
+   "keyboard": 252.5
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -151,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 140.1,
+   "speaker": 300.0,
+   "keyboard": 247.9
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -150,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 263.4,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 140.1,
+   "speaker": 300.0,
+   "keyboard": 243.3
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -149,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 259.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 140.2,
+   "speaker": 300.0,
+   "keyboard": 238.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -148,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 254.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 140.3,
+   "speaker": 300.0,
+   "keyboard": 234.4
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -147,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 250.2,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 140.4,
+   "speaker": 300.0,
+   "keyboard": 229.9
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -146,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 245.6,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 140.5,
+   "speaker": 300.0,
+   "keyboard": 225.6
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -145,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 241.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 140.7,
+   "speaker": 300.0,
+   "keyboard": 221.2
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -144,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 236.3,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 140.9,
+   "speaker": 300.0,
+   "keyboard": 217.0
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -143,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 231.5,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 141.2,
+   "speaker": 300.0,
+   "keyboard": 212.7
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -142,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 226.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 141.5,
+   "speaker": 300.0,
+   "keyboard": 208.6
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -141,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 221.9,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 141.9,
+   "speaker": 300.0,
+   "keyboard": 204.5
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -140,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 216.9,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 142.4,
+   "speaker": 300.0,
+   "keyboard": 200.5
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -139,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 211.9,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 142.8,
+   "speaker": 300.0,
+   "keyboard": 196.6
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -138,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 206.9,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 143.3,
+   "speaker": 300.0,
+   "keyboard": 192.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -137,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 201.9,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 143.9,
+   "speaker": 300.0,
+   "keyboard": 189.0
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -136,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 196.8,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 144.5,
+   "speaker": 300.0,
+   "keyboard": 185.4
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -135,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 191.8,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 145.2,
+   "speaker": 300.0,
+   "keyboard": 181.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -134,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 186.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 146.0,
+   "speaker": 300.0,
+   "keyboard": 178.4
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -133,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 181.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 146.8,
+   "speaker": 300.0,
+   "keyboard": 175.1
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -132,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 176.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 147.8,
+   "speaker": 300.0,
+   "keyboard": 172.0
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -131,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 171.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 148.8,
+   "speaker": 300.0,
+   "keyboard": 168.9
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -130,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 166.6,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 149.8,
+   "speaker": 300.0,
+   "keyboard": 166.1
+  },
+  "recline_body_fixed_thigh_mm": 214.9,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -129,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 161.6,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 150.8,
+   "speaker": 300.0,
+   "keyboard": 163.3
+  },
+  "recline_body_fixed_thigh_mm": 213.4,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -128,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 156.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 151.8,
+   "speaker": 300.0,
+   "keyboard": 160.8
+  },
+  "recline_body_fixed_thigh_mm": 211.9,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -127,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 151.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 152.8,
+   "speaker": 300.0,
+   "keyboard": 158.4
+  },
+  "recline_body_fixed_thigh_mm": 210.5,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -126,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 146.8,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 153.8,
+   "speaker": 300.0,
+   "keyboard": 156.2
+  },
+  "recline_body_fixed_thigh_mm": 209.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -125,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 141.8,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 154.8,
+   "speaker": 300.0,
+   "keyboard": 154.1
+  },
+  "recline_body_fixed_thigh_mm": 207.7,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -124,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 136.9,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 155.7,
+   "speaker": 300.0,
+   "keyboard": 152.2
+  },
+  "recline_body_fixed_thigh_mm": 206.3,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -123,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 132.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 156.7,
+   "speaker": 300.0,
+   "keyboard": 150.3
+  },
+  "recline_body_fixed_thigh_mm": 205.1,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -122,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 127.2,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 157.7,
+   "speaker": 300.0,
+   "keyboard": 148.5
+  },
+  "recline_body_fixed_thigh_mm": 203.8,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -121,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 122.5,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 158.7,
+   "speaker": 300.0,
+   "keyboard": 146.9
+  },
+  "recline_body_fixed_thigh_mm": 202.6,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -120,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 117.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 159.6,
+   "speaker": 300.0,
+   "keyboard": 145.3
+  },
+  "recline_body_fixed_thigh_mm": 201.5,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -119,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 113.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 160.6,
+   "speaker": 300.0,
+   "keyboard": 143.8
+  },
+  "recline_body_fixed_thigh_mm": 200.4,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -118,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 108.4,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 161.6,
+   "speaker": 300.0,
+   "keyboard": 142.5
+  },
+  "recline_body_fixed_thigh_mm": 199.4,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -117,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 103.8,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 162.6,
+   "speaker": 300.0,
+   "keyboard": 141.2
+  },
+  "recline_body_fixed_thigh_mm": 198.4,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -116,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 99.3,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 163.6,
+   "speaker": 300.0,
+   "keyboard": 140.0
+  },
+  "recline_body_fixed_thigh_mm": 197.5,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -115,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 94.8,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 164.5,
+   "speaker": 300.0,
+   "keyboard": 138.9
+  },
+  "recline_body_fixed_thigh_mm": 196.6,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -114,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 90.4,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 165.5,
+   "speaker": 300.0,
+   "keyboard": 137.8
+  },
+  "recline_body_fixed_thigh_mm": 195.8,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -113,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 86.2,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 166.5,
+   "speaker": 300.0,
+   "keyboard": 136.9
+  },
+  "recline_body_fixed_thigh_mm": 195.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -112,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 82.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 167.5,
+   "speaker": 300.0,
+   "keyboard": 136.0
+  },
+  "recline_body_fixed_thigh_mm": 194.3,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -111,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 77.9,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 168.5,
+   "speaker": 300.0,
+   "keyboard": 135.3
+  },
+  "recline_body_fixed_thigh_mm": 193.6,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -110,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 74.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 169.5,
+   "speaker": 300.0,
+   "keyboard": 134.6
+  },
+  "recline_body_fixed_thigh_mm": 193.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -109,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 70.2,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 170.5,
+   "speaker": 300.0,
+   "keyboard": 133.9
+  },
+  "recline_body_fixed_thigh_mm": 192.5,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -108,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 66.5,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 171.5,
+   "speaker": 300.0,
+   "keyboard": 133.3
+  },
+  "recline_body_fixed_thigh_mm": 192.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -107,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 63.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 172.6,
+   "speaker": 300.0,
+   "keyboard": 132.8
+  },
+  "recline_body_fixed_thigh_mm": 191.6,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -106,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 59.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 173.6,
+   "speaker": 300.0,
+   "keyboard": 132.4
+  },
+  "recline_body_fixed_thigh_mm": 191.3,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -105,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 56.6,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 174.6,
+   "speaker": 300.0,
+   "keyboard": 132.0
+  },
+  "recline_body_fixed_thigh_mm": 191.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -104,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 53.6,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 175.7,
+   "speaker": 300.0,
+   "keyboard": 131.6
+  },
+  "recline_body_fixed_thigh_mm": 190.8,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -103,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 50.9,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 176.8,
+   "speaker": 300.0,
+   "keyboard": 131.3
+  },
+  "recline_body_fixed_thigh_mm": 190.6,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -102,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 48.3,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 177.8,
+   "speaker": 300.0,
+   "keyboard": 131.1
+  },
+  "recline_body_fixed_thigh_mm": 190.5,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -101,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 46.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 178.9,
+   "speaker": 300.0,
+   "keyboard": 130.9
+  },
+  "recline_body_fixed_thigh_mm": 190.4,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -100,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 43.8,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 180.0,
+   "speaker": 300.0,
+   "keyboard": 130.7
+  },
+  "recline_body_fixed_thigh_mm": 190.4,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -99,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 42.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 181.1,
+   "speaker": 300.0,
+   "keyboard": 130.5
+  },
+  "recline_body_fixed_thigh_mm": 190.5,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -98,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 40.5,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 182.2,
+   "speaker": 300.0,
+   "keyboard": 130.4
+  },
+  "recline_body_fixed_thigh_mm": 190.6,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -97,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 39.4,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 183.3,
+   "speaker": 300.0,
+   "keyboard": 130.3
+  },
+  "recline_body_fixed_thigh_mm": 190.7,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -96,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 38.5,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 184.5,
+   "speaker": 300.0,
+   "keyboard": 130.2
+  },
+  "recline_body_fixed_thigh_mm": 191.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -95,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 38.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 185.6,
+   "speaker": 300.0,
+   "keyboard": 130.2
+  },
+  "recline_body_fixed_thigh_mm": 191.2,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -94,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 37.9,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 186.8,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 191.6,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -93,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 38.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 188.0,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 191.9,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -92,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 38.6,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 189.2,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 192.4,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -91,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 39.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 190.4,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 192.8,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -90,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 39.6,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 191.7,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 193.4,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -89,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 40.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 193.2,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 193.9,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -88,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 40.6,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 194.3,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 194.5,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -87,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 41.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 194.5,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 195.2,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -86,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 41.5,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 194.8,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 195.9,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -85,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 42.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 195.0,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 196.6,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -84,
+  "person_mm": {
+   "sit": 299.8,
+   "recline": 42.5,
+   "stand": 299.8
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 195.2,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 197.4,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -83,
+  "person_mm": {
+   "sit": 295.8,
+   "recline": 43.0,
+   "stand": 295.8
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 195.4,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 198.1,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -82,
+  "person_mm": {
+   "sit": 291.6,
+   "recline": 43.5,
+   "stand": 291.6
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 195.5,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 198.9,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -81,
+  "person_mm": {
+   "sit": 287.2,
+   "recline": 44.0,
+   "stand": 287.2
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 195.6,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 199.8,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -80,
+  "person_mm": {
+   "sit": 282.7,
+   "recline": 44.6,
+   "stand": 282.7
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 195.8,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 200.6,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -79,
+  "person_mm": {
+   "sit": 278.0,
+   "recline": 45.3,
+   "stand": 278.0
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 195.8,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 201.5,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -78,
+  "person_mm": {
+   "sit": 273.0,
+   "recline": 46.0,
+   "stand": 273.0
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 195.9,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 202.4,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -77,
+  "person_mm": {
+   "sit": 267.9,
+   "recline": 46.7,
+   "stand": 267.9
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 196.0,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 203.3,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -76,
+  "person_mm": {
+   "sit": 262.7,
+   "recline": 47.5,
+   "stand": 262.7
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 196.0,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 204.2,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": -75,
+  "person_mm": {
+   "sit": 257.2,
+   "recline": 48.4,
+   "stand": 257.2
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 196.0,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 204.6,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -74,
+  "person_mm": {
+   "sit": 251.6,
+   "recline": 49.3,
+   "stand": 251.6
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 196.0,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 203.4,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -73,
+  "person_mm": {
+   "sit": 245.9,
+   "recline": 47.1,
+   "stand": 245.9
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 195.9,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 202.2,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -72,
+  "person_mm": {
+   "sit": 239.9,
+   "recline": 44.8,
+   "stand": 239.9
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 195.9,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 201.1,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -71,
+  "person_mm": {
+   "sit": 233.8,
+   "recline": 42.9,
+   "stand": 233.8
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 195.8,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 200.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -70,
+  "person_mm": {
+   "sit": 227.5,
+   "recline": 41.2,
+   "stand": 227.5
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 195.7,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 199.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -69,
+  "person_mm": {
+   "sit": 221.1,
+   "recline": 39.9,
+   "stand": 221.1
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 195.6,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 198.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -68,
+  "person_mm": {
+   "sit": 214.5,
+   "recline": 38.9,
+   "stand": 214.5
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 195.4,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 197.1,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -67,
+  "person_mm": {
+   "sit": 207.7,
+   "recline": 38.2,
+   "stand": 207.7
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 195.3,
+   "speaker": 300.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 196.3,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -66,
+  "person_mm": {
+   "sit": 200.8,
+   "recline": 37.9,
+   "stand": 200.8
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 195.1,
+   "speaker": 300.0,
+   "keyboard": 130.2
+  },
+  "recline_body_fixed_thigh_mm": 195.5,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -65,
+  "person_mm": {
+   "sit": 193.9,
+   "recline": 37.9,
+   "stand": 193.9
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 147.2,
+   "laptop": 194.9,
+   "speaker": 300.0,
+   "keyboard": 130.2
+  },
+  "recline_body_fixed_thigh_mm": 194.7,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -64,
+  "person_mm": {
+   "sit": 187.2,
+   "recline": 38.3,
+   "stand": 187.2
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 145.9,
+   "laptop": 194.6,
+   "speaker": 300.0,
+   "keyboard": 130.3
+  },
+  "recline_body_fixed_thigh_mm": 194.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -63,
+  "person_mm": {
+   "sit": 180.8,
+   "recline": 38.9,
+   "stand": 180.8
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 142.6,
+   "laptop": 194.4,
+   "speaker": 300.0,
+   "keyboard": 130.4
+  },
+  "recline_body_fixed_thigh_mm": 193.4,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -62,
+  "person_mm": {
+   "sit": 174.8,
+   "recline": 39.4,
+   "stand": 174.8
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 139.4,
+   "laptop": 194.1,
+   "speaker": 300.0,
+   "keyboard": 130.5
+  },
+  "recline_body_fixed_thigh_mm": 192.8,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -61,
+  "person_mm": {
+   "sit": 169.1,
+   "recline": 39.9,
+   "stand": 169.1
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 136.1,
+   "laptop": 193.8,
+   "speaker": 300.0,
+   "keyboard": 130.6
+  },
+  "recline_body_fixed_thigh_mm": 192.3,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -60,
+  "person_mm": {
+   "sit": 163.8,
+   "recline": 40.3,
+   "stand": 163.8
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 132.7,
+   "laptop": 193.5,
+   "speaker": 300.0,
+   "keyboard": 130.8
+  },
+  "recline_body_fixed_thigh_mm": 191.9,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -59,
+  "person_mm": {
+   "sit": 158.9,
+   "recline": 40.8,
+   "stand": 158.9
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 129.4,
+   "laptop": 193.2,
+   "speaker": 300.0,
+   "keyboard": 131.0
+  },
+  "recline_body_fixed_thigh_mm": 191.5,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -58,
+  "person_mm": {
+   "sit": 154.6,
+   "recline": 41.3,
+   "stand": 154.6
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 126.0,
+   "laptop": 192.8,
+   "speaker": 300.0,
+   "keyboard": 131.3
+  },
+  "recline_body_fixed_thigh_mm": 191.2,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -57,
+  "person_mm": {
+   "sit": 150.8,
+   "recline": 41.7,
+   "stand": 150.8
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 122.6,
+   "laptop": 192.5,
+   "speaker": 300.0,
+   "keyboard": 131.5
+  },
+  "recline_body_fixed_thigh_mm": 190.9,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -56,
+  "person_mm": {
+   "sit": 147.5,
+   "recline": 42.2,
+   "stand": 147.5
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 119.2,
+   "laptop": 192.1,
+   "speaker": 300.0,
+   "keyboard": 131.9
+  },
+  "recline_body_fixed_thigh_mm": 190.7,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -55,
+  "person_mm": {
+   "sit": 144.7,
+   "recline": 42.7,
+   "stand": 144.7
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 115.8,
+   "laptop": 191.7,
+   "speaker": 300.0,
+   "keyboard": 132.3
+  },
+  "recline_body_fixed_thigh_mm": 190.5,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -54,
+  "person_mm": {
+   "sit": 142.1,
+   "recline": 43.2,
+   "stand": 142.1
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 112.4,
+   "laptop": 191.2,
+   "speaker": 300.0,
+   "keyboard": 132.6
+  },
+  "recline_body_fixed_thigh_mm": 190.4,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -53,
+  "person_mm": {
+   "sit": 139.7,
+   "recline": 43.8,
+   "stand": 139.7
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 108.9,
+   "laptop": 190.8,
+   "speaker": 300.0,
+   "keyboard": 133.0
+  },
+  "recline_body_fixed_thigh_mm": 190.4,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -52,
+  "person_mm": {
+   "sit": 137.3,
+   "recline": 44.3,
+   "stand": 137.3
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 105.5,
+   "laptop": 190.3,
+   "speaker": 300.0,
+   "keyboard": 133.5
+  },
+  "recline_body_fixed_thigh_mm": 190.4,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -51,
+  "person_mm": {
+   "sit": 135.2,
+   "recline": 44.9,
+   "stand": 135.2
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 102.0,
+   "laptop": 189.8,
+   "speaker": 300.0,
+   "keyboard": 134.0
+  },
+  "recline_body_fixed_thigh_mm": 190.5,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -50,
+  "person_mm": {
+   "sit": 133.2,
+   "recline": 45.6,
+   "stand": 133.2
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 98.5,
+   "laptop": 189.3,
+   "speaker": 300.0,
+   "keyboard": 134.6
+  },
+  "recline_body_fixed_thigh_mm": 190.6,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -49,
+  "person_mm": {
+   "sit": 131.3,
+   "recline": 46.3,
+   "stand": 131.3
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 95.1,
+   "laptop": 188.8,
+   "speaker": 300.0,
+   "keyboard": 135.3
+  },
+  "recline_body_fixed_thigh_mm": 190.8,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -48,
+  "person_mm": {
+   "sit": 129.6,
+   "recline": 47.1,
+   "stand": 129.6
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 91.6,
+   "laptop": 188.2,
+   "speaker": 300.0,
+   "keyboard": 136.0
+  },
+  "recline_body_fixed_thigh_mm": 191.1,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -47,
+  "person_mm": {
+   "sit": 128.0,
+   "recline": 47.9,
+   "stand": 128.0
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 88.2,
+   "laptop": 187.7,
+   "speaker": 300.0,
+   "keyboard": 136.9
+  },
+  "recline_body_fixed_thigh_mm": 191.4,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -46,
+  "person_mm": {
+   "sit": 126.6,
+   "recline": 48.8,
+   "stand": 126.6
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 84.7,
+   "laptop": 187.1,
+   "speaker": 300.0,
+   "keyboard": 137.8
+  },
+  "recline_body_fixed_thigh_mm": 191.7,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": -45,
+  "person_mm": {
+   "sit": 125.3,
+   "recline": 49.8,
+   "stand": 125.3
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 81.3,
+   "laptop": 186.5,
+   "speaker": 300.0,
+   "keyboard": 138.7
+  },
+  "recline_body_fixed_thigh_mm": 192.1,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 45,
+  "person_mm": {
+   "sit": 125.3,
+   "recline": 49.8,
+   "stand": 125.3
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 71.7,
+   "laptop": 179.6,
+   "speaker": 91.7,
+   "keyboard": 138.7
+  },
+  "recline_body_fixed_thigh_mm": 192.1,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 46,
+  "person_mm": {
+   "sit": 126.6,
+   "recline": 48.8,
+   "stand": 126.6
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 72.0,
+   "laptop": 182.4,
+   "speaker": 91.5,
+   "keyboard": 137.8
+  },
+  "recline_body_fixed_thigh_mm": 191.7,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 47,
+  "person_mm": {
+   "sit": 128.0,
+   "recline": 47.9,
+   "stand": 128.0
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 72.2,
+   "laptop": 185.3,
+   "speaker": 91.3,
+   "keyboard": 136.9
+  },
+  "recline_body_fixed_thigh_mm": 191.4,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 48,
+  "person_mm": {
+   "sit": 129.6,
+   "recline": 47.1,
+   "stand": 129.6
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 72.4,
+   "laptop": 188.3,
+   "speaker": 91.2,
+   "keyboard": 136.0
+  },
+  "recline_body_fixed_thigh_mm": 191.1,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 49,
+  "person_mm": {
+   "sit": 131.3,
+   "recline": 46.3,
+   "stand": 131.3
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 72.6,
+   "laptop": 191.3,
+   "speaker": 91.1,
+   "keyboard": 135.3
+  },
+  "recline_body_fixed_thigh_mm": 190.8,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 50,
+  "person_mm": {
+   "sit": 133.2,
+   "recline": 45.6,
+   "stand": 133.2
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 72.7,
+   "laptop": 194.5,
+   "speaker": 91.0,
+   "keyboard": 134.6
+  },
+  "recline_body_fixed_thigh_mm": 190.6,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 51,
+  "person_mm": {
+   "sit": 135.2,
+   "recline": 44.9,
+   "stand": 135.2
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 72.9,
+   "laptop": 197.7,
+   "speaker": 91.0,
+   "keyboard": 134.0
+  },
+  "recline_body_fixed_thigh_mm": 190.5,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 52,
+  "person_mm": {
+   "sit": 137.3,
+   "recline": 44.3,
+   "stand": 137.3
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 73.0,
+   "laptop": 201.1,
+   "speaker": 91.0,
+   "keyboard": 133.5
+  },
+  "recline_body_fixed_thigh_mm": 190.4,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 53,
+  "person_mm": {
+   "sit": 139.7,
+   "recline": 43.8,
+   "stand": 139.7
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 73.2,
+   "laptop": 204.5,
+   "speaker": 91.1,
+   "keyboard": 133.0
+  },
+  "recline_body_fixed_thigh_mm": 190.4,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 54,
+  "person_mm": {
+   "sit": 142.1,
+   "recline": 43.2,
+   "stand": 142.1
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 73.3,
+   "laptop": 208.0,
+   "speaker": 91.3,
+   "keyboard": 132.6
+  },
+  "recline_body_fixed_thigh_mm": 190.4,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 55,
+  "person_mm": {
+   "sit": 144.7,
+   "recline": 42.7,
+   "stand": 144.7
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 73.3,
+   "laptop": 211.6,
+   "speaker": 91.8,
+   "keyboard": 132.3
+  },
+  "recline_body_fixed_thigh_mm": 190.5,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 56,
+  "person_mm": {
+   "sit": 147.5,
+   "recline": 42.2,
+   "stand": 147.5
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 73.4,
+   "laptop": 215.2,
+   "speaker": 92.8,
+   "keyboard": 131.9
+  },
+  "recline_body_fixed_thigh_mm": 190.7,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 57,
+  "person_mm": {
+   "sit": 150.8,
+   "recline": 41.7,
+   "stand": 150.8
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 73.5,
+   "laptop": 219.0,
+   "speaker": 94.2,
+   "keyboard": 131.5
+  },
+  "recline_body_fixed_thigh_mm": 190.9,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 58,
+  "person_mm": {
+   "sit": 154.6,
+   "recline": 41.3,
+   "stand": 154.6
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 73.5,
+   "laptop": 222.8,
+   "speaker": 95.3,
+   "keyboard": 131.3
+  },
+  "recline_body_fixed_thigh_mm": 191.2,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 59,
+  "person_mm": {
+   "sit": 158.9,
+   "recline": 40.8,
+   "stand": 158.9
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 73.5,
+   "laptop": 226.7,
+   "speaker": 96.4,
+   "keyboard": 131.0
+  },
+  "recline_body_fixed_thigh_mm": 191.5,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 60,
+  "person_mm": {
+   "sit": 163.8,
+   "recline": 40.3,
+   "stand": 163.8
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 73.5,
+   "laptop": 230.6,
+   "speaker": 97.5,
+   "keyboard": 130.8
+  },
+  "recline_body_fixed_thigh_mm": 191.9,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 61,
+  "person_mm": {
+   "sit": 169.1,
+   "recline": 39.9,
+   "stand": 169.1
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 73.5,
+   "laptop": 234.7,
+   "speaker": 98.8,
+   "keyboard": 130.6
+  },
+  "recline_body_fixed_thigh_mm": 192.3,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 62,
+  "person_mm": {
+   "sit": 174.8,
+   "recline": 39.4,
+   "stand": 174.8
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 73.5,
+   "laptop": 238.7,
+   "speaker": 100.3,
+   "keyboard": 130.5
+  },
+  "recline_body_fixed_thigh_mm": 192.8,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 63,
+  "person_mm": {
+   "sit": 180.8,
+   "recline": 38.9,
+   "stand": 180.8
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 73.5,
+   "laptop": 242.9,
+   "speaker": 101.9,
+   "keyboard": 130.4
+  },
+  "recline_body_fixed_thigh_mm": 193.4,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 64,
+  "person_mm": {
+   "sit": 187.2,
+   "recline": 38.3,
+   "stand": 187.2
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 73.4,
+   "laptop": 247.1,
+   "speaker": 103.6,
+   "keyboard": 130.3
+  },
+  "recline_body_fixed_thigh_mm": 194.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 65,
+  "person_mm": {
+   "sit": 193.9,
+   "recline": 37.9,
+   "stand": 193.9
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 73.3,
+   "laptop": 251.4,
+   "speaker": 105.4,
+   "keyboard": 130.2
+  },
+  "recline_body_fixed_thigh_mm": 194.7,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 66,
+  "person_mm": {
+   "sit": 200.8,
+   "recline": 37.9,
+   "stand": 200.8
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 73.2,
+   "laptop": 255.7,
+   "speaker": 107.2,
+   "keyboard": 130.2
+  },
+  "recline_body_fixed_thigh_mm": 195.5,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 67,
+  "person_mm": {
+   "sit": 207.7,
+   "recline": 38.2,
+   "stand": 207.7
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 73.1,
+   "laptop": 260.0,
+   "speaker": 109.1,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 196.3,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 68,
+  "person_mm": {
+   "sit": 214.5,
+   "recline": 38.9,
+   "stand": 214.5
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 73.0,
+   "laptop": 264.5,
+   "speaker": 111.1,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 197.1,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 69,
+  "person_mm": {
+   "sit": 221.1,
+   "recline": 39.9,
+   "stand": 221.1
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 72.9,
+   "laptop": 268.9,
+   "speaker": 113.1,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 198.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 70,
+  "person_mm": {
+   "sit": 227.5,
+   "recline": 41.2,
+   "stand": 227.5
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 72.7,
+   "laptop": 273.5,
+   "speaker": 115.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 199.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 71,
+  "person_mm": {
+   "sit": 233.8,
+   "recline": 42.9,
+   "stand": 233.8
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 72.5,
+   "laptop": 274.1,
+   "speaker": 117.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 200.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 72,
+  "person_mm": {
+   "sit": 239.9,
+   "recline": 44.8,
+   "stand": 239.9
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 72.3,
+   "laptop": 274.1,
+   "speaker": 118.9,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 201.1,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 73,
+  "person_mm": {
+   "sit": 245.9,
+   "recline": 47.1,
+   "stand": 245.9
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 72.1,
+   "laptop": 274.1,
+   "speaker": 120.8,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 202.2,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 74,
+  "person_mm": {
+   "sit": 251.6,
+   "recline": 49.3,
+   "stand": 251.6
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 71.9,
+   "laptop": 274.1,
+   "speaker": 122.6,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 203.4,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 75,
+  "person_mm": {
+   "sit": 257.2,
+   "recline": 48.4,
+   "stand": 257.2
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 71.7,
+   "laptop": 274.1,
+   "speaker": 124.4,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 204.6,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 76,
+  "person_mm": {
+   "sit": 262.7,
+   "recline": 47.5,
+   "stand": 262.7
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 71.4,
+   "laptop": 274.1,
+   "speaker": 126.2,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 204.2,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 77,
+  "person_mm": {
+   "sit": 267.9,
+   "recline": 46.7,
+   "stand": 267.9
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 71.2,
+   "laptop": 274.1,
+   "speaker": 127.8,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 203.3,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 78,
+  "person_mm": {
+   "sit": 273.0,
+   "recline": 46.0,
+   "stand": 273.0
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 70.9,
+   "laptop": 274.1,
+   "speaker": 129.4,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 202.4,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 79,
+  "person_mm": {
+   "sit": 278.0,
+   "recline": 45.3,
+   "stand": 278.0
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 70.6,
+   "laptop": 274.1,
+   "speaker": 130.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 201.5,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 80,
+  "person_mm": {
+   "sit": 282.7,
+   "recline": 44.6,
+   "stand": 282.7
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 70.3,
+   "laptop": 274.1,
+   "speaker": 129.6,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 200.6,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 81,
+  "person_mm": {
+   "sit": 287.2,
+   "recline": 44.0,
+   "stand": 287.2
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 69.9,
+   "laptop": 274.1,
+   "speaker": 129.4,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 199.8,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 82,
+  "person_mm": {
+   "sit": 291.6,
+   "recline": 43.5,
+   "stand": 291.6
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 69.6,
+   "laptop": 274.1,
+   "speaker": 129.2,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 198.9,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 83,
+  "person_mm": {
+   "sit": 295.8,
+   "recline": 43.0,
+   "stand": 295.8
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 69.2,
+   "laptop": 274.1,
+   "speaker": 129.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 198.1,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 84,
+  "person_mm": {
+   "sit": 299.8,
+   "recline": 42.5,
+   "stand": 299.8
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_r",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 68.9,
+   "laptop": 274.1,
+   "speaker": 129.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 197.4,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 85,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 42.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 68.5,
+   "laptop": 274.1,
+   "speaker": 129.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 196.6,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 86,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 41.5,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 68.1,
+   "laptop": 274.1,
+   "speaker": 129.1,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 195.9,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 87,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 41.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 67.7,
+   "laptop": 274.1,
+   "speaker": 129.3,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 195.2,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 88,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 40.6,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 67.2,
+   "laptop": 274.1,
+   "speaker": 129.7,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 194.5,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 89,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 40.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 66.8,
+   "laptop": 274.1,
+   "speaker": 130.1,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 193.9,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 90,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 39.6,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 66.3,
+   "laptop": 274.1,
+   "speaker": 130.4,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 193.4,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 91,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 39.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 65.8,
+   "laptop": 274.1,
+   "speaker": 130.0,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 192.8,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 92,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 38.6,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 65.3,
+   "laptop": 274.1,
+   "speaker": 129.6,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 192.4,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 93,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 38.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 64.8,
+   "laptop": 274.1,
+   "speaker": 129.3,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 191.9,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 94,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 37.9,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 64.3,
+   "laptop": 274.1,
+   "speaker": 129.1,
+   "keyboard": 130.1
+  },
+  "recline_body_fixed_thigh_mm": 191.6,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 95,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 38.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 63.8,
+   "laptop": 274.1,
+   "speaker": 129.0,
+   "keyboard": 130.2
+  },
+  "recline_body_fixed_thigh_mm": 191.2,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 96,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 38.5,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 63.2,
+   "laptop": 274.1,
+   "speaker": 129.0,
+   "keyboard": 130.2
+  },
+  "recline_body_fixed_thigh_mm": 191.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 97,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 39.4,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 62.7,
+   "laptop": 274.1,
+   "speaker": 129.0,
+   "keyboard": 130.3
+  },
+  "recline_body_fixed_thigh_mm": 190.7,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 98,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 40.5,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 62.1,
+   "laptop": 274.1,
+   "speaker": 129.1,
+   "keyboard": 130.4
+  },
+  "recline_body_fixed_thigh_mm": 190.6,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 99,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 42.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 61.5,
+   "laptop": 274.1,
+   "speaker": 129.4,
+   "keyboard": 130.5
+  },
+  "recline_body_fixed_thigh_mm": 190.5,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 100,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 43.8,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 60.9,
+   "laptop": 274.1,
+   "speaker": 128.5,
+   "keyboard": 130.7
+  },
+  "recline_body_fixed_thigh_mm": 190.4,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 101,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 46.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 60.3,
+   "laptop": 274.1,
+   "speaker": 126.8,
+   "keyboard": 130.9
+  },
+  "recline_body_fixed_thigh_mm": 190.4,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 102,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 48.3,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 59.7,
+   "laptop": 274.1,
+   "speaker": 125.0,
+   "keyboard": 131.1
+  },
+  "recline_body_fixed_thigh_mm": 190.5,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 103,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 50.9,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 59.1,
+   "laptop": 274.1,
+   "speaker": 123.1,
+   "keyboard": 131.3
+  },
+  "recline_body_fixed_thigh_mm": 190.6,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 104,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 53.6,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 58.4,
+   "laptop": 274.1,
+   "speaker": 121.2,
+   "keyboard": 131.6
+  },
+  "recline_body_fixed_thigh_mm": 190.8,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 105,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 56.6,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 57.8,
+   "laptop": 274.1,
+   "speaker": 119.2,
+   "keyboard": 132.0
+  },
+  "recline_body_fixed_thigh_mm": 191.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 106,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 59.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 57.1,
+   "laptop": 274.1,
+   "speaker": 117.2,
+   "keyboard": 132.4
+  },
+  "recline_body_fixed_thigh_mm": 191.3,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 107,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 63.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 56.4,
+   "laptop": 274.1,
+   "speaker": 115.2,
+   "keyboard": 132.8
+  },
+  "recline_body_fixed_thigh_mm": 191.6,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 108,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 66.5,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 55.7,
+   "laptop": 274.1,
+   "speaker": 113.2,
+   "keyboard": 133.3
+  },
+  "recline_body_fixed_thigh_mm": 192.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 109,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 70.2,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 55.0,
+   "laptop": 274.1,
+   "speaker": 111.2,
+   "keyboard": 133.9
+  },
+  "recline_body_fixed_thigh_mm": 192.5,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 110,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 74.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 54.3,
+   "laptop": 274.1,
+   "speaker": 109.2,
+   "keyboard": 134.6
+  },
+  "recline_body_fixed_thigh_mm": 193.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 111,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 77.9,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 53.6,
+   "laptop": 274.1,
+   "speaker": 107.2,
+   "keyboard": 135.3
+  },
+  "recline_body_fixed_thigh_mm": 193.6,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 112,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 82.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 52.9,
+   "laptop": 274.1,
+   "speaker": 105.3,
+   "keyboard": 136.0
+  },
+  "recline_body_fixed_thigh_mm": 194.3,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 113,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 86.2,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 52.1,
+   "laptop": 274.1,
+   "speaker": 103.5,
+   "keyboard": 136.9
+  },
+  "recline_body_fixed_thigh_mm": 195.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 114,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 90.4,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 51.4,
+   "laptop": 274.1,
+   "speaker": 101.7,
+   "keyboard": 137.8
+  },
+  "recline_body_fixed_thigh_mm": 195.8,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 115,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 94.8,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 50.6,
+   "laptop": 274.1,
+   "speaker": 100.1,
+   "keyboard": 138.9
+  },
+  "recline_body_fixed_thigh_mm": 196.6,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 116,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 99.3,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 49.8,
+   "laptop": 274.1,
+   "speaker": 98.7,
+   "keyboard": 140.0
+  },
+  "recline_body_fixed_thigh_mm": 197.5,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 117,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 103.8,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 49.1,
+   "laptop": 274.1,
+   "speaker": 97.4,
+   "keyboard": 141.2
+  },
+  "recline_body_fixed_thigh_mm": 198.4,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 118,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 108.4,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 48.3,
+   "laptop": 274.1,
+   "speaker": 96.2,
+   "keyboard": 142.5
+  },
+  "recline_body_fixed_thigh_mm": 199.4,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 119,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 113.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 47.4,
+   "laptop": 274.1,
+   "speaker": 95.2,
+   "keyboard": 143.8
+  },
+  "recline_body_fixed_thigh_mm": 200.4,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 120,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 117.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 45.8,
+   "laptop": 274.1,
+   "speaker": 93.8,
+   "keyboard": 145.3
+  },
+  "recline_body_fixed_thigh_mm": 201.5,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 121,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 122.5,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 44.3,
+   "laptop": 274.1,
+   "speaker": 92.7,
+   "keyboard": 146.9
+  },
+  "recline_body_fixed_thigh_mm": 202.6,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 122,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 127.2,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 43.1,
+   "laptop": 274.1,
+   "speaker": 92.1,
+   "keyboard": 148.5
+  },
+  "recline_body_fixed_thigh_mm": 203.8,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 123,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 132.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 42.1,
+   "laptop": 274.1,
+   "speaker": 91.8,
+   "keyboard": 150.3
+  },
+  "recline_body_fixed_thigh_mm": 205.1,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 124,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 136.9,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 41.3,
+   "laptop": 274.1,
+   "speaker": 91.6,
+   "keyboard": 152.2
+  },
+  "recline_body_fixed_thigh_mm": 206.3,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 125,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 141.8,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.6,
+   "laptop": 274.1,
+   "speaker": 91.4,
+   "keyboard": 154.1
+  },
+  "recline_body_fixed_thigh_mm": 207.7,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 126,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 146.8,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.2,
+   "laptop": 274.1,
+   "speaker": 91.2,
+   "keyboard": 156.2
+  },
+  "recline_body_fixed_thigh_mm": 209.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 127,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 151.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 91.1,
+   "keyboard": 158.4
+  },
+  "recline_body_fixed_thigh_mm": 210.5,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 128,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 156.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 91.0,
+   "keyboard": 160.8
+  },
+  "recline_body_fixed_thigh_mm": 211.9,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 129,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 161.6,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 91.0,
+   "keyboard": 163.3
+  },
+  "recline_body_fixed_thigh_mm": 213.4,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 130,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 166.6,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 91.0,
+   "keyboard": 166.1
+  },
+  "recline_body_fixed_thigh_mm": 214.9,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 131,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 171.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 91.1,
+   "keyboard": 168.9
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 132,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 176.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 91.2,
+   "keyboard": 172.0
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 133,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 181.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 91.5,
+   "keyboard": 175.1
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 134,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 186.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 92.2,
+   "keyboard": 178.4
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 135,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 191.8,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 93.4,
+   "keyboard": 181.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 136,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 196.8,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 95.0,
+   "keyboard": 185.4
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 137,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 201.9,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 96.9,
+   "keyboard": 189.0
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 138,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 206.9,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 99.1,
+   "keyboard": 192.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 139,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 211.9,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 101.7,
+   "keyboard": 196.6
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 140,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 216.9,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 104.4,
+   "keyboard": 200.5
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 141,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 221.9,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 107.4,
+   "keyboard": 204.5
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 142,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 226.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 110.5,
+   "keyboard": 208.6
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 143,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 231.5,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 113.8,
+   "keyboard": 212.7
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 144,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 236.3,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 117.2,
+   "keyboard": 217.0
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 145,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 241.0,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 120.6,
+   "keyboard": 221.2
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 146,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 245.6,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 124.1,
+   "keyboard": 225.6
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 147,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 250.2,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.1,
+   "laptop": 274.1,
+   "speaker": 127.6,
+   "keyboard": 229.9
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 148,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 254.7,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.3,
+   "laptop": 274.1,
+   "speaker": 131.2,
+   "keyboard": 234.4
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 149,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 259.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 40.9,
+   "laptop": 274.1,
+   "speaker": 134.7,
+   "keyboard": 238.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 150,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 263.4,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 41.8,
+   "laptop": 274.1,
+   "speaker": 138.3,
+   "keyboard": 243.3
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 151,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 43.1,
+   "laptop": 274.1,
+   "speaker": 141.8,
+   "keyboard": 247.9
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 152,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 44.8,
+   "laptop": 274.1,
+   "speaker": 145.3,
+   "keyboard": 252.5
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 153,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 46.7,
+   "laptop": 274.1,
+   "speaker": 148.7,
+   "keyboard": 257.1
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 154,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 48.9,
+   "laptop": 274.1,
+   "speaker": 152.1,
+   "keyboard": 261.7
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 155,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 51.3,
+   "laptop": 274.1,
+   "speaker": 155.4,
+   "keyboard": 266.3
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 156,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 53.9,
+   "laptop": 274.1,
+   "speaker": 158.6,
+   "keyboard": 271.0
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 157,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 56.6,
+   "laptop": 273.2,
+   "speaker": 161.8,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 158,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 59.5,
+   "laptop": 269.7,
+   "speaker": 164.8,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 159,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 62.5,
+   "laptop": 266.1,
+   "speaker": 167.8,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 160,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 65.6,
+   "laptop": 262.4,
+   "speaker": 170.7,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 161,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 68.8,
+   "laptop": 258.8,
+   "speaker": 173.5,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 162,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 72.0,
+   "laptop": 255.1,
+   "speaker": 176.2,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 163,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 75.3,
+   "laptop": 251.4,
+   "speaker": 178.7,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 164,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 78.7,
+   "laptop": 247.7,
+   "speaker": 181.2,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 165,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 82.1,
+   "laptop": 244.0,
+   "speaker": 183.6,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 166,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 85.5,
+   "laptop": 240.3,
+   "speaker": 185.8,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 167,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_l",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 88.9,
+   "laptop": 236.6,
+   "speaker": 187.9,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ },
+ {
+  "j1": 168,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 92.4,
+   "laptop": 232.8,
+   "speaker": 189.9,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 169,
+  "person_mm": {
+   "sit": 300.0,
+   "recline": 264.1,
+   "stand": 300.0
+  },
+  "nearest": {
+   "sit": null,
+   "recline": "user_thigh_r",
+   "stand": null
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 95.8,
+   "laptop": 229.1,
+   "speaker": 191.8,
+   "keyboard": 271.8
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_l"
+ },
+ {
+  "j1": 0,
+  "person_mm": {
+   "sit": 200.6,
+   "recline": 90.4,
+   "stand": 200.6
+  },
+  "nearest": {
+   "sit": "user_torso",
+   "recline": "user_thigh_l",
+   "stand": "user_torso"
+  },
+  "desk_mm": 160.12,
+  "hits": false,
+  "items_mm": {
+   "mug": 46.1,
+   "laptop": 142.3,
+   "speaker": 204.3,
+   "keyboard": 186.5
+  },
+  "recline_body_fixed_thigh_mm": 215.0,
+  "recline_body_fixed_nearest": "user_thigh_r"
+ }
+]

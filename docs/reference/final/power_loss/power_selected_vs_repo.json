@@ -1,0 +1,578 @@
+{
+ "selected|stall0|baseline": {
+  "duration_s_incl_pad_hold": [
+   11.38,
+   29.96
+  ],
+  "over_30s": 0,
+  "max_energy_j": 274.6,
+  "peak_motor_w": 11.6,
+  "max_stall_hold_w": 13.49,
+  "bank": {
+   "4S6P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 13.36
+   },
+   "4S6P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 13.1
+   },
+   "4S5P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 12.28
+   },
+   "4S5P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 11.84
+   }
+  }
+ },
+ "selected|stall0|unity": {
+  "duration_s_incl_pad_hold": [
+   11.38,
+   29.96
+  ],
+  "over_30s": 0,
+  "max_energy_j": 326.4,
+  "peak_motor_w": 12.7,
+  "max_stall_hold_w": 13.49,
+  "bank": {
+   "4S6P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 12.38
+   },
+   "4S6P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 12.04
+   },
+   "4S5P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 10.95
+   },
+   "4S5P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 10.35
+   }
+  }
+ },
+ "selected|stall0|hold": {
+  "duration_s_incl_pad_hold": [
+   11.38,
+   29.96
+  ],
+  "over_30s": 0,
+  "max_energy_j": 451.0,
+  "peak_motor_w": 14.9,
+  "max_stall_hold_w": 13.49,
+  "bank": {
+   "4S6P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 9.5
+   },
+   "4S6P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 8.84
+   },
+   "4S5P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 6.37
+   },
+   "4S5P_open1": {
+    "pass_n": 229,
+    "of": 230,
+    "min_v": 6.86
+   }
+  }
+ },
+ "selected|stall5|baseline": {
+  "duration_s_incl_pad_hold": [
+   16.38,
+   34.96
+  ],
+  "over_30s": 103,
+  "max_energy_j": 375.0,
+  "peak_motor_w": 13.5,
+  "max_stall_hold_w": 13.49,
+  "bank": {
+   "4S6P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 11.37
+   },
+   "4S6P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 10.94
+   },
+   "4S5P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 9.51
+   },
+   "4S5P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 8.69
+   }
+  }
+ },
+ "selected|stall5|unity": {
+  "duration_s_incl_pad_hold": [
+   16.38,
+   34.96
+  ],
+  "over_30s": 103,
+  "max_energy_j": 427.1,
+  "peak_motor_w": 13.5,
+  "max_stall_hold_w": 13.49,
+  "bank": {
+   "4S6P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 10.16
+   },
+   "4S6P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 9.6
+   },
+   "4S5P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 7.62
+   },
+   "4S5P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 6.33
+   }
+  }
+ },
+ "selected|stall5|hold": {
+  "duration_s_incl_pad_hold": [
+   16.38,
+   34.96
+  ],
+  "over_30s": 103,
+  "max_energy_j": 551.7,
+  "peak_motor_w": 14.9,
+  "max_stall_hold_w": 13.49,
+  "bank": {
+   "4S6P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 6.08
+   },
+   "4S6P_open1": {
+    "pass_n": 229,
+    "of": 230,
+    "min_v": 6.53
+   },
+   "4S5P": {
+    "pass_n": 175,
+    "of": 230,
+    "min_v": 6.05
+   },
+   "4S5P_open1": {
+    "pass_n": 153,
+    "of": 230,
+    "min_v": 6.04
+   }
+  }
+ },
+ "selected|stall10|baseline": {
+  "duration_s_incl_pad_hold": [
+   21.38,
+   39.96
+  ],
+  "over_30s": 187,
+  "max_energy_j": 475.3,
+  "peak_motor_w": 13.5,
+  "max_stall_hold_w": 13.49,
+  "bank": {
+   "4S6P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 8.87
+   },
+   "4S6P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 8.13
+   },
+   "4S5P": {
+    "pass_n": 219,
+    "of": 230,
+    "min_v": 6.12
+   },
+   "4S5P_open1": {
+    "pass_n": 168,
+    "of": 230,
+    "min_v": 6.01
+   }
+  }
+ },
+ "selected|stall10|unity": {
+  "duration_s_incl_pad_hold": [
+   21.38,
+   39.96
+  ],
+  "over_30s": 187,
+  "max_energy_j": 527.8,
+  "peak_motor_w": 13.5,
+  "max_stall_hold_w": 13.49,
+  "bank": {
+   "4S6P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 7.17
+   },
+   "4S6P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 6.07
+   },
+   "4S5P": {
+    "pass_n": 157,
+    "of": 230,
+    "min_v": 6.18
+   },
+   "4S5P_open1": {
+    "pass_n": 141,
+    "of": 230,
+    "min_v": 6.04
+   }
+  }
+ },
+ "selected|stall10|hold": {
+  "duration_s_incl_pad_hold": [
+   21.38,
+   39.96
+  ],
+  "over_30s": 187,
+  "max_energy_j": 652.4,
+  "peak_motor_w": 14.9,
+  "max_stall_hold_w": 13.49,
+  "bank": {
+   "4S6P": {
+    "pass_n": 170,
+    "of": 230,
+    "min_v": 6.11
+   },
+   "4S6P_open1": {
+    "pass_n": 154,
+    "of": 230,
+    "min_v": 6.11
+   },
+   "4S5P": {
+    "pass_n": 126,
+    "of": 230,
+    "min_v": 6.05
+   },
+   "4S5P_open1": {
+    "pass_n": 111,
+    "of": 230,
+    "min_v": 6.03
+   }
+  }
+ },
+ "repo_O1|stall0|baseline": {
+  "duration_s_incl_pad_hold": [
+   14.27,
+   27.83
+  ],
+  "over_30s": 0,
+  "max_energy_j": 279.9,
+  "peak_motor_w": 10.2,
+  "max_stall_hold_w": 13.49,
+  "bank": {
+   "4S6P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 13.27
+   },
+   "4S6P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 13.0
+   },
+   "4S5P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 12.16
+   },
+   "4S5P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 11.71
+   }
+  }
+ },
+ "repo_O1|stall0|unity": {
+  "duration_s_incl_pad_hold": [
+   14.27,
+   27.83
+  ],
+  "over_30s": 0,
+  "max_energy_j": 326.4,
+  "peak_motor_w": 10.5,
+  "max_stall_hold_w": 13.49,
+  "bank": {
+   "4S6P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 12.38
+   },
+   "4S6P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 12.04
+   },
+   "4S5P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 10.95
+   },
+   "4S5P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 10.35
+   }
+  }
+ },
+ "repo_O1|stall0|hold": {
+  "duration_s_incl_pad_hold": [
+   14.27,
+   27.83
+  ],
+  "over_30s": 0,
+  "max_energy_j": 451.0,
+  "peak_motor_w": 14.8,
+  "max_stall_hold_w": 13.49,
+  "bank": {
+   "4S6P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 9.5
+   },
+   "4S6P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 8.84
+   },
+   "4S5P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 6.37
+   },
+   "4S5P_open1": {
+    "pass_n": 229,
+    "of": 230,
+    "min_v": 6.65
+   }
+  }
+ },
+ "repo_O1|stall5|baseline": {
+  "duration_s_incl_pad_hold": [
+   19.27,
+   32.83
+  ],
+  "over_30s": 92,
+  "max_energy_j": 379.7,
+  "peak_motor_w": 13.5,
+  "max_stall_hold_w": 13.49,
+  "bank": {
+   "4S6P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 11.27
+   },
+   "4S6P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 10.83
+   },
+   "4S5P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 9.35
+   },
+   "4S5P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 8.5
+   }
+  }
+ },
+ "repo_O1|stall5|unity": {
+  "duration_s_incl_pad_hold": [
+   19.27,
+   32.83
+  ],
+  "over_30s": 92,
+  "max_energy_j": 427.1,
+  "peak_motor_w": 13.5,
+  "max_stall_hold_w": 13.49,
+  "bank": {
+   "4S6P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 10.16
+   },
+   "4S6P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 9.6
+   },
+   "4S5P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 7.62
+   },
+   "4S5P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 6.33
+   }
+  }
+ },
+ "repo_O1|stall5|hold": {
+  "duration_s_incl_pad_hold": [
+   19.27,
+   32.83
+  ],
+  "over_30s": 92,
+  "max_energy_j": 551.7,
+  "peak_motor_w": 14.8,
+  "max_stall_hold_w": 13.49,
+  "bank": {
+   "4S6P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 6.08
+   },
+   "4S6P_open1": {
+    "pass_n": 229,
+    "of": 230,
+    "min_v": 6.38
+   },
+   "4S5P": {
+    "pass_n": 116,
+    "of": 230,
+    "min_v": 6.01
+   },
+   "4S5P_open1": {
+    "pass_n": 73,
+    "of": 230,
+    "min_v": 6.04
+   }
+  }
+ },
+ "repo_O1|stall10|baseline": {
+  "duration_s_incl_pad_hold": [
+   24.27,
+   37.83
+  ],
+  "over_30s": 194,
+  "max_energy_j": 479.5,
+  "peak_motor_w": 13.5,
+  "max_stall_hold_w": 13.49,
+  "bank": {
+   "4S6P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 8.74
+   },
+   "4S6P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 7.98
+   },
+   "4S5P": {
+    "pass_n": 206,
+    "of": 230,
+    "min_v": 6.0
+   },
+   "4S5P_open1": {
+    "pass_n": 110,
+    "of": 230,
+    "min_v": 6.03
+   }
+  }
+ },
+ "repo_O1|stall10|unity": {
+  "duration_s_incl_pad_hold": [
+   24.27,
+   37.83
+  ],
+  "over_30s": 194,
+  "max_energy_j": 527.8,
+  "peak_motor_w": 13.5,
+  "max_stall_hold_w": 13.49,
+  "bank": {
+   "4S6P": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 7.17
+   },
+   "4S6P_open1": {
+    "pass_n": 230,
+    "of": 230,
+    "min_v": 6.07
+   },
+   "4S5P": {
+    "pass_n": 77,
+    "of": 230,
+    "min_v": 6.05
+   },
+   "4S5P_open1": {
+    "pass_n": 44,
+    "of": 230,
+    "min_v": 6.0
+   }
+  }
+ },
+ "repo_O1|stall10|hold": {
+  "duration_s_incl_pad_hold": [
+   24.27,
+   37.83
+  ],
+  "over_30s": 194,
+  "max_energy_j": 652.4,
+  "peak_motor_w": 14.8,
+  "max_stall_hold_w": 13.49,
+  "bank": {
+   "4S6P": {
+    "pass_n": 106,
+    "of": 230,
+    "min_v": 6.02
+   },
+   "4S6P_open1": {
+    "pass_n": 71,
+    "of": 230,
+    "min_v": 6.09
+   },
+   "4S5P": {
+    "pass_n": 14,
+    "of": 230,
+    "min_v": 6.02
+   },
+   "4S5P_open1": {
+    "pass_n": 2,
+    "of": 230,
+    "min_v": 6.03
+   }
+  }
+ }
+}
