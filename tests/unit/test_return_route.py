@@ -87,3 +87,35 @@ def test_mistyped_result_fails_that_order_and_the_next_order_is_still_tried(junk
 def test_o5_turning_j1_is_not_a_candidate():
     # J1은 돌아간 채 내려온다(D03). J1을 0°로 돌리는 순서는 후보에 두지 않는다
     assert "O5" not in SEQ
+
+
+import numpy as np  # noqa: E402
+
+
+@pytest.mark.parametrize("kw", [
+    dict(stand=np.float32(0.06)), dict(stand=np.float16(0.06)), dict(sit=np.longdouble(0.06)),
+    dict(duration=np.float32(20)), dict(duration=np.int32(20)), dict(collisions=np.int64(0)),
+    dict(interlock=np.int32(0)), dict(collisions=np.uint64(0)),
+])
+def test_valid_numpy_numbers_are_accepted(kw):
+    # NumPy로 센 위반 수(np.sum → np.int64)나 float32 거리도 같은 값이면 통과다
+    assert order_ok(check(**kw))
+
+
+@pytest.mark.parametrize("kw", [
+    dict(stand=np.bool_(True)), dict(duration=np.bool_(True)), dict(collisions=np.bool_(False)),
+    dict(stand=np.float32("nan")), dict(duration=np.float64("inf")), dict(stand=np.array([0.1])),
+    dict(collisions=np.array(0)), dict(duration=np.timedelta64(20, "s")), dict(collisions=np.float64(0.0)),
+])
+def test_numpy_bools_nonfinite_arrays_and_timedeltas_are_rejected(kw):
+    assert not order_ok(check(**kw))
+
+
+def test_extra_sequence_cannot_approve_an_order_outside_the_configured_candidates():
+    # O5에만 정상 결과가 있다. 호출자가 목록에 O5를 넣어도 설정 후보 밖이라 통과가 아니다
+    def evaluate(order):
+        return check() if order == "O5" else None
+    assert select_order(evaluate) is None
+    assert select_order(evaluate, (*SEQ, "O5")) is None
+    assert has_return(evaluate, ("O5",)) is False
+    assert select_order(lambda o: check(), (SEQ[2], SEQ[0])) == SEQ[2]    # 허용한 후보 안에서는 차례를 바꿀 수 있다
