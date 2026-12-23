@@ -29,8 +29,9 @@ def evaluate_from(row):
     return evaluate
 
 
-def test_sequence_covers_every_order_in_the_data():
-    assert set(load_config()["return_order"]["sequence"]) == set(NAMES)
+def test_sequence_covers_every_order_in_the_data_except_o5():
+    # O5(J1을 0°로 돌림)는 J1을 돌린 채 내려온다는 요구에 맞지 않아 후보에서 뺐다
+    assert set(load_config()["return_order"]["sequence"]) == set(NAMES) - {"O5"}
 
 
 def test_usual_starts_all_have_a_return_and_the_closest_is_the_standing_person():

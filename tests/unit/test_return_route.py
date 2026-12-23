@@ -62,3 +62,28 @@ def test_none_when_no_order_passes_and_errors_count_as_fail():
     assert select_order(evaluate) is None
     assert has_return(evaluate) is False
     assert has_return(lambda order: check()) is True
+
+
+PAD_HOLD = CFG["power"]["pad_hold_s"]
+
+
+@pytest.mark.parametrize("bad", [
+    dict(duration=-1.0), dict(duration=0.0), dict(duration=PAD_HOLD - 0.01), dict(duration=True),
+    dict(stand=True), dict(sit=False), dict(collisions=True), dict(interlock=False), dict(collisions=-1),
+    dict(collisions=0.5), dict(duration="20"), dict(stand="0.1"),
+])
+def test_impossible_or_mistyped_results_are_not_a_pass(bad):
+    assert not order_ok(check(**bad))
+
+
+@pytest.mark.parametrize("junk", [{}, [], "O1", 1, ReturnCheck(person_min_m=[0.1, 0.1, 0.1], collisions=0,
+                                                              interlock_violations=0, duration_s=20.0)])
+def test_mistyped_result_fails_that_order_and_the_next_order_is_still_tried(junk):
+    results = {SEQ[0]: junk, SEQ[1]: check()}
+    assert order_ok(junk) is False
+    assert select_order(lambda order: results.get(order)) == SEQ[1]
+
+
+def test_o5_turning_j1_is_not_a_candidate():
+    # J1은 돌아간 채 내려온다(D03). J1을 0°로 돌리는 순서는 후보에 두지 않는다
+    assert "O5" not in SEQ

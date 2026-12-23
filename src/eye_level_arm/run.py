@@ -157,14 +157,18 @@ def at_rest_cmd(q):
     return bool(np.max(np.abs(np.asarray(q)[1:] - REST[1:])) < 1e-6)
 
 
-def run(out_dir, script=None):
+def run(out_dir, script=None, return_check=None):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     for f in ("events.jsonl", "trace.csv", "score.csv", "command.csv"):
         (out / f).unlink(missing_ok=True)
     stop_model = StopTorqueModel()
     sim = ArmSim(REST)
-    fsm = Fsm(stop_ratio=stop_model.ratio)
+    fsm = Fsm(stop_ratio=stop_model.ratio, return_check=return_check)
+    if return_check is None:
+        # 정전 복귀 판정 자료(미리 계산한 표)가 없어 목표 자세의 복귀 경로 검사를 생략한다. 조용히 넘어가지 않고 한 번 남긴다
+        log_event(out / "events.jsonl", 0.0, {"note": "정전 복귀 확인 생략",
+                                              "reason": "판정 함수 없음. 목표 자세의 정전 복귀 경로를 검사하지 않는다"})
     sc = Scenario(script)
     ex = Executor(REST)
     trace, ok_series = [], []

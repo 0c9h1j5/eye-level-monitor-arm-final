@@ -19,5 +19,5 @@
 | [power_loss_routes.csv](power_loss_routes.csv) | 출발 자세마다(평소 67 + G-H1 230) 고른 순서, 시간, 출발 자세의 사람 거리, 순서 × 사람 자세별 최소 거리, 순서별 통과 여부, 막힘 여부 |
 | [power_loss_clearance_summary.json](power_loss_clearance_summary.json) | 묶음별·순서별 미달 수, 막힌 12개의 상세(이전 기대기 모형 그대로의 결과 포함) |
 | [power_selected_vs_repo.json](power_selected_vs_repo.json) | 고른 순서와 지금 순서(O1)의 시간·에너지·보조전원(4S6P·4S5P, 정상·모듈 하나 개방, 손실 가정 셋, 막힘 0·5·10 s) |
-| [selected_order_by_route.json](selected_order_by_route.json) | 230경로별 고른 순서(막힌 12개는 O1로 적었지만 실제로는 이동 승인에서 막는다) |
+| [selected_order_by_route.json](selected_order_by_route.json) | 230경로별 고른 순서. 순서가 없는 12개는 O1로 적었다(자료상 승인 거부 대상이며, 판정 함수를 연결한 경우에만 검사하고 지금 통합 실행에서는 생략한다) |
 | [j1_landing.json](j1_landing.json) | J1을 돌린 채 쉬는 자세 안착(J1 ±45~169°)의 사람·책상·물건 거리 |

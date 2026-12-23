@@ -146,3 +146,14 @@ def test_link_loss_always_ends_at_rest(tmp_path, script, planned):
     assert ev.count('"descend_plan": "ok"') == (1 if planned else 0)     # 이미 쉬는 자세면 계획하지 않고 그대로
     if planned:
         assert '"state": "S1"' in ev.split('"state": "S6"')[0]               # 맞춤을 마친(S1) 뒤에 끊겼다
+
+
+def test_skipped_return_check_is_recorded_once(result):
+    # 판정 함수 없이 돌면 정전 복귀 확인을 생략했다는 기록을 한 번 남긴다(명세 root_run 8)
+    out, _ = result
+    assert (out / "events.jsonl").read_text(encoding="utf-8").count("정전 복귀 확인 생략") == 1
+
+
+def test_no_skip_record_when_a_return_check_is_given(tmp_path):
+    run(tmp_path, [(0.5, "register"), (1.0, "end")], return_check=lambda q_goal: True)
+    assert "정전 복귀 확인 생략" not in (tmp_path / "events.jsonl").read_text(encoding="utf-8")
