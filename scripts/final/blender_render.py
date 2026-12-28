@@ -1,6 +1,7 @@
 """Blender (Cycles) renders of the final exterior model. Geometry = STEP tessellation, unchanged.
 Run: blender -b --python blender_render.py -- <mesh_dir> <results.json> <out_dir> [samples] [shot,shot,...]"""
 import json, math, sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 import bpy, bmesh
 import numpy as np
@@ -77,21 +78,19 @@ def node_mat(name, base, rough, metal=0.0, bump=0.0, emit=0.0, coat=0.0, bevel=0
     return m
 
 
+# Part assignments follow the final MJCF. The glossy lens and matte caps
+# have distinct materials even though both appear black.
+model = ET.parse(HERE.parents[1] / "models/final/monitor_arm.xml")
+CMF = {g.attrib["name"]: g.attrib["material"] for g in model.findall(".//geom[@mesh]")}
 MAT = {
-    "white": node_mat("Body_White_Matte", lin("E4E6E5"), 0.45, 0.08, bump=0.15),
-    "sky": node_mat("Anodized_Sky_86CBEB", lin("86CBEB"), 0.48, 0.2, bump=0.2),
-    "navy": node_mat("Anodized_Navy_002B3B", lin("002B3B"), 0.5, 0.15, bump=0.2),
-    "orange": node_mat("Indicator_Orange_FF8A1F", lin("FF8A1F"), 0.3, 0.0, emit=0.15, bevel=0),
-    "screen": node_mat("Screen_Black", lin("060708"), 0.2, 0.0, bevel=0),
+    "white": node_mat("Body_White_Matte", lin("ECEDEC"), 0.45, 0.08, bump=0.15),
+    "matte_black": node_mat("Black_Matte", lin("17181A"), 0.45, 0.08, bump=0.15),
+    "rubber": node_mat("Rubber", lin("1C1D1F"), 0.8),
+    "steel": node_mat("Steel", lin("B9BEC3"), 0.3, 0.9),
+    "screen": node_mat("Screen_Black", lin("060708"), 0.2, bevel=0),
+    "glass": node_mat("Sensor_Glass", lin("1B1D1F"), 0.1, bevel=0),
+    "black": node_mat("Lens", lin("050606"), 0.1, bevel=0),
 }
-CMF = {
-    "A": {"Base_Wedge": "navy", "Base_Plinth": "navy", "Base_Clamp": "navy", "Base_Perforated_Deck": "navy",
-          "J1_Column": "white", "J1_RestPad": "white", "Link1": "white", "Link2": "white", "Wrist": "white",
-          "Cap_J2_R": "sky", "Cap_J2_L": "sky", "Cap_J3_R": "sky", "Cap_J3_L": "sky", "Cap_J4_R": "sky", "Cap_J4_L": "sky",
-          "J5_Gimbal": "sky", "Monitor_Shell": "white", "Monitor_Panel": "screen", "Monitor_Camera": "orange"},
-}
-CMF["B"] = dict(CMF["A"], **{k: "white" for k in ("Base_Wedge", "Base_Plinth", "Base_Clamp", "Base_Perforated_Deck", "J5_Gimbal")},
-                **{"Link1": "sky", "Link2": "sky"}, **{k: "navy" for k in ("Cap_J2_R", "Cap_J2_L", "Cap_J3_R", "Cap_J3_L", "Cap_J4_R", "Cap_J4_L")})
 
 S = Matrix.Diagonal((0.001, 0.001, 0.001, 1.0))
 objs, verts = {}, {}
@@ -153,11 +152,11 @@ cam_data = bpy.data.cameras.new("Cam"); cam = bpy.data.objects.new("Cam", cam_da
 cam_data.sensor_fit = "VERTICAL"; cam_data.sensor_height = 24.0; cam_data.clip_start = 0.01
 
 
-def set_pose(q, cmf):
+def set_pose(q):
     T = fk(q)
     for s, o in objs.items():
         o.matrix_world = S @ Matrix(T[SOLID_BODY[s]].tolist())
-        o.data.materials[0] = MAT[CMF[cmf][s]]
+        o.data.materials[0] = MAT[CMF[s]]
     return T
 
 
@@ -197,23 +196,24 @@ ALL = [s for b in BODIES for s in SOLIDS[b]]
 EXPOSURE = {"A_closeup_wrist": -1.75}
 J = {n: np.asarray(o, float) for n, _, o, *_ in JOINTS}
 # az measured from +x toward +y; monitor faces -y (user side)
+# Keep legacy A/B shot names for command-line filters and output filenames.
 SHOTS = [
-    ("A_front34", "zero", "A", dir_from(-35, 24), 70, None, None),
-    ("A_back34", "zero", "A", dir_from(125, 20), 70, None, None),
-    ("A_side", "zero", "A", dir_from(180, 4), 85, None, None),
-    ("A_rest34", "rest", "A", dir_from(-50, 22), 70, None, None),
-    ("A_sit34", "sit", "A", dir_from(-22, 12), 70, None, None),
-    ("A_stand34", "stand", "A", dir_from(-22, 10), 70, None, None),
-    ("A_closeup_J2", "zero", "A", dir_from(-40, 16), 100, "J2", 150),
-    ("A_closeup_J3", "zero", "A", dir_from(-35, 14), 100, "J3", 230),
-    ("A_closeup_wrist", "zero", "A", dir_from(135, 18), 100, "J5", 170),
-    ("B_front34", "zero", "B", dir_from(-35, 24), 70, None, None),
-    ("B_side", "zero", "B", dir_from(180, 4), 85, None, None),
+    ("A_front34", "zero", dir_from(-35, 24), 70, None, None),
+    ("A_back34", "zero", dir_from(125, 20), 70, None, None),
+    ("A_side", "zero", dir_from(180, 4), 85, None, None),
+    ("A_rest34", "rest", dir_from(-50, 22), 70, None, None),
+    ("A_sit34", "sit", dir_from(-22, 12), 70, None, None),
+    ("A_stand34", "stand", dir_from(-22, 10), 70, None, None),
+    ("A_closeup_J2", "zero", dir_from(-40, 16), 100, "J2", 150),
+    ("A_closeup_J3", "zero", dir_from(-35, 14), 100, "J3", 230),
+    ("A_closeup_wrist", "zero", dir_from(135, 18), 100, "J5", 170),
+    ("B_front34", "zero", dir_from(-35, 24), 70, None, None),
+    ("B_side", "zero", dir_from(180, 4), 85, None, None),
 ]
-for name, pose, cmf, d, lens, jn, rad in SHOTS:
+for name, pose, d, lens, jn, rad in SHOTS:
     if ONLY and name not in ONLY:
         continue
-    T = set_pose(POSES[pose], cmf)
+    T = set_pose(POSES[pose])
     sc.view_settings.exposure = EXPOSURE.get(name, -1.05)
     if jn:
         k = [n for n, *_ in JOINTS].index(jn); Tj = T[["base"] + BODIES[1:]][k] if False else T[BODIES[k + 1]]

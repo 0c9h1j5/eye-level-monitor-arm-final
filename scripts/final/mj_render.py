@@ -6,7 +6,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import imageio.v2 as imageio
 sys.path.insert(0, str(Path(__file__).parent))
-from mjview import View, NAVY, SKY, SKY700, ORANGE700, LIGHT
+from mjview import View, ORANGE700
+
+TEXT = (17, 17, 17)
+LIGHT = (221, 221, 221)
 
 MJ, RES, OUT = (Path(a) for a in sys.argv[1:4])
 OUT.mkdir(parents=True, exist_ok=True); (OUT / "images").mkdir(exist_ok=True); (OUT / "video").mkdir(exist_ok=True)
@@ -61,7 +64,7 @@ def tele(lookat, height, az, el, w, h, fovy=12.0):
     v.look(lookat, d, az, el, fovy=fovy)
 
 
-def label(dr, xy, lines, size=26, pad=10, color=NAVY):
+def label(dr, xy, lines, size=26, pad=10, color=TEXT):
     x, y = xy
     for i, t in enumerate(lines):
         fs = f(size + 8, True) if i == 0 else f(size)
@@ -80,7 +83,7 @@ def captioned(im, lines, h, size=21):
     C = Image.new("RGB", (W, H + h), (255, 255, 255)); C.paste(im, (0, 0)); dr = ImageDraw.Draw(C)
     y = H + 8; x = 14
     for i, t in enumerate(lines):
-        col = NAVY
+        col = TEXT
         if isinstance(t, tuple):
             t, col = t
         fs = f(size + 6, True) if i == 0 else f(size)
@@ -93,14 +96,14 @@ def sheet(title, panels, cols, pw, ph, foot=None, title_h=90, foot_h=0):
     rows = math.ceil(len(panels) / cols)
     W = cols * pw + (cols + 1) * 8; H = title_h + rows * ph + (rows + 1) * 8 + foot_h
     S = Image.new("RGB", (W, H), (255, 255, 255)); dr = ImageDraw.Draw(S)
-    dr.text((24, 18), title, font=f(40, True), fill=NAVY)
+    dr.text((24, 18), title, font=f(40, True), fill=TEXT)
     for i, im in enumerate(panels):
         r, c = divmod(i, cols)
         S.paste(im, (8 + c * (pw + 8), title_h + 8 + r * (ph + 8)))
     if foot:
         y = title_h + rows * (ph + 8) + 22
         for t in foot:
-            dr.text((24, y), t, font=f(24), fill=NAVY); y += 36
+            dr.text((24, y), t, font=f(24), fill=TEXT); y += 36
     return S
 
 
@@ -125,8 +128,8 @@ for key, kor in NAMES:
                   f"눈–화면 가운데 높이 차 {p['height_error_mm']:.1f} mm · 화면 기울기 {p['screen_tilt_deg']:+.1f}°"]
     elif key != "rest":
         ok1, ok2 = p["r01_pass"], p["r02_pass"]
-        lines += [(f"눈–화면 {p['eye_screen_distance_m']*1000:.0f} mm" + ("" if ok1 else " (0.50~0.70 m 밖)"), NAVY if ok1 else ORANGE700),
-                  (f"높이 오차 {p['height_error_mm']:.1f} mm" + (" 합격(±30)" if ok2 else " 불합격(±30), 도달 부족") + f" · 화면 기울기 {p['screen_tilt_deg']:+.1f}°", NAVY if ok2 else ORANGE700)]
+        lines += [(f"눈–화면 {p['eye_screen_distance_m']*1000:.0f} mm" + ("" if ok1 else " (0.50~0.70 m 밖)"), TEXT if ok1 else ORANGE700),
+                  (f"높이 오차 {p['height_error_mm']:.1f} mm" + (" 합격(±30)" if ok2 else " 불합격(±30), 도달 부족") + f" · 화면 기울기 {p['screen_tilt_deg']:+.1f}°", TEXT if ok2 else ORANGE700)]
     else:
         lines += [f"화면–책상 {p['collision']['min_gap_mm']['monitor-desk']:.0f} mm" + (f" · 화면–받침 패드 {R['rest_contact']['monitor_pad_gap_mm']:.2f} mm(면 접촉)" if "rest_contact" in R else "")]
     col = p["collision"]; hit = col["self_hits"] or col["desk_hits"]
@@ -180,15 +183,16 @@ from matplotlib import font_manager
 font_manager.fontManager.addfont(FONT); plt.rcParams["font.family"] = font_manager.FontProperties(fname=FONT).get_name()
 plt.rcParams["axes.unicode_minus"] = False
 fig, ax = plt.subplots(figsize=(15.8, 4.2), dpi=100)
-cols = ["#002B3B", "#356B82", "#86CBEB", "#5A7F8C", "#9AA9B0", "#1F5566"]
+cols = ["#111111", "#444444", "#777777"] * 2
+styles = ["-", "--", "-.", ":", (0, (6, 2)), (0, (4, 1, 1, 1, 1, 1))]
 for j in range(6):
-    ax.plot(TR, QR[:, j], color=cols[j], lw=2.2, ls="-" if j < 3 else "--", label=f"J{j+1}")
+    ax.plot(TR, QR[:, j], color=cols[j], lw=2.2, ls=styles[j], label=f"J{j+1}")
 for s in PL["segments"]:
-    ax.axvline(s["t_start_s"], color="#CCE8F6", lw=1)
-ax.axvline(PL["total_s"], color="#002B3B", lw=1.5); ax.axvline(PL["deadline_s"], color="#974C00", lw=1.5, ls=":")
-ax.text(PL["total_s"] - 0.2, 75, f"도착 {PL['total_s']:.2f} s", ha="right", color="#002B3B", fontsize=12)
-ax.text(PL["deadline_s"] - 0.2, 75, f"기한 {PL['deadline_s']:.0f} s", ha="right", color="#974C00", fontsize=12)
-ax.set_xlim(0, 31); ax.set_ylim(-100, 100); ax.set_xlabel("시간 (s)", color="#002B3B"); ax.set_ylabel("관절각 (°)", color="#002B3B")
+    ax.axvline(s["t_start_s"], color="#DDDDDD", lw=1)
+ax.axvline(PL["total_s"], color="#111111", lw=1.5); ax.axvline(PL["deadline_s"], color="#000000", lw=1.5, ls=":")
+ax.text(PL["total_s"] - 0.2, 75, f"도착 {PL['total_s']:.2f} s", ha="right", color="#111111", fontsize=12)
+ax.text(PL["deadline_s"] - 0.2, 75, f"기한 {PL['deadline_s']:.0f} s", ha="right", color="#000000", fontsize=12)
+ax.set_xlim(0, 31); ax.set_ylim(-100, 100); ax.set_xlabel("시간 (s)", color="#111111"); ax.set_ylabel("관절각 (°)", color="#111111")
 ax.legend(ncol=6, loc="lower center", frameon=False); ax.grid(alpha=0.25)
 for sp in ("top", "right"):
     ax.spines[sp].set_visible(False)
@@ -202,7 +206,7 @@ for t in [*wrap(dr, segtxt, f(21), S.size[0] - 60),
           (f"유효 230경로 {PL['duration_range_s'][0]}~{PL['duration_range_s'][1]} s 모두 충돌 없음. 관절별 가속 한도 안에서 시간 배분. 쉬는 자세에서 화면–받침 패드 {PL['rest_monitor_column_gap_mm']:.2f} mm 면 접촉."
            if "source" in PL else f"구간 시간은 D06-4(G-H1 계산 모델) 값. 각도 배분은 이 재현에서 정함(각도 기준 대응 미확인), 받침 접촉은 형상에 없음.")]:
     for ln in wrap(dr, t, f(21), S.size[0] - 60):
-        dr.text((24, yy), ln.replace("\u2212", "-"), font=f(21), fill=NAVY); yy += 32
+        dr.text((24, yy), ln.replace("\u2212", "-"), font=f(21), fill=TEXT); yy += 32
 save(S, "c_power_loss_return.png")
 
 # ---------- (d) top camera
@@ -238,22 +242,22 @@ S = sheet("자기 충돌·책상 충돌 검사 · 72개 한계 조합" + "", pan
 dr = ImageDraw.Draw(S); x0, y0 = 40, 90 + ph + 40
 cw, chh = 74, 46
 j56 = [(j5, j6) for j5 in (-93, 0, 93) for j6 in (-92, 0, 92)]
-dr.text((x0, y0 - 6), "J2 · J3 · J4", font=f(20, True), fill=NAVY)
+dr.text((x0, y0 - 6), "J2 · J3 · J4", font=f(20, True), fill=TEXT)
 for c, (j5, j6) in enumerate(j56):
-    dr.text((x0 + 250 + c * cw, y0 - 6), f"J5 {j5:+d}\nJ6 {j6:+d}", font=f(15), fill=NAVY)
+    dr.text((x0 + 250 + c * cw, y0 - 6), f"J5 {j5:+d}\nJ6 {j6:+d}", font=f(15), fill=TEXT)
 rows = [(j2, j3, j4) for j2 in (-35, 20) for j3 in (-164.2, 58.5) for j4 in (-43, 48)]
 look = {tuple(r["q_deg"][1:]): r for r in CS["results"]}
 for ri, (j2, j3, j4) in enumerate(rows):
     y = y0 + 44 + ri * chh
-    dr.text((x0, y + 8), f"{j2:+d} · {j3:+.1f} · {j4:+d}", font=f(19), fill=NAVY)
+    dr.text((x0, y + 8), f"{j2:+d} · {j3:+.1f} · {j4:+d}", font=f(19), fill=TEXT)
     for c, (j5, j6) in enumerate(j56):
         r = look[(j2, j3, j4, j5, j6)]
         selfh, deskh = bool(r["self_hits"]), bool(r["desk_hits"])
-        fill = (255, 138, 31) if selfh else ((204, 232, 246) if not deskh else (255, 255, 255))
+        fill = (255, 138, 31) if selfh else (LIGHT if not deskh else (255, 255, 255))
         x = x0 + 250 + c * cw
-        dr.rectangle([x, y, x + cw - 6, y + chh - 6], fill=fill, outline=NAVY if deskh else (180, 200, 210), width=3 if deskh else 1)
+        dr.rectangle([x, y, x + cw - 6, y + chh - 6], fill=fill, outline=TEXT if deskh else (153, 153, 153), width=3 if deskh else 1)
         if deskh:
-            dr.text((x + 20, y + 6), "책", font=f(18, True), fill=NAVY)
+            dr.text((x + 20, y + 6), "책", font=f(18, True), fill=TEXT)
 ix = x0; iy = y0 + 44 + 8 * chh + 60
 il = CS["interlock_scan"]
 txt = [("결과", True), (f"자기 충돌 {CS['self_collisions']}/72 (주황 칸): 모두 긴 팔–화면, J3 +58.5 · J4 +48 · J5 0", False),
@@ -265,8 +269,8 @@ txt = [("결과", True), (f"자기 충돌 {CS['self_collisions']}/72 (주황 칸
        ("제어 순서: J4 먼저 내림", False), ("→ J5·J6 0 복귀 → 하강", False)]
 txt[6:9] = [(txt[6][0] + " · " + txt[7][0] + " " + txt[8][0], False)]
 for t, b in txt:
-    dr.text((ix, iy), t.replace("\u2212", "-"), font=f(21, b), fill=NAVY); iy += 38
-dr.text((x0, y0 + 44 + 8 * chh + 14), "검사: STEP 삼각형 메시(0.1 mm) 정밀 간섭(FCL), 부품 7개 21쌍. 칸 색: 주황 = 자기 충돌, 연하늘 = 충돌 없음, 흰 칸 + ‘책’ = 책상만 충돌.", font=f(19), fill=NAVY)
+    dr.text((ix, iy), t.replace("\u2212", "-"), font=f(21, b), fill=TEXT); iy += 38
+dr.text((x0, y0 + 44 + 8 * chh + 14), "검사: STEP 삼각형 메시(0.1 mm) 정밀 간섭(FCL), 부품 7개 21쌍. 칸 색: 주황 = 자기 충돌, 연회색 = 충돌 없음, 흰 칸 + ‘책’ = 책상만 충돌.", font=f(19), fill=TEXT)
 save(S, "e_collision_check.png")
 
 # ---------- videos
@@ -280,7 +284,7 @@ def write_video(frames, stem, fps):
 
 def bar(img, frac):
     im = Image.fromarray(img); dr = ImageDraw.Draw(im); w, h = im.size
-    dr.rectangle([0, h - 10, w, h], fill=(204, 232, 246)); dr.rectangle([0, h - 10, int(w * frac), h], fill=(0, 43, 59))
+    dr.rectangle([0, h - 10, w, h], fill=LIGHT); dr.rectangle([0, h - 10, int(w * frac), h], fill=TEXT)
     return np.asarray(im)
 
 frames = []

@@ -2,7 +2,13 @@
 
 어떤 스크립트가 어떤 그림을 만드는지 정리한 표다.
 
-## 그림·영상을 만드는 스크립트
+## 최종 모델 렌더
+
+- [scene_figures.py](final/scene_figures.py)는 [최종 장면](../scenes/desk_final.xml)과 [측정값](../docs/reference/final/measure.json)으로 [자세·시야 그림 18장](../docs/img/final/scene/)을 만든다. 시야의 파랑과 주황은 보임과 가림을 나타낸다.
+- [mj_render.py](final/mj_render.py)는 같은 장면과 [별도 분석 결과](../docs/reference/final/mujoco.md#재현)로 이동·간섭 그림과 영상을 만든다. 도표와 진행 막대는 흑백이고 주황은 충돌 부위를 표시한다.
+- [blender_render.py](final/blender_render.py)는 STEP에서 만든 모델 좌표계 메시(mm)와 분석 결과를 받아 검토용 구도를 렌더한다. 부품별 재질은 [최종 MJCF](../models/final/monitor_arm.xml)를 따른다. 구도 이름의 A·B는 기존 파일명과 호환되도록 남겼으며 두 구도 모두 흑백 배색이다. [외형 사진 8장](../docs/img/final/portfolio/)과 발표 영상은 별도의 스튜디오·영상 장면에서 제작했다.
+
+## 이전 설계와 회귀 시험용 그림·영상
 
 | 스크립트 | 만드는 것 | 두는 자리 |
 |---|---|---|

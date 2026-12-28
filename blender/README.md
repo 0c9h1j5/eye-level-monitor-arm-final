@@ -1,10 +1,12 @@
-# Blender 장면 — 모니터암 v3
+# 이전 Blender 장면 — 모니터암 v3와 외형 v4
 
 작성 최현준
 
+이 폴더는 초기 설계와 회귀 시험을 기록한 곳이다. 아래 재질은 당시 부품과 센서 광선을 구분하는 표시색이다. 최종 제품의 [흑백 배색](../docs/cmf.md#최종-색)과 [최종 모델 렌더 경로](../scripts/README.md#최종-모델-렌더)는 별도로 관리한다.
+
 MuJoCo 기준 모델(`models/monitor_arm_v3.xml`)과 장면(`scenes/desk.xml`, `scenes/monitor.xml`)의 치수·위치를 그대로 옮겨 만든 Blender 5.3 장면과 렌더다. 좌표계는 MuJoCo와 같다(+z 위, 단위 m).
 
-## 만드는 법
+## v3 장면 만드는 법
 
 ```bash
 uv run python scripts/export_blender.py

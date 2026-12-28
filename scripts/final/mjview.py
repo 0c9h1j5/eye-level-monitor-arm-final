@@ -2,7 +2,8 @@
 import numpy as np
 import mujoco
 
-NAVY = (0, 43, 59); SKY = (134, 203, 235); SKY700 = (53, 107, 130); ORANGE700 = (151, 76, 0); LIGHT = (204, 232, 246)
+NAVY = (0, 43, 59)
+ORANGE700 = (151, 76, 0)
 
 
 class View:
