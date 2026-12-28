@@ -2,7 +2,7 @@
 
 > 장면과 MJCF는 최종 높이(J2 축 Z 239 mm − 책상 상면 Z 5.5 mm = 책상 위 233.5 mm) STEP([models/final/monitor_arm.step](../../../models/final/monitor_arm.step))에서 다시 만들었다. 아래 결과 요약과 `mujoco_results.json`은 아직 받침을 높이기 전(J2 축 174 mm) 값이다. 최종 높이에서 다시 잰 세 자세와 시야는 [D07](../../D07_scene.md#최종-외형-mujoco-확인)에 있다.
 
-최종 외형 모델 STEP([models/final/monitor_arm.step](../../../models/final/monitor_arm.step))을 형상 변경 없이 메시로 바꿔 MuJoCo 장면에 넣고 자세·충돌·이동 시간·정전 복귀 경로를 확인한 자료다. 결과 요약과 판정은 [D07 장면 구성표](../../D07_scene.md#최종-외형-mujoco-확인)에 있다. 모든 수치는 형상·운동학 계산이며 실측이 아니다. 렌더와 MuJoCo 그림·영상은 직전 형상(쉬는 자세 J4 −43°)에서 만든 것이 아직 쓰이고 있으며 다시 만드는 중이다. 직전 형상 자료는 [기록](../history/final_v14/v14_mujoco.md)에 있다.
+최종 외형 모델 STEP([models/final/monitor_arm.step](../../../models/final/monitor_arm.step))을 형상 변경 없이 메시로 바꿔 MuJoCo 장면에 넣고 자세·충돌·이동 시간·정전 복귀 경로를 확인한 자료다. 결과 요약과 판정은 [D07 장면 구성표](../../D07_scene.md#최종-외형-mujoco-확인)에 있다. 모든 수치는 형상·운동학 계산이며 실측이 아니다. [세 자세](../../img/final/scene/pose_sheet.png)와 [시야](../../img/final/scene/fov_sheet.png)는 새 앉기·서기 위치를 반영했다. 이전 형상(쉬는 자세 J4 −43°)의 이동 그림과 영상은 이력으로 구분한다. 직전 형상 자료는 [기록](../history/final_v14/v14_mujoco.md)에 있다.
 
 ## 파일 자리
 
