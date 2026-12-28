@@ -1,6 +1,6 @@
 # D09-1 상세 WBS와 개발 기준 — 눈높이 자동 모니터암
 
-D09-1 · 상세 WBS와 개발 기준 · 9일차 · 03 Design ⑨ · 작성 최현준(PM) · 검토 대기 · 상태 작성 · v1.12 · 2026-12-28
+D09-1 · 상세 WBS와 개발 기준 · 9일차 · 03 Design ⑨ · 작성 최현준(PM) · 검토 대기 · 상태 작성 · v1.13 · 2026-12-28
 
 과정 안내 9일차 양식(작업 · 담당 · 일차 · 산출물, 묶은 문서 판, 바꾸는 절차)으로 쓴 상세 WBS다. [D09 개발 기준](D09_development.md)과 함께 개발 기준 문서를 이룬다.
 
@@ -26,7 +26,7 @@ D09-1 · 상세 WBS와 개발 기준 · 9일차 · 03 Design ⑨ · 작성 최�
 | 3.1 | 단위·전이 시험 작성 | QA(시험 관리) | 10 | 12-17 | `tests/unit/`, `tests/fsm/` | dev_log.md(10일차 2026-12-17) |
 | 3.2 | 모듈 명세 → 구현 요청·검토 → 점검표 | 개발(구현) · QA(점검표) | 10 | 12-17 | `docs/spec/`, `src/eye_level_arm/`, dev_log.md | dev_log.md |
 | 3.3 | 구조 대응표와 폴더 트리 | 개발(저장소) | 10 | 12-17 | [structure.md](structure.md) | dev_log.md |
-| 3.4 | 최종 외형 모델과 확인 장면(최종 높이 MJCF) | 시뮬레이션·기구 | 일차 미기록 | 12-22, 12-28 | `models/final/`, `scenes/desk_final.xml`, [MuJoCo 확인 자료](reference/final/mujoco.md) | dev_log.md(12-22), 최종 높이 장면 `a52ba7d`(12-28) |
+| 3.4 | 최종 외형 모델과 확인 장면(최종 높이 MJCF) | 시뮬레이션·기구 | 일차 미기록 | 12-22, 12-28 | `models/final/`, `scenes/desk_final.xml`, [MuJoCo 확인 자료](reference/final/mujoco.md) | dev_log.md(12-22), 최종 높이 장면 `c853484`(12-28) |
 | 3.5 | 정전 복귀 재시간화와 보조전원 전수 검산 | 구동(D06-4 작성 역할) | 일차 미기록 | 12-22 | `scripts/check_return_paths.py`, `tests/integration/test_return_paths.py` | dev_log.md |
 | 3.6 | 관절 연동 확정과 구현 | 개발(안전 감시) | 일차 미기록 | 12-22 | `safety.py`·`motion.py`, `tests/unit/test_interlock.py` 등 | dev_log.md |
 
@@ -54,7 +54,7 @@ D09-1 · 상세 WBS와 개발 기준 · 9일차 · 03 Design ⑨ · 작성 최�
 
 ## 개발 기준 문서 (이 판에서 묶은 판)
 
-개발 중에는 아래 판을 기준으로 삼는다. 판 번호는 [산출물 목록](D02-1_register.md)과 같다. 코드·설정은 `a52ba7d` 기준이다. 문서 변경 전 판은 [개정 이력](reference/history/revision_20261228.md)에서 대조한다.
+개발 중에는 아래 판을 기준으로 삼는다. 판 번호는 [산출물 목록](D02-1_register.md)과 같다. 코드·설정은 `c853484` 기준이다. 문서 변경 전 판은 [개정 이력](reference/history/revision_20261228.md)에서 대조한다.
 
 | 문서 | 판 |
 |---|---|
@@ -64,7 +64,7 @@ D09-1 · 상세 WBS와 개발 기준 · 9일차 · 03 Design ⑨ · 작성 최�
 | [D06-3 기구](D06-3_mechanism.md) · [D06-4 구동·센서·부품표](D06-4_drive_sensor_bom_plan.md)  | v2.13 · v3.21 |
 | [D06-5 동작](D06-5_behavior.md) · [D08 위험성 평가](D08_risk.md)  | v3.15 · v3.22 |
 | [D07 장면 구성표](D07_scene.md) | v2.21 |
-| [최종 사양 기준표](final_spec.md) · [설정](../config/arm.toml)  | v2.21 · a52ba7d |
+| [최종 사양 기준표](final_spec.md) · [설정](../config/arm.toml)  | v2.21 · c853484 |
 | [D09 개발 기준](D09_development.md)  | v1.2 |
 
 ## 바꿀 때
@@ -75,6 +75,7 @@ D09-1 · 상세 WBS와 개발 기준 · 9일차 · 03 Design ⑨ · 작성 최�
 
 ## 변경 이력
 
+- v1.13 (2026-12-28) 최종 높이 장면과 코드·설정 기준을 같은 내용의 새 커밋 번호로 갱신했다.
 - v1.12 (2026-12-28) 최종 높이 STEP 복귀 계산과 남은 MuJoCo 검사를 구분하고 개발 기준 판을 갱신했다.
 - v1.11 (2026-12-28) D06-4와 D07의 개정판을 개발 기준에 반영했다.
 - v1.10 (2026-12-28) 개발 기준 판을 갱신하고 정지 측정·시야 그림과 남은 검증을 구분했다.
