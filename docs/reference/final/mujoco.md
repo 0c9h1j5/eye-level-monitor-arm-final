@@ -1,6 +1,6 @@
 # 최종 외형 — MuJoCo 확인 자료
 
-> 이 자료의 MJCF와 값은 받침을 높이기 전(J2 축 174 mm) 최종 외형 STEP에서 만든 것이다. 최종 높이(J2 축 239 mm) STEP은 [models/final/monitor_arm.step](../../../models/final/monitor_arm.step)이고, 장면 MJCF는 최종 높이로 바꾼 뒤 다시 낸다.
+> 장면과 MJCF는 최종 높이(J2 축 Z 239 mm − 책상 상면 Z 5.5 mm = 책상 위 233.5 mm) STEP([models/final/monitor_arm.step](../../../models/final/monitor_arm.step))에서 다시 만들었다. 아래 결과 요약과 `mujoco_results.json`은 아직 받침을 높이기 전(J2 축 174 mm) 값이다. 최종 높이에서 다시 잰 세 자세와 시야는 [D07](../../D07_scene.md#최종-외형-mujoco-확인)에 있다.
 
 최종 외형 모델 STEP([models/final/monitor_arm.step](../../../models/final/monitor_arm.step))을 형상 변경 없이 메시로 바꿔 MuJoCo 장면에 넣고 자세·충돌·이동 시간·정전 복귀 경로를 확인한 자료다. 결과 요약과 판정은 [D07 장면 구성표](../../D07_scene.md#최종-외형-mujoco-확인)에 있다. 모든 수치는 형상·운동학 계산이며 실측이 아니다. 렌더와 MuJoCo 그림·영상은 직전 형상(쉬는 자세 J4 −43°)에서 만든 것이 아직 쓰이고 있으며 다시 만드는 중이다. 직전 형상 자료는 [기록](../history/final_v14/v14_mujoco.md)에 있다.
 
@@ -8,9 +8,10 @@
 
 | 자리 | 내용 |
 |---|---|
-| [models/final/monitor_arm.xml](../../../models/final/monitor_arm.xml) | 최종 외형 MJCF. 메시 19개는 `models/final/meshes/`(몸체별 관절 원점 기준, m), 질량 근사는 `models/final/mass_estimate.json` |
+| [models/final/monitor_arm.xml](../../../models/final/monitor_arm.xml) | 최종 외형 MJCF. 메시 29개는 `models/final/meshes/`(몸체별 관절 원점 기준, m), 질량 근사는 `models/final/mass_estimate.json` |
 | [scenes/desk_final.xml](../../../scenes/desk_final.xml) | 회귀 장면 `scenes/desk.xml`의 책상·의자·물건·사람에 최종 팔을 넣은 장면. 키프레임 앉기·숙이기·기대기·서기·고개 내밂·쉬는 자세(J4 0°)·작업 자세 |
-| [mujoco_results.json](mujoco_results.json) | 자세별 관절각·눈–화면 거리·높이 오차·충돌, 72조합 충돌 표, 연동 경계, 자세 전환 최소 시간, 5초 이동, 정전 복귀 230경로(`power_loss_return.all_routes`), 230경로 밖 시작 자세 훑기(`power_loss_return_sweep`), J4 전 구간 틈(`interlock_j4_scan`), J3 운전 상한 +56.6° 재계산(`j3_soft_limit_56_6`) |
+| [measure.json](measure.json) | 최종 높이 정지 자세 7건과 센서 시야. 저장소 루트에서 추가 의존성을 임시로 불러와 재현한다. `uv run --with python-fcl --with trimesh python scripts/final/measure_scene.py /tmp/measure.json /tmp/measure.csv` |
+| [mujoco_results.json](mujoco_results.json) | 이전 높이의 자세별 관절각·눈–화면 거리·높이 오차·충돌, 72조합 충돌 표, 연동 경계, 자세 전환 최소 시간, 5초 이동, 정전 복귀 230경로(`power_loss_return.all_routes`), 230경로 밖 시작 자세 훑기(`power_loss_return_sweep`), J4 전 구간 틈(`interlock_j4_scan`), J3 운전 상한 +56.6° 재계산(`j3_soft_limit_56_6`) |
 | [scripts/final/](../../../scripts/final/) | 재현 스크립트(아래 "재현") |
 
 ## 결과 요약 (걸쇠 안쪽면 설치)
@@ -24,7 +25,7 @@
 | 연동 경계, 운전 상한 J3 +56.6°(J5 0°) — **확정 규칙의 근거** | J2 +20 · +10 · 0 · −10 · −20 · −35°에서 J4 ≤ 0 · +4 · +6 · +7 · +8 · +8°. J2 +20°에서 J4 −43~0° 모두 간섭 없음, 최소 틈 화면–패드 0.10 mm(쉬는 자세 면 접촉), 화면–기둥 5.55 mm, 화면–받침 6.54 mm(J4 −3.5°). J4 +48°는 \|J5\| ≥ 88° 또는 J3 ≤ +41.1°. 72조합 자기 6·책상 18건과 대표 자세·230경로(J3 최대 53°)는 그대로 |
 | 쉬기 → 앉기 5초 이동 | J4 이동 22.5°, 최고 9.0 °/s, 경로 충돌 없음 |
 | 자세 전환 최소 시간 | 쉬기 → 앉기 5.00, 앉기 → 기대기 7.31, 앉기 → 서기 8.81, 기대기 → 서기 4.05, 서기 → 쉬기 6.14, 기대기 → 쉬기 5.52 s |
-| 정전 복귀 230경로 | 14.27~27.83 s, 30 s 초과 0, 0.1 s 간격 STEP 메시 검사에서 230경로 모두 자기·책상 충돌 없음, 최장 경로 화면–책상 최소 79.3 mm. 앉은 사람과의 거리는 이 검사에 없다(지금 순서에서 50 mm 기준 미달 경로가 있어 순서를 다시 정하는 중) |
+| 정전 복귀 230경로 | 14.27~27.83 s, 30 s 초과 0, 0.1 s 간격 STEP 메시 검사에서 230경로 모두 자기·책상 충돌 없음, 최장 경로 화면–책상 최소 79.3 mm. 사람 거리는 이 검사에서 제외했다. [최종 높이 STEP의 별도 계산](power_loss/README.md)에서 사람 간격을 지키는 순서가 있는 출발 자세는 230개 중 218개다(최장 29.86 s) |
 | 230경로 밖 시작 자세 훑기(참고) | 최장 36.04 s(시작 0, −35, −164.2, −43, −93, −92°), 30 s 초과 |
 
 ## 방법과 가정
@@ -41,7 +42,7 @@
 
 ## 재현
 
-Python 3.12, `mujoco cadquery-ocp trimesh python-fcl numpy pillow imageio imageio-ffmpeg matplotlib`, Blender(Cycles)에서 만들었다. 저장소의 고정 환경(MuJoCo 4.1.0)에서 `scenes/desk_final.xml`이 열리는 것을 확인했다. 아래 명령은 `scripts/final`에서 실행하고, 저장소 경로를 `<repo>`, STEP을 `<step>`으로 둔다. `build_mjcf.py`는 팔·장면 MJCF를 한 폴더에 쓰므로, 저장소에는 메시 경로와 include 경로만 `scenes/` 기준으로 바꿔 넣었다. `mj_render.py`의 한글 글꼴은 `MJ_FONT` 환경 변수로 지정할 수 있다.
+Python 3.12, `mujoco cadquery-ocp trimesh python-fcl numpy pillow imageio imageio-ffmpeg matplotlib`, Blender(Cycles)에서 만들었다. 저장소의 고정 환경(MuJoCo 4.1.0)에서 `scenes/desk_final.xml`이 열리는 것을 확인했다. 아래 명령은 `scripts/final`에서 실행하고, 저장소 경로를 `<repo>`, STEP을 `<step>`으로 둔다. `build_mjcf.py`는 저장소 배치 그대로(`models/final/`, `scenes/desk_final.xml`) 쓴다. `mj_render.py`의 한글 글꼴은 `MJ_FONT` 환경 변수로 지정할 수 있다.
 
 ```sh
 python step_to_meshes.py <step> raw_meshes 0.1            # 시뮬레이션·충돌용 메시(모델 좌표, mm)
@@ -49,6 +50,8 @@ python analysis.py <repo> raw_meshes results.json          # 자세·충돌·연
 ARM_VARIANT=final_j3_operating python analysis.py <repo> raw_meshes results_j3_operating.json   # 운전 상한 +56.6° 기준 연동 경계
 python interlock_scan.py raw_meshes interlock_j4_scan.json   # J2 +20°에서 J4 전 구간 틈
 python return_paths.py <repo> raw_meshes results.json      # 정전 복귀 230경로 충돌 검사와 230경로 밖 훑기
-python build_mjcf.py raw_meshes <repo> model <이전 질량 근사 json>   # MJCF·링크별 메시·질량 근사
-python mj_render.py model results.json out                 # MuJoCo 그림·영상
+python build_mjcf.py raw_meshes <repo>                      # 최종 높이 MJCF·메시·질량 근사·장면
+python measure_scene.py measure.json measure.csv            # 세 자세·간격·센서 시야 측정
+python scene_figures.py measure.json images                 # 세 자세·시야·카메라 그림
+python mj_render.py <repo> results.json out                # MuJoCo 그림·영상
 ```

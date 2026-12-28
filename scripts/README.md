@@ -18,7 +18,7 @@
 
 ## 그 밖의 스크립트
 
-STEP·충돌 검사 스크립트(`scripts/final/` 일부)는 trimesh·python-fcl·OCP가 필요하고 이 패키지들은 `pyproject.toml`에 없다(저장소 밖 환경에서 실행). `build_mjcf.py`는 기본값으로 이전 높이 질량 파일을 읽으므로 인자를 확인하고 쓴다. 탐색 스크립트는 `uv run --group analysis`(scipy)로 실행한다.
+STEP·충돌 검사 스크립트(`scripts/final/` 일부)는 trimesh·python-fcl·OCP가 필요하고 이 패키지들은 `pyproject.toml`에 없다(저장소 밖 환경에서 실행). `build_mjcf.py`는 최종 높이 MJCF·장면을 저장소 배치로 쓰고 질량은 `models/final/mass_estimate.json` 값을 그대로 쓴다. `measure_scene.py`는 세 자세와 시야를 재고 `scene_figures.py`는 그림을 만든다. 탐색 스크립트는 `uv run --group analysis`(scipy)로 실행한다.
 
 | 스크립트 | 하는 일 |
 |---|---|

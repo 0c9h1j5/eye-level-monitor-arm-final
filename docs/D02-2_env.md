@@ -1,6 +1,6 @@
 # D02-2 개발 환경 명세
 
-D02-2 · 개발 환경 명세 · 1·5일차 · 작성 최현준(개발) · 검토 대기 · 상태 작성 · v2.2 · 2026-12-28
+D02-2 · 개발 환경 명세 · 1·5일차 · 작성 최현준(개발) · 검토 대기 · 상태 작성 · v2.3 · 2026-12-28
 
 1일차 안내의 "저장소와 환경: 끝난 모습"과 5일차 안내의 개발 환경 명세 공통 양식을 한 문서로 둔다. 버전은 [pyproject.toml](../pyproject.toml)과 [uv.lock](../uv.lock)이 기준이며 이 표는 그 값을 옮긴 것이다.
 
@@ -45,10 +45,11 @@ uv run python scripts/check_links.py
 전체 목록은 [최종 사양 9절](final_spec.md#9-남은-위험과-확인-항목)에 있다.
 
 - 강의실 MuJoCo 3.17.0에서 장면 문법과 시험이 그대로 도는지 확인하지 않았다.
-- 시험이 쓰는 장면은 회귀 모델이다. 최종 외형 확인용 MJCF([models/final/monitor_arm.xml](../models/final/monitor_arm.xml), 장면 `scenes/desk_final.xml`)는 MuJoCo 4.1.0에서 열리는 것만 확인했고 시험에는 아직 연결하지 않았다([D07](D07_scene.md)).
+- 상태 기계·이동 시험은 회귀 모델을 쓴다. 최종 외형 확인용 MJCF([models/final/monitor_arm.xml](../models/final/monitor_arm.xml), 장면 `scenes/desk_final.xml`)는 MuJoCo 4.1.0에서 높이·센서 자리·세 자세를 시험하고, 상태 기계·이동 시험에는 아직 연결하지 않았다([D07](D07_scene.md)).
 
 ## 변경 이력
 
+- v2.3 (2026-12-28) 최종 높이 장면의 시험 범위를 구분했다.
 - v2.2 (2026-12-28) [1~9일차 개정 내용](reference/history/revision_20261228.md) 반영.
 
 - v2.1 (2026-12-22) 최종 외형 확인용 MJCF를 최종 형상으로 바꾼 것을 반영했다.
