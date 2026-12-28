@@ -129,7 +129,8 @@ def test_recline_to_rest_lowers_j4_first():
     route = interlock_waypoints(q_from, q_goal, interlock_segment_ok)
     first = np.degrees(route[0])
     np.testing.assert_allclose(first, (0, 20, -31.7, 0, 0, 0), atol=1e-12)   # J4만 0°로
-    assert len(route) == 2 and route[-1] == q_goal
+    assert len(route) == 4 and route[-1] == q_goal
+    assert route[1][1] == math.radians(CFG["power"]["setback_j2_deg"])
 
 
 def test_waypoints_fall_back_to_table_floor():

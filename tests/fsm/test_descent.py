@@ -39,12 +39,16 @@ def test_overload_holds_and_warns_even_on_reserve(j2, raw_ok, external):
     assert plan_descent(q, REST, segment_ok, MODEL.ratio).result != "ok"
 
 
-@pytest.mark.parametrize("key,time", [("sit", 13.09886), ("recline", 16.68375), ("retreat", 18.04375),
+@pytest.mark.parametrize("key,time", [("sit", 13.76030), ("recline", 18.81576), ("retreat", 18.17576),
                                       ("scene_stand", 24.02011)])
 def test_descent_limits_and_pad(key, time):
     q = POSES[key]
     plan = plan_descent(q, REST, segment_ok, MODEL.ratio)
     assert plan.result == "ok"
+    cap = CFG["power"]["setback_j2_deg"]
+    stage = CFG["power"]["o4_stage_deg"]
+    np.testing.assert_allclose(np.degrees(plan.waypoints[0]), [0, *np.degrees(q[1:3]), 0, 0, 0])
+    np.testing.assert_allclose(np.degrees(plan.waypoints[1]), [0, min(np.degrees(q[1]), cap), stage, 0, 0, 0])
     dur = plan.durations_s
     assert sum(dur) == pytest.approx(time, abs=.00001)
     assert dur[-2:] == pytest.approx((1.7, 1))

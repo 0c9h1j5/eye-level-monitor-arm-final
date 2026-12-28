@@ -116,6 +116,7 @@ converter_eff = [0.85, 0.92]  # 변환 효율(스택 6 V에서 18 V 이상까지
 max_current_a = 8.0      # 스택 전류 상한
 max_branch_a = 5.0       # 병렬 가지당 전류 상한
 nonmotor_w = 6.65        # 보조전원 복귀 중 비모터 부하
+setback_j2_deg = 10.0  # 머그컵 간격 40 mm 확보를 위한 접기 경유각(D07). 기존 기대기 하강은 33.68 mm
 o4_stage_deg = 55.4
 return_accel_deg_s2 = 20
 return_deg_s = 10        # 정전 시 저속 복귀 목표

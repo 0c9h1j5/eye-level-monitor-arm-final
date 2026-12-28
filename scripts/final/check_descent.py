@@ -1,4 +1,9 @@
-"""최종 장면의 정지 출발 하강 검사. 실행 방법은 docs/reference/final/descent.md 참조."""
+"""J2를 물리는 하강 105건과 평상 전환 20건의 표본 검사.
+
+uv run --with python-fcl --with mujoco==4.1.0 python scripts/final/check_descent.py
+선택 인자 0~5는 여섯 묶음 중 하나만 계산한다. 열은 이전 descent.csv와 같고 method는
+move(평상 전환) 또는 descent(정지 출발 하강)다. 이전 old/O4 비교는 54ad3d1에서 재현한다.
+"""
 
 import itertools
 import math
@@ -21,7 +26,6 @@ from eye_level_arm.control.motion import (
 )
 from eye_level_arm.io.sim import StopTorqueModel
 
-RETURN_SCALE = CFG["power"]["return_deg_s"] / max(CFG["joint"]["cmd_speed_deg_s"])
 sc = M.Scene()
 m, d = sc.m, sc.d
 mod = StopTorqueModel()
@@ -111,18 +115,9 @@ def sample(q, mins):
     )
 
 
-def points(a, old):
-    if np.array_equal(a, REST):
-        return []
-    # 이전 실행기(042fda8)는 손목 정렬 뒤 일반 이동과 같은 연동 경유점을 썼다.
-    if old:
-        assert a[4:] == (0.0, 0.0)
-        return interlock_waypoints(a, REST, segment_ok)
-    return return_points(a, REST, segment_ok)
-
-
-def check(a, old):
-    seq = [a, *points(a, old)]
+def check(a, route=None):
+    descent = route is None
+    seq = [a, *(return_points(a, REST, segment_ok) if descent else route)]
     worst = 0.0
     mins = [1e4, 1e4]
     hit = 0
@@ -136,11 +131,12 @@ def check(a, old):
             continue
         valid &= bool(segment_ok(x, y))
         delta = y - x
-        scale = RETURN_SCALE if old else 1.0
-        dur = trapezoid_duration(x, y, scale, descent=not old)
+        dur = trapezoid_duration(x, y, descent=descent)
         T += dur
-        for t in np.linspace(0, dur, math.ceil(dur / 0.05) + 1)[::-1]:
-            progress, speed = trapezoid_state(x, y, t, scale, descent=not old)
+        # 사다리꼴 속도의 최대는 평균의 2배 이하. 표본 사이의 관절 이동은 최대 0.5°다.
+        steps = math.ceil(max(dur / 0.05, max(abs(np.degrees(delta))) / 0.25))
+        for t in np.linspace(0, dur, steps + 1)[::-1]:
+            progress, speed = trapezoid_state(x, y, t, descent=descent)
             q = x + delta * progress
             worst = max(worst, max(mod.ratio(q, delta * speed)))
             it, pe, h, k, s = sample(tuple(np.round(q, 12)), mins)
@@ -154,7 +150,7 @@ def check(a, old):
         it, pe, hit, thing, stat = sample(tuple(a), mins)
         mins = [it, pe]
     return [
-        round(T + (CFG["power"]["pad_hold_s"] if T and not old else 0), 5),
+        round(T + (CFG["power"]["pad_hold_s"] if T and descent else 0), 5),
         *np.round(mins, 5),
         int(hit),
         round(worst, 6),
@@ -165,9 +161,11 @@ def check(a, old):
 
 
 jobs = list(poses.items())
-for a, b in itertools.permutations(poses, 2):
+for index, (a, b) in enumerate(itertools.permutations(poses, 2)):
     x = poses[a]
     pts = interlock_waypoints(x, poses[b], segment_ok)
+    if len(sys.argv) == 1 or index % 6 == int(sys.argv[1]):
+        print(",".join(map(str, [f"{a}-{b}", "move", *check(x, pts)])), flush=True)
     times = [trapezoid_duration(u, v) for u, v in zip([x, *pts], pts)]
     for j in range(1, 6):
         jobs.append(
@@ -176,13 +174,12 @@ for a, b in itertools.permutations(poses, 2):
 by_q = {}
 for name, q in jobs:
     by_q.setdefault(tuple(np.round(q, 12)), []).append((name, q))
-# 5등분 실행 가능. 양방향의 동일 출발점은 한 번 계산한다.
+# 6등분 실행 가능. 양방향의 동일 출발점은 한 번 계산한다.
 batches = list(by_q.values())
 if len(sys.argv) > 1:
-    batches = batches[int(sys.argv[1]) :: 5]
+    batches = batches[int(sys.argv[1]) :: 6]
 for cases in batches:
     name, q = cases[0]
-    for old in [False, True]:
-        row = check(q, old)
-        for n, _ in cases:
-            print(",".join(map(str, [n, "old" if old else "O4", *row])), flush=True)
+    row = check(q)
+    for n, _ in cases:
+        print(",".join(map(str, [n, "descent", *row])), flush=True)

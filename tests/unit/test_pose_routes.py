@@ -83,18 +83,25 @@ def test_video_sit_and_recline_also_fit_scene_eyes(name):
     assert ok(name, POSE[name], SCENE_EYE[name])
 
 
-@pytest.mark.parametrize("goal,total", [("recline", 9.81), ("retreat", 9.80), ("stand", 11.07)])
+@pytest.mark.parametrize("goal,total", [("recline", 12.5175), ("retreat", 12.5048), ("stand", 11.07)])
 def test_rest_to_far_poses_lowers_j4_first(goal, total):
     q_from, q_goal = rad(REST), rad(POSE[goal])
     assert not interlock_segment_ok(q_from, q_goal)          # 바로 가면 J3 +41.1° 위에서 J4 상한을 넘는다
     route = interlock_waypoints(q_from, q_goal, interlock_segment_ok)
     assert route is not None and route[-1] == q_goal and normal_route(q_from, route)
-    assert len(route) == 2
-    np.testing.assert_allclose(np.degrees(route[0]), POSE[goal][:3] + [0] + POSE[goal][4:], atol=1e-12)
+    if goal == "stand":
+        assert len(route) == 2
+    else:
+        stage = CFG["power"]["o4_stage_deg"]
+        cap = CFG["power"]["setback_j2_deg"]
+        assert len(route) == 4
+        np.testing.assert_allclose(np.degrees(route[:2]), [[0, 20, stage, 0, 0, 0], [0, cap, stage, 0, 0, 0]])
+    np.testing.assert_allclose(np.degrees(route[-2]), POSE[goal][:3] + [0] + POSE[goal][4:], atol=1e-12)
     assert route_duration(q_from, route) == pytest.approx(total, abs=0.005)
     # 거꾸로(→ 쉬기)도 J4를 먼저 내리고 시간은 같다
     back = interlock_waypoints(q_goal, q_from, interlock_segment_ok)
     assert normal_route(q_goal, back)
+    assert (q_goal, *back) == (q_from, *route)[::-1]
     assert route_duration(q_goal, back) == pytest.approx(total, abs=0.005)
 
 
