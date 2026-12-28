@@ -1,6 +1,6 @@
 # D02-2 개발 환경 명세
 
-D02-2 · 개발 환경 명세 · 1·5일차 · 작성 최현준(개발) · 검토 독립 교차 검토 · 상태 승인 · v2.1 · 2026-12-22
+D02-2 · 개발 환경 명세 · 1·5일차 · 작성 최현준(개발) · 검토 대기 · 상태 작성 · v2.2 · 2026-12-28
 
 1일차 안내의 "저장소와 환경: 끝난 모습"과 5일차 안내의 개발 환경 명세 공통 양식을 한 문서로 둔다. 버전은 [pyproject.toml](../pyproject.toml)과 [uv.lock](../uv.lock)이 기준이며 이 표는 그 값을 옮긴 것이다.
 
@@ -13,7 +13,7 @@ D02-2 · 개발 환경 명세 · 1·5일차 · 작성 최현준(개발) · 검�
 | 운영 체제 | Windows(강의실 PC) | macOS 27.2, Apple M4 |
 | 파이썬 환경 | uv, 강의 예제(vol3)와 같은 pyproject | uv, Python 3.14.9, [pyproject.toml](../pyproject.toml)·[uv.lock](../uv.lock) |
 | 시뮬레이터 | MuJoCo 3.17.0(ROS 미사용) | MuJoCo 4.1.0(ROS 미사용) |
-| 주요 라이브러리 | NumPy 2.5.4, Matplotlib 3.11.2, SciPy 1.18.1 | NumPy 2.5.5, pytest. Matplotlib·SciPy는 쓰지 않는다. Pillow·imageio-ffmpeg(그림·영상, 개발용) |
+| 주요 라이브러리 | NumPy 2.5.4, Matplotlib 3.11.2, SciPy 1.18.1 | NumPy 2.5.5, pytest. SciPy는 정지 토크 탐색에 사용한다(`scripts/search_stop_limits.py`, 개발·분석 의존성). Pillow·imageio-ffmpeg(그림·영상, 개발용) |
 | 모델 파일 | MJCF(MuJoCo 3.17 문법) | MJCF(MuJoCo 4.1 문법). 최종 외형은 Fusion 매개변수 모델과 STEP([models/final/](../models/final/README.md)) |
 | 코드 작성 | 과정에서 정한 도구 | 시험을 먼저 쓰고 구현을 검토한다. 시험 값은 구현 중에 고치지 않는다 |
 | 저장소 | GitHub, 팀마다 하나 | GitHub [0c9h1j5/eye-level-monitor-arm-final](https://github.com/0c9h1j5/eye-level-monitor-arm-final) |
@@ -48,6 +48,8 @@ uv run python scripts/check_links.py
 - 시험이 쓰는 장면은 회귀 모델이다. 최종 외형 확인용 MJCF([models/final/monitor_arm.xml](../models/final/monitor_arm.xml), 장면 `scenes/desk_final.xml`)는 MuJoCo 4.1.0에서 열리는 것만 확인했고 시험에는 아직 연결하지 않았다([D07](D07_scene.md)).
 
 ## 변경 이력
+
+- v2.2 (2026-12-28) [1~9일차 개정 내용](reference/history/revision_20261228.md) 반영.
 
 - v2.1 (2026-12-22) 최종 외형 확인용 MJCF를 최종 형상으로 바꾼 것을 반영했다.
 - v2.0 (2026-12-22) 문서 정리: 작업 판 이름과 값의 변천을 본문에서 빼고 최종 값과 [최종 사양 기준표](final_spec.md) 링크로 맞췄다.

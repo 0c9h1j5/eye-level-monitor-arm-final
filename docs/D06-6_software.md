@@ -1,6 +1,6 @@
 # D06-6 소프트웨어 구조
 
-D06-6 · 소프트웨어 구조 · 작성 최현준 · v2.2 · 2026-12-22
+D06-6 · 소프트웨어 구조 · 9일차 · 작성 최현준(개발) · 검토 담당 QA(대기) · 상태 작성 · v2.3 · 2026-12-28
 
 ## 한 걸음의 순서
 
@@ -17,9 +17,25 @@ D06-6 · 소프트웨어 구조 · 작성 최현준 · v2.2 · 2026-12-22
 
 [interfaces.py](../src/eye_level_arm/interfaces.py)의 Observation과 Command가 판단의 입출력이다. [구조 대응표](structure.md)에서 각 모듈의 위치를 확인할 수 있다. 실제 USB 통신 규약, PC가 꺼졌을 때 보드의 경고 출력 수단과 구동기 통신은 미확인이다.
 
+[시스템 구조](D06_architecture.md)의 감지·안전 입력을 최소 장면에서는 대본으로 대신한다. 카메라 두 대와 거리 센서 두 개는 설계 단계다.
+
+```mermaid
+flowchart LR
+ A["대본·read_person"] -->|"PersonState 10 Hz"| O["Observation"]
+ B["대본의 자세·정지·연결"] -->|"PostureEvents·bool·s"| O
+ O -->|"2 ms"| F["Fsm.step"]
+ F -->|"Command"| P["plan_move·plan_route"]
+ P -->|"MovePlan"| O
+ P -->|"경유점 rad·시간 s"| C["route_command"]
+ C -->|"6축 rad"| M["ArmSim"]
+ M -->|"각도 rad·정지 여부"| O
+ F -->|"사건"| L["JSONL·CSV"]
+ M -->|"추적값"| L
+```
+
 ## 모듈 표
 
-함수 단위 표다. 이름·인자는 실제 코드(`src/eye_level_arm/`)와 같고, 입력·출력·단위·근거는 [모듈 명세](spec/_template.md)(`docs/spec/<층>_<파일>.md`)를 따른다. 시험 칸은 그 함수를 직접 부르거나 그 함수가 만든 결과를 단언하는 시험 파일이다. **미구현**은 함수 틀(이름·설명)만 있고 `NotImplementedError`를 내는 것이다.
+함수 단위 표다. 주요 인자는 [코드](../src/eye_level_arm/) 순서로 적고 기본값은 생략했다. 입력·출력·단위·근거는 [모듈 명세](spec/_template.md)(`docs/spec/<층>_<파일>.md`)를 따른다. 시험 칸은 그 함수를 직접 부르거나 그 함수가 만든 결과를 단언하는 시험 파일이다. **미구현**은 함수 틀(이름·설명)만 있고 `NotImplementedError`를 내는 것이다.
 
 | 층 | 파일 | 함수·자료형 | 입력(단위) | 출력(단위) | 상태 | 시험 | 명세 |
 |---|---|---|---|---|---|---|---|
@@ -28,10 +44,13 @@ D06-6 · 소프트웨어 구조 · 작성 최현준 · v2.2 · 2026-12-22
 | 감지 | perception/posture.py | `LeanDetector.__init__(seated)`·`update(person, t)` | 앉기 사람 상태(m), 사람 상태(m), 시각(s) | 숙이기 여부(bool) | 구현 | test_lean_warning.py | [perception_posture](spec/perception_posture.md) |
 | 판단 | decision/fsm.py | `Fsm.step(obs)` | `Observation` | `Command`(상태·행동·문구·전원·기한 s·휴식 목표 °) | 구현 | test_fsm_recline.py, test_fsm_interlock.py, test_lean_warning.py, test_hold.py, test_install.py | [decision_fsm](spec/decision_fsm.md) |
 | 행동 | control/target.py | `screen_target(eye, gaze, distance)` | 눈 위치(m), 시선 단위벡터, 눈–화면 거리(m) | 화면 가운데(m), 회전행렬 3×3 | 구현 | test_ik.py | [control_target](spec/control_target.md) |
-| 행동 | control/ik.py | `solve(position, rotation, q0)` | 화면 목표(m)·회전행렬, 시작 관절각 6개(rad) | 관절각 6개(rad) 또는 None | 구현(옆면 사슬, 위치 2 mm) | test_ik.py | [control_ik](spec/control_ik.md) |
+| 행동 | control/ik.py | `solve(position, rotation, q0, bounds_deg)` | 화면 목표(m)·회전행렬, 시작 관절각 6개(rad), 관절 범위(°) | 관절각 6개(rad), 관절 범위(°) 또는 None | 구현(옆면 사슬, 위치 2 mm) | test_ik.py | [control_ik](spec/control_ik.md) |
 | 행동 | control/motion.py | `time_profile(duration_s)` | 이동 시간(s) | 시각(s)·진행률 배열 | 구현 | test_motion.py | [control_motion](spec/control_motion.md) |
 | 행동 | control/motion.py | `interlock_waypoints(q_from, q_goal, segment_ok)` | 출발·목표 관절각(rad), 구간 판정 함수 | 지날 자세들(rad, 마지막이 목표) 또는 None | 구현 | test_interlock.py, test_fsm_interlock.py | [control_motion](spec/control_motion.md) |
-| 행동 | control/motion.py | `plan_move(q_from, eye, gaze)` | 출발 관절각(rad), 눈 위치(m), 시선 단위벡터 | `MovePlan` | 구현(plan_route로 구간·정지 토크 검사) | test_run.py, test_path_stop.py | [control_motion](spec/control_motion.md) |
+| 행동 | control/motion.py | `plan_move(q_from, eye, gaze, segment_ok, ratio_fn, distances)` | 출발 관절각(rad), 눈 위치(m), 시선 단위벡터, 구간 판정·정지 토크 비율 함수, 후보 거리(m) | `MovePlan` | 구현(plan_route로 구간·정지 토크 검사) | test_run.py, test_path_stop.py | [control_motion](spec/control_motion.md) |
+| 행동 | control/motion.py | `plan_route(q_from, points, segment_ok, ratio_fn, scale, result_goal)` | 출발·경유·결과 각(rad), 구간 검사·토크 비율 함수, 속도 배율 | MovePlan(구간 시간 s) | 구현 | test_path_stop.py | [명세](spec/control_motion.md) |
+| 행동 | control/motion.py | `route_command(q_from, points, durations, t)` | 출발·경유 각(rad), 구간 시간·경과(s) | 6축 명령(rad) | 구현 | test_run.py | [명세](spec/control_motion.md) |
+| 안전 | safety/return_route.py | `order_ok(c)`·`select_order(evaluate, sequence)` | ReturnCheck(m·s·건수), 평가 함수와 순서 목록 | bool, 순서명 또는 None | 구현, 통합 판정 자료 미연결 | test_return_route.py | [명세](spec/safety_return_route.md) |
 | 행동 | control/motion.py | `joint_command(q_from, q_goal, t)` | 출발·목표 관절각(rad), 경과 시간(s) | 관절 명령(rad) | 구현(route_command와 같은 사다리꼴) | test_run.py | [control_motion](spec/control_motion.md) |
 | 행동 | control/motion.py | `alignment_error(screen_center, screen_normal, eye, gaze)` | 화면 가운데(m)·법선, 눈 위치(m)·시선 | 거리(m), 기준선 오차(mm), 화면 면 오차(°) | 구현 | test_run.py | [control_motion](spec/control_motion.md) |
 | 행동 | control/install.py | `ready(checks)` | `SelfCheck` 또는 None | 기동 허용(bool) | 구현 | test_install.py | [control_install](spec/control_install.md) |
@@ -39,7 +58,7 @@ D06-6 · 소프트웨어 구조 · 작성 최현준 · v2.2 · 2026-12-22
 | 안전 | safety/safety.py | `power_source(external, reserve)` | 외장·보조 전원(bool) | "external"·"reserve"·"none" | 구현 | test_power.py | [safety_safety](spec/safety_safety.md) |
 | 안전 | safety/safety.py | `gap_violation(clearance, previous, dt)` | 지금·이전 간격(m), 걸음(s) | 위반(bool) | 구현 | test_hold.py | [safety_safety](spec/safety_safety.md) |
 | 안전 | safety/safety.py | `working_limits(j2_deg, j3_deg, j5_deg)` | J2·J3·J5(°) | 기구 범위 안(bool) | 구현 | test_motion.py | [safety_safety](spec/safety_safety.md) |
-| 안전 | safety/safety.py | `normal_goal(q_rad)` | 관절각 6개(rad) | 기구 범위·J3 운전 상한·연동 안(bool) | 구현 | test_fsm_recline.py, test_interlock.py | [safety_safety](spec/safety_safety.md) |
+| 안전 | safety/safety.py | `normal_goal(q_rad)` | 관절각 6개(rad) | 기구 범위·J3 운전 범위·연동 안(bool) | 구현 | test_fsm_recline.py, test_interlock.py | [safety_safety](spec/safety_safety.md) |
 | 안전 | safety/safety.py | `j4_interlock_max_deg(j2_deg)` | J2(°) | 큰 접힘 구간 J4 상한(°) | 구현 | test_interlock.py | [safety_safety](spec/safety_safety.md) |
 | 안전 | safety/safety.py | `interlock_ok(q_rad)` | 관절각 6개(rad) | 연동 지킴(bool) | 구현 | test_interlock.py | [safety_safety](spec/safety_safety.md) |
 | 안전 | safety/safety.py | `interlock_segment_ok(q_from, q_to)` | 출발·도착 관절각(rad) | 직선 전체가 범위·연동 안(bool) | 구현 | test_interlock.py, test_interlock_routes.py | [safety_safety](spec/safety_safety.md) |
@@ -52,15 +71,17 @@ D06-6 · 소프트웨어 구조 · 작성 최현준 · v2.2 · 2026-12-22
 | 기록 | logging/judge.py | `judge_episode(eye_screen_m, height_err_mm, settle_s, collisions, safety_stop, clearance_violation)` | 거리(m), 오차(mm), 시간(s), 충돌 수, 안전 중단·간격 위반(bool) | "success"·"fail"·"safety_stop" | 구현 | test_judge.py | [logging_judge](spec/logging_judge.md) |
 | 기록 | logging/logger.py | `log_event(path, t, event)`·`write_result(path, row)` | 파일 경로, 시각(s), 사건·결과(dict) | JSON 한 줄, CSV 한 줄 | 구현 | test_run.py | [logging_logger](spec/logging_logger.md) |
 | 연결 | io/pc.py | `PCLink.receive(t)` | 보드 수신 시각(s) | 없음(`last_heartbeat_s`에 저장) | 구현 | test_heartbeat.py | [io_pc](spec/io_pc.md) |
-| 연결 | io/notify.py | `show_popup(kind, text)`·`heartbeat(t)` | 알림 종류·문구, 시각(s) | 팝업 요청, 생존 신호 | 구현(통합 실행용, 실제 PC 화면 없음) | test_run.py | [io_notify](spec/io_notify.md) |
+| 연결 | io/notify.py | `show_popup(kind, text)`·`heartbeat(t, stop_input_ok)` | 알림 종류·문구, 시각(s), 정지 입력 정상(bool) | 팝업 요청, 생존 신호 | 구현(통합 실행용, 실제 PC 화면 없음) | test_run.py | [io_notify](spec/io_notify.md) |
 | 연결 | io/sim.py | `ArmSim`·`StopTorqueModel` | 관절 명령(rad), 관절각·속도 | 최소 장면 한 걸음, 정지 토크 비율 | 구현(메시 없는 최소 장면) | test_run.py, test_path_stop.py | [root_run](spec/root_run.md) |
 | 루트 | interfaces.py | `PersonState`·`PostureEvents`·`Clearances`·`MovePlan`·`SelfCheck`·`Observation`·`Command` | 층 사이 자료(m, s, rad) | — | 구현 | test_hold.py, test_install.py, test_fsm_interlock.py | [root_interfaces](spec/root_interfaces.md) |
 | 루트 | config.py | `load_config(path)` | 설정 파일 경로 또는 생략 | 설정 사전 | 구현 | test_power.py | [root_config](spec/root_config.md) |
-| 루트 | run.py | `main()`·`run(out)`·`score(trace, sc, out)` | 대본 | 기록(events·trace·score) | 구현(대본 실행) | test_run.py | [root_run](spec/root_run.md) |
+| 루트 | run.py | `main()`·`run(out_dir, script, return_check)`·`score(trace, sc, out)` | 출력 폴더, 대본, 복귀 판정 함수. 채점에는 추적 표본·시나리오·출력 경로 | 기록(events·command·trace·score) | 구현(대본 실행) | test_run.py | [root_run](spec/root_run.md) |
 
-**대조에서 나온 차이.** `read_person`(감지), `j2_within_soft_limit`(회귀 전용), `io/sim.py`, `run.py`는 모듈 명세 파일이 없다. 미구현으로 표시한 13줄의 함수는 시험이 없다. 정지 입력은 자료형 이름이 `button`·`button_pressed` 그대로이며 뜻은 PC 정지 단축키·화면 정지다([D03 R-11](D03_requirements.md)).
+`run.py`의 [통합 명세](spec/root_run.md)는 `io/sim.py`도 설명한다. 후자의 독립 명세는 없다. 미구현 함수는 안전 층의 거리 계산 2개와 엔코더 이상 판정, PostureMonitor 메서드 4개다.
 
 ## 변경 이력
+
+- v2.3 (2026-12-28) [1~9일차 개정 내용](reference/history/revision_20261228.md) 반영.
 
 - v2.2 (2026-12-22) 공개 전 재검수 반영: 모듈 표 현황(구현된 계획·명령·기록·실행), 통합 실행의 실행 주기.
 - v2.1 (2026-12-22) 함수 단위 모듈 표를 넣었다. 이름·인자는 코드, 입력·출력·단위는 모듈 명세, 시험은 시험 파일과 대조했다.
