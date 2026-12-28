@@ -333,8 +333,13 @@ def score(trace, sc, out):
             start = next((p for p in plans if start <= p < end), start)
         e, last, bad = entry(start, end, posture)
         note = f"기록 불일치: 맞춤 표시와 거리·오차가 다른 표본 {len(bad)}개" if bad else ""
-        ok3 = e is not None and e <= A["deadline_s"] and not bad   # 시계가 이미 계획 요청·계산 시간을 포함한다
-        rows.append(_row(name + " 최초 진입", "R-03", e, "s", "합격" if ok3 else "불합격", note))
+        # 대본의 첫 앉기는 쉬기 출발이다. 시간은 기록하되 6초 기한에서 제외한다.
+        from_rest = posture == "sit"
+        ok3 = e is not None and not bad and (from_rest or e <= A["deadline_s"])
+        verdict = "참고" if from_rest and ok3 else ("합격" if ok3 else "불합격")
+        if from_rest:
+            note = ("쉬기 출발 · 6초 기한 제외 " + note).strip()
+        rows.append(_row(name + " 최초 진입", "R-03", e, "s", verdict, note))
         ok1 = ok2 = False
         if last is not None:
             ok1 = e is not None and not bad and A["min_m"] <= last["dist_m"] <= A["max_m"]

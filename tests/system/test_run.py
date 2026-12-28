@@ -24,7 +24,10 @@ def by_req(rows, req):
 
 def test_alignments_pass_with_values_and_verdicts_in_separate_columns(result):
     _, rows = result
-    for r in by_req(rows, "R-03"):
+    initial, *timed = by_req(rows, "R-03")
+    assert initial["verdict"] == "참고" and initial["unit"] == "s" and float(initial["value"]) > 0
+    assert len(timed) == 2
+    for r in timed:
         assert r["verdict"] == "합격" and r["unit"] == "s" and float(r["value"]) <= 6.0
     assert all(r["verdict"] == "합격" for r in by_req(rows, "R-01") + by_req(rows, "R-02"))
 

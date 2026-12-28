@@ -18,7 +18,6 @@ CONFIG = load_config()
 POWER = CONFIG["power"]
 SETBACK = math.radians(POWER["setback_j2_deg"])
 STAGE = math.radians(POWER["o4_stage_deg"])
-REST_POSE = tuple(math.radians(CONFIG["rest"][f"j{k}_deg"]) for k in range(1, 7))
 T_MOVE = CONFIG["motion"]["move_s"]
 DT = CONFIG["cycle"]["step_ms"] / 1000
 J4_FLOOR_RAD = math.radians(min(CONFIG["interlock"]["j4_max_deg"]))
@@ -140,22 +139,24 @@ def stop_velocity(v_start, t, decel_s=STOP_DECEL_S) -> np.ndarray:
 def interlock_waypoints(q_from, q_goal, segment_ok):
     """출발·목표 관절각(rad) → 차례로 지날 자세들(마지막이 목표) 또는 None(계획 거부).
 
-    쉬기와 기대기·후퇴 사이에서는 J2를 물린 경유점을 쓴다. 그 밖에는 직선이 segment_ok를 지나면 그대로 간다. 아니면 J4를 먼저 내린다: J4만 내림 → J4를 둔 채 나머지를
+    쉬기 쪽과 J3를 편 자세 사이에서는 J2를 물린 경유점을 쓴다. 그 밖에는 직선이 segment_ok를 지나면 그대로 간다. 아니면 J4를 먼저 내린다: J4만 내림 → J4를 둔 채 나머지를
     목표로 → J4만 목표로. 내릴 값은 min(출발, 목표 J4), 안 되면 연동 표의 가장 작은 상한까지 낮춘 값이다.
     segment_ok는 안전 층의 구간 판정(interlock_segment_ok)을 인자로 받는다. 근거: D06-3, D06-5, D08 H-04.
     """
     q_from, q_goal = tuple(map(float, q_from)), tuple(map(float, q_goal))
-    if REST_POSE in (q_from, q_goal):
-        reverse = q_goal == REST_POSE
-        target = q_from if reverse else q_goal
-        # 영상 및 장면 서기는 J2가 경유각보다 작다. 손목이 정렬된 기대기·후퇴 쪽만 적용한다.
-        if (target[1] > SETBACK and target[2] < 0 < target[3]
-                and target[0] == target[4] == target[5] == 0):
-            path = [REST_POSE, (*REST_POSE[:2], STAGE, 0., 0., 0.),
-                    (0., SETBACK, STAGE, 0., 0., 0.), (*target[:3], 0., 0., 0.), target]
-            if reverse:
-                path.reverse()
-            return tuple(path[1:]) if all(segment_ok(a, b) for a, b in zip(path, path[1:])) else None
+    reverse = q_goal[2] > q_from[2]
+    folded, extended = (q_goal, q_from) if reverse else (q_from, q_goal)
+    if (folded[2] >= STAGE and folded[1] > SETBACK and extended[2] <= 0
+            and folded[0] == extended[0] and folded[3:] == (0., 0., 0.)
+            and extended[4:] == (0., 0.)):
+        path = [folded]
+        for point in ((*folded[:2], STAGE, 0., 0., 0.), (folded[0], SETBACK, STAGE, 0., 0., 0.),
+                      (*extended[:3], 0., 0., 0.), extended):
+            if point != path[-1]:
+                path.append(point)
+        if reverse:
+            path.reverse()
+        return tuple(path[1:]) if all(segment_ok(a, b) for a, b in zip(path, path[1:])) else None
     if segment_ok(q_from, q_goal):
         return (q_goal,)
     lows = []
