@@ -44,9 +44,9 @@ flowchart LR
   F06 --> F01
   F07 --> F01
   F09["F-09 간격"] & F10["F-10 정지 입력"] & F11["F-11 연결"] & F12["F-12 정전"] & F13["F-13 루프·과속"] & F14["F-14 충돌"] -.->|"항상 우선"| STOP["정지·복귀"]
-  style F03 fill:#86CBEB,color:#002B3B
-  style F06 fill:#86CBEB,color:#002B3B
-  style STOP fill:#FF8A1F,color:#002B3B
+  style F03 fill:#BDBDBD,color:#111111,stroke:#666666
+  style F06 fill:#BDBDBD,color:#111111,stroke:#666666
+  style STOP fill:#111111,color:#FFFFFF,stroke:#888888
 ```
 
 F-01·02에서 감지한 뒤 첫 맞춤은 F-03, 따라가기는 F-17을 거친다. F-04~06에서 목표를 정해 이동한 뒤 F-01로 돌아간다. F-05가 거부하면 F-08로 알리고 대기한다. 안전 기능 F-09~F-14와 기록 F-16은 늘 함께 돌며 정지가 승인보다 우선한다. 이 흐름은 8일차 [동작 설계](D06-5_behavior.md)의 상태로 바뀐다.

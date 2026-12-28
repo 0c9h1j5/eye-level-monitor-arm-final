@@ -22,12 +22,12 @@ flowchart LR
   C -->|"10 관절 명령"| S["구동기"]
   A["모든 층"] -.->|"11 사건·판정"| L["기록"]
   S -->|"12 관절각"| W
-  style D fill:#86CBEB,color:#002B3B
-  style W fill:#FF8A1F,color:#002B3B
-  style P fill:#CCE8F6,color:#002B3B
-  style C fill:#CCE8F6,color:#002B3B
-  style S fill:#CCE8F6,color:#002B3B
-  style L fill:#FFFFFF,color:#002B3B
+  style D fill:#BDBDBD,color:#111111,stroke:#666666
+  style W fill:#111111,color:#FFFFFF,stroke:#888888
+  style P fill:#DDDDDD,color:#111111,stroke:#666666
+  style C fill:#DDDDDD,color:#111111,stroke:#666666
+  style S fill:#DDDDDD,color:#111111,stroke:#666666
+  style L fill:#FFFFFF,color:#111111,stroke:#666666
 ```
 
 판단(`decision`)만 행동(`control`)을 부른다. 감지는 행동을 부르지 않는다. 층 사이 값은 [interfaces.py](../src/eye_level_arm/interfaces.py)로만 주고받는다([구조 대응표](structure.md)).
@@ -76,9 +76,9 @@ flowchart LR
   PSU["24 V 전원"] --> BUS["구동 버스"]
   CAP["보조전원 4S6P 후보<br/>LTC3350"] -->|"정전 때만"| BUS
   BUS --> DRV
-  style MCU fill:#86CBEB,color:#002B3B
-  style SW fill:#FF8A1F,color:#002B3B
-  style CAP fill:#CCE8F6,color:#002B3B
+  style MCU fill:#BDBDBD,color:#111111,stroke:#666666
+  style SW fill:#111111,color:#FFFFFF,stroke:#888888
+  style CAP fill:#DDDDDD,color:#111111,stroke:#666666
 ```
 
 외장 전원이 팔을 움직인다. 사용자 PC가 꺼져도 외장 전원으로 안전모드에 들어가고, 외장 전원이 끊길 때만 보조전원으로 전환한다. 받침에는 정지 버튼이 없고 정지 입력은 PC 정지 단축키·화면 정지로 USB를 통해 온다. USB가 끊기거나 PC 프로그램이 멈추면 정지 입력도 오지 않지만, 보드가 생존 신호 0.4 s 누락으로 스스로 멈추고(R-18) 현장 감시는 보드에서 계속 작동한다.

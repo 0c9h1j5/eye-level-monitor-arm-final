@@ -11,9 +11,7 @@
   </default>
   <asset>
     <material name="white" rgba="0.925 0.928 0.925 1" specular="0.25" shininess="0.3"/>
-    <material name="sky" rgba="0.525 0.796 0.922 1" specular="0.25" shininess="0.3"/>
-    <material name="orange" rgba="1.0 0.541 0.122 1" specular="0.25" shininess="0.3"/>
-    <material name="graphite" rgba="0.227 0.243 0.259 1" specular="0.25" shininess="0.3"/>
+    <material name="matte_black" rgba="0.090196 0.094118 0.101961 1" specular="0.25" shininess="0.3"/>
     <material name="rubber" rgba="0.110 0.114 0.122 1" specular="0.25" shininess="0.3"/>
     <material name="steel" rgba="0.725 0.745 0.765 1" specular="0.25" shininess="0.3"/>
     <material name="screen" rgba="0.035 0.037 0.04 1" specular="0.5" shininess="0.6"/>
@@ -52,12 +50,12 @@
   <worldbody>
     <body name="arm_base" childclass="arm" pos="0.00000 0.21598 0.71450">
       <inertial pos="-0.00000 0.02285 0.05107" mass="3.4996" fullinertia="0.0175042 0.0103634 0.018352 4.56946e-13 -8.32833e-14 0.00233841"/>
-      <geom name="Base_Wedge" type="mesh" mesh="Base_Wedge" material="sky"/>
-      <geom name="Base_Plinth" type="mesh" mesh="Base_Plinth" material="graphite"/>
-      <geom name="Base_Clamp" type="mesh" mesh="Base_Clamp" material="graphite"/>
-      <geom name="Base_Perforated_Deck" type="mesh" mesh="Base_Perforated_Deck" material="sky"/>
+      <geom name="Base_Wedge" type="mesh" mesh="Base_Wedge" material="white"/>
+      <geom name="Base_Plinth" type="mesh" mesh="Base_Plinth" material="matte_black"/>
+      <geom name="Base_Clamp" type="mesh" mesh="Base_Clamp" material="matte_black"/>
+      <geom name="Base_Perforated_Deck" type="mesh" mesh="Base_Perforated_Deck" material="white"/>
       <geom name="Base_Rubber" type="mesh" mesh="Base_Rubber" material="rubber"/>
-      <geom name="Clamp_Knob" type="mesh" mesh="Clamp_Knob" material="graphite"/>
+      <geom name="Clamp_Knob" type="mesh" mesh="Clamp_Knob" material="matte_black"/>
       <geom name="Clamp_Bolt_1" type="mesh" mesh="Clamp_Bolt_1" material="steel"/>
       <geom name="Clamp_Bolt_2" type="mesh" mesh="Clamp_Bolt_2" material="steel"/>
       <geom name="Clamp_Bolt_3" type="mesh" mesh="Clamp_Bolt_3" material="steel"/>
@@ -69,30 +67,30 @@
       <body name="column" pos="0.00000 0.00000 0.12400">
         <joint name="J1" axis="0 0 1" range="-2.967060 2.967060" damping="2" armature="0.05"/>
         <inertial pos="0.00000 -0.00047 0.06862" mass="0.6955" fullinertia="0.00161799 0.00153509 0.000578057 -1.23058e-08 -4.98259e-08 -6.1987e-06"/>
-        <geom name="J1_Column" type="mesh" mesh="J1_Column" material="sky"/>
-        <geom name="J1_RestPad" type="mesh" mesh="J1_RestPad" material="orange"/>
+        <geom name="J1_Column" type="mesh" mesh="J1_Column" material="white"/>
+        <geom name="J1_RestPad" type="mesh" mesh="J1_RestPad" material="matte_black"/>
         <body name="link1" pos="0.00000 0.00000 0.11500">
           <joint name="J2" axis="1 0 0" range="-0.610865 0.349066" damping="2" armature="0.05"/>
           <inertial pos="-0.00002 0.00704 0.19996" mass="1.9247" fullinertia="0.0362487 0.0364403 0.00133901 -1.37904e-07 -9.97502e-06 0.000338875"/>
           <geom name="Link1" type="mesh" mesh="Link1" material="white"/>
-          <geom name="Cap_J2_R" type="mesh" mesh="Cap_J2_R" material="white"/>
-          <geom name="Cap_J2_L" type="mesh" mesh="Cap_J2_L" material="white"/>
+          <geom name="Cap_J2_R" type="mesh" mesh="Cap_J2_R" material="matte_black"/>
+          <geom name="Cap_J2_L" type="mesh" mesh="Cap_J2_L" material="matte_black"/>
           <body name="link2" pos="0.00000 0.00000 0.36500">
             <joint name="J3" axis="1 0 0" range="-2.865831 1.021018" damping="2" armature="0.05"/>
             <inertial pos="-0.00000 -0.10163 0.00474" mass="1.4010" fullinertia="0.0112633 0.00106732 0.0115606 -2.92604e-10 -9.21271e-10 -7.96124e-05"/>
             <geom name="Link2" type="mesh" mesh="Link2" material="white"/>
-            <geom name="Cap_J3_R" type="mesh" mesh="Cap_J3_R" material="sky"/>
-            <geom name="Cap_J3_L" type="mesh" mesh="Cap_J3_L" material="sky"/>
+            <geom name="Cap_J3_R" type="mesh" mesh="Cap_J3_R" material="matte_black"/>
+            <geom name="Cap_J3_L" type="mesh" mesh="Cap_J3_L" material="matte_black"/>
             <body name="wrist" pos="0.00000 -0.23500 0.00000">
               <joint name="J4" axis="1 0 0" range="-0.750492 0.837758" damping="2" armature="0.05"/>
               <inertial pos="0.00000 -0.03143 -0.00174" mass="0.7404" fullinertia="0.000818535 0.000571358 0.000827666 -1.03029e-14 3.722e-14 -1.2916e-05"/>
-              <geom name="Wrist" type="mesh" mesh="Wrist" material="orange"/>
-              <geom name="Cap_J4_R" type="mesh" mesh="Cap_J4_R" material="white"/>
-              <geom name="Cap_J4_L" type="mesh" mesh="Cap_J4_L" material="white"/>
+              <geom name="Wrist" type="mesh" mesh="Wrist" material="matte_black"/>
+              <geom name="Cap_J4_R" type="mesh" mesh="Cap_J4_R" material="matte_black"/>
+              <geom name="Cap_J4_L" type="mesh" mesh="Cap_J4_L" material="matte_black"/>
               <body name="gimbal" pos="0.00000 -0.04600 0.03300">
                 <joint name="J5" axis="0 0 1" range="-1.623156 1.623156" damping="2" armature="0.05"/>
                 <inertial pos="-0.00000 -0.03487 -0.00758" mass="0.3115" fullinertia="0.000289961 0.000214044 0.00026512 4.93177e-21 1.23294e-21 -7.32157e-05"/>
-                <geom name="J5_Gimbal" type="mesh" mesh="J5_Gimbal" material="orange"/>
+                <geom name="J5_Gimbal" type="mesh" mesh="J5_Gimbal" material="matte_black"/>
                 <body name="monitor" pos="0.00000 -0.05200 -0.01900">
                   <joint name="J6" axis="0 1 0" range="-1.605703 1.605703" damping="2" armature="0.05"/>
                   <inertial pos="-0.00000 -0.04180 0.00194" mass="2.5000" fullinertia="0.0256947 0.094158 0.0689058 5.01869e-10 -4.80236e-10 1.69715e-05"/>

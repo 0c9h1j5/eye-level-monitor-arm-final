@@ -23,6 +23,7 @@ OUT = Path(sys.argv[2])
 OUT.mkdir(parents=True, exist_ok=True)
 FD = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
 font = lambda s, b=False: ImageFont.truetype(str(FD / ("malgunbd.ttf" if b else "malgun.ttf")), s)
+TEXT = (17, 17, 17)
 BLUE, ORANGE, SKY700 = (30, 120, 190), (255, 138, 31), (53, 107, 130)
 LINE, EYE = (0.0, 0.17, 0.23, 1.0), (0.21, 0.42, 0.51, 1.0)
 ROW = {r["자세"]: r for r in M["자세"]}
@@ -162,7 +163,7 @@ def caption(im, lines, h, size=21):
     C.paste(im, (0, 0))
     dr, y = ImageDraw.Draw(C), H + 8
     for i, t in enumerate(lines):
-        t, col = t if isinstance(t, tuple) else (t, NAVY)
+        t, col = t if isinstance(t, tuple) else (t, TEXT)
         fs = font(size + 6, True) if i == 0 else font(size)
         t = t.replace("\u2212", "-")
         w = dr.textlength(t, font=fs)
@@ -182,12 +183,12 @@ def sheet(title, panels, foot, name, cols=2):
     dr = ImageDraw.Draw(S)
     top = 90 if title else 0
     if title:
-        dr.text((24, 18), title, font=font(40, True), fill=NAVY)
+        dr.text((24, 18), title, font=font(40, True), fill=TEXT)
     for i, im in enumerate(panels):
         S.paste(im, (8 + i % cols * (pw + 8), top + 8 + i // cols * (ph + 8)))
     for i, t in enumerate(foot or []):
         assert dr.textlength(t, font=font(24)) <= W - 40, t
-        dr.text((24, top + rows * (ph + 8) + 22 + i * 36), t.replace("\u2212", "-"), font=font(24), fill=NAVY)
+        dr.text((24, top + rows * (ph + 8) + 22 + i * 36), t.replace("\u2212", "-"), font=font(24), fill=TEXT)
     save(S, name)
 
 
@@ -223,13 +224,13 @@ def pose_lines(name):
         return ["쉬는 자세", f"화면–책상 {g['화면–책상']['mm']:.1f} mm · 화면–받침 패드 {r['자기최소_mm']:.2f} mm(면 접촉)",
                 f"사람 {g['사람']['mm']:.0f} mm(50 이상) · 물건 {min(g[k]['mm'] for k in ('머그컵', '노트북', '스피커', '키보드')):.0f} mm(40 이상) · 충돌 없음",
                 "R-01·02·14 판정 대상 아님", "J2 / J3 / J4 = +20.0 / +56.6 / +0.0°"]
-    c = lambda k: ORANGE700 if r[k] == "미충족" else NAVY
+    c = lambda k: ORANGE700 if r[k] == "미충족" else TEXT
     q = r["관절각_deg"]
     bad = [k[:3] for k in ("R01_판정", "R02_판정", "R14_판정") if r[k] == "미충족"]
     head = name + (" · R-" + "·".join(b[1:] for b in bad) + " 미충족" if bad else " · R-01·02·14 충족")
     ref = "시선 32°에 수직인 면" if name == "기대기" else "수직 화면"
     hit = "충돌 없음" if not r["자기충돌"] and min(x["mm"] for x in r["간격_mm"].values()) > 0 else "충돌 있음"
-    return [(head, ORANGE700 if bad else NAVY),
+    return [(head, ORANGE700 if bad else TEXT),
             (f"R-01 눈–화면 중심 {r['R01_거리_mm']:.1f} mm (500~700) {r['R01_판정']}", c("R01_판정")),
             (f"R-02 {'시선 선에서 벗어남' if name == '기대기' else '눈–화면 중심 높이 차'} {r['R02_오차_mm']:.1f} mm (±30) {r['R02_판정']}", c("R02_판정")),
             (f"R-14 기울기 오차 {r['R14_부호_deg'] + 0.0:+.1f}° (±10°, 기준 {ref}) {r['R14_판정']}".replace("-0.0°", "0.0°").replace("+0.0°", "0.0°"), c("R14_판정")),
@@ -341,7 +342,7 @@ def fig_cams():
         yes = [k for k in s if s[k]["판정"] == "보임"]
         no = [k for k in s if s[k]["판정"] != "보임"]
         P.append(big.resize((PW, H), Image.LANCZOS))
-        T.append([f"받침 앞 카메라 · 팔 쉬는 자세 · 사람 {kor}", "보임: " + (", ".join(yes) or "판정 점은 없음(몸통 아래쪽과 다리만 보임)"), ("가림: " + ", ".join(no), ORANGE700 if no else NAVY)])
+        T.append([f"받침 앞 카메라 · 팔 쉬는 자세 · 사람 {kor}", "보임: " + (", ".join(yes) or "판정 점은 없음(몸통 아래쪽과 다리만 보임)"), ("가림: " + ", ".join(no), ORANGE700 if no else TEXT)])
         pose(kor)
         big = cam_view("screen_cam", 1333, 1000)
         save(big, f"cam_screen_{key}_plain.png")

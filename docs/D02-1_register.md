@@ -26,7 +26,7 @@ D02-1 · 산출물 목록 · 1일차 · 작성 최현준(PM) · 검토 대기 ·
 | D09 | [구조 설계와 개발 기준](D09_development.md) | Development Baseline | 9 | 03 | 개발 | QA | 작성 | v1.2 | — |
 | D09-1 | [상세 WBS와 개발 기준](D09-1_wbs.md) | WBS · Development Baseline | 9 | 03 | PM | 확인 필요 | 작성 | v1.18 | — |
 | — | [최종 사양 기준표](final_spec.md) | Specification Baseline | 1~8 공통 | 03 | PM | 독립 교차 검토 | 작성 | v2.24 | 전체 |
-| — | [CMF](cmf.md) | Color·Material·Finish | 5·6·7 | 03 | 기구 | 독립 디자인 검토 | 작성 | v3.5 | R-15 |
+| — | [CMF](cmf.md) | Color·Material·Finish | 5·6·7 | 03 | 기구 | 독립 디자인 검토 | 작성 | v3.6 | R-15 |
 
 [DH 계산 이력](reference/history/D06-3_dh_v3_history.md) · [구조 대응표](structure.md) · [개발 기록](dev_log.md) · [한 장 요약](D06-4_summary.html)
 

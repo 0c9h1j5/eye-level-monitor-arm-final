@@ -30,15 +30,15 @@ flowchart LR
   D --> E["⑤ 다시 자세를 잡고<br/>확인한다"]
   E --> F["⑥ 일을 계속한다<br/>(사람)"]
   B -.->|"귀찮아서 그냥 둠"| F
-  style B fill:#86CBEB,color:#002B3B
-  style C fill:#86CBEB,color:#002B3B
-  style D fill:#86CBEB,color:#002B3B
-  style E fill:#86CBEB,color:#002B3B
-  style A fill:#CCE8F6,color:#002B3B
-  style F fill:#CCE8F6,color:#002B3B
+  style B fill:#BDBDBD,color:#111111,stroke:#666666
+  style C fill:#BDBDBD,color:#111111,stroke:#666666
+  style D fill:#BDBDBD,color:#111111,stroke:#666666
+  style E fill:#BDBDBD,color:#111111,stroke:#666666
+  style A fill:#DDDDDD,color:#111111,stroke:#666666
+  style F fill:#DDDDDD,color:#111111,stroke:#666666
 ```
 
-②~⑤는 자세를 바꿀 때마다 반복된다. 귀찮아서 ②에서 멈추고 안 맞는 채로 일하는 경우가 더 많다. **로봇이 맡을 단계: ②~⑤**(하늘색 칸). 자세를 바꾸는 일과 일 자체는 사람에게 남는다.
+②~⑤는 자세를 바꿀 때마다 반복된다. 귀찮아서 ②에서 멈추고 안 맞는 채로 일하는 경우가 더 많다. **로봇이 맡을 단계: ②~⑤**(진한 회색 칸). 자세를 바꾸는 일과 일 자체는 사람에게 남는다.
 
 ## 불편 지표
 

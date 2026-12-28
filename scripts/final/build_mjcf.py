@@ -18,14 +18,15 @@ CFG = tomllib.loads((REPO / "config/arm.toml").read_text(encoding="utf-8"))
 RHO_AL, WALL_M = 2700.0, 0.002
 
 CMF = {  # rgba, docs/cmf.md 최종 색
-    "white": "0.925 0.928 0.925 1", "sky": "0.525 0.796 0.922 1", "orange": "1.0 0.541 0.122 1", "graphite": "0.227 0.243 0.259 1",
+    "white": "0.925 0.928 0.925 1", "matte_black": "0.090196 0.094118 0.101961 1",
     "rubber": "0.110 0.114 0.122 1", "steel": "0.725 0.745 0.765 1", "screen": "0.035 0.037 0.04 1", "glass": "0.106 0.114 0.122 1",
     "black": "0.02 0.022 0.025 1"}
 GLOSSY = ("screen", "glass", "black")
 PARTS = {
-    "sky": ["Base_Wedge", "Base_Perforated_Deck", "J1_Column", "Cap_J3_R", "Cap_J3_L"],
-    "white": ["Link1", "Link2", "Cap_J2_R", "Cap_J2_L", "Cap_J4_R", "Cap_J4_L", "Monitor_Shell", "Base_Cam_LED"],
-    "orange": ["J1_RestPad", "Wrist", "J5_Gimbal"], "graphite": ["Base_Plinth", "Base_Clamp", "Clamp_Knob"], "rubber": ["Base_Rubber"],
+    "white": ["Base_Wedge", "Base_Perforated_Deck", "J1_Column", "Link1", "Link2", "Monitor_Shell", "Base_Cam_LED"],
+    "matte_black": ["Cap_J2_R", "Cap_J2_L", "Cap_J3_R", "Cap_J3_L", "Cap_J4_R", "Cap_J4_L"] +
+                   ["J1_RestPad", "Wrist", "J5_Gimbal", "Base_Plinth", "Base_Clamp", "Clamp_Knob"],
+    "rubber": ["Base_Rubber"],
     "steel": ["Clamp_Bolt_1", "Clamp_Bolt_2", "Clamp_Bolt_3"], "screen": ["Monitor_Panel"], "black": ["Base_Cam_Lens"],
     "glass": ["Monitor_Camera", "Monitor_ToF_1", "Monitor_ToF_2", "Base_Cam_Glass"]}
 COLOR = {s: c for c, ss in PARTS.items() for s in ss}
