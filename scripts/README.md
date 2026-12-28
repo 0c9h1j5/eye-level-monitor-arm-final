@@ -6,7 +6,9 @@
 
 - [scene_figures.py](final/scene_figures.py)는 [최종 장면](../scenes/desk_final.xml)과 [측정값](../docs/reference/final/measure.json)으로 [자세·시야 그림 18장](../docs/img/final/scene/)을 만든다. 시야의 파랑과 주황은 보임과 가림을 나타낸다.
 - [mj_render.py](final/mj_render.py)는 같은 장면과 [별도 분석 결과](../docs/reference/final/mujoco.md#재현)로 이동·간섭 그림과 영상을 만든다. 도표와 진행 막대는 흑백이고 주황은 충돌 부위를 표시한다.
-- [blender_render.py](final/blender_render.py)는 STEP에서 만든 모델 좌표계 메시(mm)와 분석 결과를 받아 검토용 구도를 렌더한다. 부품별 재질은 [최종 MJCF](../models/final/monitor_arm.xml)를 따른다. 구도 이름의 A·B는 기존 파일명과 호환되도록 남겼으며 두 구도 모두 흑백 배색이다. [외형 사진 8장](../docs/img/final/portfolio/)과 발표 영상은 별도의 스튜디오·영상 장면에서 제작했다.
+- [blender_render.py](final/blender_render.py)는 STEP에서 만든 모델 좌표계 메시(mm)와 분석 결과를 받아 검토용 구도를 렌더한다. 부품별 재질은 [최종 MJCF](../models/final/monitor_arm.xml)를 따른다. 흑백 배색 9개 구도를 각각 16:9와 4:3으로 출력한다. 옛 필터 `B_front34`와 `B_side`는 각각 `A_front34`와 `A_side`로 처리하며 파일명도 A로 통일한다. [외형 사진 8장](../docs/img/final/portfolio/)과 발표 영상은 별도의 스튜디오·영상 장면에서 제작했다.
+
+화면은 외장과 별도로 표현한다. Blender 검토 렌더는 기존 화면색 `#060708`을 쓰고 MuJoCo는 기존 RGBA `0.035 0.037 0.04 1`을 쓴다. 스튜디오 사진에서는 켜진 화면을 짙은 파랑 그라데이션으로 표현한다.
 
 ## 이전 설계와 회귀 시험용 그림·영상
 

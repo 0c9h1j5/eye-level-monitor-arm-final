@@ -196,7 +196,10 @@ ALL = [s for b in BODIES for s in SOLIDS[b]]
 EXPOSURE = {"A_closeup_wrist": -1.75}
 J = {n: np.asarray(o, float) for n, _, o, *_ in JOINTS}
 # az measured from +x toward +y; monitor faces -y (user side)
-# Keep legacy A/B shot names for command-line filters and output filenames.
+# One render per view. Accept the old B filters as aliases for the A filenames.
+ALIASES = {"B_front34": "A_front34", "B_side": "A_side"}
+if ONLY:
+    ONLY = {ALIASES.get(name, name) for name in ONLY}
 SHOTS = [
     ("A_front34", "zero", dir_from(-35, 24), 70, None, None),
     ("A_back34", "zero", dir_from(125, 20), 70, None, None),
@@ -207,8 +210,6 @@ SHOTS = [
     ("A_closeup_J2", "zero", dir_from(-40, 16), 100, "J2", 150),
     ("A_closeup_J3", "zero", dir_from(-35, 14), 100, "J3", 230),
     ("A_closeup_wrist", "zero", dir_from(135, 18), 100, "J5", 170),
-    ("B_front34", "zero", dir_from(-35, 24), 70, None, None),
-    ("B_side", "zero", dir_from(180, 4), 85, None, None),
 ]
 for name, pose, d, lens, jn, rad in SHOTS:
     if ONLY and name not in ONLY:
