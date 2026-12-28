@@ -106,9 +106,10 @@
 
 | 부위 | 겉모양 |
 |---|---|
-| 받침 쐐기(앞면 포함)·천공 데크·J1 기둥·긴 팔·짧은 팔·Monitor_Shell | CMF_White_Matte |
-| Cap_J2·Cap_J3·Cap_J4·손목 블록·J5 연결판·쉬는 자세 받침 패드·받침 아래 띠·걸쇠·조임 손잡이 | CMF_Black_17181A_Matte (#17181A) |
-| 바닥 고무·죔쇠 아래 패드 | CMF_Rubber_Dark_1C1D1F |
+| 받침 쐐기(앞면 포함)·천공 데크·J1 기둥·긴 팔·짧은 팔·Monitor_Shell | 브러시드 그래파이트 (#6A6D71) |
+| Cap_J2·Cap_J3·Cap_J4·손목 블록·J5 연결판 | 브러시드 실버 (#C4C7CA) |
+| 쉬는 자세 받침 패드·받침 아래 띠·걸쇠·조임 손잡이 | CMF_Black_17181A_Matte (#17181A) |
+| 바닥 고무·죔쇠 아래 패드 | 무광 검정 (#17181A) |
 | 죔쇠 나사·볼트 | Steel - Satin |
 | 화면 유리 | CMF_Screen_MatteBlack |
 | 화면 카메라 창·거리 센서 창·받침 렌즈 창 유리 | CMF_SmokeGlass_1B1D1F |

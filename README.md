@@ -2,9 +2,9 @@
 
 6축 모니터암의 외형 설계, 경로·토크·전원 계산, 제어·안전 논리와 MuJoCo 최소 통합 실행이다. 실물과 카메라 인식은 아직 없다. 대본으로 눈 위치·손바닥·정지 입력을 넣어 세 자세 이동, PC 정지 입력, PC 연결 끊김을 재생한다. 센서 결측·정전은 따로 넣은 신호로 돌린 함수 시험이고, 사람과의 거리 계산은 없다.
 
-![최종 외형 렌더(최종 높이와 흑백 배색)](docs/img/final/portfolio/front_hero_43.png)
+![최종 외형 렌더(최종 높이와 그래파이트·실버 배색)](docs/img/final/portfolio/front_hero_43.png)
 
-*최종 외형 렌더(J2 축 239 mm, 전체 높이 815 mm). 렌더는 STEP을 메시로 바꿔 만든 그림이다. [현재 배색](docs/cmf.md#최종-색)은 흰 몸체와 검정 관절 캡이다.*
+*최종 외형 렌더(J2 축 239 mm, 전체 높이 815 mm). 렌더는 STEP을 메시로 바꿔 만든 그림이다. [현재 배색](docs/cmf.md#최종-색)은 브러시드 그래파이트 몸체와 실버 관절, 검정 고정부와 패드다.*
 
 ## 대본으로 돌려 본 것
 
@@ -79,6 +79,6 @@ uv run python -m eye_level_arm.run    # 한 장면 통합 실행. results/run/�
 
 ## 더 보기
 
-[발표자료(PDF·사용 영상)](발표자료/README.md) · [문서 지도와 일차별 문서](docs/README.md) · [최종 사양 기준표](docs/final_spec.md) · [모델](models/final/README.md) · [설정](config/arm.toml) · [구조 대응표](docs/structure.md) · [작업 규칙](CONTRIBUTING.md)
+[1~9일차 발표자료(흑백 판 PDF·사용 영상)](발표자료/README.md) · [문서 지도와 일차별 문서](docs/README.md) · [최종 사양 기준표](docs/final_spec.md) · [모델](models/final/README.md) · [설정](config/arm.toml) · [구조 대응표](docs/structure.md) · [작업 규칙](CONTRIBUTING.md)
 
 시험은 판단·안전 논리의 회귀 시험이며 제품 검증이 아니다.

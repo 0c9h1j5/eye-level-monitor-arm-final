@@ -28,9 +28,9 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.render.engine = "CYCLES"
 prefs = bpy.context.preferences.addons["cycles"].preferences
-prefs.compute_device_type = "OPTIX"; prefs.get_devices()
+prefs.compute_device_type = "METAL" if sys.platform == "darwin" else "OPTIX"; prefs.get_devices()
 for d in prefs.devices:
-    d.use = d.type == "OPTIX"
+    d.use = d.type == prefs.compute_device_type
 sc.cycles.device = "GPU"; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True
 sc.cycles.max_bounces = 8
 sc.render.film_transparent = True
@@ -78,19 +78,77 @@ def node_mat(name, base, rough, metal=0.0, bump=0.0, emit=0.0, coat=0.0, bevel=0
     return m
 
 
-# Part assignments follow the final MJCF. The glossy lens and matte caps
-# have distinct materials even though both appear black.
+def brushed(name, hex_color, axis, roughness=0.36):
+    """Model coordinates are mm. Stretch grain along the part or around the cap axis."""
+    material = node_mat(name, lin(hex_color), roughness, metal=1.0)
+    tree = material.node_tree
+    nodes, link = tree.nodes, tree.links.new
+    bs = nodes["Principled BSDF"]
+    bs.inputs["Anisotropic"].default_value = 0.75
+    coords = nodes.new("ShaderNodeTexCoord")
+    if axis == "radial":
+        tangent = nodes.new("ShaderNodeTangent")
+        tangent.direction_type = "RADIAL"
+        tangent.axis = "X"
+        link(tangent.outputs[0], bs.inputs["Tangent"])
+        center = nodes.new("ShaderNodeVectorMath")
+        center.operation = "SUBTRACT"
+        link(coords.outputs["Generated"], center.inputs[0])
+        center.inputs[1].default_value = (0.5, 0.5, 0.5)
+        radius = nodes.new("ShaderNodeVectorMath")
+        radius.operation = "MULTIPLY"
+        link(center.outputs[0], radius.inputs[0])
+        radius.inputs[1].default_value = (0, 1, 1)
+        length = nodes.new("ShaderNodeVectorMath")
+        length.operation = "LENGTH"
+        link(radius.outputs[0], length.inputs[0])
+        grain, scale = length.outputs["Value"], 115.5
+    else:
+        tangent = nodes.new("ShaderNodeVectorTransform")
+        tangent.vector_type = "VECTOR"
+        tangent.convert_from = "OBJECT"
+        tangent.convert_to = "WORLD"
+        tangent.inputs["Vector"].default_value = tuple(float(i == axis) for i in "xyz")
+        link(tangent.outputs[0], bs.inputs["Tangent"])
+        stretch = nodes.new("ShaderNodeVectorMath")
+        stretch.operation = "MULTIPLY"
+        link(coords.outputs["Object"], stretch.inputs[0])
+        stretch.inputs[1].default_value = tuple(0.0035 if i == axis else 1.5 for i in "xyz")
+        grain, scale = stretch.outputs[0], 1.0
+    noise = nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = scale
+    noise.inputs["Detail"].default_value = 3
+    link(grain, noise.inputs["Vector"])
+    variation = nodes.new("ShaderNodeMapRange")
+    for key, value in (("From Min", 0.3), ("From Max", 0.7), ("To Min", roughness - 0.05), ("To Max", roughness + 0.08)):
+        variation.inputs[key].default_value = value
+    link(noise.outputs[0], variation.inputs["Value"])
+    link(variation.outputs[0], bs.inputs["Roughness"])
+    return material
+
+
 model = ET.parse(HERE.parents[1] / "models/final/monitor_arm.xml")
 CMF = {g.attrib["name"]: g.attrib["material"] for g in model.findall(".//geom[@mesh]")}
 MAT = {
-    "white": node_mat("Body_White_Matte", lin("ECEDEC"), 0.45, 0.08, bump=0.15),
+    "white": node_mat("Status_LED", lin("ECEDEC"), 0.45),
+    "graphite": brushed("Graphite", "6A6D71", "x"),
+    "silver": brushed("Silver", "C4C7CA", "x"),
     "matte_black": node_mat("Black_Matte", lin("17181A"), 0.45, 0.08, bump=0.15),
-    "rubber": node_mat("Rubber", lin("1C1D1F"), 0.8),
+    "rubber": node_mat("Rubber", lin("17181A"), 0.8),
     "steel": node_mat("Steel", lin("B9BEC3"), 0.3, 0.9),
     "screen": node_mat("Screen_Black", lin("060708"), 0.2, bevel=0),
     "glass": node_mat("Sensor_Glass", lin("1B1D1F"), 0.1, bevel=0),
     "black": node_mat("Lens", lin("050606"), 0.1, bevel=0),
 }
+
+# Match the direction of brushing to the moving part, independently of pose.
+grain = {
+    "J1_Column": "z", "Link1": "z", "Link2": "y", "Monitor_Shell": "x",
+    **{part: "radial" for part in CMF if part.startswith("Cap_")},
+}
+for part, axis in grain.items():
+    MAT[part] = brushed(part, "C4C7CA" if CMF[part] == "silver" else "6A6D71", axis,
+                        0.46 if part == "Monitor_Shell" else 0.36)
 
 S = Matrix.Diagonal((0.001, 0.001, 0.001, 1.0))
 objs, verts = {}, {}
@@ -103,7 +161,7 @@ for b in BODIES:
         for p in me.polygons:
             p.use_smooth = True
         me.set_sharp_from_angle(angle=math.radians(35))
-        me.materials.append(MAT["white"])
+        me.materials.append(MAT.get(s, MAT[CMF[s]]))
         objs[s] = o
         vv = np.array([v.co[:] for v in me.vertices]); verts[s] = vv[:: max(1, len(vv) // 1500)]
 
@@ -156,7 +214,6 @@ def set_pose(q):
     T = fk(q)
     for s, o in objs.items():
         o.matrix_world = S @ Matrix(T[SOLID_BODY[s]].tolist())
-        o.data.materials[0] = MAT[CMF[s]]
     return T
 
 
