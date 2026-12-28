@@ -9,10 +9,10 @@ import math
 
 from eye_level_arm.config import load_config
 from eye_level_arm.control.install import ready
-from eye_level_arm.control.motion import stop_checked_duration, trapezoid_duration
+from eye_level_arm.control.motion import plan_descent, stop_checked_duration, trapezoid_duration
 from eye_level_arm.interfaces import Command, Observation, PersonState, PostureEvents, SelfCheck
-from eye_level_arm.io.sim import static_ok
-from eye_level_arm.safety.safety import (link_alive, normal_goal, normal_route, power_source, recovery_segment_ok,
+from eye_level_arm.io.sim import StopTorqueModel, static_ok
+from eye_level_arm.safety.safety import (interlock_segment_ok, link_alive, normal_goal, normal_route, power_source, recovery_segment_ok,
                                          six_axis_ok, six_axis_segment_ok)
 
 CONFIG = load_config()
@@ -202,6 +202,8 @@ class Fsm:
         # return_check(q_goal): 목표 자세에서 사람 세 자세 모두에 대해 정전 복귀 순서가 있는지(명세 decision_fsm 28).
         # 주지 않으면 검사하지 않는다(판정 자료는 미리 계산한 표로 채울 남은 일).
         self._return_check = return_check
+        self._descent_reason = None
+        self._descent_ratio = stop_ratio
         self._plan_scale = None
         self._approved = None
         self._approved_snap = None
@@ -301,7 +303,8 @@ class Fsm:
         elif self._obstacle_stop and obs.gap_recovered:
             self._obstacle_cleared = True
 
-        if obs.q_now is not None and not obs.encoder_fault and not static_ok(obs.q_now):
+        overloaded = obs.q_now is not None and not obs.encoder_fault and not static_ok(obs.q_now)
+        if overloaded and (outage or not pressed or self.state == "S6"):
             self._follow_off()
             message = "정지 토크 여유 부족" if static_ok(obs.q_now, 1.) else "정지 토크 한도 초과"
             cmd = self._to("outage" if outage else "S8", obs, message=message + " · 화면을 지지하세요",
@@ -318,7 +321,10 @@ class Fsm:
                 self._stop_by = obs.t + STOP_S
             late = not obs.stopped and obs.t > self._stop_by
             message = "정지 입력 장치를 확인하세요" if not obs.stop_input_ok else ("정지 기한 초과" if late else None)
-            return self._to("S9", obs, message=message, warning_sound=late or not obs.stop_input_ok, stop_by_s=self._stop_by)
+            if overloaded:
+                message = (message or "정지 입력") + " · 정지 토크 부족 · 화면을 지지하세요"
+            return self._to("S9", obs, message=message, warning_sound=late or not obs.stop_input_ok or overloaded,
+                            stop_by_s=self._stop_by)
         if not connected and self._resume == "S0":
             return self._to("S0", obs, message="PC 연결과 자기 점검을 기다립니다")
         if not connected or self.state == "S6":
@@ -512,6 +518,7 @@ class Fsm:
                 return Command("S3", "move", speed_scale=self._plan_scale)
             self._approved = self._approved_snap = None   # 내용이 바뀐 계획은 새 실행으로 처음부터 다시 검사한다
             result = snap[0] if snap is not None else None
+            self._descent_reason = None
             if result != "ok" or not self._plan_safe(obs.plan, obs.q_now):
                 blocked = result == "blocked"
                 if blocked and self._follow and self._follow_away and self._follow_from_recline:
@@ -520,7 +527,7 @@ class Fsm:
                     return self._to("S10", obs, "retreat", "바로 갈 길이 막혀 화면이 먼저 물러납니다")
                 if blocked:  # 막힌 경로는 제거 확인 뒤에만 다시 승인받는다
                     self._obstacle_stop, self._obstacle_cleared = True, False
-                return self._to("S7", obs, message="안전한 이동 경로를 확인할 수 없습니다",
+                return self._to("S7", obs, message=self._descent_reason or "안전한 이동 경로를 확인할 수 없습니다",
                                 warning_sound=blocked)
             if self.track.moved:
                 # 이동 명령 뒤 아직 정지를 보지 못했다: 멈춘 것을 본 뒤에만 새 실행을 시작한다(명세 decision_fsm 9)
@@ -602,9 +609,17 @@ class Fsm:
 
     def _return_ok(self, q_goal) -> bool:
         """목표 자세에서 정전 복귀 경로가 사람 세 자세 모두에 대해 있는지. 판정이 거짓이거나 실패하면 가지 않는다(명세 decision_fsm 28)."""
-        if self._return_check is None:
-            return True
         try:
+            if self._descent_ratio is None:
+                self._descent_ratio = StopTorqueModel().ratio
+            plan = plan_descent(q_goal, tuple(map(math.radians, REST)),
+                                lambda a, b: interlock_segment_ok(a, b) and six_axis_segment_ok(a, b),
+                                self._descent_ratio)
+            if plan.result != "ok":
+                self._descent_reason = plan.reason
+                return False
+            if self._return_check is None:
+                return True
             return self._return_check(tuple(q_goal)) is True
         except Exception:  # noqa: BLE001 — 판정하지 못한 목표는 승인하지 않는다
             return False

@@ -78,3 +78,27 @@ def test_move_prioritizes_face_then_reports_fallback_and_unreachable():
     assert other.result == "ok" and "R-14" in other.reason
     bad = plan_move(REST, (0, -4, 5), (0, 1, 0), segment_ok)
     assert bad.result == "no_solution" and bad.q_goal is None
+
+
+def test_stop_button_keeps_deadline_during_overload():
+    f = in_state("S1")
+    q = tuple(np.radians([0, 20, 0, 48, 90, 0]))
+    for t in (1, 1.1):
+        cmd = f.step(obs(t, q_now=q, button=True, stopped=False))
+        assert (cmd.state, cmd.action, cmd.stop_by_s) == ("S9", "hold", 2)
+        assert "화면을 지지" in cmd.message and cmd.warning_sound
+
+
+def test_descent_block_reasons():
+    assert plan_descent(REST, REST, segment_ok, MODEL.ratio).reason == "이미 안착"
+    assert plan_descent(POSES["sit"], REST, lambda *_: False, MODEL.ratio).reason == "하강 경로 거부"
+
+
+def test_normal_target_with_slow_wrist_descent_is_not_approved():
+    from test_review3_counterexamples import ready, frame
+    start = POSES["scene_stand"]
+    goal = tuple(np.radians([0, -3, -52, 48, 0, 92]))
+    plan = plan_route(start, [goal], segment_ok, MODEL.ratio)
+    assert plan.result == "ok" and normal_goal(goal)
+    cmd = ready().step(frame(0, q_now=tuple(start), plan=plan))
+    assert (cmd.state, cmd.action, cmd.message) == ("S7", "hold", "하강 시간 초과")

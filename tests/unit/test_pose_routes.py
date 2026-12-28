@@ -151,3 +151,26 @@ def test_fold_condition_is_geometric_and_preserves_sit():
     route = interlock_waypoints(start, other, interlock_segment_ok)
     assert route[1][1] == math.radians(CFG["power"]["setback_j2_deg"])
     assert interlock_waypoints(start, other, lambda a, b: b != route[1]) is None
+
+
+@pytest.mark.parametrize("target,eye,entry", [
+    ("recline", VIDEO_EYE["recline"], 10.615),
+    ("recline", SCENE_EYE["recline"], 11.075),
+    ("stand", VIDEO_EYE["stand"], 11.28),
+    ("scene_stand", VIDEO_EYE["stand"], 11.645),
+])
+def test_rest_entry_times(target, eye, entry):
+    from eye_level_arm.control.motion import route_command
+    from eye_level_arm.run import segment_ok
+    x = rad(REST)
+    pts = interlock_waypoints(x, rad(POSE[target]), segment_ok)
+    times = [trapezoid_duration(u, v) for u, v in zip([x, *pts], pts)]
+    key = "stand" if target == "scene_stand" else target
+    first = None
+    for t in np.arange(0, sum(times), .005):
+        if ok(key, np.degrees(route_command(x, pts, times, t)), eye):
+            if first is None:
+                first = t
+        else:
+            first = None
+    assert first == pytest.approx(entry) and sum(times) - first >= 1

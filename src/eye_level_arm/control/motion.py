@@ -278,8 +278,10 @@ def plan_descent(q_from, rest, segment_ok, ratio_fn):
     from eye_level_arm.interfaces import MovePlan
     start = tuple(q_from)
     points = return_points(start, rest, segment_ok)
+    if points is None:
+        return MovePlan("blocked", None, q_from=start, reason="하강 경로 거부")
     if not points:
-        return MovePlan("blocked", None, q_from=start, reason="이미 안착 또는 경로 거부")
+        return MovePlan("ok", start, q_from=start, durations_s=(POWER["pad_hold_s"],), reason="이미 안착")
     durations = []
     for a, b in zip((start, *points), points):
         t = trapezoid_duration(a, b, descent=True)

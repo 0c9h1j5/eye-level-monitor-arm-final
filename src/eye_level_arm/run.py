@@ -166,9 +166,9 @@ def run(out_dir, script=None, return_check=None):
     sim = ArmSim(REST)
     fsm = Fsm(stop_ratio=stop_model.ratio, return_check=return_check)
     if return_check is None:
-        # 정전 복귀 판정 자료(미리 계산한 표)가 없어 목표 자세의 복귀 경로 검사를 생략한다. 조용히 넘어가지 않고 한 번 남긴다
+        # 정전 복귀 판정 자료(미리 계산한 표)가 없어 복귀 시 사람 간격과 충돌 판정을 생략한다. 조용히 넘어가지 않고 한 번 남긴다
         log_event(out / "events.jsonl", 0.0, {"note": "정전 복귀 확인 생략",
-                                              "reason": "판정 함수 없음. 목표 자세의 정전 복귀 경로를 검사하지 않는다"})
+                                              "reason": "목표 하강 계획은 검사하며 별도 사람 간격·충돌 판정 함수가 없다"})
     sc = Scenario(script)
     ex = Executor(REST)
     trace, ok_series = [], []
