@@ -41,6 +41,7 @@ class MovePlan:
     q_from: tuple[float, ...] | None = None  # 출발 관절각(rad). None이면 길 구간 판정을 하지 않는다
     waypoints: tuple[tuple[float, ...], ...] = ()  # 목표 전에 차례로 지날 자세(rad), 큰 접힘 연동 순서(D06-3)
     durations_s: tuple[float, ...] | None = None  # 구간마다 계획한 시간(s). 정지 토크 검사가 켜져 있으면 필요하다
+    reason: str | None = None
 
 
 @dataclass

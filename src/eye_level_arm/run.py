@@ -4,7 +4,7 @@
 카메라 인식은 없다. 간격 위반·엔코더 고장·자기 점검은 이 대본에서 쓰지 않으며(거짓·정상으로 고정) 별도 함수 시험에서 본다.
 
 한 걸음(2 ms)마다: 생존 신호·정지 입력 → 관측(엔코더 각·정지 여부·정렬) → 상태 기계 → 사다리꼴 명령 → mj_step.
-사람 상태(눈·자세 변화)는 10 Hz로 갱신한다(D06-6). 이동·하강·되돌림은 모두 같은 계획 함수(control/motion.py plan_route)로
+사람 상태(눈·자세 변화)는 10 Hz로 갱신한다(D06-6). 이동·되돌림은 plan_route로, 하강은 plan_descent로
 경로 검사·정지 토크 검사·구간 시간을 붙이고, 실행기는 그 시간 그대로 같은 사다리꼴 함수로 명령한다. 계획 요청이 오면
 명령을 150 ms로 감속하고 모의 관절이 실제로 멈춘 것을 본 뒤에 새 계획으로 출발한다. 끝난 경로는 바로 비워,
 맞춤을 마친 뒤 연결이 끊겨도 하강 계획을 세운다.
@@ -24,7 +24,7 @@ import numpy as np
 
 from eye_level_arm.config import load_config
 from eye_level_arm.control.ik import panel
-from eye_level_arm.control.motion import (alignment_error, plan_move, plan_route, return_points, route_command,
+from eye_level_arm.control.motion import (alignment_error, plan_move, plan_descent, route_command,
                                           stop_velocity)
 from eye_level_arm.decision.fsm import Fsm
 from eye_level_arm.interfaces import Observation, PostureEvents, SelfCheck
@@ -42,7 +42,6 @@ EVERY = CFG["cycle"]["perception_every_steps"]
 A = CFG["alignment"]
 DECEL = CFG["safety"]["stop_decel_s"]
 REST = np.radians([CFG["rest"][f"j{k}_deg"] for k in range(1, 7)])
-RETURN_SCALE = CFG["power"]["return_deg_s"] / max(CFG["joint"]["cmd_speed_deg_s"])
 FLOOR_Z = -0.7145
 G32 = math.radians(32)
 # 시뮬레이션 사람(사용자 영상 눈 위치, 모델 좌표 m)
@@ -122,7 +121,8 @@ class Executor:
         self.route = None       # (출발, 지날 자세들, 구간 시간, 시작 시각). 시간상 끝나면 마지막 명령을 낸 뒤 비운다
         self.ramp = None        # (감속 시작 시각, 시작 속도)
 
-    def start(self, plan, t):
+    def start(self, plan, t, descent=False):
+        self.descent = descent
         pts = [np.array(x) for x in (*plan.waypoints, plan.q_goal)]
         self.route, self.ramp = (np.array(plan.q_from), pts, plan.durations_s, t), None
 
@@ -135,14 +135,14 @@ class Executor:
     def stop(self, t):
         if self.running(t):
             q0, pts, durs, t0 = self.route
-            v = (route_command(q0, pts, durs, t - t0) - route_command(q0, pts, durs, max(0.0, t - t0 - DT))) / DT
+            v = (route_command(q0, pts, durs, t - t0, self.descent) - route_command(q0, pts, durs, max(0.0, t - t0 - DT), self.descent)) / DT
             self.ramp = (t, v)
         self.route = None
 
     def command(self, t):
         if self.route is not None:
             q0, pts, durs, t0 = self.route
-            self.q_cmd = route_command(q0, pts, durs, min(t - t0, sum(durs)))
+            self.q_cmd = route_command(q0, pts, durs, min(t - t0, sum(durs)), self.descent)
             if t - t0 >= sum(durs):
                 self.route = None   # 끝난 경로를 남겨 두면 다음 하강 계획을 막는다
         elif self.ramp is not None:
@@ -179,6 +179,7 @@ def run(out_dir, script=None, return_check=None):
     finishing = False
     last_aligned_t = -1.0
     person = direction = None
+    rejected = None
     rest_logged = False
     steps = int(sc.end_t / DT)
     for k in range(steps + 1):
@@ -204,12 +205,12 @@ def run(out_dir, script=None, return_check=None):
         hb_ok = sc.heartbeat_ok(t)
         hb = heartbeat(t) if hb_ok else None
         stopped = bool(np.max(np.abs(np.degrees(sim.qd))) < 0.5)
-        at_rest = bool(np.max(np.abs(np.degrees(q_now[1:] - REST[1:]))) < 0.5)
+        at_rest = not ex.busy(t) and bool(np.max(np.abs(np.degrees(q_now[1:] - REST[1:]))) < 0.5)
         if sc.palm(t):
             log_event(out / "events.jsonl", t, {"palm": True})
         if want_target is not None and not ex.busy(t) and stopped:     # 명령 감속이 끝나고 관절도 멈춘 뒤
             pending_plan = plan_move(ex.q_cmd, *want_target, segment_ok, stop_model.ratio)
-            log_event(out / "events.jsonl", t, {"plan": pending_plan.result, "goal_deg": None if pending_plan.q_goal is None
+            log_event(out / "events.jsonl", t, {"plan": pending_plan.result, "reason": pending_plan.reason, "goal_deg": None if pending_plan.q_goal is None
                                                  else np.round(np.degrees(pending_plan.q_goal), 2).tolist(),
                                                  "durations_s": pending_plan.durations_s,
                                                  "joint_speed_deg_s": round(float(np.max(np.abs(np.degrees(sim.qd)))), 3)})
@@ -253,14 +254,16 @@ def run(out_dir, script=None, return_check=None):
                 if not rest_logged:         # 이미 쉬는 자세: 계획하지 않고 그대로 둔다
                     log_event(out / "events.jsonl", t, {"descend_plan": "already_at_rest"})
                     rest_logged = True
-            elif ex.route is None and ex.ramp is None:
-                pts = return_points(ex.q_cmd, REST, segment_ok)
-                plan = None if pts is None else plan_route(ex.q_cmd, pts, segment_ok, stop_model.ratio, RETURN_SCALE)
-                log_event(out / "events.jsonl", t, {"descend_plan": None if plan is None else plan.result,
-                                                     "durations_s": None if plan is None else plan.durations_s})
-                if plan is not None and plan.result == "ok":
-                    ex.start(plan, t)
-                    rest_logged = True      # 하강 계획을 세웠다(끝나면 쉬는 자세라 다시 계획하지 않는다)
+            elif not ex.busy(t) and ex.route is None and rejected != tuple(ex.q_cmd):
+                plan = plan_descent(ex.q_cmd, REST, segment_ok, stop_model.ratio)
+                log_event(out / "events.jsonl", t, {"descend_plan": plan.result, "reason": plan.reason,
+                                                    "durations_s": plan.durations_s})
+                if plan.result == "ok":
+                    ex.start(plan, t, descent=True)
+                    rest_logged = True
+                else:
+                    rejected = tuple(ex.q_cmd)
+                    show_popup("하강 거부", plan.reason + " · 화면을 지지하세요")
             active_plan = None
         else:   # hold 등
             if cmd.state != "S3":

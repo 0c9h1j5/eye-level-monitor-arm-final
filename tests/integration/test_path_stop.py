@@ -18,8 +18,10 @@ from eye_level_arm.safety.safety import normal_goal
 CFG = load_config()
 POSE = dict(CFG["pose_deg"]) | {"rest": [CFG["rest"][f"j{k}_deg"] for k in range(1, 7)]}
 RATIO = StopTorqueModel().ratio
-# 탐색으로 찾은, 규칙(운전 범위·연동·여섯 축)을 지키면서 최소 시간이면 0.95를 넘는 직선(사다리꼴 최소 시간에서 약 98 %)
-WORST_PATH = ((-48.4, -25.5, -78.6, 9.3, 53.6, -20.4), (-134.1, 19.8, -0.2, 47.6, -33.7, -90.9))
+# 탐색으로 찾은, 규칙(운전 범위·연동·여섯 축)을 지키면서 최소 시간이면 0.95를 넘는 직선(사다리꼴 최소 시간에서 약 97 %)
+PREVIOUS_PATH = ((-48.4, -25.5, -78.6, 9.3, 53.6, -20.4), (-134.1, 19.8, -0.2, 47.6, -33.7, -90.9))
+# 기존 경로는 첫 점부터 J5가 2.593 N·m라 시간을 늘려도 허용할 수 없다.
+WORST_PATH = ((*PREVIOUS_PATH[0][:4], 37, -20.4), PREVIOUS_PATH[1])
 
 
 def rad(q):
@@ -39,6 +41,10 @@ def test_representative_transitions_keep_their_time(a, b, j4):
 
 def test_worst_path_is_stretched_into_limit():
     qa, qb = rad(WORST_PATH[0]), rad(WORST_PATH[1])
+    old = rad(PREVIOUS_PATH[0])
+    assert not normal_goal(old)
+    assert stop_ratio_along(old, qb, RATIO) > .98
+    assert stop_checked_duration(old, qb, RATIO)[2] <= .95
     assert normal_goal(qa) and normal_goal(qb)
     assert stop_ratio_along(qa, qb, RATIO) > 0.95                   # 검사를 끄면(최소 시간) 넘는다
     duration, scale, worst = stop_checked_duration(qa, qb, RATIO)
@@ -64,6 +70,10 @@ def _fsm():
 
 def test_fsm_rejects_minimum_time_on_worst_path_and_accepts_stretched():
     qa, qb = rad(WORST_PATH[0]), rad(WORST_PATH[1])
+    old = tuple(rad(PREVIOUS_PATH[0]))
+    stretched = stop_checked_duration(old, qb, RATIO)[0]
+    assert _fsm().step(obs(1, plan=MovePlan("ok", tuple(qb), q_from=old, durations_s=(stretched,)),
+                           q_now=old)).action == "hold"
     t_min = trapezoid_duration(qa, qb)
     t_ok = stop_checked_duration(qa, qb, RATIO)[0]
     f = _fsm()

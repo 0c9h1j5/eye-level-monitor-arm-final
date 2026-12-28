@@ -2,17 +2,20 @@
 from __future__ import annotations
 
 import math
+from functools import lru_cache
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from eye_level_arm.config import load_config
+from eye_level_arm.io.sim import static_segment_ok
 
 if TYPE_CHECKING:
     from eye_level_arm.interfaces import MovePlan
 
 
 CONFIG = load_config()
+POWER = CONFIG["power"]
 T_MOVE = CONFIG["motion"]["move_s"]
 DT = CONFIG["cycle"]["step_ms"] / 1000
 J4_FLOOR_RAD = math.radians(min(CONFIG["interlock"]["j4_max_deg"]))
@@ -29,22 +32,29 @@ def time_profile(duration_s=T_MOVE) -> tuple:
     return t, 10 * u ** 3 - 15 * u ** 4 + 6 * u ** 5
 
 
-def _progress_limits(q_from, q_goal, scale=1.0):
+def _progress_limits(q_from, q_goal, scale=1.0, descent=False):
     d = np.abs(np.asarray(q_goal, float) - np.asarray(q_from, float))
     moving = d > 0
     if not moving.any():
         return None
-    # 시간을 1/scale배로 늘리면 속도는 scale배, 가속은 scale²배가 된다
-    return np.min(SPEED_RAD[moving] * scale / d[moving]), np.min(ACCEL_RAD[moving] * scale ** 2 / d[moving])
+    speed, accel = SPEED_RAD, ACCEL_RAD
+    if descent:
+        approach = (sum(moving) == 1 and moving[2]
+                    and q_from[2] == math.radians(POWER["o4_stage_deg"])
+                    and q_goal[2] == math.radians(CONFIG["rest"]["j3_deg"]))
+        mode = "approach" if approach else "return"
+        speed = np.minimum(speed, math.radians(POWER[mode + "_deg_s"]))
+        accel = np.minimum(accel, math.radians(POWER[mode + "_accel_deg_s2"]))
+    return min(speed[moving] * scale / d[moving]), min(accel[moving] * scale**2 / d[moving])
 
 
-def trapezoid_duration(q_from, q_goal, scale=1.0) -> float:
+def trapezoid_duration(q_from, q_goal, scale=1.0, descent=False) -> float:
     """출발·목표 관절각(rad) → 모든 관절이 같은 진행률로 움직이는 사다리꼴 속도의 최소 시간(s).
 
     진행률의 속도·가속 한도는 관절마다 (명령 한도 ÷ 이동각)의 최솟값이다. 최고 속도에 닿기 전에 반을
     지나면 삼각형이 된다. 근거: D06-5, R-03.
     """
-    lim = _progress_limits(q_from, q_goal, scale)
+    lim = _progress_limits(q_from, q_goal, scale, descent)
     if lim is None:
         return 0.0
     v, a = lim
@@ -58,13 +68,13 @@ def trapezoid_progress(q_from, q_goal, t, scale=1.0) -> float:
     return trapezoid_state(q_from, q_goal, t, scale)[0]
 
 
-def trapezoid_state(q_from, q_goal, t, scale=1.0) -> tuple:
+def trapezoid_state(q_from, q_goal, t, scale=1.0, descent=False) -> tuple:
     """진행률과 진행률 속도(1/s). 계획과 명령, 정지 토크 검사가 같은 시간 함수를 쓴다."""
-    lim = _progress_limits(q_from, q_goal, scale)
+    lim = _progress_limits(q_from, q_goal, scale, descent)
     if lim is None:
         return 1.0, 0.0
     v, a = lim
-    total = trapezoid_duration(q_from, q_goal, scale)
+    total = trapezoid_duration(q_from, q_goal, scale, descent)
     t = min(max(float(t), 0.0), total)
     ta = min(v / a, total / 2)
     vp = a * ta
@@ -75,18 +85,21 @@ def trapezoid_state(q_from, q_goal, t, scale=1.0) -> tuple:
     return 1 - 0.5 * a * (total - t) ** 2, a * (total - t)
 
 
-def stop_ratio_along(q_from, q_goal, ratio_fn, scale=1.0, points=None) -> float:
+def stop_ratio_along(q_from, q_goal, ratio_fn, scale=1.0, points=None, descent=False) -> float:
     """사다리꼴 경로를 points개 점으로 나눠, 각 점에서 정지할 때 J2~J4 필요 토크 × 여유 ÷ 전류 한도의 최댓값.
 
     ratio_fn(q_rad, v_rad_s)는 세 관절의 비율을 돌려준다(연결 층의 동역학 모델을 인자로 받는다).
     """
     points = points or CONFIG["drive"]["path_check_points"]
-    total = trapezoid_duration(q_from, q_goal, scale)
+    total = trapezoid_duration(q_from, q_goal, scale, descent)
     a, b = np.asarray(q_from, float), np.asarray(q_goal, float)
     worst = 0.0
     for t in np.linspace(0, total, points):
-        s, sd = trapezoid_state(a, b, t, scale)
-        worst = max(worst, float(np.max(ratio_fn(a + (b - a) * s, (b - a) * sd))))
+        s, sd = trapezoid_state(a, b, t, scale, descent)
+        ratio = float(np.max(ratio_fn(a + (b - a) * s, (b - a) * sd)))
+        if not math.isfinite(ratio):
+            return math.inf
+        worst = max(worst, ratio)
     return worst
 
 
@@ -146,36 +159,57 @@ def interlock_waypoints(q_from, q_goal, segment_ok):
     return None
 
 
-def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=(0.60, 0.63, 0.57, 0.66, 0.54, 0.68, 0.52)) -> MovePlan:
-    """현재 관절각(rad), 눈(m), 시선 → MovePlan(목표·지날 자세·구간 시간).
-
-    화면 목표(target.screen_target)를 거리 후보 순서로 역기구학(ik.solve)에 넣어 첫 해를 쓴다. 길은 interlock_waypoints
-    (segment_ok는 안전 층의 구간 판정을 인자로 받는다), 구간 시간은 ratio_fn이 있으면 stop_checked_duration, 없으면
-    사다리꼴 최소 시간이다. 해가 없으면 "no_solution", 길이 없으면 "blocked", 정지 토크로 못 늘리면 "torque"다.
-    근거: D06-5, R-01~03, D06-4 정지 감속.
-    """
+@lru_cache(maxsize=256)
+def _candidates(eye, gaze, distances):
     from eye_level_arm.control import ik
     from eye_level_arm.control.target import screen_target
+    al = CONFIG["alignment"]
+    out = []
+    for rank, d in enumerate(distances):
+        center, rot = screen_target(eye, gaze, d)
+        for seed in CONFIG["pose_deg"].values():
+            q = ik.solve(center, rot, np.radians(seed))
+            if q is None:
+                continue
+            y, z, angle = ik.panel(q)
+            dist, err, tilt = alignment_error((0, y, z), (0, -math.cos(angle), -math.sin(angle)), eye, gaze)
+            if al["min_m"] <= dist <= al["max_m"] and abs(err) <= al["error_mm"]:
+                out.append((rank, tilt, tuple(map(float, q))))
+    # 거리별 IK는 높이 오차를 2 mm 이내로 좁혀 푼다. 장면에서 확인한 서기 각도
+    # 실제 눈과 시선 기준으로 다시 검사한다(허용 높이 오차 30 mm).
+    if distances == DEFAULT_DISTANCES:
+        q = tuple(np.radians(CONFIG["pose_deg"]["scene_stand"]))
+        y, z, angle = ik.panel(q)
+        dist, err, tilt = alignment_error((0, y, z), (0, -math.cos(angle), -math.sin(angle)), eye, gaze)
+        if al["min_m"] <= dist <= al["max_m"] and abs(err) <= al["error_mm"]:
+            out.append((len(distances), tilt, q))
+    return out
+
+
+DEFAULT_DISTANCES = (0.60, 0.63, 0.57, 0.66, 0.54, 0.68, 0.52)
+
+
+def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAULT_DISTANCES) -> MovePlan:
+    """R-01·02를 지키는 해 중 R-14 만족을 우선하고 대체안의 면 오차를 기록한다."""
     from eye_level_arm.interfaces import MovePlan
     q_from = tuple(map(float, q_from))
-    goal = None
-    # 시작값: 지금 자세, 자세 기준각들(설정 pose_deg)과 쉬는 자세. 거리 후보는 기준 범위(0.50~0.70 m) 안쪽에서 고른다
-    seeds = [np.asarray(q_from, float)] + [np.radians(v) for v in CONFIG["pose_deg"].values()]
-    for d in distances:
-        center, rot = screen_target(eye, gaze, d)
-        tilt = math.atan2(-rot[2, 1], -rot[1, 1])
-        found = [sol for sol in (ik.solve(center, rot, seed) for seed in seeds) if sol is not None]
-        if found:
-            # 화면이 눈을 가장 바로 보는 해(기울기 오차 최소), 같으면 지금 자세에 가까운 해
-            best = min(found, key=lambda q: (round(abs(ik.panel(q)[2] - tilt), 3), float(np.abs(q - np.asarray(q_from)).sum())))
-            goal = tuple(map(float, best))
-            break
-    if goal is None:
-        return MovePlan("no_solution", None, q_from=q_from)
-    route = interlock_waypoints(q_from, goal, segment_ok) if segment_ok else (goal,)
-    if route is None:
-        return MovePlan("blocked", goal, q_from=q_from)
-    return plan_route(q_from, route, segment_ok or (lambda a, b: True), ratio_fn, 1.0, goal)
+    def priority(candidate):
+        rank, tilt, q = candidate
+        return (tilt > 10, rank if tilt <= 10 else tilt, tilt, sum(abs(x-y) for x,y in zip(q, q_from)))
+    valid = segment_ok or static_segment_ok
+    failure = MovePlan("no_solution", None, q_from=q_from, reason="R-01·02 만족 해 없음")
+    for _, tilt, goal in sorted(_candidates(tuple(eye), tuple(gaze), tuple(distances)), key=priority):
+        route = interlock_waypoints(q_from, goal, valid)
+        if route is None:
+            failure = MovePlan("blocked", goal, q_from=q_from, reason="연동 또는 정지 토크 한도")
+            continue
+        plan = plan_route(q_from, route, valid, ratio_fn, result_goal=goal)
+        if plan.result == "ok":
+            if tilt > 10:
+                plan.reason = f"R-14 만족 경로 없음 · 최소 면 오차 {tilt:.2f}°"
+            return plan
+        failure = plan
+    return failure
 
 
 def plan_route(q_from, points, segment_ok, ratio_fn=None, scale=1.0, result_goal=None):
@@ -192,7 +226,7 @@ def plan_route(q_from, points, segment_ok, ratio_fn=None, scale=1.0, result_goal
     if len(seq) == 1:
         seq.append(seq[0])                 # 움직일 것이 없으면 짧은 제자리 구간 하나
     goal = seq[-1] if result_goal is None else result_goal
-    if not all(segment_ok(a, b) for a, b in zip(seq, seq[1:])):
+    if not all(segment_ok(a, b) and static_segment_ok(a, b) for a, b in zip(seq, seq[1:])):
         return MovePlan("blocked", goal, q_from=seq[0])
     durations = []
     for a, b in zip(seq, seq[1:]):
@@ -207,17 +241,43 @@ def plan_route(q_from, points, segment_ok, ratio_fn=None, scale=1.0, result_goal
 
 
 def return_points(q_from, rest, segment_ok):
-    """하강 경유점: 손목(J5·J6)을 먼저 0°로 → 연동을 지키는 길로 쉬는 자세(J1은 그대로). 정전 복귀 경로와 같은 순서다."""
+    """O4. J1 유지, 손목 정렬 → J4 양각 해제 → 접기 → J2 → 느린 안착."""
     q = tuple(map(float, q_from))
-    align = q[:4] + (0.0, 0.0)
-    goal = (q[0], *[float(v) for v in rest[1:]])
-    route = interlock_waypoints(align, goal, segment_ok)
-    if route is None:
-        return None
-    return ((align,) if align != q else ()) + tuple(route)
+    goal = (q[0], *rest[1:])
+    if q == goal:
+        return ()
+    stage = math.radians(POWER["o4_stage_deg"])
+    wrist = q[:4] + (0., 0.)
+    seq = [q]
+    for p in (wrist, wrist[:3] + (min(q[3], 0.), 0., 0.), q[:2] + (stage, *goal[3:]),
+              goal[:2] + (stage, *goal[3:]), goal):
+        if p != seq[-1]:
+            if not segment_ok(seq[-1], p):
+                return None
+            seq.append(p)
+    return tuple(seq[1:])
 
 
-def route_command(q_from, points, durations, t) -> np.ndarray:
+def plan_descent(q_from, rest, segment_ok, ratio_fn):
+    from eye_level_arm.interfaces import MovePlan
+    start = tuple(q_from)
+    points = return_points(start, rest, segment_ok)
+    if not points:
+        return MovePlan("blocked", None, q_from=start, reason="이미 안착 또는 경로 거부")
+    durations = []
+    for a, b in zip((start, *points), points):
+        t = trapezoid_duration(a, b, descent=True)
+        if not static_segment_ok(a, b) or stop_ratio_along(
+                a, b, ratio_fn, points=math.ceil(t / .05) + 1, descent=True) > CONFIG["drive"]["stop_ratio_max"]:
+            return MovePlan("torque", None, q_from=start, reason="정지 또는 감속 토크 초과")
+        durations.append(t)
+    durations.append(POWER["pad_hold_s"])
+    if sum(durations) > POWER["descent_s"]:
+        return MovePlan("blocked", None, q_from=start, reason="하강 시간 초과")
+    return MovePlan("ok", points[-1], q_from=start, waypoints=points, durations_s=tuple(durations))
+
+
+def route_command(q_from, points, durations, t, descent=False) -> np.ndarray:
     """출발 자세, 차례로 지날 자세들, 구간 시간(s), 경과 시간(s) → 관절 명령(rad). 구간마다 멈추는 사다리꼴(같은 시간 함수)."""
     seq = [np.asarray(q_from, float), *[np.asarray(p, float) for p in points]]
     durations = list(durations)
@@ -227,9 +287,9 @@ def route_command(q_from, points, durations, t) -> np.ndarray:
         raise ValueError("관절각과 시각은 유한한 값이어야 한다")
     for a, b, dur in zip(seq, seq[1:], durations):
         if t <= dur:
-            base = trapezoid_duration(a, b)
+            base = trapezoid_duration(a, b, descent=descent)
             scale = base / dur if dur > 0 and base > 0 else 1.0
-            s, _ = trapezoid_state(a, b, t, scale)
+            s, _ = trapezoid_state(a, b, t, scale, descent)
             return a + (b - a) * s
         t -= dur
     return seq[-1].copy()

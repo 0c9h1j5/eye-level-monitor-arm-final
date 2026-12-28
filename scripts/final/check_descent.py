@@ -1,0 +1,188 @@
+"""최종 장면의 정지 출발 하강 검사. 실행 방법은 docs/reference/final/descent.md 참조."""
+
+import itertools
+import math
+import sys
+from functools import cache
+from pathlib import Path
+
+import fcl
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+import measure_scene as M
+from eye_level_arm.run import CFG, REST, segment_ok
+from eye_level_arm.control.motion import (
+    interlock_waypoints,
+    return_points,
+    route_command,
+    trapezoid_duration,
+    trapezoid_state,
+)
+from eye_level_arm.io.sim import StopTorqueModel
+
+RETURN_SCALE = CFG["power"]["return_deg_s"] / max(CFG["joint"]["cmd_speed_deg_s"])
+sc = M.Scene()
+m, d = sc.m, sc.d
+mod = StopTorqueModel()
+G = sc.geoms
+arm = [g for k in M.ARM[1:] for g in G[k]]
+item = [g for k in M.ITEMS + ["책상"] for b in M.GROUPS[k] for g in G[b]]
+per = [g for k in M.GROUPS["사람"] for g in G[k] if m.geom_contype[g]]
+poses = {
+    k: tuple(np.radians(CFG["pose_deg"][k])) for k in ["sit", "recline", "retreat"]
+}
+poses.update(stand=tuple(np.radians(CFG["pose_deg"]["scene_stand"])), rest=tuple(REST))
+pairs = list(itertools.combinations(M.ARM, 2))
+req = fcl.CollisionRequest()
+# 물건과 사람은 고정한다. 두 부품 사이의 상대 배치는 사이에 있는 관절에만 의존한다.
+groups = {g: i for i, k in enumerate(M.ARM) for g in G[k]}
+
+
+@cache
+def dist(x, y, angles, key):
+    a, b = sc.obj(x), sc.obj(y)
+    if fcl.collide(a, b, req, fcl.CollisionResult()):
+        return 0.0
+    return fcl.distance(a, b, fcl.DistanceRequest(), fcl.DistanceResult())
+
+
+def gap(B, key, q, limit):
+    R = d.geom_xmat.reshape(-1, 3, 3)
+    c = d.geom_xpos + np.einsum("ijk,ik->ij", R, m.geom_aabb[:, :3])
+    w = np.einsum("ijk,ik->ij", abs(R), m.geom_aabb[:, 3:])
+    u = np.maximum(abs(c[arm, None] - c[B]) - w[arm, None] - w[B], 0)
+    low = np.linalg.norm(u, axis=2).ravel() * 1000
+    best = (limit, None, None)
+    for k in low.argsort():
+        if low[k] >= best[0]:
+            break
+        x, y = arm[k // len(B)], B[k % len(B)]
+        # 축 정렬 상자 외에 팔 부품 좌표계의 상자로도 하한을 잡는다
+        rel = R[x].T
+        lo = (
+            np.linalg.norm(
+                np.maximum(
+                    abs(rel @ (c[x] - c[y]))
+                    - m.geom_aabb[x, 3:]
+                    - abs(rel @ R[y]) @ m.geom_aabb[y, 3:],
+                    0,
+                )
+            )
+            * 1000
+        )
+        if lo >= best[0]:
+            continue
+        r = dist(x, y, q[: groups[x]], key)
+        if r < best[0]:
+            best = (r, x, m.geom(y).name)
+    return best
+
+
+@cache
+def coll(x, y, angles):
+    return fcl.collide(sc.obj(x), sc.obj(y), req, fcl.CollisionResult())
+
+
+def sample(q, mins):
+    v = np.asarray(q)
+    sc.set("sit", np.degrees(v))
+    hit = any(
+        coll(x, y, q[groups[x] : groups[y]])
+        for a, b in pairs
+        for x in G[a]
+        for y in G[b]
+    )
+    r = gap(item, "item", q, mins[0])
+    people = [gap(per, "sit", q, mins[1])[0]]
+    for key in ("recline", "stand"):
+        sc.set(key, np.degrees(v))
+        people.append(gap(per, key, q, mins[1])[0])
+    return (
+        r[0],
+        min(people),
+        hit,
+        r[2],
+        max(
+            abs(mod.torque(v, np.zeros(6), np.zeros(6)))
+            * CFG["drive"]["torque_margin"]
+            / CFG["drive"]["static_limit_nm"]
+        ),
+    )
+
+
+def points(a, old):
+    if np.array_equal(a, REST):
+        return []
+    # 이전 실행기(042fda8)는 손목 정렬 뒤 일반 이동과 같은 연동 경유점을 썼다.
+    if old:
+        assert a[4:] == (0.0, 0.0)
+        return interlock_waypoints(a, REST, segment_ok)
+    return return_points(a, REST, segment_ok)
+
+
+def check(a, old):
+    seq = [a, *points(a, old)]
+    worst = 0.0
+    mins = [1e4, 1e4]
+    hit = 0
+    T = 0
+    stat = 0
+    thing = "-"
+    valid = True
+    for x, y in reversed(list(zip(seq, seq[1:]))):
+        x, y = np.array(x), np.array(y)
+        if np.array_equal(x, y):
+            continue
+        valid &= bool(segment_ok(x, y))
+        delta = y - x
+        scale = RETURN_SCALE if old else 1.0
+        dur = trapezoid_duration(x, y, scale, descent=not old)
+        T += dur
+        for t in np.linspace(0, dur, math.ceil(dur / 0.05) + 1)[::-1]:
+            progress, speed = trapezoid_state(x, y, t, scale, descent=not old)
+            q = x + delta * progress
+            worst = max(worst, max(mod.ratio(q, delta * speed)))
+            it, pe, h, k, s = sample(tuple(np.round(q, 12)), mins)
+            if it < mins[0]:
+                mins[0] = it
+                thing = k
+            mins[1] = min(mins[1], pe)
+            hit |= int(h)
+            stat = max(stat, s)
+    if not T:
+        it, pe, hit, thing, stat = sample(tuple(a), mins)
+        mins = [it, pe]
+    return [
+        round(T + (CFG["power"]["pad_hold_s"] if T and not old else 0), 5),
+        *np.round(mins, 5),
+        int(hit),
+        round(worst, 6),
+        round(stat, 6),
+        thing,
+        int(valid),
+    ]
+
+
+jobs = list(poses.items())
+for a, b in itertools.permutations(poses, 2):
+    x = poses[a]
+    pts = interlock_waypoints(x, poses[b], segment_ok)
+    times = [trapezoid_duration(u, v) for u, v in zip([x, *pts], pts)]
+    for j in range(1, 6):
+        jobs.append(
+            (f"{a}-{b}-{j}", tuple(route_command(x, pts, times, sum(times) * j / 6)))
+        )
+by_q = {}
+for name, q in jobs:
+    by_q.setdefault(tuple(np.round(q, 12)), []).append((name, q))
+# 5등분 실행 가능. 양방향의 동일 출발점은 한 번 계산한다.
+batches = list(by_q.values())
+if len(sys.argv) > 1:
+    batches = batches[int(sys.argv[1]) :: 5]
+for cases in batches:
+    name, q = cases[0]
+    for old in [False, True]:
+        row = check(q, old)
+        for n, _ in cases:
+            print(",".join(map(str, [n, "old" if old else "O4", *row])), flush=True)

@@ -12,3 +12,7 @@
 | 6 | Observation q_now·stop_input_ok·reserve_wait_s, Command rest_deg J1 None·short·short_brake | test_safety_counterexamples.py·test_hold.py | 기본값으로 기존 시험 통과(계획 시험은 출발각·현재 자세를 넣도록 고침) |
 
 파이썬 논리와 회귀 시험을 대조했다. 실제 장치의 반응은 미확인이다.
+
+## 2026-12-28 개정 점검
+
+MovePlan.reason으로 대체안 설명 전달. [하강과 경로 시험](../../tests/fsm/test_descent.py)과 [통합 대본](../../tests/system/test_run.py) 통과. 자동 회복과 실제 간격 감지는 확인 대상 밖이다.

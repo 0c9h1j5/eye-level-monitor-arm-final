@@ -5,6 +5,7 @@ import math
 
 from eye_level_arm.config import load_config
 from eye_level_arm.interfaces import Clearances
+from eye_level_arm.io.sim import static_ok, static_segment_ok
 
 CONFIG = load_config()
 SAFETY = CONFIG["safety"]
@@ -44,7 +45,7 @@ def normal_goal(q_rad) -> bool:
             and math.radians(JOINT["j4_min_deg"]) <= j4 <= math.radians(JOINT["j4_max_deg"])
             and abs(j6) <= math.radians(JOINT["j6_limit_deg"])
             and _working_limits(j2, j3, j5, math.radians)
-            and interlock_ok(q_rad))
+            and interlock_ok(q_rad) and static_ok(q_rad))
 
 
 def j4_interlock_max_deg(j2_deg) -> float:
@@ -84,7 +85,7 @@ def recovery_segment_ok(q_from, q_to) -> bool:
     if math.degrees(q_from[2]) >= JOINT["j3_operating_min_deg"] - INTERLOCK["tol_deg"]:
         return False
     same = all(abs(a - b) <= math.radians(INTERLOCK["tol_deg"]) for k, (a, b) in enumerate(zip(q_from, q_to)) if k != 2)
-    return same and q_to[2] > q_from[2]
+    return same and q_to[2] > q_from[2] and static_segment_ok(q_from, q_to)
 
 
 def interlock_segment_ok(q_from, q_to) -> bool:
@@ -93,7 +94,7 @@ def interlock_segment_ok(q_from, q_to) -> bool:
     끝점이 normal_goal을 지키면 범위·J3 상한은 직선 전체에서 지켜진다. 연동은 J2가 표본 각도를,
     J3가 연동 시작 각도를 지나는 점으로 직선을 나눠, 구간마다 J4 양 끝값을 그 구간의 상한과 비교한다.
     """
-    if not (normal_goal(q_from) and normal_goal(q_to)):
+    if not (normal_goal(q_from) and normal_goal(q_to) and static_segment_ok(q_from, q_to)):
         return False
     a = [math.degrees(float(v)) for v in q_from]
     d = [math.degrees(float(v)) - x for v, x in zip(q_to, a)]

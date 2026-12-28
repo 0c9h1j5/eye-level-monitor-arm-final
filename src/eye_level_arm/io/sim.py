@@ -6,6 +6,9 @@
 from __future__ import annotations
 
 import json
+import math
+from functools import lru_cache
+from threading import local
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -114,3 +117,42 @@ class ArmSim:
         c = self.data.site_xpos[self._panel].copy()
         n = -self.data.site_xmat[self._panel].reshape(3, 3)[:, 1]
         return c, n
+
+
+# 한 스레드 안에서만 역동역학 버퍼를 재사용한다.
+
+_local = local()
+_LIMIT = np.array(CONFIG["drive"]["static_limit_nm"])
+_MARGIN = CONFIG["drive"]["torque_margin"]
+
+
+@lru_cache(maxsize=32768)
+def _gravity(q):
+    if not hasattr(_local, "model"):
+        _local.model = StopTorqueModel()
+    return np.abs(_local.model.torque(q, 0., 0.))
+
+
+def static_ok(q, margin=_MARGIN):
+    return len(q) == 6 and all(map(math.isfinite, q)) and bool(np.all(_gravity(tuple(q)) * margin <= _LIMIT))
+
+
+@lru_cache(maxsize=8192)
+def _bounded(a, b, depth=0):
+    # 중력 토크는 질량별 위치에너지의 관절각 편미분이다. 각 회전행렬 및 그 도함수의
+    # 연산자 노름 ≤ 1. 이동 질량 < 8 kg, 축부터 질량중심까지 사슬 길이 < 1 m.
+    # 진행률에 대한 2차 미분의 상계는 80·(Σ|Δq|)², 선형 보간 오차는 그 1/8.
+    peak = np.maximum(_gravity(a), _gravity(b))
+    if not np.all(peak * _MARGIN <= _LIMIT):
+        return False
+    bound = 10 * sum(abs(x-y) for x, y in zip(a, b)) ** 2
+    if np.all((peak + bound) * _MARGIN <= _LIMIT):
+        return True
+    if depth >= 22:
+        return False
+    mid = tuple((x+y)/2 for x, y in zip(a, b))
+    return _bounded(a, mid, depth+1) and _bounded(mid, b, depth+1)
+
+
+def static_segment_ok(a, b):
+    return static_ok(a) and static_ok(b) and _bounded(tuple(a), tuple(b))

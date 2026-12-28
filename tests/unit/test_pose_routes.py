@@ -54,24 +54,28 @@ def test_video_poses_meet_criteria_at_video_eyes(name, err, dist):
     assert ok(name, POSE[name], VIDEO_EYE[name])
 
 
-def test_scene_stand_needs_its_own_angles():
+def test_previous_scene_stand_needs_its_own_angles():
     # 장면 서기 눈은 영상보다 142 mm 화면 쪽이라 영상 각이면 495 mm로 하한 500 mm에 못 미친다
     _, d = error_and_distance("stand", POSE["stand"], SCENE_EYE["stand"])
     assert d == pytest.approx(494.95, abs=0.01) and d < 500
     # 장면용 각은 역기구학으로 다시 풀었다(눈–화면 0.60 m). 이전 −17/−41/48은 502 mm에 진입 6.40 s였다
-    e, d = error_and_distance("stand", POSE["scene_stand"], SCENE_EYE["stand"])
+    e, d = error_and_distance("stand", [0, -26.5, -40.8, 48, 0, 0], SCENE_EYE["stand"])
     assert d == pytest.approx(600.36, abs=0.05) and abs(e) < 1
 
 
-def test_sit_to_scene_stand_enters_within_r03():
-    qa, qb = np.radians(POSE["sit"]), np.radians(POSE["scene_stand"])
+@pytest.mark.parametrize("goal,eye,entry", [
+    ([0, -26.5, -40.8, 48, 0, 0], SCENE_EYE["stand"], 5.195),
+    (POSE["scene_stand"], VIDEO_EYE["stand"], 5.720),
+])
+def test_sit_to_scene_stand_enters_within_r03(goal, eye, entry):
+    qa, qb = np.radians(POSE["sit"]), np.radians(goal)
     first = None
     for t in np.arange(0, trapezoid_duration(qa, qb) + 1e-9, 0.005):
-        if ok("stand", np.degrees(qa + (qb - qa) * trapezoid_progress(qa, qb, t)), SCENE_EYE["stand"]):
+        if ok("stand", np.degrees(qa + (qb - qa) * trapezoid_progress(qa, qb, t)), eye):
             first = t if first is None else first
         else:
             first = None
-    assert first == pytest.approx(5.195, abs=0.003) and first + 0.1 <= 6.0
+    assert first == pytest.approx(entry, abs=0.003) and first + 0.1 <= 6.0
 
 
 @pytest.mark.parametrize("name", ["sit", "recline"])

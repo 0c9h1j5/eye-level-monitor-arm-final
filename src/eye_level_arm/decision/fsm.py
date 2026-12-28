@@ -11,6 +11,7 @@ from eye_level_arm.config import load_config
 from eye_level_arm.control.install import ready
 from eye_level_arm.control.motion import stop_checked_duration, trapezoid_duration
 from eye_level_arm.interfaces import Command, Observation, PersonState, PostureEvents, SelfCheck
+from eye_level_arm.io.sim import static_ok
 from eye_level_arm.safety.safety import (link_alive, normal_goal, normal_route, power_source, recovery_segment_ok,
                                          six_axis_ok, six_axis_segment_ok)
 
@@ -299,6 +300,13 @@ class Fsm:
             self._obstacle_cleared = False
         elif self._obstacle_stop and obs.gap_recovered:
             self._obstacle_cleared = True
+
+        if obs.q_now is not None and not obs.encoder_fault and not static_ok(obs.q_now):
+            self._follow_off()
+            message = "정지 토크 여유 부족" if static_ok(obs.q_now, 1.) else "정지 토크 한도 초과"
+            cmd = self._to("outage" if outage else "S8", obs, message=message + " · 화면을 지지하세요",
+                           warning_sound=True, power=source)
+            return self._budget(obs, cmd, source) if outage else cmd
 
         # 정전은 진행 중인 안전모드보다 우선한다. 복전만으로 맞춤을 재개하지 않는다.
         if outage:

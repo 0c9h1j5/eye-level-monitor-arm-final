@@ -87,9 +87,9 @@ def test_distance_sensor_reads_keyboard_height_in_sit(scene):
         assert 0.02 < got < 3.5 and end[2] >= DESK_TOP_M - 1e-3       # 책상 윗면이나 그 위 물건에 닿는다
 
 
-@pytest.mark.parametrize("key,gaze,tilt_ok", [("sit", 0.0, True), ("recline", 32.0, True), ("stand", 0.0, False)])
+@pytest.mark.parametrize("key,gaze,tilt_ok", [("sit", 0.0, True), ("recline", 32.0, True), ("stand", 0.0, True)])
 def test_postures_measured_in_scene(scene, key, gaze, tilt_ok):
-    """R-01·R-02는 세 자세 모두 지키고, 서기(scene_stand)는 R-14(±10°)를 지키지 못한다(−19.3°)."""
+    """R-01·R-02는 세 자세 모두 지키고, 서기도 R-14를 지킨다."""
     m, d = scene
     set_key(m, d, key)
     v = d.site("panel_front").xpos - d.site("user_eye").xpos
@@ -101,4 +101,4 @@ def test_postures_measured_in_scene(scene, key, gaze, tilt_ok):
     assert 0.5 <= np.linalg.norm(v) <= 0.7 and err <= 30
     assert (abs(tilt) <= 10) == tilt_ok, tilt
     if key == "stand":
-        assert tilt == pytest.approx(-19.3, abs=0.01)
+        assert tilt == pytest.approx(-7.0, abs=0.01)

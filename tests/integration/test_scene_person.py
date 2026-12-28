@@ -36,11 +36,19 @@ def test_person_does_not_pierce_desk_or_chair(scene, key):
     assert pierced == []
 
 
-def test_final_scene_uses_the_same_person_as_desk_scene():
-    # desk_final.xml의 사람·의자 mocap은 desk.xml 키프레임 값을 그대로 쓴다(scripts/final/build_mjcf.py)
+def test_only_standing_body_translates_in_final_scene():
+    # 의자와 회전, 나머지 사람 자세는 그대로 둔다.
     a = mujoco.MjModel.from_xml_path(str(ROOT / "scenes/desk.xml"))
     b = mujoco.MjModel.from_xml_path(str(ROOT / "scenes/desk_final.xml"))
     for key in ("sit", "lean", "recline", "stand", "head_forward"):
         ka, kb = (mujoco.mj_name2id(x, mujoco.mjtObj.mjOBJ_KEY, key) for x in (a, b))
-        assert np.allclose(a.key_mpos[ka], b.key_mpos[kb], atol=1e-4), key
+        expected = a.key_mpos[ka].copy()
+        if key == "stand":
+            expected.reshape(-1, 3)[2:, 1:] += [-.14191, .00003]
+            d = mujoco.MjData(b)
+            mujoco.mj_resetDataKeyframe(b, d, kb)
+            mujoco.mj_forward(b, d)
+            eye = d.site("user_eye").xpos
+            np.testing.assert_allclose([eye[1]-d.joint("J1").xanchor[1], eye[2]], [-.80789, 1.56003], atol=1e-7)
+        np.testing.assert_allclose(expected, b.key_mpos[kb], atol=5.1e-6)
         assert np.allclose(a.key_mquat[ka], b.key_mquat[kb], atol=1e-4), key
