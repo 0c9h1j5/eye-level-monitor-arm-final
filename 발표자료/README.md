@@ -1,11 +1,13 @@
 # 발표자료
 
-- [발표자료 PDF](monitor-arm-presentation.pdf) · 1~9일차 설계 기록, 본문 30쪽과 부록 12쪽. 6쪽 영상은 PDF에서 정지 화면으로 보인다.
-- [사용 영상](https://cdn.jsdelivr.net/gh/0c9h1j5/eye-level-monitor-arm-final@main/%EB%B0%9C%ED%91%9C%EC%9E%90%EB%A3%8C/monitor-arm-demo.mp4): 앉기, 기대기, 서기를 화면이 따라가는 장면 39초(1920×1080, 자막 포함, 3D 렌더)
+- [발표자료 PDF](monitor-arm-presentation.pdf) · 1~9일차 설계 기록, 본문 30쪽과 부록 12쪽. 6쪽에는 영상이 들어 있다. 뷰어에서 정지 화면만 보이면 아래 영상 파일을 열면 된다.
+- [사용 영상](monitor-arm-demo.mp4) · 앉기, 기대기, 서기를 화면이 따라가는 장면 39초(1920×1080, 자막 포함, 3D 렌더)
 
 ## 확인 범위
 
-- Windows LibreOffice에서 변환한 PDF 42쪽에서 텍스트를 추출했다. 2·13·24쪽의 새 자세 그림, 25쪽의 이동 시간, 36쪽 표 하단을 렌더링해 확인했다. PowerPoint에서 직접 열거나 내보낸 결과는 확인하지 않았다.
+- Windows LibreOffice 26.8.4.1에서 변환한 PDF 42쪽의 텍스트와 주요 장면을 확인했다. PowerPoint의 줄바꿈과 슬라이드 안에서의 영상 재생은 확인하지 않았다.
+- [외장 색](../docs/cmf.md#최종-색)에 맞춰 발표 사진 18장과 영상을 교체했다. 영상의 두 번째 컷(2.1~3.7초)은 흰 받침이 푸르게 보이지 않도록 보조 조명의 색만 무채색으로 바꿨다. 원본 소리와 자막은 유지했다.
+- 12쪽은 검정 손목 위에서 여섯 축이 보이도록 축 점선과 회전 화살표를 빨강으로 표시했다. 15쪽과 41쪽의 이전 설계 그림은 유지했다. 41쪽 마지막 단계는 외형을 정한 날과 배색을 정한 날을 구분했다.
 - 표지의 2026년 12월 22일은 원본 표기를 유지했다. 발표일인지 작성일인지는 확인되지 않았다.
 - [독립 검수 기록](../docs/reference/history/revision_20261228.md#독립-검수-범위)은 당시 자세·간격·시야 계산과 문서 대조, 발표 표시 및 지적 문구에 한정한다. 이후 바뀐 자세와 하강 경로 전체의 독립 검증이나 실물 시험은 남아 있다.
 
@@ -17,5 +19,6 @@
 
 ## 이전 발표자료
 
+- 흑백 배색 적용 전 [PDF](history/monitor-arm-presentation-3fb21a0.pdf)와 [영상](history/monitor-arm-demo-3fb21a0.mp4)은 커밋 `3fb21a0`의 파일이다.
 - [눈 위치 변경 전 PDF](history/monitor-arm-presentation-9479096.pdf)는 교체 직전 커밋 `9479096`의 파일이다. [36곳 개정 내역](../docs/reference/history/revision_20261228.md)은 이 판을 기준으로 읽는다.
 - [그보다 앞선 PDF](history/monitor-arm-presentation-a52ba7d.pdf)는 커밋 `c853484`의 발표 파일과 동일하다. 파일명에 남긴 `a52ba7d`는 보관 당시의 커밋 번호다.
