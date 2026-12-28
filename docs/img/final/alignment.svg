@@ -6,7 +6,7 @@
 <text x="36" y="80">서기 눈은 J1 기준 Y −807.89 mm, 바닥 위 1560.03 mm</text>
 <text x="150" y="136" font-weight="700">눈과 화면 거리 (mm)</text>
 <text x="36" y="196">앉기</text>
-<path d="M150 190h181" stroke="#bbdcd7" stroke-width="10"/><circle cx="152.8779" cy="190" r="8" fill="#056959"/><text x="348" y="196">503.18</text>
+<path d="M150 190h181" stroke="#bbdcd7" stroke-width="10"/><circle cx="230.5088" cy="190" r="8" fill="#056959"/><text x="348" y="196">588.96</text>
 <text x="36" y="260">기대기</text>
 <path d="M150 254h181" stroke="#bbdcd7" stroke-width="10"/><circle cx="271.84015" cy="254" r="8" fill="#056959"/><text x="348" y="260">634.63</text>
 <text x="36" y="324">서기</text>
@@ -14,13 +14,13 @@
 <text x="150" y="362" text-anchor="middle" font-size="17">500</text>
 <text x="331" y="362" text-anchor="middle" font-size="17">700</text>
 <text x="451" y="136" font-weight="700">기준선 오차 (mm)</text>
-<path d="M451 190h181" stroke="#bbdcd7" stroke-width="10"/><circle cx="535.0443333333333" cy="190" r="8" fill="#056959"/><text x="649" y="196">-2.14</text>
+<path d="M451 190h181" stroke="#bbdcd7" stroke-width="10"/><circle cx="566.90033" cy="190" r="8" fill="#056959"/><text x="649" y="196">8.42</text>
 <path d="M451 254h181" stroke="#bbdcd7" stroke-width="10"/><circle cx="579.1781666666667" cy="254" r="8" fill="#056959"/><text x="649" y="260">12.49</text>
 <path d="M451 318h181" stroke="#bbdcd7" stroke-width="10"/><circle cx="489.49266666666665" cy="318" r="8" fill="#056959"/><text x="649" y="324">-17.24</text>
 <text x="451" y="362" text-anchor="middle" font-size="17">-30</text>
 <text x="632" y="362" text-anchor="middle" font-size="17">30</text>
 <text x="752" y="136" font-weight="700">기울기 오차 (°)</text>
-<path d="M752 190h181" stroke="#bbdcd7" stroke-width="10"/><circle cx="815.35" cy="190" r="8" fill="#056959"/><text x="950" y="196">-3</text>
+<path d="M752 190h181" stroke="#bbdcd7" stroke-width="10"/><circle cx="878.7" cy="190" r="8" fill="#056959"/><text x="950" y="196">+4</text>
 <path d="M752 254h181" stroke="#bbdcd7" stroke-width="10"/><circle cx="842.5" cy="254" r="8" fill="#056959"/><text x="950" y="260">-0</text>
 <path d="M752 318h181" stroke="#bbdcd7" stroke-width="10"/><circle cx="779.15" cy="318" r="8" fill="#056959"/><text x="950" y="324">-7</text>
 <text x="752" y="362" text-anchor="middle" font-size="17">-10</text>

@@ -7,7 +7,7 @@
 | 1 | time_profile | test_motion.py | 통과 |
 | 2 | plan_move, joint_command, alignment_error | 없음 | 장면 형식 인자를 제거했다. 계산은 미구현이다. |
 | 3 | interlock_waypoints | test_interlock.py | 직선 통과 시 목표만, 기대기 → 쉬기는 J4 0°로 먼저 내림, min 값이 막히면 표의 최소 상한(0°)까지 내림, 끝점이 어기면 None. 대표 자세 20개 전환 모두 계획됨 |
-| 4 | trapezoid_duration | test_trapezoid.py·test_pose_routes.py | 앉기 → 기대기 6.16 s(삼각 7.31), 앉기 → 서기 6.88 s(삼각 8.75), 쉬기 → 앉기 5.00 s(같음), 움직임 없으면 0 s |
+| 4 | trapezoid_duration | test_trapezoid.py·test_pose_routes.py | 앉기 → 기대기 5.28125 s(삼각 5.5625), 앉기 → 영상 각 서기 6.00 s(삼각 7.00), 쉬기 → 앉기 5.00 s(같음), 움직임 없으면 0 s |
 | 5 | trapezoid_progress | test_trapezoid.py·test_pose_routes.py | 단조 증가, 관절 속도·가속 한도 이하(가장 빠듯한 관절이 한도에 닿음). 영상 눈 기준 진입 3.790 s·5.040 s |
 | 6 | route_duration | test_pose_routes.py | 쉬기 → 기대기 9.81 s, → 후퇴 9.80 s, → 서기 11.07 s(J4 먼저 내림, 구간 사이 멈춤). 거꾸로도 같은 시간 |
 | 8 | stop_ratio_along, stop_checked_duration | test_path_stop.py | 대표 전환 8개 시간 그대로(최대 J4 76.7 %), 가장 나쁜 경로는 최소 시간 98 % → 시간 늘려 95 % 안 |
@@ -23,7 +23,7 @@ O4 구간과 안착 유지, 관절별 속도·가속, R-14 우선·대체·도�
 
 설정의 power.setback_j2_deg와 하강 경유점을 [하강 시험](../../tests/fsm/test_descent.py)에서 대조한다. [평상 전환 시험](../../tests/unit/test_pose_routes.py)은 쉬기에서 기대기 12.5175초, 후퇴 12.5048초와 역방향 순서를 확인한다. 6b3519d에서 쉬기와 장면 서기 사이 평상 이동은 양방향에서 머그컵과 최소 36.85 mm로 40 mm에 미달했다. 통합 실행은 이 간격을 자동으로 검사하지 않는다.
 
-2026-12-28. 접힌 쪽과 J3를 편 쪽을 관절각으로 구분해 영상·장면 서기 모두 같은 경유점을 적용했다. 앉기 직행과 양방향 순서를 검사했다. 평상 20개·하강 105건에서 물건 최소 41.49 mm, 사람 최소 114.16 mm였다. 감속 비율 최대 0.837591, 정지 비율 최대 0.726301이다. [표본 결과](../reference/final/descent.md)
+2026-12-28 이전 앉기 위치 기준. 접힌 쪽과 J3를 편 쪽을 관절각으로 구분해 영상·장면 서기 모두 같은 경유점을 적용했다. 앉기 직행과 양방향 순서를 검사했다. 평상 20개·하강 105건에서 물건 최소 41.49 mm, 사람 최소 114.16 mm였다. 감속 비율 최대 0.837591, 정지 비율 최대 0.726301이다. [표본 결과](../reference/final/descent.md)
 
 안착은 추가 이동이 없는 유지 계획으로 구분한다. test_descent.py에서 경로 거부와 시간 초과를 따로 확인하고 test_fsm_interlock.py에서 쉬기 목표 승인을 확인한다. test_pose_routes.py는 쉬기 출발 네 진입 시각과 1초 유지를 대조한다.
 
