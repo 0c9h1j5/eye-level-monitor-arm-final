@@ -39,7 +39,7 @@ def test_overload_holds_and_warns_even_on_reserve(j2, raw_ok, external):
     assert plan_descent(q, REST, segment_ok, MODEL.ratio).result != "ok"
 
 
-@pytest.mark.parametrize("key,time", [("sit", 13.76030), ("recline", 18.81576), ("retreat", 18.17576),
+@pytest.mark.parametrize("key,time", [("sit", 13.19368), ("recline", 18.81576), ("retreat", 18.17576),
                                       ("scene_stand", 24.02011)])
 def test_descent_limits_and_pad(key, time):
     q = POSES[key]

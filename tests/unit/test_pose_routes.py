@@ -22,7 +22,7 @@ REST = tuple(CFG["rest"][f"j{k}_deg"] for k in range(1, 7))
 POSE = CFG["pose_deg"] | {"rest": REST}
 FLOOR_Z = -714.5
 VIDEO_EYE = {"sit": (-760.92, 1198.65), "recline": (-1046.41, 902.11), "stand": (-807.89, 1560.03)}
-SCENE_EYE = {"sit": (-665.98, 1200.0), "recline": (-1025.98, 900.0), "stand": (-665.98, 1560.0)}
+SCENE_EYE = {"sit": (-760.92, 1198.65), "recline": (-1025.98, 900.0), "stand": (-665.98, 1560.0)}
 GAZE_DEG = {"sit": 0.0, "recline": 32.0, "stand": 0.0}
 
 
@@ -47,7 +47,7 @@ def test_reference_poses_keep_ranges_and_interlock(name):
     assert normal_goal(rad(POSE[name]))
 
 
-@pytest.mark.parametrize("name,err,dist", [("sit", -0.79, 598.12), ("recline", -0.12, 650.72), ("stand", -17.81, 636.79)])
+@pytest.mark.parametrize("name,err,dist", [("sit", 8.42, 588.96), ("recline", -0.12, 650.72), ("stand", -17.81, 636.79)])
 def test_video_poses_meet_criteria_at_video_eyes(name, err, dist):
     e, d = error_and_distance(name, POSE[name], VIDEO_EYE[name])
     assert (e, d) == (pytest.approx(err, abs=0.01), pytest.approx(dist, abs=0.01))
@@ -64,8 +64,8 @@ def test_previous_scene_stand_needs_its_own_angles():
 
 
 @pytest.mark.parametrize("goal,eye,entry", [
-    ([0, -26.5, -40.8, 48, 0, 0], SCENE_EYE["stand"], 5.195),
-    (POSE["scene_stand"], VIDEO_EYE["stand"], 5.720),
+    ([0, -26.5, -40.8, 48, 0, 0], SCENE_EYE["stand"], 4.500),
+    (POSE["scene_stand"], VIDEO_EYE["stand"], 4.965),
 ])
 def test_sit_to_scene_stand_enters_within_r03(goal, eye, entry):
     qa, qb = np.radians(POSE["sit"]), np.radians(goal)
@@ -75,7 +75,7 @@ def test_sit_to_scene_stand_enters_within_r03(goal, eye, entry):
             first = t if first is None else first
         else:
             first = None
-    assert first == pytest.approx(entry, abs=0.003) and first + 0.1 <= 6.0
+    assert first == pytest.approx(entry, abs=0.003) and first + 0.1 + 0.5 <= 6.0
 
 
 @pytest.mark.parametrize("name", ["sit", "recline"])
@@ -102,7 +102,7 @@ def test_rest_to_far_poses_lowers_j4_first(goal, total):
     assert route_duration(q_goal, back) == pytest.approx(total, abs=0.005)
 
 
-@pytest.mark.parametrize("a,b,total,enter", [("sit", "recline", 6.16, 4.41), ("sit", "stand", 6.88, 5.80)])
+@pytest.mark.parametrize("a,b,total,enter", [("sit", "recline", 5.28125, 3.790), ("sit", "stand", 6.00, 5.040)])
 def test_trapezoid_enters_criteria_before_six_seconds(a, b, total, enter):
     qa, qb = np.radians(POSE[a]), np.radians(POSE[b])
     T = trapezoid_duration(qa, qb)
@@ -115,8 +115,7 @@ def test_trapezoid_enters_criteria_before_six_seconds(a, b, total, enter):
         else:
             first = None
     assert first == pytest.approx(enter, abs=0.003)
-    # R-03: 목표 계산 0.1 s를 더해도 6 s 안. 앉기 → 서기는 5.90 s로 여유 0.1 s뿐이다
-    assert first + 0.1 <= 6.0
+    assert first + 0.1 + (0.5 if b == "stand" else 0) <= 6.0
 
 
 def test_retreat_moves_screen_67_74_mm_back_in_2_s():
@@ -174,3 +173,45 @@ def test_rest_entry_times(target, eye, entry):
         else:
             first = None
     assert first == pytest.approx(entry) and sum(times) - first >= 1
+
+
+def test_reference_planner_and_r03_both_directions():
+    from eye_level_arm.control.motion import plan_move, route_command
+    from eye_level_arm.run import EYES, StopTorqueModel, segment_ok
+    model = StopTorqueModel()
+    start = rad(REST)
+    for key, expected in [("recline", None), ("sit", None), ("stand", 5.565), ("sit", 5.145)]:
+        plan = plan_move(start, *EYES[key], segment_ok, model.ratio)
+        assert plan.result == "ok"
+        np.testing.assert_allclose(plan.q_goal, rad(POSE["scene_stand" if key == "stand" else key]))
+        if expected is not None:
+            first = None
+            for t in np.arange(0, sum(plan.durations_s) + 1.01, .005):
+                q = route_command(start, (*plan.waypoints, plan.q_goal), plan.durations_s, t)
+                if ok(key, np.degrees(q), VIDEO_EYE[key]):
+                    if first is None:
+                        first = t
+                else:
+                    first = None
+            total = first + .1 + (.5 if key == "stand" else 0)
+            assert total == pytest.approx(expected) and total <= 6
+        start = plan.q_goal
+
+
+def test_reference_height_margin_falls_back_to_ik():
+    from eye_level_arm.control.motion import plan_move
+    from eye_level_arm.run import EYES, segment_ok
+    eye, gaze = EYES["sit"]
+    for dz, use_reference in [(-.011, True), (-.012, False)]:
+        plan = plan_move(rad(REST), (eye[0], eye[1], eye[2]+dz), gaze, segment_ok)
+        assert plan.result == "ok"
+        assert np.allclose(plan.q_goal, rad(POSE["sit"])) == use_reference
+
+
+def test_recline_endpoint_is_exact_at_j2_upper_limit():
+    from eye_level_arm.control.motion import route_command
+    start, end = rad(POSE["sit"]), rad(POSE["recline"])
+    duration = trapezoid_duration(start, end)
+    actual = route_command(start, [end], [duration], duration)
+    np.testing.assert_array_equal(actual, end)
+    assert normal_goal(actual)

@@ -30,7 +30,7 @@ def rad(q):
 
 @pytest.mark.parametrize("a,b,j4", [("rest", "sit", 69.6), ("sit", "recline", 71.2), ("sit", "stand", 69.6),
                                     ("recline", "stand", 67.8), ("stand", "recline", 76.7), ("stand", "sit", 71.3),
-                                    ("recline", "sit", 70.0), ("sit", "rest", 74.6)])
+                                    ("recline", "sit", 70.0), ("sit", "rest", 73.3)])
 def test_representative_transitions_keep_their_time(a, b, j4):
     qa, qb = rad(POSE[a]), rad(POSE[b])
     duration, scale, worst = stop_checked_duration(qa, qb, RATIO)

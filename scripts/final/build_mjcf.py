@@ -147,13 +147,15 @@ PD = CFG["pose_deg"]
 m0 = mujoco.MjModel.from_xml_path(str(src)); keys = []
 for kname, person, qd in (("sit", "sit", PD["sit"]), ("lean", "lean", PD["sit"]), ("recline", "recline", PD["recline"]), ("stand", "stand", PD["scene_stand"]),
                           ("head_forward", "head_forward", PD["sit"]), ("rest", "sit", REST), ("work", "sit", WORK)):
-    kid = m0.key(person).id; q = " ".join(f"{np.radians(v):.10f}" if person == "stand" else f"{np.radians(v):.5f}" for v in qd)
+    kid = m0.key(person).id; q = " ".join(f"{np.radians(v):.10f}" if kname in ("sit", "lean", "head_forward", "stand") else f"{np.radians(v):.5f}" for v in qd)
     fmt = lambda a: " ".join(f"{v:.5f}" for v in a)
     if person == "stand":
         m0.key_mpos[kid].reshape(-1, 3)[2:, 1:] += [-0.14191, 0.00003]
+    elif person in ("sit", "lean", "head_forward"):
+        m0.key_mpos[kid].reshape(-1, 3)[:, 1:] += [-0.09494, -0.00135]
     keys.append(f'    <key name="{kname}" qpos="{q} {items}" ctrl="{q}" mpos="{fmt(m0.key_mpos[kid].ravel())}" mquat="{fmt(m0.key_mquat[kid].ravel())}"/>')
-note = ("관절각: 사용자 영상 기준각(config/arm.toml [pose_deg], 2026-12-22). 서기만 이 장면의 눈 위치에 맞춘 scene_stand(-3, -52, 48)다. "
-        "팔 높이는 최종 STEP(J2 축 책상 위 233.5 mm). scenes/desk.xml 기준 서기 인체만 Y −141.91 mm, Z +0.03 mm 이동")
+note = ("관절각: 앉기(-35, 47, -8)와 서기는 장면 기준(config/arm.toml [pose_deg]). 서기는 이 장면의 눈 위치에 맞춘 scene_stand(-3, -52, 48)다. "
+        "팔 높이는 최종 STEP(J2 축 책상 위 233.5 mm). scenes/desk.xml 기준 서기 인체 Y −141.91 mm, Z +0.03 mm, 앉기 인체·의자 Y −94.94 mm, Z −1.35 mm 이동")
 desk = desk.replace("</mujoco>", f"  <!-- {note} -->\n  <keyframe>\n" + "\n".join(keys) + "\n  </keyframe>\n</mujoco>")
 (ROOT / "scenes/desk_final.xml").write_bytes(desk.encode("utf-8"))
 (OUT / "mass_estimate.json").write_bytes((json.dumps(dict(

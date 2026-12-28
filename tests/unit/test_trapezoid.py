@@ -24,8 +24,8 @@ def triangle_duration(a, b):
 
 @pytest.mark.parametrize("a,b,tri,trap", [
     ("rest", "sit", 5.00, 5.00),        # J2 55°가 속도 한도에 딱 닿는 경계라 같다
-    ("sit", "recline", 7.31, 6.16),
-    ("sit", "stand", 8.75, 6.88),
+    ("sit", "recline", 5.5625, 5.28125),
+    ("sit", "stand", 7.00, 6.00),
     ("recline", "retreat", 2.00, 2.00),     # 67.74 mm 후퇴, 2.0 s
     ("retreat", "stand", 3.52, 3.52),
     ("stand", "rest", 6.14, 5.57),

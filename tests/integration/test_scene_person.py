@@ -36,8 +36,8 @@ def test_person_does_not_pierce_desk_or_chair(scene, key):
     assert pierced == []
 
 
-def test_only_standing_body_translates_in_final_scene():
-    # 의자와 회전, 나머지 사람 자세는 그대로 둔다.
+def test_seated_chair_and_standing_body_translate_in_final_scene():
+    # 앉기 계열은 의자까지 옮기고 기대기와 모든 회전은 유지한다.
     a = mujoco.MjModel.from_xml_path(str(ROOT / "scenes/desk.xml"))
     b = mujoco.MjModel.from_xml_path(str(ROOT / "scenes/desk_final.xml"))
     for key in ("sit", "lean", "recline", "stand", "head_forward"):
@@ -50,5 +50,13 @@ def test_only_standing_body_translates_in_final_scene():
             mujoco.mj_forward(b, d)
             eye = d.site("user_eye").xpos
             np.testing.assert_allclose([eye[1]-d.joint("J1").xanchor[1], eye[2]], [-.80789, 1.56003], atol=1e-7)
+        elif key != "recline":
+            expected.reshape(-1, 3)[:, 1:] += [-.09494, -.00135]
+            if key == "sit":
+                d = mujoco.MjData(b)
+                mujoco.mj_resetDataKeyframe(b, d, kb)
+                mujoco.mj_forward(b, d)
+                eye = d.site("user_eye").xpos
+                np.testing.assert_allclose([eye[1]-d.joint("J1").xanchor[1], eye[2]], [-.76092, 1.19865], atol=1e-7)
         np.testing.assert_allclose(expected, b.key_mpos[kb], atol=5.1e-6)
         assert np.allclose(a.key_mquat[ka], b.key_mquat[kb], atol=1e-4), key

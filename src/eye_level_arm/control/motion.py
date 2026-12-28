@@ -180,6 +180,15 @@ def _candidates(eye, gaze, distances):
     from eye_level_arm.control.target import screen_target
     al = CONFIG["alignment"]
     out = []
+    if distances == DEFAULT_DISTANCES:
+        fit = CONFIG["reference_fit"]
+        for name in ("sit", "recline", "scene_stand"):
+            q = tuple(np.radians(CONFIG["pose_deg"][name]))
+            y, z, angle = ik.panel(q)
+            dist, err, tilt = alignment_error((0, y, z), (0, -math.cos(angle), -math.sin(angle)), eye, gaze)
+            if (fit["min_m"] <= dist <= fit["max_m"] and abs(err) <= fit["error_mm"]
+                    and tilt <= fit["tilt_deg"]):
+                out.append((-1, tilt, q))
     for rank, d in enumerate(distances):
         center, rot = screen_target(eye, gaze, d)
         for seed in CONFIG["pose_deg"].values():
@@ -303,8 +312,13 @@ def route_command(q_from, points, durations, t, descent=False) -> np.ndarray:
         raise ValueError("구간 시간은 구간 수만큼의 유한한 양수여야 한다")
     if not all(np.all(np.isfinite(q)) and q.shape == (6,) for q in seq) or not math.isfinite(t):
         raise ValueError("관절각과 시각은 유한한 값이어야 한다")
+    # 승인한 끝점은 보간으로 다시 만들지 않는다. J2 +20° 경계의 반올림 초과를 막는다.
+    if t >= sum(durations):
+        return seq[-1].copy()
     for a, b, dur in zip(seq, seq[1:], durations):
-        if t <= dur:
+        if t == dur:
+            return b.copy()
+        if t < dur:
             base = trapezoid_duration(a, b, descent=descent)
             scale = base / dur if dur > 0 and base > 0 else 1.0
             s, _ = trapezoid_state(a, b, t, scale, descent)
