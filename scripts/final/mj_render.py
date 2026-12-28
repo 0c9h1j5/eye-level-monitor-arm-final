@@ -1,5 +1,5 @@
 """Render MuJoCo images/videos of the final exterior model from the results JSON.
-Usage: python mj_render.py <mj_dir> <results.json> <out_dir>"""
+Usage: python mj_render.py <repo_dir> <results.json> <out_dir>"""
 import json, math, sys
 from pathlib import Path
 import numpy as np
@@ -47,7 +47,7 @@ def wrap(dr, text, font, maxw):
         else:
             out.append(line); line = w
     return out + ([line] if line else [])
-v = View(MJ / f"scene_desk_{VAR}.xml", 1600, 1200)
+v = View(MJ / "scenes/desk_final.xml", 1600, 1200)
 
 
 def eye_line():

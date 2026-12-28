@@ -7,7 +7,7 @@ import numpy as np
 VARIANT = os.environ.get("ARM_VARIANT", "final")  # final: rest J4 0 on the column pad; final_j3_operating: same with J3 upper limit +56.6 (operating limit); previous: rest J4 -43 (history)
 
 # Final height: base +35 mm and column +30 mm, so J1 origin 89 -> 124 and J2..J6 +65 mm (models/final/monitor_arm_joints.txt).
-# ARM_BASE=low rebuilds the earlier lower base (J2 174 mm) that the current repository MJCF was made from.
+# ARM_BASE=low rebuilds the earlier lower base (J2 174 mm, models/history/low_base_mjcf). The repository MJCF (models/final) is the final height.
 LOW_BASE = os.environ.get("ARM_BASE") == "low"
 J1_Z, DZ = (89, 0) if LOW_BASE else (124, 65)
 JOINTS = [  # name, axis, origin (mm), lo, hi (deg), rest (deg)

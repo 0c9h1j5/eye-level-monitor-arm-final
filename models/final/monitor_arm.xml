@@ -1,8 +1,8 @@
 <mujoco model="monitor_arm">
-  <!-- 최종 외형 모델(models/final/monitor_arm.step을 형상 그대로 메시화). 단위 m·kg·rad. 관절 축·범위·쉬는 자세: models/final/monitor_arm_joints.txt.
+  <!-- 최종 외형 모델(models/final/monitor_arm.step을 형상 그대로 메시화, J2 축 239 mm = 책상 위 233.5 mm). 단위 m·kg·rad. 관절 축·범위·쉬는 자세: models/final/monitor_arm_joints.txt.
        장면에는 scenes/desk_final.xml처럼 <include file="../models/final/monitor_arm.xml"/>로 넣는다(메시 경로는 scenes/ 기준).
-       질량: 이전 형상의 2 mm 알루미늄 외피 근사(전체 11.067 kg, 화면 2.5 kg 포함)에 바뀐 외피 면적만 더한 값(합 약 11.07 kg). 실측 아님.
-       접촉: 팔 메시는 접촉 계산을 끄고(contype 0) 간섭은 별도 삼각형 메시 검사(FCL)로 본다. 색: CMF 안 A. -->
+       질량: 받침을 높이기 전 MJCF 값 그대로(2 mm 알루미늄 외피 근사, 합 약 11.07 kg, 화면 2.5 kg 포함). 관성은 최종 높이 메시에 같은 질량을 고르게 나눠 다시 계산. 실측 아님.
+       접촉: 팔 메시는 접촉 계산을 끄고(contype 0) 간섭은 별도 삼각형 메시 검사(FCL)로 본다. 색: docs/cmf.md 최종 색. -->
   <compiler angle="radian" meshdir="../models/final/meshes" autolimits="true"/>
   <default>
     <default class="arm">
@@ -12,13 +12,25 @@
   <asset>
     <material name="white" rgba="0.925 0.928 0.925 1" specular="0.25" shininess="0.3"/>
     <material name="sky" rgba="0.525 0.796 0.922 1" specular="0.25" shininess="0.3"/>
-    <material name="navy" rgba="0.0 0.169 0.231 1" specular="0.25" shininess="0.3"/>
     <material name="orange" rgba="1.0 0.541 0.122 1" specular="0.25" shininess="0.3"/>
+    <material name="graphite" rgba="0.227 0.243 0.259 1" specular="0.25" shininess="0.3"/>
+    <material name="rubber" rgba="0.110 0.114 0.122 1" specular="0.25" shininess="0.3"/>
+    <material name="steel" rgba="0.725 0.745 0.765 1" specular="0.25" shininess="0.3"/>
     <material name="screen" rgba="0.035 0.037 0.04 1" specular="0.5" shininess="0.6"/>
+    <material name="glass" rgba="0.106 0.114 0.122 1" specular="0.5" shininess="0.6"/>
+    <material name="black" rgba="0.02 0.022 0.025 1" specular="0.5" shininess="0.6"/>
     <mesh name="Base_Wedge" file="Base_Wedge.stl"/>
     <mesh name="Base_Plinth" file="Base_Plinth.stl"/>
     <mesh name="Base_Clamp" file="Base_Clamp.stl"/>
     <mesh name="Base_Perforated_Deck" file="Base_Perforated_Deck.stl"/>
+    <mesh name="Base_Rubber" file="Base_Rubber.stl"/>
+    <mesh name="Clamp_Knob" file="Clamp_Knob.stl"/>
+    <mesh name="Clamp_Bolt_1" file="Clamp_Bolt_1.stl"/>
+    <mesh name="Clamp_Bolt_2" file="Clamp_Bolt_2.stl"/>
+    <mesh name="Clamp_Bolt_3" file="Clamp_Bolt_3.stl"/>
+    <mesh name="Base_Cam_Glass" file="Base_Cam_Glass.stl"/>
+    <mesh name="Base_Cam_LED" file="Base_Cam_LED.stl"/>
+    <mesh name="Base_Cam_Lens" file="Base_Cam_Lens.stl"/>
     <mesh name="J1_Column" file="J1_Column.stl"/>
     <mesh name="J1_RestPad" file="J1_RestPad.stl"/>
     <mesh name="Link1" file="Link1.stl"/>
@@ -34,50 +46,69 @@
     <mesh name="Monitor_Shell" file="Monitor_Shell.stl"/>
     <mesh name="Monitor_Panel" file="Monitor_Panel.stl"/>
     <mesh name="Monitor_Camera" file="Monitor_Camera.stl"/>
+    <mesh name="Monitor_ToF_1" file="Monitor_ToF_1.stl"/>
+    <mesh name="Monitor_ToF_2" file="Monitor_ToF_2.stl"/>
   </asset>
   <worldbody>
     <body name="arm_base" childclass="arm" pos="0.00000 0.21598 0.71450">
-      <inertial pos="0.00000 0.02775 0.03725" mass="3.4996" fullinertia="0.0153165 0.00867988 0.0184147 -3.55059e-12 2.86243e-13 0.00213133"/>
-      <geom name="Base_Wedge" type="mesh" mesh="Base_Wedge" material="navy"/>
-      <geom name="Base_Plinth" type="mesh" mesh="Base_Plinth" material="navy"/>
-      <geom name="Base_Clamp" type="mesh" mesh="Base_Clamp" material="navy"/>
-      <geom name="Base_Perforated_Deck" type="mesh" mesh="Base_Perforated_Deck" material="navy"/>
-      <body name="column" pos="0.00000 0.00000 0.08900">
+      <inertial pos="-0.00000 0.02285 0.05107" mass="3.4996" fullinertia="0.0175042 0.0103634 0.018352 4.56946e-13 -8.32833e-14 0.00233841"/>
+      <geom name="Base_Wedge" type="mesh" mesh="Base_Wedge" material="sky"/>
+      <geom name="Base_Plinth" type="mesh" mesh="Base_Plinth" material="graphite"/>
+      <geom name="Base_Clamp" type="mesh" mesh="Base_Clamp" material="graphite"/>
+      <geom name="Base_Perforated_Deck" type="mesh" mesh="Base_Perforated_Deck" material="sky"/>
+      <geom name="Base_Rubber" type="mesh" mesh="Base_Rubber" material="rubber"/>
+      <geom name="Clamp_Knob" type="mesh" mesh="Clamp_Knob" material="graphite"/>
+      <geom name="Clamp_Bolt_1" type="mesh" mesh="Clamp_Bolt_1" material="steel"/>
+      <geom name="Clamp_Bolt_2" type="mesh" mesh="Clamp_Bolt_2" material="steel"/>
+      <geom name="Clamp_Bolt_3" type="mesh" mesh="Clamp_Bolt_3" material="steel"/>
+      <geom name="Base_Cam_Glass" type="mesh" mesh="Base_Cam_Glass" material="glass"/>
+      <geom name="Base_Cam_LED" type="mesh" mesh="Base_Cam_LED" material="white"/>
+      <geom name="Base_Cam_Lens" type="mesh" mesh="Base_Cam_Lens" material="black"/>
+      <!-- 받침 앞 카메라(D06-4). 시야 120° x 90°는 형번 미정이라 가정값(config/arm.toml [base_camera]) -->
+      <camera name="cam_base" pos="0.00000 -0.07421 0.06931" xyaxes="-1 0 0 0.00000 0.27250 0.96215" fovy="90" resolution="1732 1000"/>
+      <body name="column" pos="0.00000 0.00000 0.12400">
         <joint name="J1" axis="0 0 1" range="-2.967060 2.967060" damping="2" armature="0.05"/>
-        <inertial pos="0.00001 -0.00053 0.05458" mass="0.6955" fullinertia="0.00119378 0.00108813 0.00057091 4.75504e-09 3.00252e-09 -1.29187e-05"/>
-        <geom name="J1_Column" type="mesh" mesh="J1_Column" material="white"/>
-        <geom name="J1_RestPad" type="mesh" mesh="J1_RestPad" material="white"/>
-        <body name="link1" pos="0.00000 0.00000 0.08500">
+        <inertial pos="0.00000 -0.00047 0.06862" mass="0.6955" fullinertia="0.00161799 0.00153509 0.000578057 -1.23058e-08 -4.98259e-08 -6.1987e-06"/>
+        <geom name="J1_Column" type="mesh" mesh="J1_Column" material="sky"/>
+        <geom name="J1_RestPad" type="mesh" mesh="J1_RestPad" material="orange"/>
+        <body name="link1" pos="0.00000 0.00000 0.11500">
           <joint name="J2" axis="1 0 0" range="-0.610865 0.349066" damping="2" armature="0.05"/>
           <inertial pos="-0.00002 0.00704 0.19996" mass="1.9247" fullinertia="0.0362487 0.0364403 0.00133901 -1.37904e-07 -9.97502e-06 0.000338875"/>
           <geom name="Link1" type="mesh" mesh="Link1" material="white"/>
-          <geom name="Cap_J2_R" type="mesh" mesh="Cap_J2_R" material="sky"/>
-          <geom name="Cap_J2_L" type="mesh" mesh="Cap_J2_L" material="sky"/>
+          <geom name="Cap_J2_R" type="mesh" mesh="Cap_J2_R" material="white"/>
+          <geom name="Cap_J2_L" type="mesh" mesh="Cap_J2_L" material="white"/>
           <body name="link2" pos="0.00000 0.00000 0.36500">
             <joint name="J3" axis="1 0 0" range="-2.865831 1.021018" damping="2" armature="0.05"/>
-            <inertial pos="-0.00000 -0.10163 0.00474" mass="1.4010" fullinertia="0.0112633 0.00106732 0.0115606 -2.92604e-10 -9.21271e-10 -7.96121e-05"/>
+            <inertial pos="-0.00000 -0.10163 0.00474" mass="1.4010" fullinertia="0.0112633 0.00106732 0.0115606 -2.92604e-10 -9.21271e-10 -7.96124e-05"/>
             <geom name="Link2" type="mesh" mesh="Link2" material="white"/>
             <geom name="Cap_J3_R" type="mesh" mesh="Cap_J3_R" material="sky"/>
             <geom name="Cap_J3_L" type="mesh" mesh="Cap_J3_L" material="sky"/>
             <body name="wrist" pos="0.00000 -0.23500 0.00000">
               <joint name="J4" axis="1 0 0" range="-0.750492 0.837758" damping="2" armature="0.05"/>
-              <inertial pos="-0.00000 -0.03143 -0.00174" mass="0.7404" fullinertia="0.000818535 0.000571358 0.000827666 4.30369e-14 3.74303e-14 -1.29158e-05"/>
-              <geom name="Wrist" type="mesh" mesh="Wrist" material="white"/>
-              <geom name="Cap_J4_R" type="mesh" mesh="Cap_J4_R" material="sky"/>
-              <geom name="Cap_J4_L" type="mesh" mesh="Cap_J4_L" material="sky"/>
+              <inertial pos="0.00000 -0.03143 -0.00174" mass="0.7404" fullinertia="0.000818535 0.000571358 0.000827666 -1.03029e-14 3.722e-14 -1.2916e-05"/>
+              <geom name="Wrist" type="mesh" mesh="Wrist" material="orange"/>
+              <geom name="Cap_J4_R" type="mesh" mesh="Cap_J4_R" material="white"/>
+              <geom name="Cap_J4_L" type="mesh" mesh="Cap_J4_L" material="white"/>
               <body name="gimbal" pos="0.00000 -0.04600 0.03300">
                 <joint name="J5" axis="0 0 1" range="-1.623156 1.623156" damping="2" armature="0.05"/>
-                <inertial pos="-0.00000 -0.03487 -0.00758" mass="0.3115" fullinertia="0.000289961 0.000214044 0.00026512 1.97271e-20 -3.28785e-21 -7.32157e-05"/>
-                <geom name="J5_Gimbal" type="mesh" mesh="J5_Gimbal" material="sky"/>
+                <inertial pos="-0.00000 -0.03487 -0.00758" mass="0.3115" fullinertia="0.000289961 0.000214044 0.00026512 4.93177e-21 1.23294e-21 -7.32157e-05"/>
+                <geom name="J5_Gimbal" type="mesh" mesh="J5_Gimbal" material="orange"/>
                 <body name="monitor" pos="0.00000 -0.05200 -0.01900">
                   <joint name="J6" axis="0 1 0" range="-1.605703 1.605703" damping="2" armature="0.05"/>
-                  <inertial pos="-0.00000 -0.04180 0.00194" mass="2.5000" fullinertia="0.0257122 0.0941349 0.068865 5.01374e-10 -9.89488e-11 1.6965e-05"/>
+                  <inertial pos="-0.00000 -0.04180 0.00194" mass="2.5000" fullinertia="0.0256947 0.094158 0.0689058 5.01869e-10 -4.80236e-10 1.69715e-05"/>
                   <geom name="Monitor_Shell" type="mesh" mesh="Monitor_Shell" material="white"/>
                   <geom name="Monitor_Panel" type="mesh" mesh="Monitor_Panel" material="screen"/>
-                  <geom name="Monitor_Camera" type="mesh" mesh="Monitor_Camera" material="orange"/>
+                  <geom name="Monitor_Camera" type="mesh" mesh="Monitor_Camera" material="glass"/>
+                  <geom name="Monitor_ToF_1" type="mesh" mesh="Monitor_ToF_1" material="glass"/>
+                  <geom name="Monitor_ToF_2" type="mesh" mesh="Monitor_ToF_2" material="glass"/>
                   <site name="panel_front" pos="0.00000 -0.05290 0.00000" size="0.006" rgba="0 0 0 0"/>
                   <site name="camera" pos="0.00000 -0.05350 0.19150" size="0.004" rgba="0 0 0 0"/>
                   <camera name="screen_cam" pos="0.00000 -0.05550 0.19150" xyaxes="-1 0 0 0 0 1" fovy="70"/>
+                  <!-- 화면 아래 거리 센서 2개(VL53L7CX, 60° x 60°, 8 x 8 구역). site의 +z와 카메라 시선이 화면 아래쪽 -->
+                  <site name="tof_item_1_site" pos="-0.15300 -0.04550 -0.18170" zaxis="0 0 -1" size="0.003" rgba="0 0 0 0"/>
+                  <camera name="tof_item_1_cam" pos="-0.15300 -0.04550 -0.18170" xyaxes="1 0 0 0 1 0" fovy="60" resolution="8 8"/>
+                  <site name="tof_item_2_site" pos="0.15300 -0.04550 -0.18170" zaxis="0 0 -1" size="0.003" rgba="0 0 0 0"/>
+                  <camera name="tof_item_2_cam" pos="0.15300 -0.04550 -0.18170" xyaxes="1 0 0 0 1 0" fovy="60" resolution="8 8"/>
                 </body>
               </body>
             </body>
@@ -94,4 +125,11 @@
     <position name="a_J5" joint="J5" kp="20" kv="2" ctrlrange="-1.623156 1.623156"/>
     <position name="a_J6" joint="J6" kp="20" kv="2" ctrlrange="-1.605703 1.605703"/>
   </actuator>
+  <sensor>
+    <!-- 거리 센서: 이름만 = 가운데 광선 1개, _zones = 8 x 8 구역(구역 가운데 광선 64개, m, 닿는 것이 없으면 -1, 3.5 m보다 멀면 3.5). 잡음은 넣지 않음 -->
+    <rangefinder name="tof_item_1" site="tof_item_1_site" cutoff="3.5"/>
+    <rangefinder name="tof_item_2" site="tof_item_2_site" cutoff="3.5"/>
+    <rangefinder name="tof_item_1_zones" camera="tof_item_1_cam" cutoff="3.5"/>
+    <rangefinder name="tof_item_2_zones" camera="tof_item_2_cam" cutoff="3.5"/>
+  </sensor>
 </mujoco>

@@ -4,8 +4,8 @@
 카메라 위치에서 눈·목·어깨·들어 올린 손, 쉬는 자세 화면 밑 물건까지 광선을 쏴 가림을 보고,
 렌즈 축에 대한 각도로 시야 안팎을 판정한다. 렌즈 자리·기울기·시야는 config/arm.toml [base_camera]에서 읽는다.
 시야(가로 120°·세로 90°)는 형번이 정해지기 전의 가정이다.
-장면 MJCF가 받침을 높이기 전(J2 174 mm)이면 설정 scene_arm_raise_mm만큼 기둥 위 팔 전체를 올려 계산한다
-(받침 쐐기 메시는 그대로라 렌즈 바로 앞의 받침 가림은 근사다).
+장면은 최종 높이(J2 축 책상 위 233.5 mm)라 팔을 따로 올리지 않는다. 장면이 다른 높이거나 장면의 cam_base가
+설정과 다르면 멈춘다.
 
 실행: uv run python scripts/check_base_lens.py
 """
@@ -23,6 +23,7 @@ from eye_level_arm.config import load_config  # noqa: E402
 SCENE = ROOT / "scenes/desk_final.xml"
 CAM = load_config()["base_camera"]
 DESK_TOP_Z = 0.72                    # scenes/desk.xml 책상 윗면(m)
+J2_ABOVE_DESK_MM = 233.5              # 최종 어깨 높이(models/final/monitor_arm_joints.txt 239.0 − 책상 윗면 5.5)
 CHEST_LOCAL = np.array([0.0, 0.09, 0.10])   # 가슴: 몸통 상자 앞면(+y 0.09 m), 몸통 중심에서 위 0.10 m
 HANDS = {"손(가슴 높이)": np.array([0.0, 0.20, -0.10]),   # 내민 손 가정: 오른쪽 어깨에서 몸 앞(+y) 0.20 m, 아래 0.10 m
          "손(어깨 위)": np.array([0.0, 0.20, 0.10])}     # 같은 자리에서 어깨보다 0.10 m 위
@@ -58,14 +59,18 @@ def verdict(blocked, body, az, el):
 
 
 def load_scene():
-    """장면을 읽고, 필요하면 기둥(column) 몸체를 위로 올린다."""
-    spec = mujoco.MjSpec.from_file(str(SCENE))
-    raise_m = CAM.get("scene_arm_raise_mm", 0) / 1000
-    if raise_m:
-        col = spec.body("column")
-        col.pos = [col.pos[0], col.pos[1], col.pos[2] + raise_m]
-    m = spec.compile()
-    return m, mujoco.MjData(m)
+    """장면을 읽고 어깨 높이와 받침 카메라(cam_base)가 최종 값인지 확인한다. 높이 보정은 하지 않는다."""
+    m = mujoco.MjModel.from_xml_path(str(SCENE))
+    d = mujoco.MjData(m)
+    mujoco.mj_forward(m, d)
+    j2 = (d.body("link1").xpos[2] - DESK_TOP_Z) * 1000
+    if abs(j2 - J2_ABOVE_DESK_MM) > 0.1:
+        raise SystemExit(f"장면 어깨 높이가 책상 위 {j2:.1f} mm다. 최종 높이 {J2_ABOVE_DESK_MM} mm 장면이 아니다")
+    lens = (d.cam("cam_base").xpos - d.body("arm_base").xpos) * 1000
+    up = math.degrees(math.asin(-d.cam("cam_base").xmat.reshape(3, 3)[2, 2]))
+    if not np.allclose(lens, [0, -CAM["forward_mm"], CAM["height_mm"]], atol=0.1) or abs(up - CAM["tilt_up_deg"]) > 0.1:
+        raise SystemExit(f"장면 cam_base {np.round(lens, 1)} mm·위 {up:.1f}°가 설정 [base_camera]와 다르다")
+    return m, d
 
 
 def set_pose(m, d, arm_key, person_key):
@@ -76,13 +81,23 @@ def set_pose(m, d, arm_key, person_key):
     mujoco.mj_forward(m, d)
 
 
+def person_parts(d):
+    """지금 자세의 사람 부위 점(장면 좌표 m)."""
+    parts = {
+        "눈": d.site("user_eye").xpos.copy(),
+        "목": d.geom("user_neck").xpos.copy(),
+        "오른 어깨": d.site("user_shoulder_r").xpos.copy(),
+        "가슴": d.geom("user_torso").xpos + d.geom("user_torso").xmat.reshape(3, 3) @ CHEST_LOCAL,
+    }
+    return parts | {k: d.site("user_shoulder_r").xpos + off for k, off in HANDS.items()}
+
+
 def main():
     m, d = load_scene()
-    mujoco.mj_forward(m, d)
-    print(f"장면 {SCENE.name}, 기둥 위 팔 올림 {CAM.get('scene_arm_raise_mm', 0)} mm, 렌즈 책상 위 "
+    print(f"장면 {SCENE.name}, 어깨 책상 위 {(d.body('link1').xpos[2] - DESK_TOP_Z) * 1000:.1f} mm(보정 없음), 렌즈 책상 위 "
           f"{(CAM['height_mm'] - 5.5):.1f} mm, 위 {CAM['tilt_up_deg']}°")
     base = d.body("arm_base").xpos.copy()
-    lens = base + np.array([0.0, -CAM["forward_mm"], CAM["height_mm"]]) / 1000
+    lens = d.cam("cam_base").xpos.copy()
 
     print("[1] 화면 위 카메라: 렌즈 축 위아래 각도와 눈까지 각(°)")
     for arm, person in (("sit", "sit"), ("rest", "sit"), ("rest", "recline"), ("rest", "stand")):
@@ -98,17 +113,9 @@ def main():
     print("[2] 받침 앞 카메라: 쉬는 자세 팔에서 사람 부위(판정, 좌우°, 축 기준 위아래°)")
     for person in ("sit", "recline", "stand"):
         set_pose(m, d, "rest", person)
-        parts = {
-            "눈": d.site("user_eye").xpos,
-            "목": d.geom("user_neck").xpos,
-            "오른 어깨": d.site("user_shoulder_r").xpos,
-            "가슴": d.geom("user_torso").xpos + d.geom("user_torso").xmat.reshape(3, 3) @ CHEST_LOCAL,
-        }
-        for k, off in HANDS.items():
-            parts[k] = d.site("user_shoulder_r").xpos + off
         row = []
-        for k, p in parts.items():
-            b, body, az, el = look(m, d, lens, CAM["tilt_up_deg"], p.copy(), PERSON_BODIES)
+        for k, p in person_parts(d).items():
+            b, body, az, el = look(m, d, lens, CAM["tilt_up_deg"], p, PERSON_BODIES)
             row.append(f"{k} {verdict(b, body, az, el)} ({az:+.0f}, {el:+.0f})")
         print(f"  사람 {person:7s} " + " / ".join(row))
 
