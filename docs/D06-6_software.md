@@ -1,6 +1,6 @@
 # D06-6 소프트웨어 구조
 
-D06-6 · 소프트웨어 구조 · 9일차 · 작성 최현준(개발) · 검토 담당 QA(대기) · 상태 작성 · v2.3 · 2026-12-28
+D06-6 · 소프트웨어 구조 · 9일차 · 작성 최현준(개발) · 검토 담당 QA(대기) · 상태 작성 · v2.4 · 2026-12-28
 
 ## 한 걸음의 순서
 
@@ -24,7 +24,7 @@ flowchart LR
  A["대본·read_person"] -->|"PersonState 10 Hz"| O["Observation"]
  B["대본의 자세·정지·연결"] -->|"PostureEvents·bool·s"| O
  O -->|"2 ms"| F["Fsm.step"]
- F -->|"Command"| P["plan_move·plan_route"]
+ F -->|"Command"| P["plan_move·plan_route·plan_descent"]
  P -->|"MovePlan"| O
  P -->|"경유점 rad·시간 s"| C["route_command"]
  C -->|"6축 rad"| M["ArmSim"]
@@ -49,7 +49,8 @@ flowchart LR
 | 행동 | control/motion.py | `interlock_waypoints(q_from, q_goal, segment_ok)` | 출발·목표 관절각(rad), 구간 판정 함수 | 지날 자세들(rad, 마지막이 목표) 또는 None | 구현 | test_interlock.py, test_fsm_interlock.py | [control_motion](spec/control_motion.md) |
 | 행동 | control/motion.py | `plan_move(q_from, eye, gaze, segment_ok, ratio_fn, distances)` | 출발 관절각(rad), 눈 위치(m), 시선 단위벡터, 구간 판정·정지 토크 비율 함수, 후보 거리(m) | `MovePlan` | 구현(plan_route로 구간·정지 토크 검사) | test_run.py, test_path_stop.py | [control_motion](spec/control_motion.md) |
 | 행동 | control/motion.py | `plan_route(q_from, points, segment_ok, ratio_fn, scale, result_goal)` | 출발·경유·결과 각(rad), 구간 검사·토크 비율 함수, 속도 배율 | MovePlan(구간 시간 s) | 구현 | test_path_stop.py | [명세](spec/control_motion.md) |
-| 행동 | control/motion.py | `route_command(q_from, points, durations, t)` | 출발·경유 각(rad), 구간 시간·경과(s) | 6축 명령(rad) | 구현 | test_run.py | [명세](spec/control_motion.md) |
+| 행동 | control/motion.py | plan_descent(q_from, rest, segment_ok, ratio_fn) | 출발·쉬기 각(rad), 구간·감속 검사 | O4 계획 또는 거부 이유 | 구현, 간격 판정 미연결 | test_descent.py | [명세](spec/control_motion.md) |
+| 행동 | control/motion.py | `route_command(q_from, points, durations, t, descent=False)` | 출발·경유 각(rad), 구간 시간·경과(s) | 6축 명령(rad) | 구현 | test_run.py | [명세](spec/control_motion.md) |
 | 안전 | safety/return_route.py | `order_ok(c)`·`select_order(evaluate, sequence)` | ReturnCheck(m·s·건수), 평가 함수와 순서 목록 | bool, 순서명 또는 None | 구현, 통합 판정 자료 미연결 | test_return_route.py | [명세](spec/safety_return_route.md) |
 | 행동 | control/motion.py | `joint_command(q_from, q_goal, t)` | 출발·목표 관절각(rad), 경과 시간(s) | 관절 명령(rad) | 구현(route_command와 같은 사다리꼴) | test_run.py | [control_motion](spec/control_motion.md) |
 | 행동 | control/motion.py | `alignment_error(screen_center, screen_normal, eye, gaze)` | 화면 가운데(m)·법선, 눈 위치(m)·시선 | 거리(m), 기준선 오차(mm), 화면 면 오차(°) | 구현 | test_run.py | [control_motion](spec/control_motion.md) |
@@ -81,6 +82,7 @@ flowchart LR
 
 ## 변경 이력
 
+- v2.4 (2026-12-28) 하강 함수와 시험 반영.
 - v2.3 (2026-12-28) [1~9일차 개정 내용](reference/history/revision_20261228.md) 반영.
 
 - v2.2 (2026-12-22) 공개 전 재검수 반영: 모듈 표 현황(구현된 계획·명령·기록·실행), 통합 실행의 실행 주기.

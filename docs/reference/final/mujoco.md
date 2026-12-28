@@ -9,7 +9,7 @@
 | 자리 | 내용 |
 |---|---|
 | [models/final/monitor_arm.xml](../../../models/final/monitor_arm.xml) | 최종 외형 MJCF. 메시 29개는 `models/final/meshes/`(몸체별 관절 원점 기준, m), 질량 근사는 `models/final/mass_estimate.json` |
-| [scenes/desk_final.xml](../../../scenes/desk_final.xml) | 회귀 장면 `scenes/desk.xml`의 책상·의자·물건·사람에 최종 팔을 넣은 장면. 키프레임 앉기·숙이기·기대기·서기·고개 내밂·쉬는 자세(J4 0°)·작업 자세 |
+| [scenes/desk_final.xml](../../../scenes/desk_final.xml) | 회귀 장면 `scenes/desk.xml`의 책상·의자·물건·사람에 최종 팔을 넣은 장면. 서기 인체만 Y −141.91 mm, Z +0.03 mm 이동했다. 키프레임 앉기·숙이기·기대기·서기·고개 내밂·쉬는 자세(J4 0°)·작업 자세 |
 | [measure.json](measure.json) | 최종 높이 정지 자세 7건과 센서 시야. 저장소 루트에서 추가 의존성을 임시로 불러와 재현한다. `uv run --with python-fcl --with trimesh python scripts/final/measure_scene.py /tmp/measure.json /tmp/measure.csv` |
 | [mujoco_results.json](mujoco_results.json) | 이전 높이의 자세별 관절각·눈–화면 거리·높이 오차·충돌, 72조합 충돌 표, 연동 경계, 자세 전환 최소 시간, 5초 이동, 정전 복귀 230경로(`power_loss_return.all_routes`), 230경로 밖 시작 자세 훑기(`power_loss_return_sweep`), J4 전 구간 틈(`interlock_j4_scan`), J3 운전 상한 +56.6° 재계산(`j3_soft_limit_56_6`) |
 | [scripts/final/](../../../scripts/final/) | 재현 스크립트(아래 "재현") |
@@ -55,3 +55,7 @@ python measure_scene.py measure.json measure.csv            # 세 자세·간격
 python scene_figures.py measure.json images                 # 세 자세·시야·카메라 그림
 python mj_render.py <repo> results.json out                # MuJoCo 그림·영상
 ```
+
+## 서기 위치 변경 후 하강
+
+[다섯 자세와 전환 중 100점](descent.md)에서 새 하강의 물건 간격 미달은 19건이다. [이전 정지 측정](../history/measure_042fda8.json)과 구분한다.
