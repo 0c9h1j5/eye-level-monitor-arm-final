@@ -58,4 +58,4 @@ python mj_render.py <repo> results.json out                # MuJoCo 그림·영�
 
 ## 서기 위치 변경 후 하강
 
-[다섯 자세와 전환 중 100점](descent.md)에서 새 하강의 물건 간격 미달은 19건이다. [이전 정지 측정](../history/measure_042fda8.json)과 구분한다.
+[다섯 자세와 전환 중 100점](descent.md)에서 이전 O4 하강의 물건 간격 미달은 19건이었다. 경유점을 바꾼 뒤 하강 105건과 평상 이동 20개에서 기준 미달은 없었다. [이전 정지 측정](../history/measure_042fda8.json)과 구분한다.
