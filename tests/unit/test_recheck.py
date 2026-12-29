@@ -51,3 +51,9 @@ def test_eye_boundaries(y,z,maximum):
     assert .5<=math.hypot(a-y,b-z)<=.7 and abs((b-z)*1000+p.drop_mm)<=30
     assert abs(math.degrees(t))<=10 and sum(p.durations_s)<=6
     assert back(p.q_goal).result=="ok"
+
+
+def test_mug_gap_also_applies_with_wrist_at_zero():
+    q = np.radians([-13.9,15,0,-5,0,0])
+    assert back(q).result != "ok"
+    assert not Fsm()._return_ok(tuple(q))
