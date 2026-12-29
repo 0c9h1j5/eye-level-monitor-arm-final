@@ -313,3 +313,48 @@ def test_unmeasured_collisions_are_not_zero(result):
     collision, = by_req(rows, "R-22")
     assert collision["value"] == "" and collision["verdict"] == "미판정"
     assert "충돌 수" in collision["item"]
+
+
+def test_summary_pass_is_limited_to_scored_requirements(result):
+    out, rows = result
+    with (out / "results.csv").open(encoding="utf-8") as f:
+        summary, = csv.DictReader(f)
+    assert summary["passed"] == "1" and summary["scope"] == "demo_only"
+    assert summary["scored_requirements"].split("|") == [
+        "R-01", "R-02", "R-03", "R-11", "R-12", "R-14", "R-15", "R-18"]
+    missing = {req for row in rows if row["verdict"] == "미판정"
+               for req in row["requirement"].split("·")}
+    assert missing == set(summary["unjudged"].split("|")) == {
+        "R-06", "R-08", "R-10", "R-13", "R-19", "R-22"}
+    assert summary["collision_count"] == "" and summary["collision_verdict"] == "미판정"
+
+
+def test_incomplete_episode_is_not_scoped_success(tmp_path):
+    run(tmp_path, [(.5, "register"), (1., "end")])
+    with (tmp_path / "results.csv").open(encoding="utf-8") as f:
+        summary, = csv.DictReader(f)
+    assert summary["passed"] == "0"
+    assert {"R-03", "R-11", "R-12", "R-18"} <= set(summary["unjudged"].split("|"))
+
+
+def test_old_summary_format_cannot_corrupt_existing_logs(tmp_path):
+    old = "seed,passed,revision\n0,1,old\n"
+    (tmp_path / "results.csv").write_text(old)
+    (tmp_path / "run_0.csv").write_text("original")
+    with pytest.raises(ValueError, match="--logs"):
+        run(tmp_path, [(1., "end")])
+    assert (tmp_path / "results.csv").read_text() == old
+    assert (tmp_path / "run_0.csv").read_text() == "original"
+
+
+def test_saved_demo_matches_current_scores_and_summary_except_revision(result):
+    from eye_level_arm.run import ROOT
+    out, _ = result
+    assert (out / "score.csv").read_bytes() == (ROOT / "docs/demo/score.csv").read_bytes()
+    with (ROOT / "logs/results.csv").open(encoding="utf-8") as f:
+        stored = next(csv.DictReader(f))
+    with (out / "results.csv").open(encoding="utf-8") as f:
+        current, = csv.DictReader(f)
+    assert stored.pop("revision") == "1635699"
+    current.pop("revision")
+    assert current == stored

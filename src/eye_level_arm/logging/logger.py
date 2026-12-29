@@ -18,7 +18,7 @@ def write_result(path, row) -> None:
     """시험 값(dict) → CSV 한 줄. 파일이 없으면 머리줄을 먼저 쓴다."""
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
-    new = not p.exists()
+    new = not p.exists() or p.stat().st_size == 0
     with p.open("a", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(row), lineterminator="\n")
         if new:

@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import math
 import subprocess
@@ -231,6 +232,12 @@ def code_revision(root=ROOT):
 def run(out_dir, script=None, return_check=None, *, seed=0, logs=None):
     revision = code_revision()
     out = Path(out_dir)
+    logs = Path(logs) if logs else out
+    results = logs / "results.csv"
+    if results.exists() and results.stat().st_size:
+        with results.open(encoding="utf-8", newline="") as f:
+            if next(csv.reader(f), None) != list(episode_summary([], seed, revision)):
+                raise ValueError("results.csv 열이 다릅니다. 기존 로그를 보존하고 새 --logs 폴더를 지정하세요.")
     out.mkdir(parents=True, exist_ok=True)
     for f in ("events.jsonl", "trace.csv", "score.csv", "command.csv"):
         (out / f).unlink(missing_ok=True)
@@ -241,7 +248,6 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None):
         # 정전 복귀 판정 자료(미리 계산한 표)가 없어 복귀 시 사람 간격과 충돌 판정을 생략한다. 조용히 넘어가지 않고 한 번 남긴다
         log_event(out / "events.jsonl", 0.0, {"note": "정전 복귀 확인 생략",
                                               "reason": "목표 하강 계획은 검사하며 별도 사람 간격·충돌 판정 함수가 없다"})
-    logs = Path(logs) if logs else out
     state_log = logs / f"run_{seed}.csv"
     state_log.unlink(missing_ok=True)
     sc = Scenario(script, seed)
@@ -367,8 +373,16 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None):
         write_result(out / "trace.csv", row)
     (out / "ok_2ms.json").write_text(json.dumps(ok_series))
     rows = score(trace, sc, out)
-    tested = [r for r in rows if r["requirement"] in {"R-01","R-02","R-03","R-11","R-12","R-14","R-15","R-18"}]
-    passed = all(r["verdict"] in ("합격", "참고") for r in tested)
+    write_result(results, episode_summary(rows, seed, revision))
+    return rows
+
+
+def episode_summary(rows, seed, revision):
+    """passed는 데모 채점 항목의 결합값이다. 미측정 안전 항목은 별도 열로 보존한다."""
+    scope = ("R-01", "R-02", "R-03", "R-11", "R-12", "R-14", "R-15", "R-18")
+    tested = [r for r in rows if r["requirement"] in scope]
+    complete = {r["requirement"] for r in tested} == set(scope)
+    passed = complete and all(r["verdict"] in ("합격", "참고") for r in tested)
     summary = dict(seed=seed, passed=int(passed), revision=revision)
     for pose, name in zip(("sit", "recline", "stand"), ("앉기", "기대기", "서기")):
         for req, field in (("R-01", "distance_m"), ("R-02", "error_mm"), ("R-03", "entry_s"), ("R-14", "tilt_deg")):
@@ -378,8 +392,15 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None):
                              ("loss_s","R-18","정지"), ("rest_s","R-18","도착"), ("torque_ratio","R-15","토크")):
         summary[field] = next((r["value"] for r in tested if r["requirement"] == req and word in r["item"]), "")
     summary["failed"] = "|".join(r["item"] for r in tested if r["verdict"] in ("불합격", "미판정"))
-    write_result(logs / "results.csv", summary)
-    return rows
+    summary["scope"] = "demo_only"
+    summary["scored_requirements"] = "|".join(scope)
+    summary["unjudged"] = "|".join(sorted({
+        req for r in rows if r["verdict"] == "미판정" for req in r["requirement"].split("·")
+    }))
+    collision = next((r for r in rows if r["requirement"] == "R-22"), None)
+    summary["collision_count"] = collision["value"] if collision else ""
+    summary["collision_verdict"] = collision["verdict"] if collision else "미판정"
+    return summary
 
 
 def _row(item, req, value, unit, verdict, note=""):
