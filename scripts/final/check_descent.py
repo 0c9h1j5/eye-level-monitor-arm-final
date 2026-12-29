@@ -16,7 +16,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 import measure_scene as M
-from eye_level_arm.run import CFG, REST, segment_ok
+from eye_level_arm.run import CFG, REST, segment_ok, descent_segment_ok
 from eye_level_arm.control.motion import (
     interlock_waypoints,
     return_points,
@@ -115,9 +115,9 @@ def sample(q, mins):
     )
 
 
-def check(a, route=None):
+def check(a, route=None, combined=None, stage_j2=None):
     descent = route is None
-    seq = [a, *(return_points(a, REST, segment_ok) if descent else route)]
+    seq = [a, *(return_points(a, REST, descent_segment_ok, combined, stage_j2) if descent else route)]
     worst = 0.0
     mins = [1e4, 1e4]
     hit = 0
@@ -129,7 +129,7 @@ def check(a, route=None):
         x, y = np.array(x), np.array(y)
         if np.array_equal(x, y):
             continue
-        valid &= bool(segment_ok(x, y))
+        valid &= bool((descent_segment_ok if descent else segment_ok)(x, y))
         delta = y - x
         dur = trapezoid_duration(x, y, descent=descent)
         T += dur
@@ -159,6 +159,18 @@ def check(a, route=None):
         int(valid),
     ]
 
+
+if "--offset" in sys.argv:
+    from review_routes import offset_starts, OFFSET_J2_DEG
+    for name, q in list(offset_starts())[int(sys.argv[2])::4]:
+        print(",".join(map(str, [name, "offset", *check(q, combined=True, stage_j2=math.radians(OFFSET_J2_DEG))])), flush=True)
+    sys.exit(0)
+
+if "--review" in sys.argv:
+    from review_routes import review_starts
+    for name, q in list(review_starts())[int(sys.argv[2])::4]:
+        print(",".join(map(str, [name, "combined", *check(q, combined=True)])), flush=True)
+    sys.exit(0)
 
 if "--portrait" in sys.argv:
     from check_descent_bank import portrait_starts

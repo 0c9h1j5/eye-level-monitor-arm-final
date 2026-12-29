@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from eye_level_arm.config import load_config
+from eye_level_arm.config import DEFAULT_CONFIG, load_config
 from eye_level_arm.io.sim import static_segment_ok
 
 if TYPE_CHECKING:
@@ -41,7 +41,7 @@ def _progress_limits(q_from, q_goal, scale=1.0, descent=False):
         return None
     speed, accel = SPEED_RAD, ACCEL_RAD
     if descent:
-        approach = (sum(moving) == 1 and moving[2]
+        approach = (not moving[[0,3,4,5]].any() and moving[2]
                     and q_from[2] == math.radians(POWER["o4_stage_deg"])
                     and q_goal[2] == math.radians(CONFIG["rest"]["j3_deg"]))
         mode = "approach" if approach else "return"
@@ -353,18 +353,31 @@ def plan_route(q_from, points, segment_ok, ratio_fn=None, scale=1.0, result_goal
     return MovePlan("ok", goal, q_from=seq[0], waypoints=tuple(seq[1:-1]), durations_s=tuple(durations))
 
 
-def return_points(q_from, rest, segment_ok, combined=False):
+@lru_cache(maxsize=1)
+def verified_returns():
+    """오프라인 간격·전원 검사로 선택한 병행 경로만 쓴다. 인접 자세로 외삽하지 않는다."""
+    import csv
+    with DEFAULT_CONFIG.with_name("return_samples.csv").open(encoding="utf-8") as f:
+        return {tuple(math.radians(float(x)) for x in row[:6]): math.radians(float(row[6]))
+                for row in list(csv.reader(f))[1:]}
+
+
+def return_points(q_from, rest, segment_ok, combined=None, stage_j2=None):
     """J1 유지, 손목 정렬 → J4 0° → J2를 물리며 접기 → J2 → 느린 안착."""
     q = tuple(map(float, q_from))
     goal = (q[0], *rest[1:])
     if q == goal:
         return ()
+    if combined is None and (q[4] or q[5]):
+        stage_j2 = verified_returns().get(q)
+        combined = stage_j2 is not None
     points = [(*q[:4], 0., 0.), (*q[:3], 0., 0., 0.)]
     if combined:
         points = points[1:]
     if q[2] < STAGE:
         points.append((q[0], min(q[1], SETBACK), STAGE, *goal[3:]))
-    points.extend([(*goal[:2], STAGE, *goal[3:]), goal])
+    shoulder = goal[1] if stage_j2 is None else stage_j2
+    points.extend([(goal[0], shoulder, STAGE, *goal[3:]), goal])
     seq = [q]
     for p in points:
         if p != seq[-1]:
@@ -374,10 +387,10 @@ def return_points(q_from, rest, segment_ok, combined=False):
     return tuple(seq[1:])
 
 
-def plan_descent(q_from, rest, segment_ok, ratio_fn, *, combined=False):
+def plan_descent(q_from, rest, segment_ok, ratio_fn, *, combined=None, stage_j2=None):
     from eye_level_arm.interfaces import MovePlan
     start = tuple(q_from)
-    points = return_points(start, rest, segment_ok, combined)
+    points = return_points(start, rest, segment_ok, combined, stage_j2)
     if points is None:
         return MovePlan("blocked", None, q_from=start, reason="하강 경로 거부")
     if not points:

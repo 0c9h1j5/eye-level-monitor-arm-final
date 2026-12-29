@@ -1,0 +1,4 @@
+standing ok [  0.          -2.41886376 -55.58113624  48.           0.
+   0.        ] drop mm 127.043098 distance m 0.5000000000011271 error mm -29.999999860967804 tilt deg -9.999999998999996 time s 3.334532212106039
+150 S10 ticks 20 Y Z mm [ 74.80342471 141.64413499] stopped s 25.1 person item mm [242.18747723 118.5       ] descent ok 22.03417866255611
+185 S10 ticks 20 Y Z mm [ 70.21265313 -25.92152275] stopped s 25.1 person item mm [161.12618072 118.5       ] descent ok 16.57495609696958

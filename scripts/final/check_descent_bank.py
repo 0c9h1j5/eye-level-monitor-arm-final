@@ -17,7 +17,7 @@ from check_reserve_bank import bank
 from eye_level_arm.control.motion import (_progress_limits, interlock_waypoints, plan_descent,
                                           route_command, trapezoid_duration, trapezoid_state)
 from eye_level_arm.io.sim import StopTorqueModel
-from eye_level_arm.run import CFG, REST, segment_ok
+from eye_level_arm.run import CFG, REST, segment_ok, descent_segment_ok
 
 DT, P = power.DT, power.POWER
 
@@ -29,6 +29,22 @@ def portrait_starts():
 
 
 def starts():
+    if "--current" in sys.argv:
+        from eye_level_arm.safety.safety import normal_goal, six_axis_ok
+        yield from portrait_starts()
+        for i in power.valid_routes():
+            q = power.waypoints(power.ROUTES["routes"][i])[0]
+            if normal_goal(q, returning=True) and six_axis_ok(q):
+                yield str(i),q
+        return
+    if "--offset" in sys.argv:
+        from review_routes import offset_starts
+        yield from offset_starts()
+        return
+    if "--review" in sys.argv:
+        from review_routes import review_starts
+        yield from review_starts()
+        return
     if "--portrait" in sys.argv:
         yield from portrait_starts()
         return
@@ -59,11 +75,16 @@ def traces():
         tm = np.where((tau*v > 0) | (v == 0), tau / (ratio*eta), tau*eta / ratio)
         return ((tm/km)**2).sum() + np.maximum(tau*v, 0).sum()/eta
 
+    candidate = True if {"--review", "--offset"}.intersection(sys.argv) else None
+    stage = None
+    if "--offset" in sys.argv:
+        from review_routes import OFFSET_J2_DEG
+        stage = math.radians(OFFSET_J2_DEG)
     for name, q in starts():
         if name == "rest":
             yield name, [], 0.0
             continue
-        plan = plan_descent(q, REST, segment_ok, stop.ratio)
+        plan = plan_descent(q, REST, descent_segment_ok, stop.ratio, combined=candidate, stage_j2=stage)
         if plan.result != "ok":
             if "--portrait" in sys.argv:
                 print(name, plan.reason, "전원 미판정")
@@ -88,7 +109,7 @@ def main():
     rows = list(traces())
     if not rows:
         return
-    if "--portrait" not in sys.argv:
+    if not {"--portrait", "--review", "--offset", "--current"}.intersection(sys.argv):
         print(len(rows), "건 중 이미 안착한 쉬기 1건은 하강과 버티기 모두 0 J로 제외")
     for wait in (0., P["block_wait_s"]):
         active = [(name, [hold]*round(wait/DT) + path) for name, path, hold in rows if path]

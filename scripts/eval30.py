@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 
-from eye_level_arm.run import Scenario, run, score, episode_summary, alignment_checks
+from eye_level_arm.run import CFG, Scenario, run, score, episode_summary, alignment_checks
 from eval_gap import measure
 
 
@@ -22,7 +22,8 @@ def save(path, rows):
 def episode(seed, out, *, day13=False):
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        height = 150+35*(seed-200)/29 if day13 and 200 <= seed <= 229 else None
+        low,high = CFG["standing"]["height_range_cm"]
+        height = low+(high-low)*(seed-200)/29 if day13 and 200 <= seed <= 229 else None
         scene = Scenario(seed=seed, height_cm=height)
         scores = run(folder, seed=seed, logs=folder, height_cm=height)
         with (folder/"results.csv").open(encoding="utf-8") as f:

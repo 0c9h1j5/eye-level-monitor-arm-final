@@ -4,6 +4,7 @@ from eye_level_arm.control.ik import panel
 from eye_level_arm.control.motion import trapezoid_duration, joint_command
 from check_stop_decel import rne
 from eye_level_arm.run import CFG, EYES, REST
+al = CFG["alignment"]
 q = {k:np.radians(v) for k,v in CFG["pose_deg"].items()}
 q["stand"]=q["scene_stand"]
 for a,b in (("sit","stand"),("stand","sit"),("recline","stand"),("stand","recline"),("retreat","stand")):
@@ -13,8 +14,8 @@ for a,b in (("sit","stand"),("stand","sit"),("recline","stand"),("stand","reclin
     first=None
     for t in np.arange(0,total+1.,.005):
         h,v,_=panel(joint_command(q[a],q[b],t))
-        err=(v-z)*g[1]-(h-y)*g[2]+(.05 if b=="stand" else 0.)
-        if .5<=np.hypot(v-z,h-y)<=.7 and abs(err)<=.03:
+        err=(v-z)*g[1]-(h-y)*g[2]+(CFG["standing"]["default_mm"]/1000 if b=="stand" else 0.)
+        if al["min_m"]<=np.hypot(v-z,h-y)<=al["max_m"] and abs(err)<=al["error_mm"]/1000:
             first=t if first is None else first
         else:
             first=None
