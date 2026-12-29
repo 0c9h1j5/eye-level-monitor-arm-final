@@ -5,8 +5,8 @@
 ## 구조와 층
 
 - 새 파일은 구조 대응표의 층 폴더에 둔다: `src/eye_level_arm/{perception,decision,control,safety,logging,io}/`. 주고받는 값은 `src/eye_level_arm/interfaces.py`만으로 주고받는다.
-- 층을 건너뛰지 않는다. 감지(`perception`)는 행동을 부르지 않고, 판단(`decision`)만 행동(`control`)을 부른다. 안전(`safety`)은 늘 따로 감시하고, 기록(`logging`)은 모든 층이 남긴다.
-- `mujoco`를 직접 쓰는 코드는 연결 층(`io/sim.py`)과 감지 층만 쓴다. 다른 층에서 장면 값이 필요하면 `interfaces.py`의 값으로 받는다.
+- 감지는 행동을 직접 부르지 않는다. 실행기와 판단 층이 행동을 호출한다. 안전 층의 scene_gap.py는 예외로 MuJoCo를 직접 읽고 control.motion.trapezoid_state를 지연 가져온다. 반대로 control.motion은 표 밖 J1 회전 경로에서 scene_gap.yaw_path_clear를 부르고, 화면 앞쪽 여유 계산에는 safety.safety.front_margin_mm를 쓴다. 외접 상자 치수와 표본 간격은 이 모듈 내부에 둔다. 고정 장면과 기록 재생용이며 실시간 감시는 미연결이다.
+- MuJoCo 직접 접근은 연결·감지 층과 [장면 검사 예외](docs/spec/safety_scene_gap.md)를 따른다. 모듈 내부 표본 간격과 치수 이외의 새 설정은 config에 둔다.
 - 모델은 `models/`, 장면은 `scenes/`, 설정값은 `config/`에 둔다.
 
 ## 명세 먼저
@@ -24,7 +24,7 @@
 
 - 구현을 맡은 사람은 시험 파일의 값과 단언을 고치지 않는다. 폴더 이동으로 깨지는 import와 경로만 고친다.
 - 시험은 수준별 폴더에 둔다: `tests/unit/`·`tests/fsm/`·`tests/integration/`·`tests/system/`.
-- 임시 실행 결과는 올리지 않는다. 시드 0과 v0.9 평가 보관본은 재현용으로 유지한다. 데모는 `--out`과 `--logs`를 모두 보관본과 다른 경로로 지정한다. `scripts/eval30.py`의 출력 경로는 `--out`으로 아직 없는 폴더를 지정한다. 평가에는 `--logs` 옵션이 없다. 문서에 쓰는 그림은 `docs/img/generated/<스크립트>/`에 둔다.
+- 임시 실행 결과는 올리지 않는다. 시드 0, v0.9 평가, 13일차 검산 자료는 재현용으로 보관한다. 추가 실행은 별도 경로에 저장한다. 데모는 `--out`과 `--logs`를 모두 보관본과 다른 경로로 지정한다. `scripts/eval30.py`의 출력 경로는 `--out`으로 아직 없는 폴더를 지정한다. 평가에는 `--logs` 옵션이 없다. 문서에 쓰는 그림은 `docs/img/generated/<스크립트>/`에 둔다.
 
 ## 환경
 

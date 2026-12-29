@@ -6,7 +6,7 @@
 |---|---|---|---|
 | scene | 키 비율 | MuJoCo 모델·상태, 가동부와 대상 번호 | test_leg_anchor |
 | nearest | 모델·상태, 두 형상 목록 | 최소 거리(m), 형상 이름 쌍 | test_leg_anchor |
-| yaw_path_clear | 관절점과 시간, 두 간격(m) | 세 고정 자세에서 표본 통과 여부 | test_descent |
+| yaw_path_clear | 관절점과 시간, 두 간격(m) | 세 고정 자세에서 표본 통과 여부 | 단독 시험 없음. plan_descent 호출부 대조 |
 | align_legs | 모델·상태 | 골반에서 넓적다리, 무릎에서 정강이로 연결 | test_leg_anchor |
 
 ## 예외와 범위

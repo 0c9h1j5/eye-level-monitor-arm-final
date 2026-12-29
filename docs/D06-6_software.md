@@ -1,6 +1,6 @@
 # D06-6 소프트웨어 구조
 
-D06-6 · 소프트웨어 구조 · 9일차 · 작성 최현준(개발) · 검토 담당 QA(대기) · 상태 작성 · v2.8 · 2026-12-29
+D06-6 · 소프트웨어 구조 · 9일차 · 작성 최현준(개발) · 검토 담당 QA(대기) · 상태 작성 · v2.9 · 2026-12-29
 
 ## 한 걸음의 순서
 
@@ -50,7 +50,7 @@ flowchart LR
 | 행동 | control/motion.py | `interlock_waypoints(q_from, q_goal, segment_ok)` | 출발·목표 관절각(rad), 구간 판정 함수 | 지날 자세들(rad, 마지막이 목표) 또는 None | 구현 | test_interlock.py, test_fsm_interlock.py | [control_motion](spec/control_motion.md) |
 | 행동 | control/motion.py | `plan_move(q_from, eye, gaze, segment_ok, ratio_fn, distances)` | 출발 관절각(rad), 눈 위치(m), 시선 단위벡터, 구간 판정·정지 토크 비율 함수, 후보 거리(m) | `MovePlan` | 구현(plan_route로 구간·정지 토크 검사) | test_demo_steps.py·test_pose_routes.py | [control_motion](spec/control_motion.md) |
 | 행동 | control/motion.py | `plan_route(q_from, points, segment_ok, ratio_fn, scale, result_goal)` | 출발·경유·결과 각(rad), 구간 검사·토크 비율 함수, 속도 배율 | MovePlan(구간 시간 s) | 구현 | test_pose_routes.py·test_descent.py | [명세](spec/control_motion.md) |
-| 행동 | control/motion.py | plan_descent(q_from, rest, segment_ok, ratio_fn) | 출발·쉬기 각(rad), 구간·감속 검사 | J2를 물리는 계획 또는 거부 이유 | 구현, 간격 판정 미연결 | test_descent.py | [명세](spec/control_motion.md) |
+| 행동 | control/motion.py | plan_descent(q_from, rest, segment_ok, ratio_fn) | 출발·쉬기 각(rad), 구간·감속 검사 | 출발각별 계획 또는 거부 이유 | 구현, 표 밖 J1 회전은 고정 장면 검사, 실시간 사람 감시 미연결 | test_descent.py | [명세](spec/control_motion.md) |
 | 행동 | control/motion.py | `route_command(q_from, points, durations, t, descent=False)` | 출발·경유 각(rad), 구간 시간·경과(s) | 6축 명령(rad) | 구현 | test_pose_routes.py·test_descent.py, test_run.py 간접 | [명세](spec/control_motion.md) |
 | 안전 | safety/return_route.py | `order_ok(c)`·`select_order(evaluate, sequence)` | ReturnCheck(m·s·건수), 평가 함수와 순서 목록 | bool, 순서명 또는 None | 구현, 통합 판정 자료 미연결 | test_return_route.py | [명세](spec/safety_return_route.md) |
 | 행동 | control/motion.py | `joint_command(q_from, q_goal, t)` | 출발·목표 관절각(rad), 경과 시간(s) | 관절 명령(rad) | 구현(route_command와 같은 사다리꼴) | 직접 시험 없음 | [control_motion](spec/control_motion.md) |
@@ -77,11 +77,14 @@ flowchart LR
 | 연결 | io/sim.py | `ArmSim`·`StopTorqueModel` | 관절 명령(rad), 관절각·속도 | 최소 장면 한 걸음, 정지 토크 비율 | 구현(메시 없는 최소 장면) | test_run.py, test_path_stop.py | [T-33·32](spec/io_sim.md) |
 | 루트 | interfaces.py | `PersonState`·`PostureEvents`·`Clearances`·`MovePlan`·`SelfCheck`·`Observation`·`Command`·`ReturnCheck`(자세별 최소 거리 m, 충돌·연동 위반 표본 수, 시간 s) | 층 사이 자료(m, s, rad) | — | 구현 | test_hold.py, test_install.py, test_fsm_interlock.py | [root_interfaces](spec/root_interfaces.md) |
 | 루트 | config.py | `load_config(path)` | 설정 파일 경로 또는 생략 | 설정 사전 | 구현 | test_power.py | [root_config](spec/root_config.md) |
-| 루트 | run.py | `main()`·`run(out_dir, script=None, return_check=None, *, seed=0, logs=None)`·`score(trace, sc, out)` | 출력 폴더, 대본, 복귀 판정 함수. 채점에는 추적 표본·시나리오·출력 경로 | 채점 행과 실행 기록 | 구현(대본 실행) | test_run.py | [root_run](spec/root_run.md) |
+| 루트 | run.py | `main()`·`run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm=None)`·`score(trace, sc, out, *, fixed_drop=None)` | 키(cm, 생략 시 기본 장면), 출력 폴더, 대본, 복귀 판정 함수. 채점에는 추적 표본·시나리오·출력 경로 | 채점 행과 실행 기록 | 구현(대본 실행) | test_run.py | [root_run](spec/root_run.md) |
+| 안전 | safety/scene_gap.py | scene·nearest·align_legs·yaw_path_clear | 자세와 키 비율 | 장면·표본 거리·경로 통과 여부 | MuJoCo와 행동 층 보간 직접 사용 | test_leg_anchor.py | [명세](spec/safety_scene_gap.md) |
 
 [모의 입력 점검](spec/perception_perception_check.md)과 [최소 장면·정지 토크 점검](spec/io_sim_check.md)은 직접 시험과 간접 확인을 구분한다. 안전 층의 간격 계산 두 함수와 엔코더 이상 판정은 미구현이다.
 
 ## 변경 이력
+
+- v2.9 (2026-12-29) [공개 전 검수와 재시험](D13_checks.md)에 맞춰 실행 인자와 장면 검사 의존을 명시했다.
 
 - v2.8 (2026-12-29) 모의 입력과 장면 점검표를 분리하고 경로 명령의 실제 시험을 연결했다.
 

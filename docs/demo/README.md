@@ -60,7 +60,7 @@ uv run python scripts/demo_replay.py results/replay --video
 
 첫 실행은 1,201표본과 상태 전이를 대조하고 그림을 쓴다. 두 번째는 960×540, 10 fps H.264 무음 영상 `results/replay/demo_0.mp4`와 10·20·32초 스틸을 만든다. 사람과 의자 자세는 키프레임을 보간하고 눈과 어깨는 기록에 맞춘다. 팔은 매 표본의 실제 관절각을 쓴다. 메시 장면은 시각화와 좌표 대조용이며 충돌·간격의 근거로 쓸 수 없다.
 
-새 실행은 `uv run python -m eye_level_arm.run --seed 0 --out results/new --logs results/new` 후 같은 폴더를 재생한다. 기본 실행에서는 `logs/results.csv`에 한 행씩 추가하고 `logs/run_0.csv`는 해당 판으로 교체한다. 기본 로그는 시드 0만 보관하며 [실패 네 건](../reference/day11/r14_raw.zip)은 별도 검수 자료다.
+[현행 시드 0](../../logs/day13/demo/results.csv)은 진입 3.8·3.9·3.3초, 서기 542.1 mm·−2.21 mm·0.5°, 쉬기 도착 18.2초, 최대 토크 비율 0.721이다. 새 실행은 `uv run python -m eye_level_arm.run --seed 0 --out results/new --logs results/new` 후 같은 폴더를 재생한다. 기본 실행에서는 `logs/results.csv`에 한 행씩 추가하고 `logs/run_0.csv`는 해당 판으로 교체한다. 기본 로그는 시드 0만 보관하며 [실패 네 건](../reference/day11/r14_raw.zip)은 별도 검수 자료다.
 
 ### 코드판과 평가 파일
 
@@ -92,7 +92,9 @@ uv run python scripts/demo_replay.py results/replay --video
 | 1 장면과 센서 | `uv run pytest -qs tests/integration/test_demo_steps.py::test_demo_sensor` | 받침 기준 눈 Y/Z −760.78/483.92 mm, 왼쪽 어깨 −811.38/283.67 mm |
 | 2 이동 | `uv run pytest -qs tests/integration/test_demo_steps.py::test_demo_move` | 6 s 후 거리 0.5890 m, 오차 +8.42 mm, 기울기 4° |
 | 3 FSM 한 동작 | `uv run python -m eye_level_arm.run --first --out results/first --logs results/first` | 0/0.5/1/5.76 s에 S1→S2→S3→S1. 첫 맞춤만 재생하므로 전체 판정 대상 밖. I-01은 `uv run pytest -q tests/system/test_run.py -k after_alignment`로 확인, 8초에 숙이기 시작해 3초간 유지하자 11초에 한 번 경고 |
-| 4 안전·기록 | `uv run python -m eye_level_arm.run --seed 0 --out results/new --logs results/new` | 120 s, 초기 포함 14행. PC 정지 0.5 s, 43.5 s에 손바닥으로 정지 해제, 43.502 s에 재제안, 51 s에 두 번째 손바닥으로 이동 승인, 단절 후 정지 0.8 s·쉬기 18.3 s, 토크 비율 최대 0.722 |
+| 4 안전·기록 | [11일차 실행 기록](../../logs/results.csv) | 120 s, 초기 포함 14행. PC 정지 0.5 s, 43.5 s에 손바닥으로 정지 해제, 43.502 s에 재제안, 51 s에 두 번째 손바닥으로 이동 승인, 단절 후 정지 0.8 s·쉬기 18.3 s, 토크 비율 최대 0.722 |
+
+**11일차 실행 기록**
 
 앉기·기대기·서기 순으로 최초 진입 3.8(쉬기 출발 참고)·3.9·3.5 s, 거리 589.0·650.7·544.4 mm, 기준선 +8.42·−0.12·−17.24 mm, 면 오차 4·0·7°. 기대기는 13.5 s 정착 후 14.5 s 요청, 일어서기는 25 s 시작 후 25.1 s 저장 목표 요청, 27.866 s 보정 계획. 세 자세 모두 1 s 유지를 확인했고, 6 s 기한은 기대기와 서기에만 적용했다.
 

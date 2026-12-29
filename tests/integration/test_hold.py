@@ -20,8 +20,9 @@ PRE = 0.001  # 접촉 관측을 차단 관측보다 이만큼 앞에 둔다
 
 
 @pytest.fixture(params=["S1", "S2", "S3", "S10"])
-def arm(request):
+def arm(request, sample):
     f = Fsm()
+    f.step(sample(-1, checks=SelfCheck(True, True, True)))
     f.state = request.param
     return f
 
@@ -69,6 +70,7 @@ def test_outage_overrides_link_loss_and_requires_arrival(arm, sample):
 @pytest.mark.parametrize("external", [True, False])
 def test_blocked_descent_stops_and_warns(sample, block, external):
     f = Fsm()
+    f.step(sample(-1, checks=SelfCheck(True, True, True)))
     f.state = "S3"
     def step(t, **kw):
         return f.step(sample(t, external_power=external, last_heartbeat_s=None, **kw))
@@ -88,6 +90,7 @@ def test_descent_waits_for_new_approval_after_obstacle_removal(sample, external)
     # R-08: 경로가 막히면 멈춰 경고한다. 물건 제거 후 새 승인을 받는다.
     # R-19: 두 하강 모두 막히면 멈춰 모터로 버티며 경고한다.
     f = Fsm()
+    f.step(sample(-1, checks=SelfCheck(True, True, True)))
     f.state = "S3"
     def step(t, **kw):
         if external and t < 24:
@@ -155,6 +158,7 @@ def test_descent_rejects_palm_with_first_stop_confirmation_or_button_release(sam
 def test_obstacle_stop_survives_switch_from_pc_loss_to_outage(sample):
     # R-08: 물건 제거 후 새 승인을 받는다.
     f = Fsm()
+    f.step(sample(-1, checks=SelfCheck(True, True, True)))
     f.state = "S3"
     assert f.step(sample(0, last_heartbeat_s=None, gap_violation=True)).warning_sound
     assert f.step(sample(1, external_power=False)).action == "hold"

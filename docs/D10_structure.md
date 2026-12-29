@@ -1,6 +1,6 @@
 # D10 구조 대응표 — 눈높이 자동 모니터암
 
-10일차 · 작성 개발 · QA 검토 대기 · 상태 작성 · v1.2 · 2026-12-29
+10일차 · 작성 개발 · QA 검토 대기 · 상태 작성 · v1.3 · 2026-12-29
 
 04 Development · 근거 [D06 시스템 구조](D06_architecture.md)(블록도·인터페이스 표), [D06-6 소프트웨어 구조서](D06-6_software.md#모듈-표)(함수 단위 모듈 표), [D09](D09_development.md), [D06-3](D06-3_mechanism.md), [D08](D08_risk.md), [D04](D04_tests.md) · 이 표대로 폴더를 만든다.
 
@@ -17,6 +17,7 @@
 | 일체형 기동 점검 `ready` | 행동 | `src/eye_level_arm/control/install.py` |
 | 간격·연결·전원·관절 범위·루프 감시 `gap_violation`·`link_alive`·`power_source`·`normal_goal`·`working_limits`·`interlock_ok`·`interlock_segment_ok`·`normal_route`·`j4_interlock_max_deg`·`LoopWatchdog` | 안전 | `src/eye_level_arm/safety/safety.py` |
 | 복귀 순서 검사 `order_ok`·`select_order`(실시간 순서 판정 자료 미연결) | 안전 | `src/eye_level_arm/safety/return_route.py` |
+| 고정 장면 표본 검사 [명세](spec/safety_scene_gap.md) · [점검](spec/safety_scene_gap_check.md) | 안전 | `src/eye_level_arm/safety/scene_gap.py` |
 | 사용자 PC의 USB 생존 신호 수신 `PCLink` (보드 시각) | 연결 | `src/eye_level_arm/io/pc.py` |
 | `show_popup` 모의 요청(목록에 저장, PC 창은 띄우지 않음) | 연결 | `src/eye_level_arm/io/notify.py` |
 | 시뮬레이터 연결 (`mj_step`) | 연결 | `src/eye_level_arm/io/sim.py`(최소 장면 ArmSim, 정지 토크 모델), 통합 실행 `run.py` |
@@ -31,7 +32,7 @@
 - `posture.py`는 사람 상태(PersonState)를 `PostureEvents`로 바꾸는 10 Hz 해석이라 감지 층에 둔다. 행동을 부르지 않고, 제안할지는 상태 기계(`fsm`)가 정한다(D06-6 흐름도에서 인식 → 자세 판단 → 상태 기계 순서이고, 실행 위치 표에서도 인식과 같은 PC에서 10 Hz로 돈다).
 - S0은 구동기 통신과 예비 전원, 휴식 멈춤 접촉을 점검한다. 정지와 하강 전이는 보드에서 실행할 논리다.
 - `interfaces.py`는 어느 층에도 넣지 않는다. 층 폴더에 넣으면 층끼리 import가 생기기 때문이다.
-- 판단만 행동을 부른다. MuJoCo 장면 값은 연결 층과 감지 층에서 읽어 interfaces.py의 자료형으로 전달한다.
+- 실행기와 판단 층이 행동을 호출한다. 안전 층의 scene_gap.py는 예외로 MuJoCo를 직접 읽고 control.motion.trapezoid_state를 지연 가져온다. 반대로 control.motion은 표 밖 J1 회전 경로에서 scene_gap.yaw_path_clear를 부르고, 화면 앞쪽 여유 계산에는 safety.safety.front_margin_mm를 쓴다. 외접 상자 치수와 표본 간격은 이 모듈 내부에 둔다. 고정 장면과 기록 재생용이며 실시간 감시는 미연결이다.
 
 ## ② 다른 설계 문서 → 저장소 자리
 
@@ -45,7 +46,7 @@
 | 모듈 표 한 줄 ([D06-6 모듈 표](D06-6_software.md#모듈-표)·D09) | `docs/spec/<층>_<파일>.md`, 점검표는 `docs/spec/<층>_<파일>_check.md` |
 | 상태 기계 시작점 | `src/eye_level_arm/run.py` |
 | 시험 U·S·I·T (D04) | `tests/unit/`·`tests/fsm/`·`tests/integration/`·`tests/system/` |
-| 그림·영상 | `docs/img/generated/<스크립트>/`, 손으로 만든 것은 `docs/img/manual/`, 영상은 `docs/media/generated/<스크립트>/`. 최종 외형 렌더는 `docs/img/final/portfolio/`, 장면 그림은 `docs/img/final/scene/`, 13일차 영상은 `docs/media/day13/`. 이전 렌더와 Fusion 캡처는 [교체 전 기록](img/history/before_day13/README.md)과 `docs/img/final_v14/`에 두었다. 서기 위치 변경 전 그림은 `docs/img/history/scene_042fda8/`. 최종 MJCF 확인 재현 스크립트는 `scripts/final/`, [현재 하강 비교](reference/final/descent.md), 최종 높이 정지 자세·시야는 [measure.json](reference/final/measure.json), 이전 높이 결과는 [mujoco_results.json](reference/final/mujoco_results.json), 직전 형상 스크립트는 `scripts/history/final_v14/` |
+| 그림·영상 | `docs/img/generated/<스크립트>/`, 손으로 만든 것은 `docs/img/manual/`, 영상은 `docs/media/generated/<스크립트>/`. 최종 외형 렌더는 `docs/img/final/portfolio/`, 장면 그림은 `docs/img/final/scene/`, 13일차 영상은 `docs/media/day13/`. 이전 렌더와 Fusion 캡처는 [교체 전 기록](img/history/before_day13/README.md)과 `docs/img/final_v14/`에 두었다. 서기 위치 변경 전 그림은 `docs/img/history/scene_042fda8/`. 최종 MJCF 확인 재현 스크립트는 `scripts/final/`, [현행 하강 계산](../logs/day13/descent.csv), 최종 높이 정지 자세·시야는 [measure.json](reference/final/measure.json), 이전 높이 결과는 [mujoco_results.json](reference/final/mujoco_results.json), 직전 형상 스크립트는 `scripts/history/final_v14/` |
 | 번호 없는 참고 설명 | `docs/reference/` |
 
 기존 장면의 J2 소프트 한계는 회귀용이다. 최종 외형 모델은 `working_limits`·`normal_goal`로 6축 정상 범위를 판정한다.
@@ -84,7 +85,7 @@
 | 통합 `integration/` | test_torque_paths.py | 경로와 토크를 이은 회귀 시험 |
 | 통합 `integration/` | test_hold.py | 안전모드·정전·막힘·차단과 간격 예측 |
 | 통합 `integration/` | test_return_paths.py | 정전 복귀 230경로 재시간화(가속 한도)와 보조전원 4S6P 전수 검산 |
-| 통합 `integration/` | test_interlock_routes.py | 정전 복귀 230경로가 J3 운전 상한과 관절 연동에 막히지 않음 |
+| 통합 `integration/` | test_interlock_routes.py | 이전 230경로의 J3 상한과 연동만 검사. 현재 승인 수는 100개 |
 | 통합 `integration/` | test_path_stop.py | 계획 경로 정지 토크 검사(최종 외형 질량 MuJoCo 모델), J3 운전 하한과 되돌림 |
 | 통합 `integration/` | test_install.py | 기동 자기 점검과 첫 승인 |
 | fsm/ | test_descent.py | 하강 전이 |
@@ -118,7 +119,10 @@ eye-level-monitor-arm/
 ├─ pyproject.toml
 ├─ uv.lock
 ├─ config/
-│  └─ arm.toml
+│  ├─ arm.toml
+│  ├─ return_samples.csv
+│  ├─ return_recheck.csv
+│  └─ return_decimal.csv
 ├─ models/
 │  ├─ monitor_arm_v4.xml
 │  ├─ monitor_arm_exterior_v4.xml
@@ -172,6 +176,7 @@ eye-level-monitor-arm/
 │     ├─ safety/
 │     │  ├─ __init__.py
 │     │  ├─ return_route.py
+│     │  ├─ scene_gap.py
 │     │  └─ safety.py
 │     ├─ logging/
 │     │  ├─ __init__.py
@@ -190,7 +195,7 @@ eye-level-monitor-arm/
 │  └─ data/
 ├─ docs/
 │  ├─ README.md  dev_log.md  final_spec.md  cmf.md  days.md
-│  ├─ D01~D12-1 문서와 D06-4_summary.html
+│  ├─ D01~D13 문서와 D06-4_summary.html
 │  ├─ demo/
 │  ├─ spec/
 │  ├─ reference/
@@ -202,6 +207,7 @@ eye-level-monitor-arm/
 │  │  ├─ history/
 │  │  └─ manual/
 │  └─ media/
+│     ├─ day13/
 │     ├─ final_v14/
 │     └─ generated/
 ├─ scripts/
@@ -220,6 +226,8 @@ eye-level-monitor-arm/
 - 회귀 모델의 질량·센서와 최종 사양 값([final_spec.md](final_spec.md))은 별도로 관리한다. [장면 전환 범위](D07_scene.md)를 따른다.
 
 ## 변경 이력
+
+- v1.3 (2026-12-29) [공개 전 검수와 재시험](D13_checks.md)에 맞춰 장면 검사와 설정 파일을 등록했다.
 
 - v1.2 (2026-12-29) 최종 외형 렌더와 장면 그림, 이전 캡처의 보관 위치를 구분했다.
 

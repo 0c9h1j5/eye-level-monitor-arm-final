@@ -302,6 +302,7 @@ def test_score_matches_episode_alignment_boundaries(result, distance, error, ela
                 row.update(ok="0", dist_m=".8")
             else:
                 row.update(ok="1", dist_m=str(distance), err_mm=str(error))
+                row["raw_err_mm"] = str(error - float(row["drop_mm"]))  # 합성 오차에 대응하는 원측정
                 if t == 31:
                     row["t"] = str(25 + elapsed)
 

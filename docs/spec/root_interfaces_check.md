@@ -17,3 +17,7 @@
 ## 2026-12-28 개정 점검
 
 MovePlan.reason으로 대체안 설명 전달. [하강과 경로 시험](../../tests/fsm/test_descent.py)과 [통합 대본](../../tests/system/test_run.py) 통과. 자동 회복과 실제 간격 감지는 확인 대상 밖이다.
+
+## 공개 전 재시험
+
+Command.finish_move의 기본값은 거짓이며 정상 맞춤 완료만 참이다. test_reserve_stop으로 명령을 확인했다. [결과](../D13_checks.md)
