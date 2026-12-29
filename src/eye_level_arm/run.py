@@ -347,6 +347,14 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
             gap_violation=False, gap_recovered=False, plan=pending_plan or active_plan,
             aligned=aligned_since is not None and t - aligned_since >= LIMIT["hold_s"],
             checks=SelfCheck(True, True, True), registered=t >= sc.register_t,
+            # 최고점으로 이동 중 두 눈 좌표가 등록 오차 안이고 기존 경로가
+            # 실측 거리에도 맞으면 같은 목표로 다시 감속·가속하지 않는다.
+            same_standing_target=bool(
+                active_plan is not None and active_plan.drop_mm > CFG["standing"]["default_mm"]
+                and np.array_equal(person.gaze, tracking.stored[1])
+                and measured[2] == tracking.stored[0][2]
+                and abs(measured[1]-tracking.stored[0][1]) <= CFG["standing"]["observation_noise_m"]
+                and LIMIT["min_m"] <= math.dist(panel(active_plan.q_goal)[:2], measured[1:]) <= LIMIT["max_m"]),
             at_recline=stopped and not ex.busy(t) and recline_goal is not None and bool(
                 np.max(np.abs(np.degrees(q_now-recline_goal))) < CFG["motion"]["arrival_deg"]),
             stopped=stopped, at_rest=at_rest, q_now=tuple(q_now),

@@ -97,6 +97,7 @@ class Observation:
     q_now: tuple[float, ...] | None = None  # 현재 엔코더 관절각 6개(rad). 없으면 이동을 승인하지 않는다
     reserve_wait_s: float | None = None  # 보조전원 감시가 추정한, 막혀 버틸 수 있는 남은 시간(s). 없으면 설정값만 쓴다
     stop_input_ok: bool = True  # PC 생존 신호에 실린 정지 입력 장치 상태. 거짓이면 정지 입력이 죽은 것으로 보고 멈춘다
+    same_standing_target: bool = False  # 등록한 서기 목표와 보정 목표가 동일함
 
 
 @dataclass(frozen=True)

@@ -75,7 +75,7 @@ _FLAG_DEFAULTS = dict(button=True, encoder_fault=True, gap_violation=True, gap_r
                       at_recline=False, to_recline=False, registered=False, external_power=False, reserve_power=False,
                       reserve_ok=False, collision=True, stopped=False, at_rest=False, rest_supported=False,
                       brake_shorted=False, follow_off=False, posture_moving=False, person_closing=False,
-                      stop_input_ok=False)
+                      stop_input_ok=False, same_standing_target=False)
 
 
 def _clean(obs) -> Observation | None:
@@ -529,7 +529,8 @@ class Fsm:
                 return self._to("S1", obs)
             if self._follow_correct and obs.posture_held_s >= FOLLOW_HOLD_S and not obs.posture_moving:
                 self._follow_correct = False
-                return Command("S3", "plan", target="measured")
+                if not obs.same_standing_target:
+                    return Command("S3", "plan", target="measured")
             if obs.plan is None:
                 self._approved = self._approved_snap = None
                 return Command("S3", "hold")
