@@ -443,3 +443,37 @@ def test_between_samples_and_distance_limited_goal(tmp_path, monkeypatch):
     assert by_req(rows,"R-12")[0]["value"] == 43.502
     assert verdict(rows,"R-02","서기") == ["합격"]
     assert '127.043108' in (tmp_path/"events.jsonl").read_text()
+
+
+@pytest.mark.parametrize("start,end,approval", [(43.2, 43.9, 51.), (51.5, 52., 52.2)])
+def test_second_script_press(tmp_path, start, end, approval):
+    from eye_level_arm.run import SCRIPT, episode_summary
+    script = [*SCRIPT, (start, "button_on"), (end, "button_off")]
+    if start == 51.5:
+        script.append((approval, "palm"))
+    rows = run(tmp_path, sorted(script))
+    events = [json.loads(x) for x in (tmp_path/"events.jsonl").read_text().splitlines()]
+    assert any(e["t"] == start and e.get("button") for e in events)
+    assert any(e["t"] == end and e.get("button") is False for e in events)
+    assert next(e["t"] for e in events if e["t"] >= start and e.get("state") == "S1") == approval
+    if start == 51.5:
+        assert next(e["t"] for e in events if e["t"] >= start and e.get("stopped")) == 51.788
+        assert episode_summary(rows, 0, "test")["passed"] == 1
+    assert verdict(rows, "R-11") == verdict(rows, "R-12") == ["합격"]
+
+
+def test_second_stop_too_late(result, tmp_path):
+    from eye_level_arm.run import episode_summary
+    root, _ = result
+    events = [json.loads(x) for x in (root/"events.jsonl").read_text().splitlines()]
+    events.extend([dict(t=51.5, button=True, stopped=False), dict(t=52., button=False, stopped=False)])
+    (tmp_path/"events.jsonl").write_text("".join(json.dumps(e)+"\n" for e in sorted(events, key=lambda e:e["t"])))
+    with (root/"trace.csv").open() as f:
+        trace = list(csv.DictReader(f))
+    for row in trace:
+        if 51.5 <= float(row["t"]) < 52:
+            row["button"] = 1
+    rows = score(trace, Scenario(), tmp_path)
+    assert by_req(rows, "R-11")[0]["value"] == 2.288
+    assert verdict(rows, "R-11") == verdict(rows, "R-12") == ["불합격"]
+    assert episode_summary(rows, 0, "test")["passed"] == 0

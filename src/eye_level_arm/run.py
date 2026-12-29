@@ -96,8 +96,10 @@ class Scenario:
         self.palm_ts = [w for w, e in script if e == "palm"]
         self.palm_t = self.palm_ts[0] if self.palm_ts else None
         self.register_t = next((w for w, e in script if e == "register"), math.inf)
-        self.button_on_t = next((w for w, e in script if e == "button_on"), None)
-        self.button_off_t = next((w for w, e in script if e == "button_off"), None)
+        self.buttons = [(w, e == "button_on") for w, e in sorted(script, key=lambda item: item[0])
+                        if e in ("button_on", "button_off")]
+        self.button_on_t = next((w for w, on in self.buttons if on), None)
+        self.button_off_t = next((w for w, on in self.buttons if not on), None)
         self.loss_t = next((w for w, e in script if e == "link_loss"), None)
         self.changes = [(round(w + self.rng.uniform(-.3, .3), 1) if seed else w, e[3:])
                         for w, e in script if e.startswith("to_")]
@@ -141,7 +143,7 @@ class Scenario:
         return any(0 <= t - p < DT / 2 for p in self.palm_ts)
 
     def button(self, t):
-        return self.button_on_t is not None and self.button_on_t <= t < (self.button_off_t or math.inf)
+        return next((on for when, on in reversed(self.buttons) if when <= t), False)
 
     def heartbeat_ok(self, t):
         return self.loss_t is None or t < self.loss_t
@@ -348,6 +350,8 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
         hb = heartbeat(t) if hb_ok else None
         stopped = bool(np.max(np.abs(np.degrees(sim.qd))) < CFG["motion"]["stopped_deg_s"])
         at_rest = not ex.busy(t) and bool(np.max(np.abs(np.degrees(q_now[1:] - REST[1:]))) < CFG["motion"]["arrival_deg"])
+        if stopped and not ex.running(t):
+            finishing = False
         stop_input = (sc.button(t), stopped)
         if stop_input != last_stop_input:
             log_event(out / "events.jsonl", t, {"button": stop_input[0], "stopped": stopped})
@@ -364,8 +368,8 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
                                                  "joint_speed_deg_s": round(float(np.max(np.abs(np.degrees(sim.qd)))), 3)})
             want_target = None
         obs = Observation(
-            t=t, person=person, events=events, person_closing=closing, finishing=finishing and ex.running(t),
-            last_heartbeat_s=t if hb_ok else sc.loss_t, button=sc.button(t), encoder_fault=False,
+            t=t, person=person, events=events, person_closing=closing, finishing=finishing,
+            last_heartbeat_s=t if hb_ok else sc.loss_t, button=stop_input[0], encoder_fault=False,
             gap_violation=False, gap_recovered=False, plan=pending_plan or active_plan,
             aligned=aligned_since is not None and t - aligned_since >= LIMIT["hold_s"],
             checks=SelfCheck(True, True, True), registered=t >= sc.register_t,
@@ -446,8 +450,8 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
             if ex.running(t) and not finishing:
                 ex.stop(t)                  # 그 밖의 멈춤은 명령 속도에서 150 ms 감속
             active_plan = None
-        if not ex.running(t) or cmd.action in ("plan", "move", "descend"):
-            finishing = finishing and ex.running(t) and cmd.action not in ("plan", "move", "descend")
+        if cmd.action in ("plan", "move", "descend", "retreat"):
+            finishing = False
         q_cmd = ex.command(t)
         sim.step(q_cmd)
         if k % EVERY == 0:
@@ -455,7 +459,7 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
                               eye_y=eye[1], eye_z=eye[2], shoulder_y=sc.shoulder(t)[0],
                               shoulder_z=sc.shoulder(t)[1], fraction=sc.fraction(t),
                               raw_err_mm=raw_err, drop_mm=selected_drop, tilt_deg=tilt, dist_m=dist, exact_distance=1, err_mm=round(err, 2), ok=int(ok), stopped=int(stopped),
-                              button=int(sc.button(t)), link=int(hb_ok),
+                              button=int(stop_input[0]), link=int(hb_ok),
                               **{f"q{j + 1}_deg": round(math.degrees(v), 8) for j, v in enumerate(q_now)}))
         if 26.5 <= t <= 28.5:
             write_result(out / "command.csv", dict(t=round(t, 3), **{f"cmd{j + 1}_deg": round(math.degrees(v), 5) for j, v in enumerate(q_cmd)}))
@@ -616,31 +620,41 @@ def score(trace, sc, out, *, fixed_drop=None):
         if any(r["t"] == pressed[0]["t"] for r in trace):
             pressed = []
     if pressed:
-        b_on = pressed[0]["t"]
-        after = [r for r in timeline if r["t"] >= b_on]
-        moving = not pressed[0]["stopped"]
-        stop_t = next((r["t"] for r in after if r["stopped"]), None)
-        resumed = min((r["t"] for r in [*events, *trace] if r["t"] >= b_on and r.get("state") == "S1"),
-                      default=None)
-        until = resumed if resumed is not None else after[-1]["t"]
-        last_press = max(r["t"] for r in pressed if r["t"] <= until)
-        b_off = next((r["t"] for r in after if last_press < r["t"] <= until and not r["button"]), None)
-        held = [r for r in after if stop_t is not None and stop_t <= r["t"] <= until]
-        kept = bool(held) and all(r["stopped"] for r in held) and (resumed is None or stop_t < resumed)
-        dt = None if stop_t is None else round(stop_t - b_on, 9)
-        r11 = moving and stop_t is not None and stop_t <= b_on + within and kept
-        note = "" if moving else "입력 때 이미 멈춰 있음"
-        if moving and stop_t is not None and not kept:
-            note = "정지한 뒤 재개 전에 다시 움직임"
-        rows.append(_row("이동 중 PC 정지 입력부터 정지", "R-11", dt, "s",
-                         "합격" if r11 else ("미판정" if not moving else "불합격"), note))
-        ready = max(b_off, stop_t) if b_off is not None and stop_t is not None else math.inf
-        palm_after = next((p for p in palms if p > ready), None)
-        ok12 = resumed is not None and palm_after is not None and palm_after <= resumed + 1e-9 and kept
-        why = ("" if ok12 else "입력 해제·정지 뒤 기록된 손바닥 없음" if palm_after is None
-               else "재개 없음" if resumed is None else "손바닥보다 먼저 재개" if palm_after > resumed
-               else "정지가 이어지지 않음")
-        rows.append(_row("해제·정지 확인 뒤 새 손바닥으로 재개", "R-12", resumed, "s", "합격" if ok12 else "불합격", why))
+        # 한 번의 누름을 여러 표본으로 세지 않는다. 복귀 전 재누름도 새 해제를 요구한다.
+        starts = [r for i, r in enumerate(timeline)
+                  if r["button"] and (not i or not timeline[i-1]["button"])]
+        returns = sorted(r["t"] for r in [*events, *trace] if r.get("state") == "S1")
+        delays, resumes, failures11, failures12 = [], [], [], []
+        for start in starts:
+            b_on = start["t"]
+            resumed = next((t for t in returns if t >= b_on), None)
+            until = resumed if resumed is not None else timeline[-1]["t"]
+            window = [r for r in timeline if b_on <= r["t"] <= until]
+            stop_t = next((r["t"] for r in window if r["stopped"]), None)
+            kept = (stop_t is not None and (resumed is None or stop_t < resumed)
+                    and all(r["stopped"] for r in window if r["t"] >= stop_t))
+            if not start["stopped"]:
+                if stop_t is not None:
+                    delays.append(round(stop_t - b_on, 9))
+                if stop_t is None or stop_t > b_on + within:
+                    failures11.append(f"{b_on}초 입력 후 정지 기한 초과")
+            if stop_t is not None and not kept:
+                failures11.append(f"{b_on}초 입력 후 정지 유지 실패")
+            last_press = max(r["t"] for r in window if r["button"])
+            released = next((r["t"] for r in window if r["t"] > last_press and not r["button"]), None)
+            approved = (resumed is not None and released is not None and kept
+                        and any(max(released, stop_t) < p <= resumed for p in palms))
+            if approved:
+                resumes.append(resumed)
+            else:
+                failures12.append(f"{b_on}초 입력 후 해제·정지 유지·새 손바닥·대기 복귀 순서 미충족")
+        r11 = bool(delays) and not failures11
+        note = " / ".join(failures11) or ("" if delays else "입력 때 이미 멈춰 있음")
+        rows.append(_row("이동 중 PC 정지 입력부터 정지", "R-11", max(delays, default=None), "s",
+                         "불합격" if failures11 else ("합격" if r11 else "미판정"), note))
+        rows.append(_row("해제·정지 확인 뒤 새 손바닥으로 재개", "R-12",
+                         None if failures12 else max(resumes), "s",
+                         "불합격" if failures12 else "합격", " / ".join(failures12)))
     else:
         rows.append(_row("PC 정지 입력부터 정지", "R-11", None, "", "미판정", "기록에 정지 입력 없음"))
         rows.append(_row("해제·정지 확인 뒤 새 손바닥으로 재개", "R-12", None, "", "미판정", "기록에 정지 입력 없음"))

@@ -60,3 +60,35 @@ def test_finish_until_next_posture(tmp_path, monkeypatch, pulse):
         assert records[0].warning_sound and "전원" in records[0].message
     assert any(c.action == "plan" for c in records) == (pulse == "normal")
     assert any(c.action == "move" for c in records) == (pulse == "normal")
+
+
+@pytest.mark.parametrize("onset", [20.656, 20.658, 20.680, None])
+def test_finish_until_physical_stop(tmp_path, monkeypatch, onset):
+    commands, stops = [], []
+    original = r.Executor.stop
+
+    def stop(self, t):
+        if t >= 20.656:
+            stops.append(t)
+        return original(self, t)
+
+    class Probe(r.Fsm):
+        def step(self, obs):
+            if onset is not None and onset <= obs.t < onset + (.5 if onset == 20.680 else .002):
+                obs.reserve_ok = False
+            cmd = super().step(obs)
+            if obs.t >= 20.656:
+                commands.append((obs.t, obs.stopped, cmd))
+            return cmd
+
+    monkeypatch.setattr(r.Executor, "stop", stop)
+    monkeypatch.setattr(r, "Fsm", Probe)
+    r.run(tmp_path, [*r.SCRIPT[:-1], (31., "end")], seed=114)
+    if onset is not None:
+        _, stopped, cmd = next(row for row in commands if row[0] == onset)
+        assert not stopped and cmd.warning_sound and "전원" in cmd.message
+        assert stops == ([onset] if onset < 20.658 else [])
+    else:
+        assert next(t for t, stopped, _ in commands if stopped) == pytest.approx(20.708, abs=1e-9)
+    for action in ("plan", "move"):
+        assert any(c.action == action for _, _, c in commands) == (onset is None)

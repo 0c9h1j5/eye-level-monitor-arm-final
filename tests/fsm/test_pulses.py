@@ -35,6 +35,19 @@ def test_startup_disconnect():
 
 
 def test_random_pulses():
+    isolated = random.Random(325)
+    # 다른 정지 원인이 부족 신호 누락을 가리지 않도록 단독 입력도 반복한다.
+    for trial in range(100):
+        f = following()
+        pulse = isolated.randrange(8)
+        for i in range(8):
+            sample = signal(7 + i*.002, reserve_ok=i != pulse, stopped=False)
+            sample.finishing = True
+            c = f.step(sample)
+            if i == pulse:
+                assert c.warning_sound and "전원" in c.message, (trial, pulse)
+        assert f.step(signal(8, posture_moving=True, move_toward_person=False)).action not in ("plan", "move")
+
     rng = random.Random(325)
     for trial in range(500):
         f = Fsm()
