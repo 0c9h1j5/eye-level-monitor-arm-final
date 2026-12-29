@@ -228,10 +228,58 @@ def test_after_alignment_lean_warns_once_without_follow(monkeypatch, tmp_path):
     assert (tmp_path / "events.jsonl").read_text().count('"plan": "ok"') == 1
 
 
-def test_tilt_failure_kept_in_episode_summary(tmp_path):
-    rows = run(tmp_path, seed=11)
+@pytest.mark.parametrize("seed", [7, 9, 11, 13])
+def test_tilt_failure_kept_in_episode_summary(tmp_path, seed):
+    rows = run(tmp_path, seed=seed)
     assert verdict(rows, "R-14", "서기") == ["불합격"]
     with (tmp_path / "results.csv").open() as f:
         summary, = csv.DictReader(f)
     assert summary["passed"] == "0" and float(summary["stand_tilt_deg"]) > 10
     assert "면 오차" in summary["failed"]
+
+
+def test_stored_then_measured_without_destination(monkeypatch, tmp_path):
+    import eye_level_arm.run as runner
+    # 서기 정답은 관측을 만든 뒤 바꾼다. 11번의 관측은 등록값과 다르다.
+    scene = Scenario(seed=11)
+    samples = {}
+    sim = runner.ArmSim(runner.REST)
+    for tick in range(311):
+        t = tick / 10
+        scene.update(t)
+        samples[tick] = scene.sample(t, sim)
+    monkeypatch.setattr(Scenario, "sample", lambda self, t, sim: samples[round(t*10)])
+    monkeypatch.setitem(runner.EYES, "stand", ((0., -.5, .35), (0., 1., 0.)))
+    targets = []
+    plan = runner.plan_move
+
+    def capture(q, eye, gaze, *checks):
+        if checks:
+            targets.append(tuple(eye))
+        return plan(q, eye, gaze, *checks)
+
+    monkeypatch.setattr(runner, "plan_move", capture)
+    run(tmp_path, runner.SCRIPT[:4] + [(31., "end")], seed=11)
+    assert targets[-2] == runner.STORED[0]
+    assert targets[-1] == samples[273].eye
+    assert targets[-1] != targets[-2] != runner.EYES["stand"][0]
+
+
+def test_revision_marks_input_changes_only(tmp_path):
+    import subprocess
+    from eye_level_arm.run import code_revision
+
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True)
+
+    git("init", "-q")
+    git("-c", "user.name=Test", "-c", "user.email=test@users.noreply.github.com",
+        "commit", "-qm", "test", "--allow-empty")
+    version = code_revision(tmp_path)
+    assert version != "unknown"
+    (tmp_path / "logs").mkdir()
+    (tmp_path / "logs/results.csv").touch()
+    assert code_revision(tmp_path) == version
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config/arm.toml").touch()
+    assert code_revision(tmp_path) == version + "-dirty"

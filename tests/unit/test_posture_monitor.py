@@ -49,3 +49,37 @@ def test_suppress_and_arrival():
     assert not monitor.update(person(-.231), 12).posture_changed
     monitor.update(person(), 13)
     assert monitor.update(person(), 16).posture_changed
+
+
+@pytest.mark.parametrize("sample,flag,seconds", [
+    (person(z=.101), "posture_changed", 3),
+    (person(eye=.051), "head_forward", 10),
+    (person(y=.081), "shoulder_forward", 3),
+])
+def test_single_missing_frame_restarts_timer(sample, flag, seconds):
+    monitor = PostureMonitor(person())
+    monitor.update(sample, 0)
+    hidden = monitor.update(person(visible=False, seen=seconds-.2), seconds-.1)
+    assert not hidden.absent and not getattr(hidden, flag)
+    assert not getattr(monitor.update(sample, seconds), flag)
+    assert not getattr(monitor.update(sample, 2*seconds-.001), flag)
+    assert getattr(monitor.update(sample, 2*seconds), flag)
+
+
+def test_head_and_posture_have_separate_continuous_intervals():
+    monitor = PostureMonitor(person())
+    head = person(z=.030, eye=.051)
+    changed = person(z=.101, eye=.051)
+    monitor.update(head, 0)
+    assert monitor.update(head, 10).head_forward
+    for t, z in [(11, .031), (12, .100)]:
+        events = monitor.update(person(z=z, eye=.051), t)
+        assert not events.head_forward and not events.posture_changed
+    monitor.update(changed, 13)
+    assert not monitor.update(changed, 15.999).posture_changed
+    events = monitor.update(changed, 16)
+    assert events.posture_changed and not events.head_forward
+    events = monitor.update(head, 17)
+    assert not events.posture_changed and not events.head_forward
+    assert not monitor.update(head, 26.999).head_forward
+    assert monitor.update(head, 27).head_forward

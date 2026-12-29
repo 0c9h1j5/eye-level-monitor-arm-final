@@ -214,7 +214,22 @@ def at_rest_cmd(q):
     return bool(np.max(np.abs(np.asarray(q)[1:] - REST[1:])) < 1e-6)
 
 
+def code_revision(root=ROOT):
+    """실행 시작 시 코드와 계산 입력의 수정 여부를 기록한다. 출력 로그는 제외한다."""
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
+
+    try:
+        version = git("rev-parse", "--short", "HEAD")
+        changed = git("status", "--porcelain", "--", "src", "config", "models",
+                      "scenes", "pyproject.toml", "uv.lock")
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    return version + ("-dirty" if changed else "")
+
+
 def run(out_dir, script=None, return_check=None, *, seed=0, logs=None):
+    revision = code_revision()
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     for f in ("events.jsonl", "trace.csv", "score.csv", "command.csv"):
@@ -352,10 +367,6 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None):
         write_result(out / "trace.csv", row)
     (out / "ok_2ms.json").write_text(json.dumps(ok_series))
     rows = score(trace, sc, out)
-    try:
-        revision = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
-    except (OSError, subprocess.CalledProcessError):
-        revision = "unknown"
     tested = [r for r in rows if r["requirement"] in {"R-01","R-02","R-03","R-11","R-12","R-14","R-15","R-18"}]
     passed = all(r["verdict"] in ("합격", "참고") for r in tested)
     summary = dict(seed=seed, passed=int(passed), revision=revision)
