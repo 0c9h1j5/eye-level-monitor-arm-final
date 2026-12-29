@@ -27,7 +27,7 @@ D02-2 · 개발 환경 명세 · 1·5일차 · 작성 최현준(개발) · 검�
 | `src/eye_level_arm/` | 감지·판단·행동·안전·기록·연결 층 ([구조 대응표](D10_structure.md)) |
 | `tests/` | `unit/`·`fsm/`·`integration/`·`system/` |
 | `models/`, `scenes/` | MJCF 모델과 장면 |
-| `results/`, `logs/` | 실행 결과. 저장소에 올리지 않는다 |
+| `results/`, `logs/` | 임시 실행 결과는 올리지 않는다. 시드 0과 v0.9 평가 보관본은 재현용으로 유지한다. 새 실행은 `--out`과 `--logs`를 모두 별도 경로로 지정한다. |
 
 ## 환경을 맞추는 명령
 
@@ -45,7 +45,7 @@ uv run python scripts/check_links.py
 전체 목록은 [최종 사양 9절](final_spec.md#9-남은-위험과-확인-항목)에 있다.
 
 - 강의실 MuJoCo 3.17.0에서 장면 문법과 시험이 그대로 도는지 확인하지 않았다.
-- 상태 기계·이동 시험은 회귀 모델을 쓴다. 최종 외형 확인용 MJCF([models/final/monitor_arm.xml](../models/final/monitor_arm.xml), 장면 `scenes/desk_final.xml`)는 MuJoCo 4.1.0에서 높이·센서 자리·세 자세를 시험하고, 상태 기계·이동 시험에는 아직 연결하지 않았다([D07](D07_scene.md)).
+- 전이 시험에는 모의 관측을 넣는다. 11일차에는 최소 장면에서 눈·어깨 위치로 제어했고 12일차에는 최종 장면에 관절 기록을 재생해 간격을 쟀다. 회귀 장면은 이전 계산과 비교할 때 쓴다. [장면 비교](D07_scene.md)
 
 ## 변경 이력
 

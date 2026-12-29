@@ -25,7 +25,7 @@
 | 11 | 04 Development | 단계별 통합 시험과 시드 0 데모 | [D11 통합 기록](D11_integration.md), [영상](demo/demo_0.mp4), [상태](../logs/run_0.csv), [결과](../logs/results.csv) | 모의 사람 인식과 안전 정지·단절, 최종 장면 재생 대조. 30회 평가는 12일차 |
 | 12 | 05 Verification | 30회 평가와 결함 기록 | [D12 평가](D12_eval.md), [D12-1 결함](D12-1_defects.md), [결과표](../logs/eval_v09/results.csv), [로그](../logs/eval_v09/) | 시드 100~129 중 25판 통과, 서기 면 오차 5판 초과. 안전 요구 전체 미판정 |
 
-**최종 높이 장면.** 거리 센서 2개(VL53L7CX)와 받침 앞 카메라를 넣은 최종 높이 장면(`scenes/desk_final.xml`)과 세 자세·센서 시야 그림이 있다([D07](D07_scene.md#최종-외형-mujoco-확인)). 세 자세 모두 R-01·02·14를 충족했다. [시야 그림](img/final/scene/fov_sheet.png)은 바뀐 앉기·서기 위치를 반영했다. 상태 기계 시험은 회귀 장면으로 돈다. 최종 STEP은 [models/final/](../models/final/)에 있다.
+**최종 높이 장면.** 거리 센서 2개(VL53L7CX)와 받침 앞 카메라를 넣은 최종 높이 장면(`scenes/desk_final.xml`)과 세 자세·센서 시야 그림이 있다([D07](D07_scene.md#최종-외형-mujoco-확인)). 세 자세 모두 R-01·02·14를 충족했다. [시야 그림](img/final/scene/fov_sheet.png)은 바뀐 앉기·서기 위치를 반영했다. 전이 시험에는 모의 관측을 넣는다. 11일차에는 최소 장면에서 눈·어깨 위치로 제어했고 12일차에는 최종 장면에 관절 기록을 재생해 간격을 쟀다. 회귀 장면은 이전 계산과 비교할 때 쓴다. 최종 STEP은 [models/final/](../models/final/)에 있다.
 
 [서기 위치 변경 전 시야 그림](img/history/scene_042fda8/fov_sheet.png)
 

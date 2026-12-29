@@ -8,9 +8,9 @@
 
 [30판](../logs/eval_v09/results.csv) 중 실패는 이 한 종류이고 중복은 없다. 안전 요구 위반은 높음, Must 위반은 중간, Should 위반이나 여유 부족은 낮음으로 분류한다.
 
-## 다시 내는 법
+## 실패 재현 방법
 
-`43d1e94`에서 `uv run python scripts/eval30.py --seed 101 --out results/repro101`을 실행한다. 다른 판은 시드와 새 출력 폴더를 함께 바꾼다. [판별 압축 파일](../logs/eval_v09/)에서 events.jsonl의 두 번째 서기 계획과 trace.csv의 마지막 stand 행을 확인한다.
+`43d1e94`에서 `uv run python scripts/eval30.py --seed 101 --out results/repro101`을 실행한다. 다른 판은 시드와 새 출력 폴더를 함께 바꾼다. [시드별 압축 파일](../logs/eval_v09/)에서 events.jsonl의 두 번째 서기 계획과 trace.csv의 마지막 stand 행을 확인한다.
 
 | 시드 | 보정 계획(초) | 마지막 서기(초) | 면 오차(°) | 거리(m) | 높이 오차(mm) |
 |---:|---:|---:|---:|---:|---:|
