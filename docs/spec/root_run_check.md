@@ -27,3 +27,5 @@ test_reserve_stop에서 2 ms 명령과 정지 시각을 확인했다. test_run�
 test_run에서 단축키 재입력, 43.502초 복귀, 거리·높이 경계와 거리 제한 계획을 대조한다. test_reserve_stop에서 114번의 다음 자세까지 명령을 검사한다.
 
 앉기에서 바로 서는 대본은 test_direct_standing으로 거리·높이·진입과 계획 수를 확인한다. 여섯 방향은 test_six_transitions, 앉은 채 펴기와 되돌아 앉기는 test_seated_stretch와 test_aborted_rise로 확인한다.
+
+test_direct_from_low_seated_eye에서 보정 시 같은 서기 목표로 다시 계획하지 않는지 확인한다.

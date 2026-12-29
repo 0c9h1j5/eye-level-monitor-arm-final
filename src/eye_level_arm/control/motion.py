@@ -317,6 +317,19 @@ def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAU
             if (al["min_m"] <= dist <= al["max_m"] and err <= al["error_mm"]+1e-8
                     and abs(math.degrees(a)) <= al["tilt_deg"]):
                 choices.append((drop, abs(math.degrees(a)), q))
+        # 낮은 앉기에서 손목 이동 때문에 기준각 명령이 길어지면
+        # 중심 위치는 비슷하고 손목 회전을 줄이는 후보를 먼저 확인한다.
+        if direct and choices:
+            scene = tuple(np.radians(CONFIG["pose_deg"]["scene_stand"]))
+            if choices[0][2] == scene and trapezoid_duration(q_from, scene) > al["deadline_s"]:
+                q = tuple(np.radians(CONFIG["standing"]["short_wrist_deg"]))
+                y, z, angle = panel(q)
+                tilt = abs(math.degrees(angle))
+                if (al["min_m"] <= math.hypot(y-eye[1], z-eye[2]) <= al["max_m"]
+                        and abs((z-eye[2])*1000+drop) <= al["error_mm"]
+                        and tilt <= al["tilt_deg"]
+                        and trapezoid_duration(q_from, q) < trapezoid_duration(q_from, scene)):
+                    choices.insert(0, (drop, tilt, q))
         if not choices:
             for needed,q in sorted(distance_limited_standing(eye), key=lambda v: v[0]):
                 if needed <= CONFIG["standing"]["max_mm"] and abs(

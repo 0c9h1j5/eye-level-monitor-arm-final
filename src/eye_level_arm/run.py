@@ -412,7 +412,7 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
         same_goal = False
         if comparing and active_plan is not None and not moving and held >= CFG["follow"]["approach_hold_s"]:
             comparing = False
-            correction = target_plan(q_now, measured, person.gaze)
+            correction = target_plan(active_plan.q_from if direct else q_now, measured, person.gaze)
             same_goal = (correction.result == "ok" and correction.drop_mm == active_plan.drop_mm
                          and np.allclose(correction.q_goal, active_plan.q_goal, atol=1e-9, rtol=0))
         obs = Observation(

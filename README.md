@@ -38,7 +38,7 @@
 
 [앉기 → 서기 추가 시험](docs/D13_checks.md#j01-앉기에서-바로-서기)에서 시드 0은 4.9초, 185 cm는 5.8초에 진입했다. 별도 25초 대본은 아래 실행 명령에 `--sit-stand`를 추가하고 출력 폴더를 바꾼다.
 
-Windows `7f36447`에서 [기본 대본](logs/day13/direct/episodes/results.csv)은 60/60, [앉기 출발](logs/day13/direct/sit-stand/results.csv)은 56/60이다. 앉기 출발 네 판은 진입 6.1~6.5초로 기한을 넘었다. 충돌과 실시간 대응은 미판정이다.
+Windows `7f36447`에서 [기본 대본](logs/day13/direct/episodes/results.csv)은 60/60, [앉기 출발](logs/day13/direct/sit-stand/results.csv)은 56/60이다. 앉기 출발 네 판은 진입 6.1~6.5초로 기한을 넘었다. [후속 수정](docs/D13_checks.md#j01-후속-처리표) 뒤 네 판은 4.9~5.7초에 진입했다. 수정 후 전체 평가는 미실시다. 충돌과 실시간 대응은 미판정이다.
 
 J01 수정 전 같은 시드 30판과 키 150~185 cm의 30판을 실행했다. [재시험 결과](docs/D13_checks.md)와 [원자료](logs/day13/return/episodes/results.csv)를 확인한다. 60판에서 R-18은 단절 후 정지와 쉬기 도착까지만 확인했다. 재연결 뒤 새 손바닥 전까지 정지하는지는 이 대본에서 미판정이다. 새 실행은 `uv run python scripts/eval30.py --day13 --jobs 4 --out results/recheck`로 아직 없는 폴더에 기록한다.
 

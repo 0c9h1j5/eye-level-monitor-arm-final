@@ -593,3 +593,15 @@ def test_standing_path_interior():
     assert standing_path_clear(p, (far, far))
     assert not standing_path_clear(p, (far, eye))
     assert not standing_path_clear(p, (eye, far))
+
+
+@pytest.mark.parametrize("seed", [106, 113, 114, 123, 111, 117, 120, 122])
+def test_direct_from_low_seated_eye(tmp_path, seed):
+    from eye_level_arm.run import SIT_STAND
+    rows = run(tmp_path, SIT_STAND, seed=seed)
+    events = [json.loads(x) for x in (tmp_path/"events.jsonl").read_text().splitlines()]
+    assert len([e for e in events if e.get("direct") and e.get("plan") == "ok"]) == 1
+    with (tmp_path/"trace.csv").open() as f:
+        assert min(float(row["dist_m"]) for row in csv.DictReader(f) if row["posture"] == "stand") >= .50
+    for req in ("R-01", "R-02", "R-14", "R-03"):
+        assert verdict(rows, req, "서기") == ["합격"], (seed, req, by_req(rows, req))
