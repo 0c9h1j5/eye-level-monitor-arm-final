@@ -27,24 +27,28 @@ def entry(plan, eye, standing):
         first = t
     if first is None:
         raise ValueError("끝점 기준 미달")
+    # 격자는 서기 인식 목표 0.5초를 쓴다. 대표 장면의 시드 0 모의 인식은 0.3초다.
     return round(first + .1 + (.5 if standing else 0), 3)
 
 
 def main():
     out = csv.writer(sys.stdout, lineterminator="\n")
-    out.writerow(["dy_mm", "dz_mm", "j2_deg", "j3_deg", "j4_deg", "to_stand_s", "to_sit_s"])
+    out.writerow(["dy_mm", "dz_mm", "j2_deg", "j3_deg", "j4_deg", "to_stand_s", "to_sit_s",
+                  "stand_j2_deg", "stand_j3_deg", "stand_j4_deg"])
     model = StopTorqueModel()
     stand = tuple(np.radians(CFG["pose_deg"]["scene_stand"]))
     for dy, dz in itertools.product(range(-50, 51, 10), range(-20, 21, 10)):
         eye = tuple(EYES["sit"][0] + np.array([0, dy, dz])/1000)
+        # 역방향은 모든 위치에서 같은 장면 서기 기준각으로 시작한다.
         sit = plan_move(stand, eye, EYES["sit"][1], segment_ok, model.ratio)
         if sit.result != "ok":
             raise ValueError((dy, dz, sit.result))
-        up = plan_move(sit.q_goal, *EYES["stand"], segment_ok, model.ratio)
+        up = plan_move(sit.q_goal, *EYES["stand"], segment_ok, model.ratio, direct=True)
         if up.result != "ok":
             raise ValueError((dy, dz, up.result))
         out.writerow([dy, dz, *np.degrees(sit.q_goal[1:4]).round(5),
-                      entry(up, EYES["stand"][0], True), entry(sit, eye, False)])
+                      entry(up, EYES["stand"][0], True), entry(sit, eye, False),
+                      *np.degrees(up.q_goal[1:4]).round(5)])
 
 
 if __name__ == "__main__":
