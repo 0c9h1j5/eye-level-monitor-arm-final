@@ -39,7 +39,7 @@ def export(folder):
     """검사한 출발각에 대해 연동, 시간, 충돌, 간격, 토크, 전원을 모두 통과해야 채택한다."""
     import csv
     import sys
-    from eye_level_arm.control.motion import plan_descent
+    from eye_level_arm.control.motion import candidate_descent
     from eye_level_arm.run import StopTorqueModel
     selected = {}
     model = StopTorqueModel()
@@ -55,7 +55,7 @@ def export(folder):
             raise ValueError(f"{tag} 전원 검사 미통과")
         for name,mode,t,item,person,hit,stop,static,obj,valid in rows:
             q = poses[name]
-            p = plan_descent(q, REST, descent_segment_ok, model.ratio, combined=True,
+            p = candidate_descent(q, REST, descent_segment_ok, model.ratio, combined=True,
                              stage_j2=np.radians(angle))
             if mode != tag or p.result != "ok" or not abs(float(t)-sum(p.durations_s)) < 1e-5:
                 raise ValueError(f"{name} 재계산 경로 불일치")

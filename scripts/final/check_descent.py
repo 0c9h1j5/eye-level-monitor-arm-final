@@ -115,11 +115,11 @@ def sample(q, mins):
     )
 
 
-def check(a, route=None, combined=None, stage_j2=None):
+def check(a, route=None, combined=None, stage_j2=None, *, capped=False, prefix=()):
     descent = route is None
-    seq = [a, *(return_points(a, REST, descent_segment_ok, combined, stage_j2) if descent else route)]
+    seq = [a, *prefix, *(return_points(prefix[-1] if prefix else a, REST, descent_segment_ok, combined, stage_j2) if descent else route)]
     worst = 0.0
-    mins = [1e4, 1e4]
+    mins = [40.00001,50.00001] if capped else [1e4, 1e4]
     hit = 0
     T = 0
     stat = 0
@@ -159,6 +159,67 @@ def check(a, route=None, combined=None, stage_j2=None):
         int(valid),
     ]
 
+
+if "--near-before" in sys.argv:
+    from check_descent_bank import starts
+    from eye_level_arm.control.motion import verified_returns, candidate_descent
+    from eye_level_arm.safety.safety import normal_goal, six_axis_ok, front_margin_mm
+    for name,q in starts():
+        if tuple(q) not in verified_returns():
+            continue
+        v = np.array(q)
+        v[4] += math.radians(-.001 if v[4]>0 else .001)
+        p = candidate_descent(v,REST,descent_segment_ok,mod.ratio,combined=False)
+        if p.reason=="하강 시간 초과" and front_margin_mm(v)<=0:
+            p = candidate_descent(v,REST,descent_segment_ok,mod.ratio,combined=True)
+        gap_mm = sample(tuple(p.waypoints[-2]),[100,100])[0] if p.result=="ok" else ""
+        print(name,int(normal_goal(v) and six_axis_ok(v)),p.result,p.reason,gap_mm,sep=",",flush=True)
+    sys.exit(0)
+
+if "--eyes" in sys.argv:
+    from eye_level_arm.control.ik import panel
+    from eye_level_arm.control.motion import plan_move
+    a = np.radians([0,19,-20,34,0,0])
+    for y,z in ((-1.05,.85),(-1.1,.96),(-.65,.70),(-.73,1.)):
+        p = plan_move(a,(0,y,z),(0,1,0),segment_ok,mod.ratio)
+        h,k,t = panel(p.q_goal)
+        print(y,z,"goal",np.degrees(p.q_goal),"drop",p.drop_mm,"distance",math.hypot(h-y,k-z),
+              "err",1000*(k-z)+p.drop_mm,"tilt",np.degrees(t),flush=True)
+        print("move",check(a,(*p.waypoints,p.q_goal)),flush=True)
+        print("return",check(p.q_goal),flush=True)
+    sys.exit(0)
+
+if "--outside" in sys.argv:
+    for start in ([150,0,0,0,0,0],[0,-35,0,35,90,0]):
+        print("fold" if start[4] else "yaw",*check(np.radians(start),combined=bool(start[4])),sep=",",flush=True)
+    sys.exit(0)
+
+if "--diagnose" in sys.argv:
+    from check_descent_bank import starts
+    for name,q in starts():
+        if name not in ("113","185"):
+            continue
+        print(name+"_start",*sample(tuple(q), [1e4,1e4]),sep=",",flush=True)
+        if name=="185":
+            mid = (q[0],math.radians(10),*q[2:])
+            print(name,*check(q,prefix=(mid,),combined=True),sep=",",flush=True)
+    sys.exit(0)
+
+if "--recheck" in sys.argv:
+    from check_descent_bank import starts
+    from eye_level_arm.control.motion import verified_returns
+    jobs = []
+    for name, q in starts():
+        angle = verified_returns().get(tuple(q))
+        if angle is not None:
+            v = np.array(q)
+            v[4] += math.radians(-.001 if v[4]>0 else .001)
+            jobs.append(("near_"+name, v, True, angle))
+        else:
+            jobs.append((name, q, False, None))
+    for name,q,combined,angle in jobs[int(sys.argv[-1])::4]:
+        print(",".join(map(str,[name,*check(q,combined=combined,stage_j2=angle,capped=name not in ("113","185"))])),flush=True)
+    sys.exit(0)
 
 if "--offset" in sys.argv:
     from review_routes import offset_starts, OFFSET_J2_DEG

@@ -250,33 +250,45 @@ def standing_candidates(eye, drop):
 
 
 def distance_limited_standing(eye):
-    """J4 상한·화면 기울기 하한에서 거리 경계와 만나는 최고점부터 검사한다."""
+    """J2, J2+J3, 화면각의 격자를 좁혀 거리와 높이를 함께 만족하는 후보를 찾는다."""
+    from eye_level_arm.control.ik import PIVOTS, PANEL
+    al, j, s = CONFIG["alignment"], CONFIG["joint"], CONFIG["standing"]
+    offsets = np.diff(np.array([*PIVOTS, PANEL]), axis=0)
+    bounds = [(j["j2_min_deg"], j["j2_max_deg"]),
+              (-al["tilt_deg"]-j["j4_max_deg"], al["tilt_deg"]-j["j4_min_deg"]),
+              (-al["tilt_deg"]+1e-9, al["tilt_deg"]-1e-9)]
+
+    def search(axes):
+        b,c,a = np.ix_(*axes)
+        y,z = PIVOTS[0]
+        for ang,(dy,dz) in zip((b,c,a),offsets):
+            sn,cs = np.sin(np.radians(ang)),np.cos(np.radians(ang))
+            y = y + dy*cs - dz*sn
+            z = z + dy*sn + dz*cs
+        d = np.hypot(y-eye[1],z-eye[2])
+        need = np.maximum(s["default_mm"], (eye[2]-z)*1000-al["error_mm"])
+        valid = ((d >= al["min_m"]) & (d <= al["max_m"]) &
+                 (need <= s["max_mm"]) & ((z-eye[2])*1000+need <= al["error_mm"]) &
+                 (c-b >= j["j3_operating_min_deg"]) & (c-b <= j["j3_operating_max_deg"]) &
+                 (a-c >= j["j4_min_deg"]) & (a-c <= j["j4_max_deg"]))
+        idx = np.nonzero(valid)
+        order = np.lexsort((np.abs(d[idx]-.6),np.abs(a.ravel()[idx[2]]),need[idx]))
+        for k in order[:16]:
+            yield tuple(axis[ix[k]] for axis,ix in zip(axes,idx))
+
+    candidates = list(search([np.linspace(lo,hi,round(hi-lo)+1) for lo,hi in bounds]))
+    if not candidates:
+        return
+    for step in (1.,.1,.01,.001,.0001,.00001):
+        axes = [np.unique(np.clip(v+np.arange(-10,11)*step/10,lo,hi))
+                for v,(lo,hi) in zip(candidates[0],bounds)]
+        candidates[:0] = list(search(axes))
     from eye_level_arm.control.ik import panel
-    al, joint = CONFIG["alignment"], CONFIG["joint"]
-    wrist = joint["j4_max_deg"]
-    c = -wrist - al["tilt_deg"] + 1e-9
-
-    def candidate(b):
-        q = tuple(np.radians([0,b,c-b,wrist,0,0]))
-        y,z,_ = panel(q)
-        return q, math.hypot(y-eye[1], z-eye[2]), z
-
-    for sign, bound in ((-1, joint["j2_min_deg"]), (1, joint["j2_max_deg"])):
-        prev = 0.
-        for b in range(sign, int(bound)+sign, sign):
-            q,d,z = candidate(b)
-            if al["min_m"] <= d <= al["max_m"]:
-                lo,hi = prev,b
-                for _ in range(32):
-                    mid = (lo+hi)/2
-                    if al["min_m"] <= candidate(mid)[1] <= al["max_m"]:
-                        hi = mid
-                    else:
-                        lo = mid
-                q,_,z = candidate(hi)
-                yield max(CONFIG["standing"]["default_mm"], (eye[2]-z)*1000-al["error_mm"]), q
-                break
-            prev = b
+    for b,c,a in dict.fromkeys(candidates):
+        q = tuple(np.radians([0,b,c-b,a-c,0,0]))
+        y,z,t = panel(q)
+        if al["min_m"] <= math.hypot(y-eye[1],z-eye[2]) <= al["max_m"] and abs(math.degrees(t)) <= al["tilt_deg"]:
+            yield max(s["default_mm"], (eye[2]-z)*1000-al["error_mm"]), q
 
 
 def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAULT_DISTANCES) -> MovePlan:
@@ -303,7 +315,7 @@ def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAU
                     and abs(math.degrees(a)) <= al["tilt_deg"]):
                 choices.append((drop, abs(math.degrees(a)), q))
         if not choices:
-            for needed,q in sorted(distance_limited_standing(eye)):
+            for needed,q in sorted(distance_limited_standing(eye), key=lambda v: v[0]):
                 if needed <= CONFIG["standing"]["max_mm"] and abs(
                         (panel(q)[1]-eye[2])*1000+needed) <= al["error_mm"]:
                     choices.append((needed, al["tilt_deg"], q))
@@ -362,23 +374,44 @@ def verified_returns():
                 for row in list(csv.reader(f))[1:]}
 
 
+@lru_cache(maxsize=1)
+def rechecked_returns():
+    """저장한 rad 값을 그대로 비교한다. 표 밖 관절각에 인접 경로를 복사하지 않는다."""
+    import csv
+    with DEFAULT_CONFIG.with_name("return_recheck.csv").open(encoding="utf-8") as f:
+        rows = csv.reader(f)
+        next(rows)
+        return {tuple(map(float,row[1:7])): (bool(int(row[7])),float(row[8]),
+                                             float(row[9]) if row[9] else None)
+                for row in rows}
+
+
 def return_points(q_from, rest, segment_ok, combined=None, stage_j2=None):
     """J1 유지, 손목 정렬 → J4 0° → J2를 물리며 접기 → J2 → 느린 안착."""
     q = tuple(map(float, q_from))
     goal = (q[0], *rest[1:])
     if q == goal:
         return ()
-    if combined is None and (q[4] or q[5]):
-        stage_j2 = verified_returns().get(q)
-        combined = stage_j2 is not None
+    first = None
+    if combined is None:
+        if q in rechecked_returns():
+            combined,stage_j2,first = rechecked_returns()[q]
+        else:
+            stage_j2 = verified_returns().get(q)
+            combined = stage_j2 is not None
+    start = q
+    if first is not None:
+        q = (q[0],first,*q[2:])
     points = [(*q[:4], 0., 0.), (*q[:3], 0., 0., 0.)]
     if combined:
         points = points[1:]
     if q[2] < STAGE:
         points.append((q[0], min(q[1], SETBACK), STAGE, *goal[3:]))
+    if first is not None:
+        points.insert(0,q)
     shoulder = goal[1] if stage_j2 is None else stage_j2
     points.extend([(goal[0], shoulder, STAGE, *goal[3:]), goal])
-    seq = [q]
+    seq = [start]
     for p in points:
         if p != seq[-1]:
             if not segment_ok(seq[-1], p):
@@ -387,7 +420,25 @@ def return_points(q_from, rest, segment_ok, combined=None, stage_j2=None):
     return tuple(seq[1:])
 
 
-def plan_descent(q_from, rest, segment_ok, ratio_fn, *, combined=None, stage_j2=None):
+def plan_descent(q_from, rest, segment_ok, ratio_fn):
+    """검사한 손목 출발만 승인한다. 계획이 성립해도 실제 간격의 보장은 아니다."""
+    from eye_level_arm.interfaces import MovePlan
+    start = tuple(q_from)
+    plan = candidate_descent(start, rest, segment_ok, ratio_fn)
+    if plan.result == "ok" and start not in verified_returns() and start not in rechecked_returns():
+        if start[4] or start[5]:
+            return MovePlan("blocked", None, q_from=start, reason="손목 복귀 간격·전원 미확인")
+        if start[0] and plan.waypoints:
+            from eye_level_arm.safety.scene_gap import yaw_path_clear
+            limits = CONFIG["safety"]
+            if not yaw_path_clear((start,*plan.waypoints),plan.durations_s,
+                                  limits["item_gap_m"],limits["person_gap_m"]):
+                return MovePlan("blocked", None, q_from=start, reason="회전 복귀 장면 간격 부족")
+    return plan
+
+
+def candidate_descent(q_from, rest, segment_ok, ratio_fn, *, combined=None, stage_j2=None):
+    """오프라인 검산용. 연동·토크·시간만 검사하며 이 결과만으로 실행하지 않는다."""
     from eye_level_arm.interfaces import MovePlan
     start = tuple(q_from)
     points = return_points(start, rest, segment_ok, combined, stage_j2)
@@ -404,9 +455,6 @@ def plan_descent(q_from, rest, segment_ok, ratio_fn, *, combined=None, stage_j2=
         durations.append(t)
     durations.append(POWER["pad_hold_s"])
     if sum(durations) > POWER["descent_s"]:
-        from eye_level_arm.safety.safety import front_margin_mm
-        if not combined and front_margin_mm(start) <= 0 and (start[4] or start[5]):
-            return plan_descent(start, rest, segment_ok, ratio_fn, combined=True)
         return MovePlan("blocked", None, q_from=start, reason="하강 시간 초과")
     return MovePlan("ok", points[-1], q_from=start, waypoints=points, durations_s=tuple(durations))
 

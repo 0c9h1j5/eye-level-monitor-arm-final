@@ -1,5 +1,4 @@
 """12일차 전용. 실행이 끝난 뒤 추적표를 읽고 가동부 외접 상자까지의 거리를 잰다."""
-from pathlib import Path
 
 import mujoco as mj
 import numpy as np
@@ -7,17 +6,7 @@ import numpy as np
 from eye_level_arm.interfaces import Clearances
 from eye_level_arm.safety.safety import gap_violation
 
-ROOT = Path(__file__).resolve().parents[1]
-# monitor_arm.step 영점 솔리드별 BRepBndLib.AddOptimal(삼각화·공차 끔).
-# 관절 원점을 뺀 mm, 캡·패드·센서 포함, 소수점 아래는 바깥으로 올림.
-BOXES = {
-    "column": ((-44, -52, 0), (44, 44, 156)),
-    "link1": ((-43, -42, -42), (43, 42, 406)),
-    "link2": ((-43, -266, -42), (43, 42, 42)),
-    "wrist": ((-33, -76, -37), (33, 32, 32)),
-    "gimbal": ((-41, -57, -60), (41, 24, 22)),
-    "monitor": ((-306, -55, -182), (306, 4, 203)),
-}
+from eye_level_arm.safety.scene_gap import BOXES, nearest, scene
 
 
 def place(m, d, row, previous):
@@ -51,44 +40,6 @@ def rim_gap(head, radius):
             v[axis] = head[axis] - side[axis]
             distances.append(np.linalg.norm(v))
     return min(distances) - radius
-
-
-def nearest(m, d, moving, targets):
-    return min((mj.mj_geomDistance(m, d, i, j, 5., None),
-                m.geom(i).name, m.geom(j).name) for i in moving for j in targets)
-
-
-def scene(scale=1.):
-    spec = mj.MjSpec.from_file(str(ROOT / "scenes/desk_final.xml"))
-    for name, bounds in BOXES.items():
-        lo, hi = np.array(bounds) / 1000
-        spec.body(name).add_geom(name="box_"+name, type=mj.mjtGeom.mjGEOM_BOX,
-                                 pos=(lo+hi)/2, size=(hi-lo)/2, mass=0.,
-                                 contype=0, conaffinity=0)
-    if scale != 1.:
-        for g in spec.geoms:
-            if g.name.startswith("user_"):
-                g.size[:] *= scale
-                if np.any(g.fromto):
-                    g.fromto[:] *= scale
-                else:
-                    g.pos[:] *= scale
-        for site in spec.sites:
-            if site.name.startswith("user_"):
-                site.pos[:] *= scale
-    m = spec.compile()
-    d = mj.MjData(m)
-    mj.mj_resetDataKeyframe(m, d, m.key("sit").id)
-    moving = [m.geom("box_"+name).id for name in BOXES]
-    groups = {"item": [], "person": []}
-    for i in range(m.ngeom):
-        name = m.geom(i).name
-        if name.startswith(("desk_", "item_")):
-            groups["item"].append(i)
-        if name.startswith("user_"):
-            groups["person"].append(i)
-    assert len(groups["item"]) == 9 and len(groups["person"]) >= 19
-    return m, d, moving, groups
 
 
 def measure(rows, scale=1.):

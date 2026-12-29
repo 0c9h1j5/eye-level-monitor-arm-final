@@ -1,0 +1,12 @@
+-1.05 0.85 goal [  0.        20.       -67.772101  47.772101   0.         0.      ] drop 50.0 distance 0.6214939491342053 err -29.9999978405953 tilt 6.3611093629270335e-15
+move [3.86378, np.float64(118.5), np.float64(172.77994), 0, np.float64(0.701692), np.float64(0.706461), 'desk_top', 1]
+return [np.float64(24.27018), np.float64(41.48793), np.float64(212.57856), 0, np.float64(0.739066), np.float64(0.706461), 'item_mug_geom', 1]
+-1.1 0.96 goal [  0.        20.       -71.549386  41.549386   0.         0.      ] drop 123.982432 distance 0.6999999981355666 err -29.999999111031386 tilt -9.999999998999996
+move [4.01362, np.float64(118.5), np.float64(172.77994), 0, np.float64(0.700681), np.float64(0.706461), 'desk_top', 1]
+return [np.float64(24.02563), np.float64(41.48793), np.float64(212.648), 0, np.float64(0.73918), np.float64(0.706461), 'item_mug_geom', 1]
+-0.65 0.7 goal [  0.       -35.         1.994381  33.005619   0.         0.      ] drop 50.0 distance 0.5117713177364347 err 29.999997167791626 tilt 6.3611093629270335e-15
+move [4.95434, np.float64(118.5), np.float64(172.77994), 0, np.float64(0.701692), np.float64(0.706461), 'desk_top', 1]
+return [np.float64(20.32124), np.float64(41.48793), np.float64(214.97962), 0, np.float64(0.74266), np.float64(0.706461), 'item_mug_geom', 1]
+-0.73 1.0 goal [  0.        -2.41889  -55.581109  47.999999   0.         0.      ] drop 127.043108 distance 0.5000001581381516 err -29.999999086298303 tilt -9.999999998999996
+move [3.33453, np.float64(118.5), np.float64(172.77994), 0, np.float64(0.700681), np.float64(0.706461), 'desk_top', 1]
+return [np.float64(24.32011), np.float64(41.48793), np.float64(214.97962), 0, np.float64(0.742661), np.float64(0.706461), 'item_mug_geom', 1]

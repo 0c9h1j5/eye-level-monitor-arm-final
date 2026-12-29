@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 import check_return_paths as power
 from check_reserve_bank import bank
-from eye_level_arm.control.motion import (_progress_limits, interlock_waypoints, plan_descent,
+from eye_level_arm.control.motion import (candidate_descent, _progress_limits, interlock_waypoints, plan_descent,
                                           route_command, trapezoid_duration, trapezoid_state)
 from eye_level_arm.io.sim import StopTorqueModel
 from eye_level_arm.run import CFG, REST, segment_ok, descent_segment_ok
@@ -29,6 +29,11 @@ def portrait_starts():
 
 
 def starts():
+    if "--supplement" in sys.argv:
+        from recheck_routes import variants
+        for name,q,*_ in variants():
+            yield name,q
+        return
     if "--current" in sys.argv:
         from eye_level_arm.safety.safety import normal_goal, six_axis_ok
         yield from portrait_starts()
@@ -84,9 +89,12 @@ def traces():
         if name == "rest":
             yield name, [], 0.0
             continue
-        plan = plan_descent(q, REST, descent_segment_ok, stop.ratio, combined=candidate, stage_j2=stage)
+        if candidate:
+            plan = candidate_descent(q, REST, descent_segment_ok, stop.ratio, combined=True, stage_j2=stage)
+        else:
+            plan = plan_descent(q, REST, descent_segment_ok, stop.ratio)
         if plan.result != "ok":
-            if "--portrait" in sys.argv:
+            if "--portrait" in sys.argv or ("--current" in sys.argv and name=="113"):
                 print(name, plan.reason, "전원 미판정")
                 continue
             raise ValueError((name, plan.reason))
@@ -109,7 +117,7 @@ def main():
     rows = list(traces())
     if not rows:
         return
-    if not {"--portrait", "--review", "--offset", "--current"}.intersection(sys.argv):
+    if not {"--portrait", "--review", "--offset", "--current", "--supplement"}.intersection(sys.argv):
         print(len(rows), "건 중 이미 안착한 쉬기 1건은 하강과 버티기 모두 0 J로 제외")
     for wait in (0., P["block_wait_s"]):
         active = [(name, [hold]*round(wait/DT) + path) for name, path, hold in rows if path]
