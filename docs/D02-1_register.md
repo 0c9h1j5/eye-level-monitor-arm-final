@@ -11,7 +11,7 @@ D02-1 · 산출물 목록 · 1일차 · 작성 최현준(PM) · 검토 대기 ·
 | D02 | [팀 차터](D02_charter.md) | Project Charter | 1 | 01 | PM | 독립 교차 검토 | 작성 | v4.4 | R-26 |
 | D02-1 | [산출물 목록](D02-1_register.md) | Deliverable Register | 1 | 01 | PM | 독립 교차 검토 | 작성 | v4.36 | — |
 | D02-2 | [개발 환경 명세](D02-2_env.md) | Development Environment | 1·5 | 01·03 | 개발 | 독립 교차 검토 | 작성 | v2.3 | — |
-| D03 | [요구사항 명세](D03_requirements.md) | PRD / SRS | 3 | 02 | PM | QA | 작성 | v3.26 | R-01\~R-26(09·20 보류) / T-01\~T-34(09·21\~23 결번) |
+| D03 | [요구사항 명세](D03_requirements.md) | PRD / SRS | 3 | 02 | PM | QA | 작성 | v3.27 | R-01\~R-26(09·20 보류) / T-01\~T-34(09·21\~23 결번) |
 | D04 | [시험 목록 · 요구사항 추적](D04_tests.md) | Traceability Matrix | 3·9 | 02·03 | QA | PM | 작성 | v3.32 | R-01\~R-26(09·20 보류) / T-01\~T-34(09·21\~23 결번) |
 | D05 | [계획 · 위험 목록](D05_plan.md) | Project Plan / Risk Register | 8 | 02 | PM | 독립 교차 검토 | 작성 | v3.19 | — |
 | D06 | [시스템 구조 · 인터페이스](D06_architecture.md) | System Architecture / ICD | 4 | 03 | 시뮬레이션 | 개발·QA | 작성 | v2.10 | R-01\~R-26(09·20 보류) / T-01\~T-34(09·21\~23 결번) |
