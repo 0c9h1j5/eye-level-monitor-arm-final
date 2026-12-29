@@ -38,6 +38,15 @@ def variants(limits=False):
             yield f"limit_{sign}",q,False,REST[1],None
 
 
+def decimals():
+    """도 단위 재입력으로 달라진 출발만 오프라인에서 생성한다."""
+    for name, q, _, stage, _ in variants():
+        if name.startswith("near_"):
+            value = tuple(np.radians(np.round(np.degrees(q), 3)))
+            if value != q:
+                yield "decimal_" + name, value, True, stage, None
+
+
 def validate(folder):
     # 결합 경로 48개는 이전 검산에 이미 포함됐다. 이 표는 나머지와 추가 실험만 다룬다.
     with (folder/"candidates.csv").open() as f:
@@ -74,13 +83,40 @@ def validate(folder):
             raise ValueError(f"{name} 복귀 검증 실패")
 
 
-def export():
+def validate_decimals(folder):
+    from eye_level_arm.control.motion import candidate_descent
+    with (folder/"exact.csv").open() as f:
+        checks = list(csv.reader(f))
+    rows = {row[0]:row[1:] for row in checks}
+    bank = (folder/"decimal_bank.txt").read_text().splitlines()
+    if (len(checks)!=20 or len(rows)!=20 or len(bank)!=6
+            or not all("통과 20 / 20 " in bank[i] for i in (1,2,4,5))):
+        raise ValueError("재입력 20건의 간격·전원 검사 필요")
+    model = StopTorqueModel()
+    for name,q,combined,stage,_ in decimals():
+        t,item,person,hit,stop,static,_,valid = rows.pop(name)
+        p = candidate_descent(q,REST,descent_segment_ok,model.ratio,combined=combined,stage_j2=stage)
+        if not (p.result=="ok" and abs(sum(p.durations_s)-float(t)) < 1e-5
+                and int(valid)==1 and int(hit)==0 and float(static)<=1
+                and float(stop)<=CFG["drive"]["stop_ratio_max"]
+                and float(item)>=CFG["safety"]["item_gap_m"]*1000
+                and float(person)>=CFG["safety"]["person_gap_m"]*1000):
+            raise ValueError(f"{name} 재입력 검증 실패")
+    if rows:
+        raise ValueError("재입력 목록 불일치")
+
+
+def export(entries):
     writer = csv.writer(sys.stdout,lineterminator="\n")
     writer.writerow(["start","j1_rad","j2_rad","j3_rad","j4_rad","j5_rad","j6_rad","combined","stage_j2_rad","first_j2_rad"])
-    for name,q,combined,stage,first in variants(limits=True):
+    for name,q,combined,stage,first in entries:
         writer.writerow([name,*q,int(combined),stage,first])
 
 
 if __name__ == "__main__":
-    validate(Path(sys.argv[1]))
-    export()
+    if "--decimal" in sys.argv:
+        validate_decimals(Path(sys.argv[1]))
+        export(decimals())
+    else:
+        validate(Path(sys.argv[1]))
+        export(variants(limits=True))

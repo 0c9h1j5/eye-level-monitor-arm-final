@@ -88,9 +88,15 @@ def coll(x, y, angles):
     return fcl.collide(sc.obj(x), sc.obj(y), req, fcl.CollisionResult())
 
 
-def sample(q, mins):
+def sample(q, mins, exact=False):
+    def pose(key):
+        if exact:
+            sc.set_rad(key, v)
+        else:
+            sc.set(key, np.degrees(v))
+
     v = np.asarray(q)
-    sc.set("sit", np.degrees(v))
+    pose("sit")
     hit = any(
         coll(x, y, q[groups[x] : groups[y]])
         for a, b in pairs
@@ -100,7 +106,7 @@ def sample(q, mins):
     r = gap(item, "item", q, mins[0])
     people = [gap(per, "sit", q, mins[1])[0]]
     for key in ("recline", "stand"):
-        sc.set(key, np.degrees(v))
+        pose(key)
         people.append(gap(per, key, q, mins[1])[0])
     return (
         r[0],
@@ -115,7 +121,7 @@ def sample(q, mins):
     )
 
 
-def check(a, route=None, combined=None, stage_j2=None, *, capped=False, prefix=()):
+def check(a, route=None, combined=None, stage_j2=None, *, capped=False, prefix=(), exact=False):
     descent = route is None
     seq = [a, *prefix, *(return_points(prefix[-1] if prefix else a, REST, descent_segment_ok, combined, stage_j2) if descent else route)]
     worst = 0.0
@@ -139,7 +145,7 @@ def check(a, route=None, combined=None, stage_j2=None, *, capped=False, prefix=(
             progress, speed = trapezoid_state(x, y, t, descent=descent)
             q = x + delta * progress
             worst = max(worst, max(mod.ratio(q, delta * speed)))
-            it, pe, h, k, s = sample(tuple(np.round(q, 12)), mins)
+            it, pe, h, k, s = sample(tuple(q if exact else np.round(q, 12)), mins, exact)
             if it < mins[0]:
                 mins[0] = it
                 thing = k
@@ -187,6 +193,12 @@ if "--eyes" in sys.argv:
               "err",1000*(k-z)+p.drop_mm,"tilt",np.degrees(t),flush=True)
         print("move",check(a,(*p.waypoints,p.q_goal)),flush=True)
         print("return",check(p.q_goal),flush=True)
+    sys.exit(0)
+
+if "--decimal" in sys.argv:
+    from recheck_routes import decimals
+    for name,q,combined,angle,_ in list(decimals())[int(sys.argv[-1])::4]:
+        print(name,*check(q,combined=combined,stage_j2=angle,capped=True,exact=True),sep=",",flush=True)
     sys.exit(0)
 
 if "--wrist-limits" in sys.argv:

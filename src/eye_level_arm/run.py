@@ -280,7 +280,6 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
         (out / f).unlink(missing_ok=True)
     stop_model = StopTorqueModel()
     sim = ArmSim(REST)
-    fsm = Fsm(stop_ratio=stop_model.ratio, return_check=return_check)
     if return_check is None:
         # 정전 복귀 판정 자료(미리 계산한 표)가 없어 복귀 시 사람 간격과 충돌 판정을 생략한다. 조용히 넘어가지 않고 한 번 남긴다
         log_event(out / "events.jsonl", 0.0, {"note": "정전 복귀 확인 생략",
@@ -299,7 +298,24 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
     finishing = False
     tracking = None
     person = direction = None
-    rejected = None
+    descent_plan = None
+
+    def descent_refusal(t):
+        nonlocal descent_plan
+        if ex.ramp is not None:
+            return "감속 중"
+        if ex.route is not None or at_rest_cmd(ex.q_cmd):
+            return None
+        # 거부도 같은 명령각에서는 재계산하지 않는다. 실행은 최종 명령이 descend일 때만 한다.
+        if descent_plan is None or descent_plan.q_from != tuple(ex.q_cmd):
+            descent_plan = plan_descent(ex.q_cmd, REST, descent_segment_ok, stop_model.ratio)
+            log_event(out / "events.jsonl", t, {"descend_plan": descent_plan.result,
+                      "reason": descent_plan.reason, "durations_s": descent_plan.durations_s})
+        if descent_plan.result != "ok":
+            return descent_plan.reason or descent_plan.result
+        return None
+
+    fsm = Fsm(stop_ratio=stop_model.ratio, return_check=return_check, descent_refusal=descent_refusal)
     rest_logged = False
     steps = int(sc.end_t / DT)
     for k in range(steps + 1):
@@ -406,16 +422,10 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
                 if not rest_logged:         # 이미 쉬는 자세: 계획하지 않고 그대로 둔다
                     log_event(out / "events.jsonl", t, {"descend_plan": "already_at_rest"})
                     rest_logged = True
-            elif not ex.busy(t) and ex.route is None and rejected != tuple(ex.q_cmd):
-                plan = plan_descent(ex.q_cmd, REST, descent_segment_ok, stop_model.ratio)
-                log_event(out / "events.jsonl", t, {"descend_plan": plan.result, "reason": plan.reason,
-                                                    "durations_s": plan.durations_s})
-                if plan.result == "ok":
-                    ex.start(plan, t, descent=True)
-                    rest_logged = True
-                else:
-                    rejected = tuple(ex.q_cmd)
-                    show_popup("하강 거부", plan.reason + " · 화면을 지지하세요")
+            elif not ex.busy(t) and ex.route is None:
+                ex.start(descent_plan, t, descent=True)
+                descent_plan = None
+                rest_logged = True
             active_plan = None
         else:   # hold 등
             if cmd.state != "S3":

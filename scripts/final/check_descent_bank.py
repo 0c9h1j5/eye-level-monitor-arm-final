@@ -29,6 +29,11 @@ def portrait_starts():
 
 
 def starts():
+    if "--decimal" in sys.argv:
+        from recheck_routes import decimals
+        for name,q,*_ in decimals():
+            yield name,q
+        return
     if "--wrist-limits" in sys.argv:
         for sign in (-1,1):
             yield f"limit_{sign}",tuple(np.radians([0,10,0,0,sign*CFG["joint"]["j5_limit_deg"],0]))
@@ -84,6 +89,16 @@ def traces():
         tm = np.where((tau*v > 0) | (v == 0), tau / (ratio*eta), tau*eta / ratio)
         return ((tm/km)**2).sum() + np.maximum(tau*v, 0).sum()/eta
 
+    if "--hold113" in sys.argv:
+        q = power.waypoints(power.ROUTES["routes"][113])[0]
+        hold = watts(q)
+        for seconds in (P["block_wait_s"], P["descent_s"], P["descent_s"] + P["block_wait_s"]):
+            w = np.full((1,round(seconds/DT)), hold)
+            for fault in (False,True):
+                ok,v = bank(w,np.ones_like(w,bool),P["reserve_series"],P["reserve_parallel"],fault,dt_s=DT)
+                print(seconds, "s 모터 W", hold, "기타 W", P["nonmotor_w"], "단선", fault, "통과", ok[0], "최저 V", v)
+        return
+
     candidate = True if {"--review", "--offset"}.intersection(sys.argv) else None
     stage = None
     if "--offset" in sys.argv:
@@ -93,7 +108,11 @@ def traces():
         if name == "rest":
             yield name, [], 0.0
             continue
-        if "--wrist-limits" in sys.argv:
+        if "--decimal" in sys.argv:
+            from recheck_routes import decimals
+            stage = next(row[3] for row in decimals() if row[0] == name)
+            plan = candidate_descent(q,REST,descent_segment_ok,stop.ratio,combined=True,stage_j2=stage)
+        elif "--wrist-limits" in sys.argv:
             plan = candidate_descent(q,REST,descent_segment_ok,stop.ratio,combined=False)
         elif candidate:
             plan = candidate_descent(q, REST, descent_segment_ok, stop.ratio, combined=True, stage_j2=stage)
@@ -123,7 +142,7 @@ def main():
     rows = list(traces())
     if not rows:
         return
-    if not {"--portrait", "--review", "--offset", "--current", "--supplement", "--wrist-limits"}.intersection(sys.argv):
+    if not {"--decimal", "--portrait", "--review", "--offset", "--current", "--supplement", "--wrist-limits"}.intersection(sys.argv):
         print(len(rows), "건 중 이미 안착한 쉬기 1건은 하강과 버티기 모두 0 J로 제외")
     for wait in (0., P["block_wait_s"]):
         active = [(name, [hold]*round(wait/DT) + path) for name, path, hold in rows if path]

@@ -30,7 +30,7 @@ START_MATCH_RAD = math.radians(MOTION["start_match_deg"])
 RECOVERY_SCALE = CONFIG["joint"]["recovery_speed_scale"]
 STOP_STATES = ("S6", "S7", "S8", "S9", "outage")
 EPS = 1e-9
-BRAKE_MSG = "보조전원 한도: 단락 제동으로 천천히 내려앉습니다"
+BRAKE_MSG = "보조전원 한도: 단락 제동 요청 · 안착 미확인 · 화면을 지지하세요"
 
 
 def _finite_pose(q) -> bool:
@@ -193,12 +193,13 @@ class Track:
 
 
 class Fsm:
-    def __init__(self, stop_ratio=None, return_check=None) -> None:
+    def __init__(self, stop_ratio=None, return_check=None, *, descent_refusal=None) -> None:
         # stop_ratio(q, v): 정지 토크 비율 모델(연결 층). 주면 계획 구간 시간마다 정지 토크 검사를 한다(명세 decision_fsm 24).
         self._stop_ratio = stop_ratio
         # return_check(q_goal): 목표 자세에서 사람 세 자세 모두에 대해 정전 복귀 순서가 있는지(명세 decision_fsm 28).
         # 주지 않으면 검사하지 않는다(판정 자료는 미리 계산한 표로 채울 남은 일).
         self._return_check = return_check
+        self._descent_refusal = descent_refusal  # 실행기가 하강을 시작할 수 없으면 사유를 반환
         self._descent_reason = None
         self._descent_ratio = stop_ratio
         self._plan_scale = None
@@ -471,6 +472,17 @@ class Fsm:
         if outage and remaining == 0:
             self._descending_since = obs.t  # 기한이 지난 뒤에도 지연 시간을 센다
             return Command(state, "hold", "휴식 자세 도착 미확인", True, power=source)
+        if outage and self._braked:
+            return Command(state, "short_brake", BRAKE_MSG, True, power=source)
+        if self._descent_refusal is not None:
+            try:
+                reason = self._descent_refusal(obs.t)
+            except Exception:
+                self.guard_trips += 1
+                reason = "계획 검사 오류"
+            if reason is not None:
+                # 같은 관측에서 hold를 확정해야 첫 대기 구간부터 정전 예산에 포함된다.
+                return Command(state, "hold", f"하강 거부 · {reason} · 화면을 지지하세요", True, power=source)
         self._descending_since = obs.t
         return Command(state, "descend", "정지 기한 초과" if first_stop_late else None, first_stop_late,
                        power=source, rest_deg=REST_CMD, remaining_s=remaining)

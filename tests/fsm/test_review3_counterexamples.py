@@ -213,3 +213,11 @@ def test_day13_simultaneous_support():
     out = run_2ms(ready(), 4, lambda k: OUT | dict(stopped=k >= 2, at_rest=k >= 2,
                                                  rest_supported=k >= 2, brake_shorted=k >= 3))
     assert all(c.action == "hold" for _, c in out)
+
+
+def test_refusal_uses_reserve_feedback_immediately():
+    f = Fsm(descent_refusal=lambda t: "경로 미확인")
+    assert f.step(frame(0., **OUT)).action == "hold"
+    brake = f.step(frame(DT, **OUT, reserve_wait_s=0.))
+    assert brake.action == "short_brake" and brake.warning_sound
+    assert f.step(frame(2*DT, **OUT, at_rest=True)).action == "short_brake"

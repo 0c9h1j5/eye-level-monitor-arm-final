@@ -54,9 +54,12 @@ class Scene:
                 self.bvh[g] = o
 
     def set(self, key, q_deg):
+        self.set_rad(key, np.radians(q_deg))
+
+    def set_rad(self, key, q_rad):
         m, d = self.m, self.d
         mujoco.mj_resetDataKeyframe(m, d, m.key(key).id)
-        d.qpos[[m.joint(f"J{i}").qposadr[0] for i in range(1, 7)]] = np.radians(q_deg)
+        d.qpos[[m.joint(f"J{i}").qposadr[0] for i in range(1, 7)]] = q_rad
         mujoco.mj_forward(m, d)
 
     def obj(self, g):

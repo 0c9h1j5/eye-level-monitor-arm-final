@@ -378,12 +378,17 @@ def verified_returns():
 def rechecked_returns():
     """저장한 rad 값을 그대로 비교한다. 표 밖 관절각에 인접 경로를 복사하지 않는다."""
     import csv
-    with DEFAULT_CONFIG.with_name("return_recheck.csv").open(encoding="utf-8") as f:
-        rows = csv.reader(f)
-        next(rows)
-        return {tuple(map(float,row[1:7])): (bool(int(row[7])),float(row[8]),
-                                             float(row[9]) if row[9] else None)
-                for row in rows}
+    entries = {}
+    for filename in ("return_recheck.csv", "return_decimal.csv"):
+        with DEFAULT_CONFIG.with_name(filename).open(encoding="utf-8") as f:
+            rows = csv.reader(f)
+            next(rows)
+            for row in rows:
+                key = tuple(map(float, row[1:7]))
+                if key in entries:
+                    raise ValueError(f"중복 복귀 자세 {row[0]}")
+                entries[key] = (bool(int(row[7])), float(row[8]), float(row[9]) if row[9] else None)
+    return entries
 
 
 def return_points(q_from, rest, segment_ok, combined=None, stage_j2=None):
