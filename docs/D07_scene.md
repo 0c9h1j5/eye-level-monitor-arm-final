@@ -1,6 +1,6 @@
 # D07 장면 구성표 — 눈높이 자동 모니터암
 
-D07 · 장면 구성표 · 4·6일차 · 작성 최현준(시뮬레이션) · 검토 대기 · 상태 작성 · v2.29 · 2026-12-29 · 파일 [scenes/desk.xml](../scenes/desk.xml), [scenes/desk_final.xml](../scenes/desk_final.xml)
+D07 · 장면 구성표 · 4·6일차 · 작성 최현준(시뮬레이션) · 검토 대기 · 상태 작성 · v2.30 · 2026-12-29 · 파일 [scenes/desk.xml](../scenes/desk.xml), [scenes/desk_final.xml](../scenes/desk_final.xml)
 
 책상·의자·물건·사람과 6축 팔을 놓은 MuJoCo 장면 구성표다. 과정 안내 양식(로봇 모델 · 작업 물체 · 고정물 · 센서 · 무작위로 바꿀 값 · 확인 코드 기대값) 순서로 쓴다. 시험은 회귀 장면 `scenes/desk.xml`(이전 외형 팔)으로 판단·안전 논리를 확인하고, 최종 높이 장면 `scenes/desk_final.xml`에서는 정지 자세와 센서 시야를 확인했다. 최종 메시로 72조합 충돌을 다시 계산했다. 기본 순서(O1)의 정전 복귀 230경로는 아직 전부 다시 확인하지 않았다. 확인용 장면의 MJCF는 최종 STEP(J2 축 책상 위 233.5 mm, 받침 패드·끝 멈춤 포함)에서 만들었고 쉬는 자세 키프레임은 J4 0°다. 높이·관절·센서 자리와 세 자세 판정은 [test_final_scene.py](../tests/integration/test_final_scene.py)로 본다. 상태 기계·이동 시험에는 아직 연결하지 않았다. 직전 형상(쉬는 자세 J4 −43°) 장면은 `scenes/history/desk_v14.xml`에, 받침을 높이기 전 장면은 `scenes/history/desk_low_base.xml`에 기록으로 남겼다.
 
@@ -156,9 +156,15 @@ J3 상한을 +56.6°로 두고 72조합을 다시 계산해도 자기 6·책상 
 
 쉬기에서 기대기·후퇴·서기로 갈 때 J3를 55.4°로 옮기고 J2를 +10°로 물린다. 이어 J2·J3를 함께 목표로 옮기고 J4를 올린다. 돌아올 때는 역순이다. 앉기와 쉬기 사이는 직행한다. 쉬기에서 기대기·서기로 갈 때 5 ms 간격으로 진입을 계산했다. [쉬기 출발은 6초 판정에서 제외한다](D06-5_behavior.md).
 
-![5초 이동 쉬는 자세에서 앉기](img/final/scene/b_move_5s_strip.png)
+![쉬기에서 앉기까지 1초 간격의 여섯 자세와 J2·J3·J4 각도](img/final/scene/office/b_move_5s_strip.png)
 
-*쉬기에서 앉기까지 1초 간격으로 표시했다. J2·J3·J4는 +20°·+56.6°·0°에서 −35°·+47°·−8°로 움직인다. 이동량은 55°·9.6°·8°이며 J2 최고 속도는 22 °/s다. [MP4](media/day13/move_5s_rest_to_sit.mp4) · [GIF](media/day13/move_5s_rest_to_sit.gif) · [재생 코드](../scripts/final/motion_figures.py)*
+[5초 이동 영상](media/day13/office/move_5s_rest_to_sit.mp4) · [GIF](media/day13/office/move_5s_rest_to_sit.gif) · [0~5초 원본 그림](img/final/scene/office) · [관절각 기록](../logs/day13/rest_to_sit_5s.csv)
+
+앉은 사람을 고정하고 쉬는 자세에서 앉기 자세까지 5초 동안 팔을 움직인 3D 모의 장면이다. J2·J3·J4는 +20°·+56.6°·0°에서 −35°·+47°·−8°로 움직인다. 이동량은 55°·9.6°·8°이며 J2 최고 속도는 22 °/s다. J1·J5·J6은 0°로 유지한다. 위 그림은 매초의 각도를 소수 첫째 자리까지 표시한다.
+
+영상은 1920×1080, 초당 30프레임, 총 150프레임이며 소리와 자막은 없다. 마지막 프레임은 4.967초로, [정확히 5초인 마지막 그림](img/final/scene/office/move_5s_t5.png)과의 관절각 차이는 최대 약 0.005°다. 뒤쪽 고정 카메라에서 보면 2.5~3.1초에 화면의 먼 쪽 위 모서리가 팔에 가린다. 걸쇠 아래 조임 손잡이는 아래쪽 약 60%가 보인다.
+
+같은 관절 경로를 [MuJoCo 연속 그림](img/final/scene/b_move_5s_strip.png)과 [영상](media/day13/move_5s_rest_to_sit.mp4)으로도 확인할 수 있다. [MuJoCo 재생 코드](../scripts/final/motion_figures.py)
 
 ### 정전 복귀 경로
 
@@ -234,6 +240,8 @@ J3 상한을 +56.6°로 두고 72조합을 다시 계산해도 자기 6·책상 
 [회귀 모델 자료](reference/exterior_v4/report.md)
 
 ## 변경 이력
+
+- v2.30 (2026-12-29) 5초 이동의 사무실 장면과 매초 관절각을 추가하고 영상 마지막 프레임과 5초 원본 그림을 구분했다.
 
 - v2.29 (2026-12-29) 최종 높이에서 72조합과 간격을 재계산하고 세 자세, 시야, 이동 및 하강 그림과 영상을 교체했다.
 
