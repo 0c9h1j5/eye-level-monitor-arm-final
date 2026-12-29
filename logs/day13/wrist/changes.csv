@@ -1,0 +1,82 @@
+script,seed,field,before,after
+sit-stand,106,passed,0,1
+sit-stand,106,stand_distance_m,0.5223,0.522
+sit-stand,106,stand_error_mm,12.24,14.5
+sit-stand,106,stand_entry_s,6.2,4.9
+sit-stand,106,stand_tilt_deg,0.5,8.0
+sit-stand,106,failed,"서기(따라가기, 일어서기 시작부터) 최초 진입",
+sit-stand,106,raw_mm,-37.760585225329436,-35.499538947151635
+sit-stand,106,plan_s,12.902,12.202
+sit-stand,106,min_eye_m,0.5198090625942753,0.5210620032605541
+sit-stand,106,passed_50mm,0,1
+sit-stand,106,entry_50mm,6.2,4.9
+sit-stand,106,failed_50mm,"서기(따라가기, 일어서기 시작부터) 최초 진입",
+sit-stand,106,R-03,불합격,합격
+sit-stand,106,passed_with_samples,0,1
+sit-stand,111,stand_distance_m,0.5301,0.5297
+sit-stand,111,stand_error_mm,13.42,15.68
+sit-stand,111,stand_entry_s,5.5,4.9
+sit-stand,111,stand_tilt_deg,0.5,8.0
+sit-stand,111,raw_mm,-36.57771103079621,-34.31666475261841
+sit-stand,111,min_eye_m,0.5277274885731212,0.5289358305949098
+sit-stand,111,entry_50mm,5.5,4.9
+sit-stand,113,passed,0,1
+sit-stand,113,stand_distance_m,0.546,0.5455
+sit-stand,113,stand_error_mm,-22.16,-19.9
+sit-stand,113,stand_entry_s,6.5,5.7
+sit-stand,113,stand_tilt_deg,0.5,8.0
+sit-stand,113,failed,"서기(따라가기, 일어서기 시작부터) 최초 진입",
+sit-stand,113,raw_mm,-72.16284106763548,-69.90179478945768
+sit-stand,113,min_eye_m,0.5442308231089881,0.5450628202118634
+sit-stand,113,passed_50mm,0,1
+sit-stand,113,entry_50mm,6.5,5.7
+sit-stand,113,failed_50mm,"서기(따라가기, 일어서기 시작부터) 최초 진입",
+sit-stand,113,R-03,불합격,합격
+sit-stand,113,passed_with_samples,0,1
+sit-stand,114,passed,0,1
+sit-stand,114,stand_distance_m,0.5384,0.5379
+sit-stand,114,stand_error_mm,-8.02,-5.76
+sit-stand,114,stand_entry_s,6.1,5.4
+sit-stand,114,stand_tilt_deg,0.5,8.0
+sit-stand,114,failed,"서기(따라가기, 일어서기 시작부터) 최초 진입",
+sit-stand,114,raw_mm,-58.020464187961366,-55.75941790978356
+sit-stand,114,min_eye_m,0.535206446702658,0.5366697999690813
+sit-stand,114,passed_50mm,0,1
+sit-stand,114,entry_50mm,6.1,5.4
+sit-stand,114,failed_50mm,"서기(따라가기, 일어서기 시작부터) 최초 진입",
+sit-stand,114,R-03,불합격,합격
+sit-stand,114,passed_with_samples,0,1
+sit-stand,117,stand_distance_m,0.5408,0.5404
+sit-stand,117,stand_error_mm,5.69,7.95
+sit-stand,117,stand_entry_s,5.6,5.0
+sit-stand,117,stand_tilt_deg,0.5,8.0
+sit-stand,117,raw_mm,-44.306454857752975,-42.045408579575174
+sit-stand,117,min_eye_m,0.5384528032517595,0.5396455103750055
+sit-stand,117,entry_50mm,5.6,5.0
+sit-stand,120,stand_distance_m,0.5392,0.5388
+sit-stand,120,stand_error_mm,-4.71,-2.45
+sit-stand,120,stand_entry_s,6.0,5.3
+sit-stand,120,stand_tilt_deg,0.5,8.0
+sit-stand,120,raw_mm,-54.71285195677411,-52.45180567859631
+sit-stand,120,min_eye_m,0.5365282730161577,0.537829184848787
+sit-stand,120,entry_50mm,6.0,5.3
+sit-stand,122,stand_distance_m,0.5293,0.5288
+sit-stand,122,stand_error_mm,-2.43,-0.17
+sit-stand,122,stand_entry_s,5.7,5.1
+sit-stand,122,stand_tilt_deg,0.5,8.0
+sit-stand,122,raw_mm,-52.42636389489363,-50.16531761671583
+sit-stand,122,min_eye_m,0.5270309807015472,0.52813152755972
+sit-stand,122,entry_50mm,5.7,5.1
+sit-stand,123,passed,0,1
+sit-stand,123,stand_distance_m,0.5563,0.5558
+sit-stand,123,stand_error_mm,-14.69,-12.43
+sit-stand,123,stand_entry_s,6.4,5.7
+sit-stand,123,stand_tilt_deg,0.5,8.0
+sit-stand,123,failed,"서기(따라가기, 일어서기 시작부터) 최초 진입",
+sit-stand,123,raw_mm,-64.69239294179296,-62.43134666361516
+sit-stand,123,min_eye_m,0.5522190877037232,0.5539876215488513
+sit-stand,123,passed_50mm,0,1
+sit-stand,123,entry_50mm,6.4,5.7
+sit-stand,123,failed_50mm,"서기(따라가기, 일어서기 시작부터) 최초 진입",
+sit-stand,123,R-03,불합격,합격
+sit-stand,123,passed_with_samples,0,1

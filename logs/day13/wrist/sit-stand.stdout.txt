@@ -1,0 +1,9 @@
+R-01 {'합격': 60}
+R-02 {'합격': 60}
+R-03 {'합격': 60}
+R-14 {'합격': 60}
+passed {'1': 60}
+item_sample_pass {1: 60}
+person_sample_pass {1: 60}
+passed_with_samples {1: 60}
+failed {'': 60}

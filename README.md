@@ -36,13 +36,11 @@
 
 ## 13일차 60회 평가
 
-[앉기 → 서기 추가 시험](docs/D13_checks.md#j01-앉기에서-바로-서기)에서 시드 0은 4.9초, 185 cm는 5.8초에 진입했다. 별도 25초 대본은 아래 실행 명령에 `--sit-stand`를 추가하고 출력 폴더를 바꾼다.
+Windows `c0ab0a6`에서 [기본 대본](logs/day13/wrist/episodes/results.csv)과 [앉기 → 서기 대본](logs/day13/wrist/sit-stand/results.csv)은 각각 **60/60판**을 통과했다. 기본 대본은 8개 요구, 앉기 출발은 거리·높이·진입·면 각 4개 요구를 채점했다. 같은 궤적에서 내림을 50 mm로 고정하면 두 대본 모두 51/60, 내림이 없으면 1/60이다.
 
-Windows `7f36447`에서 [기본 대본](logs/day13/direct/episodes/results.csv)은 60/60, [앉기 출발](logs/day13/direct/sit-stand/results.csv)은 56/60이다. 앉기 출발 네 판은 진입 6.1~6.5초로 기한을 넘었다. [후속 수정](docs/D13_checks.md#j01-후속-처리표) 뒤 네 판은 4.9~5.7초에 진입했다. 수정 후 전체 평가는 미실시다. 충돌과 실시간 대응은 미판정이다.
+[수정 전 앉기 출발](logs/day13/direct/sit-stand/results.csv)은 56/60이었다. 손목 회전을 줄인 뒤 기한을 넘겼던 네 판이 4.9~5.7초에 진입했다. 영향을 받은 여덟 판의 면 오차는 0.5°에서 8°로 늘었다. [두 대본의 전체 결과와 한계](docs/D13_checks.md#j01-손목-이동-수정-후-windows-검증)에 최소 간격과 예측 경고를 함께 기록했다. 10 Hz 표본 접촉은 0건이며 충돌과 실시간 대응은 미판정이다.
 
-J01 수정 전 같은 시드 30판과 키 150~185 cm의 30판을 실행했다. [재시험 결과](docs/D13_checks.md)와 [원자료](logs/day13/return/episodes/results.csv)를 확인한다. 60판에서 R-18은 단절 후 정지와 쉬기 도착까지만 확인했다. 재연결 뒤 새 손바닥 전까지 정지하는지는 이 대본에서 미판정이다. 새 실행은 `uv run python scripts/eval30.py --day13 --jobs 4 --out results/recheck`로 아직 없는 폴더에 기록한다.
-
-적응 60/60, 50 mm 고정 51/60, 내림 없음 1/60이다. 서기 진입은 4.2~5.7초였다. 사람과의 최소 표본 간격은 170.32 mm였고, 접근 속도를 반영한 예측 경고가 12판의 31개 표본에서 나왔다. 실시간 정지 동작은 이 재생으로 확인할 수 없다.
+시드 100~129와 키 150~185 cm의 시드 200~229를 사용한다. 기본 대본은 `uv run python scripts/eval30.py --day13 --jobs 4 --out results/basic`, 별도 25초 대본은 `uv run python scripts/eval30.py --day13 --sit-stand --jobs 4 --out results/stand`로 새 폴더에 기록한다. 기본 대본의 R-18은 단절 후 정지와 쉬기 도착까지만 확인했다. 재연결 뒤 새 손바닥 전까지의 정지는 미판정이다.
 
 ## 대본으로 돌려 본 것
 
@@ -93,7 +91,7 @@ uv run python -m eye_level_arm.run --seed 0 --out results/new --logs results/new
 | 이동 중 PC 정지 입력부터 정지(R-11) | 0.420 s | 합격(1 s 안) |
 | 이동 중 PC 연결 끊김부터 정지(R-18) | 0.8 s | 합격(1 s 안) |
 | 간격·고개 내밂·숙임·정전·충돌(R-06·08·10·13·19·22) | — | 미판정(이 대본에서 다루지 않음) |
-| 회귀 시험 | `uv run pytest -q` | [Windows 11 재시험](docs/D13_checks.md#운영체제별-재현-결과) 839개 통과 |
+| 회귀 시험 | `uv run pytest -q` | [Windows 11 재시험](docs/D13_checks.md#j01-손목-이동-수정-후-windows-검증) 882개 통과 |
 
 ## 핵심 수치
 
