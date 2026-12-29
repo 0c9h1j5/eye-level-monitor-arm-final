@@ -1,9 +1,12 @@
 """기동·정전·잔여 이동 중 한 관측만 들어오는 신호."""
+from functools import cache
 import math
 import random
 
 import pytest
 
+from eye_level_arm.control import motion
+from eye_level_arm.decision import fsm
 from eye_level_arm.decision.fsm import Fsm
 from eye_level_arm.interfaces import SelfCheck
 from test_fist import signal
@@ -34,7 +37,13 @@ def test_startup_disconnect():
     assert f.step(signal(7, checks=SelfCheck(True, True, True))).state == "S1"
 
 
-def test_random_pulses():
+def test_random_pulses(monkeypatch):
+    # 같은 관절각에서 같은 복귀 경로를 검사한다. 이 시험 안에서만 역동역학 모델을
+    # 재사용하고 양 끝 각·모델 함수·속도·표본 수·하강 여부가 같은 구간의 최댓값을 보관한다.
+    # 판단 이력과 정지 신호는 매번 새 상태 기계에서 처리한다.
+    monkeypatch.setattr(fsm, "StopTorqueModel", cache(fsm.StopTorqueModel))
+    monkeypatch.setattr(motion, "stop_ratio_along", cache(motion.stop_ratio_along))
+
     isolated = random.Random(325)
     # 다른 정지 원인이 부족 신호 누락을 가리지 않도록 단독 입력도 반복한다.
     for trial in range(100):
