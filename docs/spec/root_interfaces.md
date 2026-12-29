@@ -23,6 +23,7 @@
 | 6 | Observation은 현재 엔코더 관절각(`q_now`, 없으면 이동 거부), 정지 입력 장치 상태(`stop_input_ok`), 보조전원 감시의 남은 대기 추정(`reserve_wait_s`)을 전한다. Command의 `rest_deg`는 J1을 None(지금 각도 유지)으로 둘 수 있고, `action`에는 단락 명령 `short`와 단락 제동 전환 `short_brake`가 있다. | D08·R-19 | test_safety_counterexamples.py |
 | 4 | MovePlan은 결과·목표(`q_goal`) 외에 출발 자세(`q_from`, 기본 None)와 목표 전에 차례로 지날 자세(`waypoints`, 기본 빈 묶음)를 전한다. `q_from`이 None이면 길 구간 판정 없이 지날 자세와 목표만 판정한다. | D06-5·D08 H-04 | test_fsm_interlock.py |
 | 7 | ReturnCheck는 정전 복귀 순서 하나의 계산 결과로, 사람 자세별 최소 거리(`person_min_m`, m), 자기·책상 충돌 표본 수, 연동 위반 표본 수, 받침 유지를 포함한 시간(s)을 전한다. | D06-4·safety_return_route | test_return_route.py |
+| 8 | PersonState.fist_new는 주먹이 새로 보인 관측에서만 참인 모의 입력이다. 기본값은 False이며 카메라 인식은 미구현이다. | D03 R-26 | test_fist.py |
 
 ## 설정값
 

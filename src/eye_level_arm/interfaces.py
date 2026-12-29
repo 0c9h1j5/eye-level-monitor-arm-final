@@ -17,6 +17,7 @@ class PersonState:
     palm_new: bool
     confirm: bool  # S8에서 사람이 원인을 확인한 입력(시뮬 입력값)
     item_removed: bool  # S4에서 물건을 치운 입력(시뮬 입력값)
+    fist_new: bool = False  # 새로 보인 주먹 한 번(모의 입력, 카메라 인식 미구현)
 
 
 @dataclass

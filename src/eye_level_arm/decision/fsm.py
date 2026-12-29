@@ -87,7 +87,8 @@ def _clean(obs) -> Observation | None:
     person = PersonState(_flag(getattr(p, "face_visible", False), False), _num(getattr(p, "last_seen_s", None), t),
                          getattr(p, "eye", None), getattr(p, "gaze", None), getattr(p, "shoulder_l", None),
                          getattr(p, "shoulder_r", None), _flag(getattr(p, "palm_new", False), False),
-                         _flag(getattr(p, "confirm", False), False), _flag(getattr(p, "item_removed", False), False))
+                         _flag(getattr(p, "confirm", False), False), _flag(getattr(p, "item_removed", False), False),
+                         fist_new=_flag(getattr(p, "fist_new", False), False))
     e = getattr(obs, "events", None)
     events = PostureEvents(*(_flag(getattr(e, k, False), False)
                              for k in ("posture_changed", "head_forward", "absent", "shoulder_forward")))
@@ -213,6 +214,8 @@ class Fsm:
         self._entered = 0.0
         self._lean_warned = False
         self._stop_by = None
+        self._fist_stop = False
+        self._manual_hold = False
         self._button_latched = False
         self._button_pressed = False
         self._stopped = False
@@ -244,6 +247,8 @@ class Fsm:
     def _to(self, state, obs, action="hold", message=None, **kw) -> Command:
         if state != "S3":
             self._approved = self._approved_snap = None   # 멈추거나 떠나면 승인을 버린다
+        if state != "S9":
+            self._fist_stop = self._manual_hold = False
         self.state, self._entered = state, obs.t
         return Command(state, action, message, **kw)
 
@@ -284,7 +289,7 @@ class Fsm:
         # 제거 확인과 손바닥이 같은 관측이면 제거 이후의 새 신호를 기다린다.
         obstacle_ready = not self._obstacle_stop or self._obstacle_cleared
         # 정지 입력 해제·제거 확인과 같은 관측의 손바닥은 받지 않는다(R-08·R-12).
-        approved = (connected and was_connected and obs.person.palm_new and not pressed
+        approved = (connected and was_connected and obs.person.palm_new and not obs.person.fist_new and not pressed
                     and not was_pressed and obstacle_ready)
         if outage or self.state == "S6":
             # 하강 재승인은 정지 확인이나 정지 입력 해제와 다른 관측에서 받는다.
@@ -317,6 +322,7 @@ class Fsm:
         if self.state == "S0":
             self._resume = "S0"
         if pressed and self.state != "S6":
+            self._fist_stop = self._manual_hold = False
             if self.state != "S9":
                 self._stop_by = obs.t + STOP_S
             late = not obs.stopped and obs.t > self._stop_by
@@ -334,6 +340,8 @@ class Fsm:
         if obs.gap_violation or obs.collision:
             return self._to("S7", obs, message="이동 경로를 확인하세요", warning_sound=True)
         if self.state in ("S7", "S8", "S9"):
+            if obs.events.absent:
+                self._manual_hold = False
             # 정지 기한을 넘겼는데 멈추지 않았으면 경고하고 풀지 않는다(hold 요청과 실제 정지를 구별).
             tr = self.track
             late = tr.stop_pending and tr.stop_by is not None and obs.t > tr.stop_by
@@ -343,6 +351,16 @@ class Fsm:
             confirm_ok = not self._need_confirm or obs.person.confirm
             # 정지 요청 뒤 실제 정지가 확인되어 지금까지 이어지고, 그 다음 관측의 새 승인만 받는다(명세 decision_fsm 22)
             stop_ok = tr.stop_ok(obs.t)
+            if self._fist_stop and stop_ok:
+                if not self._manual_hold:
+                    return self._to("S1", obs)
+                if (approved and not obs.events.head_forward and not obs.events.shoulder_forward
+                        and not obs.follow_off):
+                    if not obs.reserve_ok:
+                        return Command("S9", "hold", "예비 전원 용량을 확인하세요", warning_sound=True)
+                    self._follow = True
+                    return self._to("S3", obs, "plan", target="measured")
+                return Command("S9", "hold")
             if obstacle_ok and confirm_ok and stop_ok and not self._button_latched and approved:
                 self._obstacle_stop = False
                 self._obstacle_cleared = False
@@ -467,6 +485,15 @@ class Fsm:
         if obs.events.absent:
             self._follow_off()
             return self._to("S1", obs)
+        if obs.person.fist_new and self._registered:
+            # 이동 중 관절 위치를 잃은 경우에는 사람 확인 의무가 먼저다.
+            self._follow_off()
+            if self.state == "S3" and self._approved_snap is not None and obs.q_now is None:
+                self._need_confirm = True
+                return self._to("S8", obs, message="관절 위치를 확인하세요")
+            self._fist_stop = self._manual_hold = True
+            self._stop_by = obs.t + STOP_S
+            return self._to("S9", obs, message="화면을 이 자리에 고정합니다", stop_by_s=self._stop_by)
         if obs.follow_off and self._follow_was and self.state in ("S1", "S2", "S3"):
             return self._to("S1", obs, message="따라가기를 껐습니다")
         if obs.events.head_forward:
