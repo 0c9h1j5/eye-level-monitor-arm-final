@@ -1,0 +1,7 @@
+advance_s,request_s,hold_s,stopped_s,next_plan_s,min_eye_m,end_m,item_mm,item_s,item_pair,item_violation,person_mm,person_s,person_pair,person_violation,item_contacts,item_warnings,person_contacts,person_warnings
+12.4,12.3,12.5,12.704,14.5,0.5252183094038785,0.5321565064962434,44.01831275923836,2.1,box_monitor/item_mug_geom,0,292.85870268327744,2.0,box_monitor/user_torso,0,0,0,0,0
+12.8,12.3,12.9,13.226,14.5,0.5248722003765866,0.5321565064962434,44.01831275923836,2.1,box_monitor/item_mug_geom,0,292.85870268327744,2.0,box_monitor/user_torso,0,0,0,0,0
+13.6,12.3,13.7,14.112,15.3,0.5229149745892935,0.5321565064962434,44.01831275923836,2.1,box_monitor/item_mug_geom,0,292.85870268327744,2.0,box_monitor/user_torso,0,0,0,0,0
+25.8,25.8,26.3,26.588,27.5,0.35776595341846096,0.5321565064962425,44.01831275923836,2.1,box_monitor/item_mug_geom,0,112.65780712508013,26.5,box_monitor/user_torso,0,0,0,0,7
+26.6,25.8,26.7,27.044,28.3,0.3569029185697183,0.5321565064962425,44.01831275923836,2.1,box_monitor/item_mug_geom,0,133.0602670960374,27.3,box_monitor/user_nose,0,0,0,0,0
+seed106,12.2,17.6,18.26,,0.5182082566534897,0.5185990958132631,41.394436761448965,2.3,box_monitor/item_mug_geom,0,275.1964135693154,1.7,box_monitor/user_torso,0,0,3,0,0

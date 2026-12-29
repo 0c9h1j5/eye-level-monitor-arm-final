@@ -1,0 +1,10 @@
+origin,height_cm,dy_mm,dz_mm,refusal,plans,kept,entry_s,drop_mm,error_mm,distance_m,tilt_deg,max_plan_ms,archive,R-03,R-01,R-02,R-14,item_mm,item_s,item_pair,item_violation,person_mm,person_s,person_pair,person_violation,item_contacts,item_warnings,person_contacts,person_warnings
+sit,169.6,0,0,,1,0,4.6,50.0,-0.0,0.5522,10.0,6.013874895870686,sit_169.6_0_0.zip,합격,합격,합격,합격,44.01831275923836,2.1,box_monitor/item_mug_geom,0,292.3473848680481,2.0,box_monitor/user_torso,0,0,0,0,0
+sit,170,0,15,,1,0,5.1,50.0,-15.0,0.5584,10.0,6.26929197460413,sit_170_0_15.zip,합격,합격,합격,합격,44.01831275923836,2.1,box_monitor/item_mug_geom,0,292.294256227424,2.0,box_monitor/user_torso,0,0,0,0,0
+sit,182,0,1,,1,1,5.5,126.898156,-21.84,0.5943,10.0,5.911458050832152,sit_182_0_1.zip,합격,합격,합격,합격,44.01831275923836,2.1,box_monitor/item_mug_geom,0,291.2767594050396,1.6,box_monitor/user_torso,0,0,0,0,0
+sit,170,0,40,,2,0,7.3,53.578156,-21.84,0.5803,10.0,5.821999860927463,sit_170_0_40.zip,불합격,합격,합격,합격,44.01831275923836,2.1,box_monitor/item_mug_geom,0,292.294256227424,2.0,box_monitor/user_torso,0,0,0,0,0
+sit,185,0,20,서기 기준선 한도 초과,2,0,,150.0,-255.97,0.7023,0.4966,8.248499827459455,sit_185_0_20.zip,불합격,불합격,불합격,합격,44.01831275923836,2.1,box_monitor/item_mug_geom,0,291.2525317631594,1.5,box_monitor/user_torso,0,0,0,0,0
+recline,150,20,-20,,1,0,5.1,50.0,20.0,0.5126,0.0,5.907832877710462,recline_150_20_-20.zip,합격,합격,합격,합격,44.01831275923836,2.1,box_monitor/item_mug_geom,0,184.6026881331841,26.5,box_monitor/user_nose,0,0,0,0,2
+recline,150,0,-20,,1,0,4.6,50.0,20.0,0.5326,0.0,5.806999979540706,recline_150_0_-20.zip,합격,합격,합격,합격,44.01831275923836,2.1,box_monitor/item_mug_geom,0,202.511944761402,26.5,box_monitor/user_nose,0,0,0,0,0
+sit,160,0,20,,1,0,5.4,50.0,-20.0,0.5659,8.0,6.041666958481073,sit_160_0_20.zip,합격,합격,합격,합격,44.01831275923836,2.1,box_monitor/item_mug_geom,0,294.2659787492418,2.2,box_monitor/user_torso,0,0,0,0,0
+sit,185,0,0,,1,0,5.6,150.0,-23.82,0.5646,10.0,6.89475005492568,sit_185_0_0.zip,합격,합격,합격,합격,44.01831275923836,2.1,box_monitor/item_mug_geom,0,291.2525317631594,1.5,box_monitor/user_torso,0,0,0,0,0
