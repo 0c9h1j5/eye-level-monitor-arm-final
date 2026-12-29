@@ -59,3 +59,18 @@ def test_offset_approach_speed():
     velocity = np.degrees(np.diff(path,axis=0))/.01
     assert np.max(np.abs(velocity)) <= 1+1e-8
     assert np.max(np.abs(np.diff(velocity,axis=0)))/.01 <= 2+1e-8
+
+
+@pytest.mark.parametrize("seed",[225,229])
+def test_saturated_standing_deadline(tmp_path,seed):
+    from eye_level_arm.run import Scenario, SCRIPT
+    height = 150+35*(seed-200)/29
+    sc = Scenario(seed=seed,height_cm=height)
+    start = next(t for t,pose in sc.changes if pose=="stand")
+    # 대본 길이를 유지해야 자세별 난수 소비 순서도 같다.
+    script = [*SCRIPT[:-1], (34.,"end")]
+    run(tmp_path,script,seed=seed,height_cm=height,logs=tmp_path)
+    with (tmp_path/"trace.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    window = [r for r in rows if start+6 <= float(r["t"]) <= start+7]
+    assert len(window)==11 and all(r["ok"]=="1" for r in window)
