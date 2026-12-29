@@ -1,0 +1,94 @@
+logs\day13\wrist\episodes demo_only
+R-01 60
+R-02 60
+R-03 60
+R-11 60
+R-12 60
+R-14 60
+R-15 60
+R-18 60
+passed 60 failed []
+passed_with_samples 60 failed []
+passed_50mm 51 failed ['221', '222', '223', '224', '225', '226', '227', '228', '229']
+passed_0mm 1 failed ['100', '101', '102', '103', '104', '105', '106', '107', '108', '109', '110', '111', '112', '113', '114', '115', '116', '117', '118', '119', '120', '121', '122', '123', '124', '125', '126', '127', '128', '129', '200', '201', '202', '203', '204', '205', '206', '207', '208', '209', '210', '212', '213', '214', '215', '216', '217', '218', '219', '220', '221', '222', '223', '224', '225', '226', '227', '228', '229']
+stand_tilt_deg min/max (value,seed) (0.0, '205') (10.0, '229') missing 0
+stand_entry_s min/max (value,seed) (3.2, '115') (5.7, '227') missing 0
+stand_distance_m min/max (value,seed) (0.5032, '205') (0.5801, '220') missing 0
+stand_error_mm min/max (value,seed) (-30.0, '221') (29.56, '211') missing 0
+drop_mm min/max (value,seed) (50.0, '100') (143.817879, '229') missing 0
+person_mm min/max (value,seed) (170.318162668629, '100') (214.53347408707305, '125') missing 0
+item_mm min/max (value,seed) (40.3382709902901, '123') (41.47296212442574, '225') missing 0
+person_warnings runs/samples 12 31
+item_warnings runs/samples 9 34
+person_contacts runs/samples 0 0
+item_contacts runs/samples 0 0
+logs\day13\k-check\episodes demo_only
+R-01 60
+R-02 60
+R-03 60
+R-11 60
+R-12 60
+R-14 60
+R-15 60
+R-18 60
+passed 60 failed []
+passed_with_samples 60 failed []
+passed_50mm 51 failed ['221', '222', '223', '224', '225', '226', '227', '228', '229']
+passed_0mm 0 failed ['100', '101', '102', '103', '104', '105', '106', '107', '108', '109', '110', '111', '112', '113', '114', '115', '116', '117', '118', '119', '120', '121', '122', '123', '124', '125', '126', '127', '128', '129', '200', '201', '202', '203', '204', '205', '206', '207', '208', '209', '210', '211', '212', '213', '214', '215', '216', '217', '218', '219', '220', '221', '222', '223', '224', '225', '226', '227', '228', '229']
+stand_tilt_deg min/max (value,seed) (0.0, '200') (10.0, '229') missing 0
+stand_entry_s min/max (value,seed) (3.2, '115') (4.4, '200') missing 0
+stand_distance_m min/max (value,seed) (0.5223, '106') (0.6016, '229') missing 0
+stand_error_mm min/max (value,seed) (-25.82, '229') (16.84, '119') missing 0
+drop_mm min/max (value,seed) (50.0, '100') (150.0, '229') missing 0
+person_mm min/max (value,seed) (170.318162668629, '100') (214.53347408707305, '125') missing 0
+item_mm min/max (value,seed) (40.3382709902901, '123') (41.472480727183395, '226') missing 0
+person_warnings runs/samples 11 29
+item_warnings runs/samples 9 34
+person_contacts runs/samples 0 0
+item_contacts runs/samples 0 0
+episodes changed seeds: ['200', '201', '202', '203', '205', '206', '207', '208', '209', '210', '211', '212', '215', '216', '220', '221', '222', '223', '224', '225', '226', '227', '228', '229']
+logs\day13\wrist\sit-stand sit_stand
+R-01 60
+R-02 60
+R-03 60
+R-14 60
+passed 60 failed []
+passed_with_samples 60 failed []
+passed_50mm 51 failed ['221', '222', '223', '224', '225', '226', '227', '228', '229']
+passed_0mm 1 failed ['100', '101', '102', '103', '104', '105', '106', '107', '108', '109', '110', '111', '112', '113', '114', '115', '116', '117', '118', '119', '120', '121', '122', '123', '124', '125', '126', '127', '128', '129', '200', '201', '202', '203', '204', '205', '206', '207', '208', '209', '210', '212', '213', '214', '215', '216', '217', '218', '219', '220', '221', '222', '223', '224', '225', '226', '227', '228', '229']
+stand_tilt_deg min/max (value,seed) (0.0, '205') (10.0, '229') missing 0
+stand_entry_s min/max (value,seed) (3.8, '202') (5.9, '216') missing 0
+stand_distance_m min/max (value,seed) (0.5032, '205') (0.6016, '229') missing 0
+stand_error_mm min/max (value,seed) (-26.92, '216') (29.56, '211') missing 0
+drop_mm min/max (value,seed) (50.0, '100') (150.0, '229') missing 0
+person_mm min/max (value,seed) (274.4354895268655, '119') (312.4194976103108, '126') missing 0
+item_mm min/max (value,seed) (40.33430212761228, '123') (44.01831275923836, '229') missing 0
+plan_count min/max (value,seed) (1.0, '100') (1.0, '229') missing 0
+min_eye_m min/max (value,seed) (0.503207344495764, '205') (0.5889619107258739, '229') missing 0
+person_warnings runs/samples 0 0
+item_warnings runs/samples 8 30
+person_contacts runs/samples 0 0
+item_contacts runs/samples 0 0
+logs\day13\k-check\sit-stand sit_stand
+R-01 60
+R-02 60
+R-03 60
+R-14 60
+passed 60 failed []
+passed_with_samples 60 failed []
+passed_50mm 51 failed ['221', '222', '223', '224', '225', '226', '227', '228', '229']
+passed_0mm 0 failed ['100', '101', '102', '103', '104', '105', '106', '107', '108', '109', '110', '111', '112', '113', '114', '115', '116', '117', '118', '119', '120', '121', '122', '123', '124', '125', '126', '127', '128', '129', '200', '201', '202', '203', '204', '205', '206', '207', '208', '209', '210', '211', '212', '213', '214', '215', '216', '217', '218', '219', '220', '221', '222', '223', '224', '225', '226', '227', '228', '229']
+stand_tilt_deg min/max (value,seed) (0.0, '200') (10.0, '229') missing 0
+stand_entry_s min/max (value,seed) (3.0, '200') (5.6, '229') missing 0
+stand_distance_m min/max (value,seed) (0.5186, '106') (0.5984, '228') missing 0
+stand_error_mm min/max (value,seed) (-23.82, '229') (16.84, '119') missing 0
+drop_mm min/max (value,seed) (50.0, '100') (150.0, '229') missing 0
+person_mm min/max (value,seed) (274.4354895268655, '119') (312.4194976103108, '126') missing 0
+item_mm min/max (value,seed) (40.33430212761228, '123') (44.01831275923836, '229') missing 0
+plan_count min/max (value,seed) (1.0, '100') (1.0, '229') missing 0
+min_eye_m min/max (value,seed) (0.5182082566534897, '106') (0.5889619107258739, '228') missing 0
+person_warnings runs/samples 0 0
+item_warnings runs/samples 8 30
+person_contacts runs/samples 0 0
+item_contacts runs/samples 0 0
+sit-stand changed seeds: ['106', '111', '113', '114', '117', '120', '122', '123', '200', '201', '202', '203', '205', '206', '207', '208', '209', '210', '211', '212', '215', '216', '229']

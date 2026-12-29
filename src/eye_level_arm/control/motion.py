@@ -56,7 +56,10 @@ def trapezoid_duration(q_from, q_goal, scale=1.0, descent=False) -> float:
     진행률의 속도·가속 한도는 관절마다 (명령 한도 ÷ 이동각)의 최솟값이다. 최고 속도에 닿기 전에 반을
     지나면 삼각형이 된다. 근거: D06-5, R-03.
     """
-    lim = _progress_limits(q_from, q_goal, scale, descent)
+    return _duration(_progress_limits(q_from, q_goal, scale, descent))
+
+
+def _duration(lim):
     if lim is None:
         return 0.0
     v, a = lim
@@ -73,10 +76,13 @@ def trapezoid_progress(q_from, q_goal, t, scale=1.0) -> float:
 def trapezoid_state(q_from, q_goal, t, scale=1.0, descent=False) -> tuple:
     """진행률과 진행률 속도(1/s). 계획과 명령, 정지 토크 검사가 같은 시간 함수를 쓴다."""
     lim = _progress_limits(q_from, q_goal, scale, descent)
+    return _state(lim, _duration(lim), t)
+
+
+def _state(lim, total, t):
     if lim is None:
         return 1.0, 0.0
     v, a = lim
-    total = trapezoid_duration(q_from, q_goal, scale, descent)
     t = min(max(float(t), 0.0), total)
     ta = min(v / a, total / 2)
     vp = a * ta
@@ -93,12 +99,16 @@ def stop_ratio_along(q_from, q_goal, ratio_fn, scale=1.0, points=None, descent=F
     ratio_fn(q_rad, v_rad_s)는 세 관절의 비율을 돌려준다(연결 층의 동역학 모델을 인자로 받는다).
     """
     points = points or CONFIG["drive"]["path_check_points"]
-    total = trapezoid_duration(q_from, q_goal, scale, descent)
-    a, b = np.asarray(q_from, float), np.asarray(q_goal, float)
+    lim = _progress_limits(q_from, q_goal, scale, descent)
+    total = _duration(lim)
+    a = np.asarray(q_from, float)
+    delta = np.asarray(q_goal, float) - a
+    states = np.array([_state(lim, total, t) for t in np.linspace(0, total, points)])
+    positions = a + delta * states[:, :1]
+    velocities = delta * states[:, 1:]
     worst = 0.0
-    for t in np.linspace(0, total, points):
-        s, sd = trapezoid_state(a, b, t, scale, descent)
-        ratio = float(np.max(ratio_fn(a + (b - a) * s, (b - a) * sd)))
+    for q, v in zip(positions, velocities):
+        ratio = float(np.max(ratio_fn(q, v)))
         if not math.isfinite(ratio):
             return math.inf
         worst = max(worst, ratio)
@@ -373,6 +383,9 @@ def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAU
                     choices.append((needed, al["tilt_deg"], q))
     else:
         choices = sorted(_candidates(tuple(eye), tuple(gaze), tuple(distances)), key=priority)
+    # R-03의 시간 우선순위는 쉬기 출발에 적용하지 않는다.
+    rest = tuple(math.radians(CONFIG["rest"][f"j{k}_deg"]) for k in range(1, 7))
+    timed_stand = drop and q_from != rest
     budget = CONFIG["standing"]["entry_budget_s"]
     deferred = []
     best = None
@@ -383,6 +396,7 @@ def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAU
             continue
         if drop:
             rank = math.ceil(rank*1e6)/1e6
+        if timed_stand:
             preview = plan_route(q_from, route, valid)
             if preview.result != "ok":
                 failure = preview
@@ -400,6 +414,8 @@ def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAU
                 plan.reason = f"R-14 만족 경로 없음 · 최소 면 오차 {tilt:.2f}°"
             return plan
         plan.drop_mm = rank
+        if not timed_stand:
+            return plan
         actual = standing_entry(plan, eye, rank)
         if actual <= budget:
             return plan

@@ -1,0 +1,53 @@
+...........F............................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 24%]
+........................................................................ [ 32%]
+........................................................................ [ 40%]
+........................................................................ [ 48%]
+........................................................................ [ 56%]
+........................................................................ [ 64%]
+........................................................................ [ 72%]
+........................................................................ [ 80%]
+........................................................................ [ 88%]
+........................................................................ [ 96%]
+............................                                             [100%]
+================================== FAILURES ===================================
+______ test_move_prioritizes_face_then_reports_fallback_and_unreachable _______
+
+    def test_move_prioritizes_face_then_reports_fallback_and_unreachable():
+        best = plan_move(REST, *EYES["stand"], segment_ok)
+        assert best.result == "ok" and best.reason is None
+>       np.testing.assert_allclose(best.q_goal, POSES["scene_stand"])
+E       AssertionError:
+E       Not equal to tolerance rtol=1e-07, atol=0
+E
+E       Mismatched elements: 3 / 6 (50%)
+E       Mismatch at indices:
+E        [1]: -0.4537856055185257 (ACTUAL), -0.10471975511965978 (DESIRED)
+E        [2]: -0.4769170370993465 (ACTUAL), -0.7417649320975901 (DESIRED)
+E        [3]: 0.7561697174358925 (ACTUAL), 0.8377580409572782 (DESIRED)
+E       Max absolute difference among violations: 0.34906585
+E       Max relative difference among violations: 3.33333333
+E        ACTUAL: array([ 0.      , -0.453786, -0.476917,  0.75617 ,  0.      ,  0.      ])
+E        DESIRED: array([ 0.      , -0.10472 , -0.741765,  0.837758,  0.      ,  0.      ])
+
+tests\fsm\test_descent.py:77: AssertionError
+============================ slowest 15 durations =============================
+254.88s call     tests/fsm/test_fsm_invariants.py::test_invariants_hold_on_random_sequences[0.002]
+163.38s call     tests/integration/test_hold.py::test_early_detection_keeps_person_gap
+159.44s call     tests/integration/test_exterior_v4.py::test_check_paths_all_moves_pass_and_stop_distances
+134.98s call     tests/fsm/test_fsm_invariants.py::test_invariants_hold_on_random_sequences[0.1]
+83.33s call     tests/integration/test_return_paths.py::test_reserve_4s6p_passes_all_230_retimed_routes
+63.18s call     tests/system/test_run.py::test_tilt_failure_kept_in_episode_summary[11]
+62.59s call     tests/system/test_sit_grid.py::test_all_sitting_eyes
+62.49s call     tests/system/test_run.py::test_tilt_failure_kept_in_episode_summary[13]
+62.43s call     tests/system/test_run.py::test_tilt_failure_kept_in_episode_summary[9]
+62.07s setup    tests/system/test_run.py::test_alignments_pass_with_values_and_verdicts_in_separate_columns
+61.31s call     tests/system/test_run.py::test_tilt_failure_kept_in_episode_summary[7]
+60.04s call     tests/system/test_run.py::test_second_script_press[51.5-52.0-52.2]
+57.39s call     tests/system/test_run.py::test_between_samples_and_distance_limited_goal
+57.14s call     tests/system/test_run.py::test_second_script_press[43.2-43.9-51.0]
+56.92s call     tests/system/test_run.py::test_demo_replay_and_transition_log
+=========================== short test summary info ===========================
+FAILED tests/fsm/test_descent.py::test_move_prioritizes_face_then_reports_fallback_and_unreachable
+1 failed, 891 passed in 3270.79s (0:54:30)

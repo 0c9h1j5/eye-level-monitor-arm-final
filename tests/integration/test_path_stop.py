@@ -125,3 +125,23 @@ def test_worsening_recovery_needs_support():
     plan = MovePlan("ok", goal, q_from=start, durations_s=(76.25,))
     c = _fsm().step(obs(1, plan=plan, q_now=start))
     assert c.action == "hold" and "지지" in c.message
+
+
+def test_stop_samples_share_limits_without_changing_commands(monkeypatch):
+    from eye_level_arm.control import motion
+    from unittest.mock import Mock
+
+    a, b = map(rad, WORST_PATH)
+    times = np.linspace(0, trapezoid_duration(a, b, .83), 400)
+    expected = [motion.trapezoid_state(a, b, t, .83) for t in times]
+    limits = Mock(wraps=motion._progress_limits)
+    monkeypatch.setattr(motion, "_progress_limits", limits)
+    samples = []
+
+    def measure(q, v):
+        samples.append((q, v))
+        return [0, 0, 0]
+
+    stop_ratio_along(a, b, measure, .83)
+    np.testing.assert_array_equal(samples, [(a+(b-a)*s, (b-a)*v) for s,v in expected])
+    assert limits.call_count == 1
