@@ -1,0 +1,30 @@
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 24%]
+........................................................................ [ 32%]
+........................................................................ [ 40%]
+........................................................................ [ 48%]
+........................................................................ [ 56%]
+........................................................................ [ 64%]
+........................................................................ [ 72%]
+........................................................................ [ 80%]
+........................................................................ [ 88%]
+........................................................................ [ 96%]
+.............................                                            [100%]
+============================ slowest 15 durations =============================
+35.50s call     tests/fsm/test_fsm_invariants.py::test_invariants_hold_on_random_sequences[0.002]
+21.61s call     tests/integration/test_hold.py::test_early_detection_keeps_person_gap
+21.39s call     tests/integration/test_exterior_v4.py::test_check_paths_all_moves_pass_and_stop_distances
+17.98s call     tests/fsm/test_fsm_invariants.py::test_invariants_hold_on_random_sequences[0.1]
+9.53s call     tests/integration/test_return_paths.py::test_reserve_4s6p_passes_all_230_retimed_routes
+7.25s call     tests/system/test_run.py::test_tilt_failure_kept_in_episode_summary[11]
+7.24s call     tests/system/test_run.py::test_tilt_failure_kept_in_episode_summary[9]
+7.23s setup    tests/system/test_run.py::test_alignments_pass_with_values_and_verdicts_in_separate_columns
+7.20s call     tests/system/test_run.py::test_tilt_failure_kept_in_episode_summary[13]
+7.16s call     tests/system/test_run.py::test_tilt_failure_kept_in_episode_summary[7]
+6.98s call     tests/system/test_run.py::test_second_script_press[51.5-52.0-52.2]
+6.81s call     tests/system/test_sit_grid.py::test_all_sitting_eyes
+6.64s call     tests/system/test_run.py::test_demo_replay_and_transition_log
+6.62s call     tests/system/test_run.py::test_second_script_press[43.2-43.9-51.0]
+6.53s call     tests/system/test_run.py::test_between_samples_and_distance_limited_goal
+893 passed in 403.52s (0:06:43)
