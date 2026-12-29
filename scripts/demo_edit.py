@@ -33,7 +33,7 @@ def table(path):
 
 
 def captions(rows):
-    """표본 번호로 시각을 맞춘다. 정지 입력과 재개는 두 자막이 잠시 겹친다."""
+    """표본 번호로 시각을 맞춘다. 정지 입력과 정지 해제 자막은 잠시 겹친다."""
     labels = {"recline": "기댐", "stand": "일어섬", "sit": "다시 앉음"}
     cues = {}
     for i, (prev, row) in enumerate(zip(rows, rows[1:]), 1):
@@ -48,7 +48,7 @@ def captions(rows):
     for event in events:
         if event.get("palm"):
             i = round(event["t"] * FPS)
-            cues[i] = "손바닥 재개" if rows[i-1]["state"] == "S9" else "손바닥"
+            cues[i] = "손바닥, 정지 풀림" if rows[i-1]["state"] == "S9" else "손바닥"
     rest = next(r for r in table(DATA / "score.csv") if "쉬는 자세 도착" in r["item"])
     arrival = loss + round(float(rest["value"]) * FPS)
     cues[arrival] = "쉬는 자세 도착"
