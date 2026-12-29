@@ -46,7 +46,9 @@ uv run python -m eye_level_arm.run --seed 0 --out results/new --logs results/new
 
 ## 시드 0 결과
 
-눈·어깨 관측으로 자세를 판정한다. 독립 검수 0~13 중 7·9·11·13은 서기 면 오차가 10°를 넘어 실패했다. 충돌 수는 측정하지 않아 미판정이다. [출력·코드판 주의사항](docs/demo/README.md#코드판과-평가-파일)을 확인한다. 추가 시드는 `--out results/extra/11 --logs results/extra --seed 11`처럼 분리한다.
+**`passed=1`은 `scope=demo_only`에서 채점한 항목만 통과했다는 뜻이다.** [결과표](logs/results.csv)의 `unjudged`에 미판정 요구가 남는다. 충돌 수는 공란이며 전체 안전 적합 여부를 판단할 수 없다.
+
+눈·어깨 관측으로 자세를 판정한다. 독립 검수 0~13 중 7·9·11·13은 서기 면 오차가 10°를 넘어 실패했다. [출력·코드판 주의사항](docs/demo/README.md#코드판과-평가-파일)을 확인한다. 추가 시드는 `--out results/extra/11 --logs results/extra --seed 11`처럼 분리한다.
 
 | 확인 | 값 | 판정 |
 |---|---|---|
