@@ -36,7 +36,9 @@
 
 ## 13일차 60회 평가
 
-같은 시드 30판과 키 150~185 cm의 30판을 실행했다. [재시험 결과](docs/D13_checks.md)와 [원자료](logs/day13/final/episodes/results.csv)를 확인한다. 60판에서 R-18은 단절 후 정지와 쉬기 도착까지만 확인했다. 재연결 뒤 새 손바닥 전까지 정지하는지는 이 대본에서 미판정이다. 새 실행은 `uv run python scripts/eval30.py --day13 --jobs 4 --out results/recheck`로 아직 없는 폴더에 기록한다.
+같은 시드 30판과 키 150~185 cm의 30판을 실행했다. [재시험 결과](docs/D13_checks.md)와 [원자료](logs/day13/return/episodes/results.csv)를 확인한다. 60판에서 R-18은 단절 후 정지와 쉬기 도착까지만 확인했다. 재연결 뒤 새 손바닥 전까지 정지하는지는 이 대본에서 미판정이다. 새 실행은 `uv run python scripts/eval30.py --day13 --jobs 4 --out results/recheck`로 아직 없는 폴더에 기록한다.
+
+적응 60/60, 50 mm 고정 51/60, 내림 없음 1/60이다. 서기 진입은 4.2~5.7초였다. 사람과의 최소 표본 간격은 170.32 mm였고, 접근 속도를 반영한 예측 경고가 12판의 31개 표본에서 나왔다. 실시간 정지 동작은 이 재생으로 확인할 수 없다.
 
 ## 대본으로 돌려 본 것
 
@@ -87,7 +89,7 @@ uv run python -m eye_level_arm.run --seed 0 --out results/new --logs results/new
 | 이동 중 PC 정지 입력부터 정지(R-11) | 0.420 s | 합격(1 s 안) |
 | 이동 중 PC 연결 끊김부터 정지(R-18) | 0.8 s | 합격(1 s 안) |
 | 간격·고개 내밂·숙임·정전·충돌(R-06·08·10·13·19·22) | — | 미판정(이 대본에서 다루지 않음) |
-| 회귀 시험 | `uv run pytest -q` | 13일차 독립 실행 784개 통과(후속 시험 수는 [D04](docs/D04_tests.md)) |
+| 회귀 시험 | `uv run pytest -q` | [Windows 11 재시험](docs/D13_checks.md#운영체제별-재현-결과) 839개 통과 |
 
 ## 핵심 수치
 
