@@ -29,3 +29,5 @@ test_run에서 단축키 재입력, 43.502초 복귀, 거리·높이 경계와 �
 앉기에서 바로 서는 대본은 test_direct_standing으로 거리·높이·진입과 계획 수를 확인한다. 여섯 방향은 test_six_transitions, 앉은 채 펴기와 되돌아 앉기는 test_seated_stretch와 test_aborted_rise로 확인한다.
 
 test_direct_from_low_seated_eye에서 보정 시 같은 서기 목표로 다시 계획하지 않는지 확인한다.
+
+test_rising_approach는 접근 정지와 1초 안정 전 재출발 금지를 검사한다. test_standing_height_offset은 실측 보정과 허위 목표각 기록 거부를 확인한다.

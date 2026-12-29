@@ -31,7 +31,7 @@ def test_day13_fold():
     assert not normal_goal(b) and not interlock_segment_ok(a,b)
 
 
-@pytest.mark.parametrize("z,expected", [(.68950,50), (.84553,50), (1.0171,143.82), (1.025,None)])
+@pytest.mark.parametrize("z,expected", [(.68950,50), (.84553,50), (1.0171,150), (1.025,None)])
 def test_day13_stand(z,expected):
     from eye_level_arm.control.ik import panel
     p = motion.plan_move(np.zeros(6), (0,-.80789,z), (0,1,0))
@@ -39,6 +39,8 @@ def test_day13_stand(z,expected):
         assert p.result == "no_solution"
         return
     assert p.result == "ok"
+    if z == 1.0171:
+        assert motion.standing_drop((0,-.80789,z), (0,1,0)) == pytest.approx(143.82, abs=.01)
     assert getattr(p,"drop_mm",0) == pytest.approx(expected, abs=.01)
     y,h,a = panel(p.q_goal)
     assert .5 <= np.hypot(y+.80789,h-z) <= .7
@@ -101,7 +103,8 @@ def test_day13_low_reach_distance_margin():
     plan = motion.plan_move(np.radians([0,19.62,-32.56,44.94,0,0]), (0,-.80789,.6895),(0,1,0))
     y,z,_=panel(plan.q_goal)
     assert np.hypot(y+.80789,z-.6895) >= .510
-    assert sum(plan.durations_s)<4.1
+    assert motion.standing_entry(plan, (0,-.80789,.6895), plan.drop_mm) <= 5.2
+    assert sum(plan.durations_s) == pytest.approx(4.72827, abs=.00001)
 
 
 def test_day13_camera_at_150_mm_below_eye():
@@ -118,3 +121,18 @@ def test_day13_camera_at_150_mm_below_eye():
     for p in [eye, eye+[.222,.15,-.222], eye+[-.222,.15,-.222]]:
         x,y,z = cam.xmat.reshape(3,3).T @ (p-cam.xpos)
         assert max(abs(y), .75*abs(x)) < -z*np.tan(np.radians(35))
+
+
+def test_standing_entry_matches_commands():
+    from eye_level_arm.control.ik import panel
+    eye = (0., -.80789, .873)
+    start = np.radians(motion.CONFIG["pose_deg"]["sit"])
+    plan = motion.plan_move(start, eye, (0,1,0))
+    points = (*plan.waypoints, plan.q_goal)
+    first = None
+    for t in np.arange(0., sum(plan.durations_s), .005)[::-1]:
+        y,z,_ = panel(motion.route_command(start, points, plan.durations_s, t))
+        if not (.5 <= np.hypot(y-eye[1], z-eye[2]) <= .7 and abs((z-eye[2])*1000+plan.drop_mm) <= 30):
+            break
+        first = t
+    assert motion.standing_entry(plan, eye, plan.drop_mm) == pytest.approx(first)

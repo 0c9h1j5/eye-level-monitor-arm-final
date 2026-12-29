@@ -180,6 +180,15 @@ def standing_path_clear(plan, eyes):
     return True
 
 
+def can_keep_standing(goal, eye, drop):
+    """등록·현재 관측 두 번의 잡음 여유를 남긴다."""
+    y, z, angle = panel(goal)
+    margin = 2*CFG["standing"]["observation_noise_m"]
+    return bool(LIMIT["min_m"]+margin <= math.hypot(y-eye[1], z-eye[2]) <= LIMIT["max_m"]-margin
+                and abs((z-eye[2])*1000+drop) <= LIMIT["error_mm"]-1000*margin
+                and abs(math.degrees(angle)) <= LIMIT["tilt_deg"])
+
+
 class Tracking:
     """10 Hz 관측만으로 이동과 정착을 구분한다. 정답·전환 시각은 받지 않는다."""
 
@@ -189,34 +198,42 @@ class Tracking:
         self.monitor = PostureMonitor(person)
         self.previous = center(person)
         self.last_move = None
-        self.rising = False
+        self.rising = self.from_recline = self.approached = False
 
-    def update(self, person, t, q, *, command=None, ratio=None):
+    def update(self, person, t, q, *, command=None, ratio=None, following=False):
         m = self.monitor
         events = m.update(person, t)
         here = center(person)
         dy, dz = here[1] - self.previous[1], here[2] - self.previous[2]
         self.previous = here
         # 흔들림 최대 차 1 mm보다 큰 관측 변화. 숙임은 경고 전에도 추종하지 않는다.
-        moving = math.hypot(dy, dz) > CFG["motion"]["moving_m"]
+        threshold = CFG["motion"]["moving_m"]
+        moving = math.hypot(dy, dz) > threshold
+        standing = CFG["standing"]
         if moving:
             self.last_move = t
-            self.rising = dz > CFG["motion"]["moving_m"]
+            rising = dz > threshold
+            if rising and not self.rising:
+                self.from_recline = panel(q)[2] > G32/2
+            self.rising = rising
         held = 0. if self.last_move is None else round(t - self.last_move, 6)
         direction = None
-        standing = CFG["standing"]
-        reclined = panel(q)[2] > G32/2
-        threshold = standing["recline_rise_m" if reclined else "sit_rise_m"]
         rise = person.eye[2] - self.seated_z if self.seated_z is not None else 0.
-        if self.rising and moving and rise > threshold:
-            guess = (plan_move(q, *self.stored) if reclined else
-                     plan_move(q if command is None else command, *self.stored, segment_ok, ratio, direct=True))
+        limit = standing["recline_rise_m" if self.from_recline else "sit_rise_m"]
+        returning = (self.from_recline and self.rising and
+                     person.eye[1] <= self.stored[0][1] + standing["recline_rise_m"])
+        closing = dz < -threshold or (dy > threshold and not returning)
+        if held >= CFG["follow"]["approach_hold_s"]:
+            self.approached = self.rising = False
+        elif closing and (following or (self.rising and (not self.from_recline or rise > limit))):
+            self.approached = True
+        if self.rising and moving and rise > limit and not self.approached:
+            guess = plan_move(q if command is None else command, *self.stored, segment_ok, ratio)
             if guess.result == "ok":
                 direction = any(toward(q, guess.q_goal, x) for x in (person.eye, here))
                 if direction and rise > standing["sit_rise_m"] and standing_path_clear(
                         guess, (person.eye, self.stored[0])):
                     direction = False
-        closing = dz < -CFG["motion"]["moving_m"] or (dy > CFG["motion"]["moving_m"] and not self.rising)
         if m.lean.candidate(person) or not person.face_visible:
             moving, held, direction = False, 0., None
         return events, moving, held, direction, closing
@@ -329,7 +346,7 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
     aligned_since = None
     pending_plan = active_plan = None
     want_target = None          # 이동 중 들어온 계획 요청: 감속해 멈춘 뒤 세운다
-    direct = comparing = False
+    comparing = False
     recline_goal = None
     finishing = False
     tracking = None
@@ -337,8 +354,6 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
     descent_plan = None
 
     def target_plan(q, eye, gaze):
-        if direct:
-            return plan_move(q, eye, gaze, segment_ok, stop_model.ratio, direct=True)
         return plan_move(q, eye, gaze, segment_ok, stop_model.ratio)
 
     def descent_refusal(t):
@@ -379,7 +394,7 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
             if tracking.seated_z is None and t >= sc.register_t and person.face_visible:
                 tracking.seated_z = person.eye[2]
             events, moving, held, direction, closing = tracking.update(
-                person, t, q_now, command=ex.q_cmd, ratio=stop_model.ratio)
+                person, t, q_now, command=ex.q_cmd, ratio=stop_model.ratio, following=active_plan is not None or comparing or finishing)
         # 보정 관측이 등록값의 센서 오차 안이면 등록된 높이를 유지한다.
         measured = np.array(person.eye, copy=True)
         if person.gaze[2] <= 0 and abs(measured[2]-tracking.stored[0][2]) <= CFG["standing"]["observation_noise_m"]:
@@ -402,7 +417,7 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
             log_event(out / "events.jsonl", t, {"palm": True})
         if want_target is not None and not ex.busy(t) and stopped:     # 명령 감속이 끝나고 관절도 멈춘 뒤
             pending_plan = target_plan(ex.q_cmd, *want_target)
-            log_event(out / "events.jsonl", t, {"direct": direct, "eye": list(want_target[0]), "gaze": list(want_target[1]),
+            log_event(out / "events.jsonl", t, {"eye": list(want_target[0]), "gaze": list(want_target[1]),
                                                  "from_rad": pending_plan.q_from, "goal_rad": pending_plan.q_goal,
                                                  "drop_mm": pending_plan.drop_mm, "plan": pending_plan.result, "reason": pending_plan.reason, "goal_deg": None if pending_plan.q_goal is None
                                                  else np.round(np.degrees(pending_plan.q_goal), 2).tolist(),
@@ -412,9 +427,16 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
         same_goal = False
         if comparing and active_plan is not None and not moving and held >= CFG["follow"]["approach_hold_s"]:
             comparing = False
-            correction = target_plan(active_plan.q_from if direct else q_now, measured, person.gaze)
-            same_goal = (correction.result == "ok" and correction.drop_mm == active_plan.drop_mm
-                         and np.allclose(correction.q_goal, active_plan.q_goal, atol=1e-9, rtol=0))
+            correction = target_plan(active_plan.q_from, measured, person.gaze)
+            if correction.result == "ok" and correction.drop_mm:
+                same_goal = can_keep_standing(active_plan.q_goal, measured, correction.drop_mm)
+                if same_goal and correction.drop_mm != drop:
+                    drop = correction.drop_mm
+                    aligned_since = None
+                    log_event(out / "events.jsonl", t, {
+                        "kept": True, "eye": list(measured), "gaze": list(person.gaze),
+                        "from_rad": active_plan.q_from, "goal_rad": active_plan.q_goal,
+                        "drop_mm": drop})
         obs = Observation(
             t=t, person=person, events=events, person_closing=closing, finishing=finishing,
             last_heartbeat_s=t if hb_ok else sc.loss_t, button=stop_input[0], encoder_fault=False,
@@ -442,10 +464,6 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
         submitted, pending_plan = obs.plan, None
         if cmd.action == "plan":
             aligned_since = None            # 새 목표: 기준 1 s 유지를 처음부터 다시 잰다
-            if cmd.target == "stored":
-                direct = bool(panel(q_now)[2] <= G32/2)
-            elif active_plan is None:
-                direct = False
             comparing = cmd.target == "stored"
             target = sc.stored if cmd.target == "stored" else (measured, person.gaze)
             if ex.busy(t):
@@ -485,6 +503,7 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
             active_plan = None
         else:   # hold 등
             if cmd.state != "S3":
+                comparing = False
                 want_target = None          # 계획 요청이 취소됐다(정지·연결 끊김 등)
             if (cmd.state not in ("S1", "S2") or not obs.reserve_ok or obs.follow_off or closing
                     or events.absent or events.head_forward or events.shoulder_forward or cmd.warning_sound):
@@ -580,10 +599,15 @@ def score(trace, sc, out, *, fixed_drop=None):
         if not all(math.isfinite(v) for v in (*eye, *gaze)) or len(eye) != 3 or len(gaze) != 3:
             return False
         # 높이만으로 부족한 경우까지 같은 출발각에서 거리 제한 후보를 재현한다.
-        replay = plan_move(plan["from_rad"], eye, gaze, segment_ok, StopTorqueModel().ratio,
-                           direct=plan.get("direct", False))
-        return (replay.result == "ok" and replay.drop_mm == drop
-                and np.allclose(replay.q_goal, plan["goal_rad"], atol=1e-10, rtol=0))
+        replay = plan_move(plan["from_rad"], eye, gaze, segment_ok, StopTorqueModel().ratio)
+        if replay.result != "ok" or replay.drop_mm != drop:
+            return False
+        if plan.get("kept"):
+            original = next((e for e in reversed(events) if e["t"] < plan["t"] and e.get("plan") == "ok"), None)
+            return (original is not None and original.get("goal_rad") == plan["goal_rad"]
+                    and original.get("from_rad") == plan["from_rad"]
+                    and can_keep_standing(plan["goal_rad"], eye, drop))
+        return np.allclose(replay.q_goal, plan["goal_rad"], atol=1e-10, rtol=0)
 
     def valid_drop(samples):
         checked = set()
@@ -595,7 +619,9 @@ def score(trace, sc, out, *, fixed_drop=None):
             if "raw_err_mm" in r and not math.isclose(r["raw_err_mm"]+drop, r["err_mm"], abs_tol=0.005000001):
                 return False
             if fixed_drop is None and drop > config["default_mm"]:
-                plan = next((a for a in reversed(events) if a["t"] <= r["t"] and a.get("plan") == "ok"), {})
+                plan = next((a for a in reversed(events) if
+                             (a["t"] <= r["t"] and a.get("plan") == "ok") or
+                             (a["t"] < r["t"] and a.get("kept"))), {})
                 key = (plan.get("t"), drop)
                 if key not in checked:
                     if not supported(plan, drop):

@@ -442,7 +442,7 @@ def test_between_samples_and_distance_limited_goal(tmp_path, monkeypatch):
     assert verdict(rows,"R-11") == verdict(rows,"R-12") == ["합격"]
     assert by_req(rows,"R-12")[0]["value"] == 43.502
     assert verdict(rows,"R-02","서기") == ["합격"]
-    assert '127.043108' in (tmp_path/"events.jsonl").read_text()
+    assert '136.717879' in (tmp_path/"events.jsonl").read_text()
 
 
 @pytest.mark.parametrize("start,end,approval", [(43.2, 43.9, 51.), (51.5, 52., 52.2)])
@@ -577,9 +577,9 @@ def test_aborted_rise(tmp_path):
 
 def test_direct_drop_limit():
     from eye_level_arm.run import plan_move
-    p = plan_move(np.zeros(6), (0, -.80789, 1.0171), (0, 1, 0), direct=True)
+    p = plan_move(np.zeros(6), (0, -.80789, 1.0171), (0, 1, 0))
     assert p.result == "ok" and p.drop_mm == 150
-    assert plan_move(np.zeros(6), (0, -.80789, 1.025), (0, 1, 0), direct=True).result == "no_solution"
+    assert plan_move(np.zeros(6), (0, -.80789, 1.025), (0, 1, 0)).result == "no_solution"
 
 
 def test_standing_path_interior():
@@ -600,8 +600,70 @@ def test_direct_from_low_seated_eye(tmp_path, seed):
     from eye_level_arm.run import SIT_STAND
     rows = run(tmp_path, SIT_STAND, seed=seed)
     events = [json.loads(x) for x in (tmp_path/"events.jsonl").read_text().splitlines()]
-    assert len([e for e in events if e.get("direct") and e.get("plan") == "ok"]) == 1
+    assert len([e for e in events if e["t"] >= 11.7 and e.get("plan") == "ok"]) == 1
     with (tmp_path/"trace.csv").open() as f:
         assert min(float(row["dist_m"]) for row in csv.DictReader(f) if row["posture"] == "stand") >= .50
+    if seed == 106:
+        assert by_req(rows, "R-01")[-1]["value"] >= .51
     for req in ("R-01", "R-02", "R-14", "R-03"):
         assert verdict(rows, req, "서기") == ["합격"], (seed, req, by_req(rows, req))
+
+
+@pytest.mark.parametrize("height,delta", [(169.5,0), (169.6,0), (170,15), (182,1)])
+def test_standing_height_offset(tmp_path, monkeypatch, height, delta):
+    from eye_level_arm.run import SIT_STAND
+    init = Scenario.__init__
+
+    def shifted(self, *args, **kwargs):
+        init(self, *args, **kwargs)
+        self.offset["stand"][1] += delta/1000
+
+    monkeypatch.setattr(Scenario, "__init__", shifted)
+    rows = run(tmp_path, SIT_STAND, height_cm=height, logs=tmp_path)
+    for req in ("R-01", "R-02", "R-03", "R-14"):
+        assert verdict(rows, req, "서기") == ["합격"], by_req(rows, req)
+    events = [json.loads(x) for x in (tmp_path/"events.jsonl").read_text().splitlines()]
+    assert sum(e.get("action") == "plan" and e["t"] >= 12 for e in events) == 1
+    if height == 182:
+        kept = next(e for e in events if e.get("kept"))
+        with (tmp_path/"trace.csv").open() as f:
+            trace = list(csv.DictReader(f))
+        def replay():
+            (tmp_path/"events.jsonl").write_text("".join(json.dumps(x)+"\n" for x in events))
+            return verdict(score(trace, Scenario(SIT_STAND, height_cm=height), tmp_path), "R-02", "서기")
+        for e in events:
+            e["direct"] = False
+        assert replay() == ["합격"]
+        kept["goal_rad"][2] += .01
+        assert replay() == ["불합격"]
+
+
+@pytest.mark.parametrize("start", [12.4, 12.8, 13.6, 25.8, 26.6])
+def test_rising_approach(tmp_path, monkeypatch, start):
+    from eye_level_arm.run import SCRIPT
+    eye, shoulder = Scenario.eye, Scenario.shoulder
+
+    def advance(t):
+        return .09 * np.clip((t-start)/.7, 0., 1.)
+
+    def shifted(self, t):
+        e, gaze = eye(self, t)
+        return e + [0., advance(t), 0.], gaze
+
+    monkeypatch.setattr(Scenario, "eye", shifted)
+    monkeypatch.setattr(Scenario, "shoulder", lambda self,t: shoulder(self,t)+[advance(t),0.])
+    onset = 12. if start < 25 else 25.
+    script = SCRIPT[:2 if onset == 12 else 3] + [(onset,"to_stand"), (onset+13,"end")]
+    run(tmp_path, script, logs=tmp_path)
+    events = [json.loads(x) for x in (tmp_path/"events.jsonl").read_text().splitlines()]
+    with (tmp_path/"trace.csv").open() as f:
+        trace = list(csv.DictReader(f))
+    assert any(e.get("target") == "stored" and onset <= e["t"] <= start for e in events)
+    approach = next(float(x["t"]) for x in trace if float(x["t"]) > start and
+                    (onset == 12 or float(x["eye_y"]) > -.80789+.022))
+    stable = max(onset+1.5, start+.7)+1
+    assert next(x["state"] for x in trace if float(x["t"]) == approach) == "S1"
+    assert any(e.get("stopped") and approach <= e["t"] <= approach+1 for e in events)
+    plans = [e["t"] for e in events if e.get("action") == "plan" and e["t"] >= approach]
+    assert plans and plans[0] >= stable-1e-6
+    assert all(x["action"] not in ("plan", "move") for x in trace if approach <= float(x["t"]) < stable-1e-6)

@@ -10,7 +10,7 @@ from eye_level_arm.run import CFG, REST, StopTorqueModel, descent_segment_ok, ru
 def test_offset_standing():
     p = plan_move(np.radians([0,19,-20,34,0,0]), (0,-.730,1.), (0,1,0),
                   segment_ok, StopTorqueModel().ratio)
-    assert p.result == "ok" and 126.718 < p.drop_mm <= 127.22
+    assert p.result == "ok" and p.drop_mm == pytest.approx(136.717879, abs=.000001)
     y,z,a = panel(p.q_goal)
     assert .5 <= np.hypot(y+.730,z-1) <= .7
     assert abs((z-1)*1000+p.drop_mm) <= 30 and abs(np.degrees(a)) <= 10
@@ -44,7 +44,7 @@ def test_noisy_registered_eye(tmp_path):
     with (tmp_path/"trace.csv").open() as f:
         rows=list(csv.DictReader(f))
     assert all(row["ok"] == "1" for row in rows[-11:])
-    assert float(rows[-1]["drop_mm"]) == pytest.approx(64.7420168, abs=.001)
+    assert float(rows[-1]["drop_mm"]) == pytest.approx(74.7420168, abs=.001)
 
 
 def test_offset_approach_speed():

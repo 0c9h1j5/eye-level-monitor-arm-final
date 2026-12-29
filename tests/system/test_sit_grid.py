@@ -13,10 +13,10 @@ def test_all_sitting_eyes():
     up, down = ([float(r[k]) for r in rows] for k in ("to_stand_s", "to_sit_s"))
     assert (sum(t > 6 for t in up), sum(t > 6 for t in down)) == (0, 2)
     assert sum(max(a, b) > 6 for a, b in zip(up, down)) == 2
-    assert (max(up), max(down)) == (5.815, 6.130)
+    assert (max(up), max(down)) == (5.640, 6.130)
     assert {(int(r["dy_mm"]), int(r["dz_mm"])): t for r, t in zip(rows, down) if t > 6} == {
         (-50, -20): 6.130, (-40, -20): 6.060,
     }
     for r in rows:
         angles = tuple(float(r[f"stand_j{j}_deg"]) for j in (2, 3, 4))
-        assert angles == ((-8, -35, 35) if int(r["dz_mm"]) == -20 else (-6, -42.5, 48))
+        assert angles == ((-8, -33.29706, 31.29706) if int(r["dz_mm"]) == -20 else (-6, -42.5, 48))

@@ -217,7 +217,7 @@ def _candidates(eye, gaze, distances):
 DEFAULT_DISTANCES = tuple(CONFIG["alignment"]["distances_m"])
 
 
-def standing_drop(eye, gaze, *, direct=False):
+def standing_drop(eye, gaze, *, margin_mm=0.):
     """수평 시선 서기. J2=0, J4 상한, 면 각 −10°에서 가장 높은 중심을 얻는다.
 
     z = 239+365 cos B−235 sin C−150.9 sin A+14 cos A (mm).
@@ -230,8 +230,8 @@ def standing_drop(eye, gaze, *, direct=False):
     wrist = CONFIG["joint"]["j4_max_deg"]
     top = np.radians([0,0,-wrist-al["tilt_deg"],wrist,0,0])
     required = (eye[2]-panel(top)[1])*1000 - al["error_mm"]
-    if direct and required <= s["max_mm"]:
-        required = min(required + s["entry_margin_mm"], s["max_mm"])
+    if required <= s["max_mm"]:
+        required = min(required + margin_mm, s["max_mm"])
     return max(s["default_mm"], required)
 
 
@@ -250,6 +250,9 @@ def standing_candidates(eye, drop):
                  +.014*math.cos(math.radians(tilt))-target)/.235
             c = max(tilt-wrist, math.degrees(math.asin(max(-1.,min(1.,v)))))
             yield tuple(np.radians([0,b,c-b,tilt-c,0,0]))
+
+
+    yield tuple(np.radians(CONFIG["standing"]["short_wrist_deg"]))
 
 
 def distance_limited_standing(eye):
@@ -294,7 +297,40 @@ def distance_limited_standing(eye):
             yield max(s["default_mm"], (eye[2]-z)*1000-al["error_mm"]), q
 
 
-def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAULT_DISTANCES, *, direct=False) -> MovePlan:
+def standing_entry(plan, eye, drop):
+    """5 ms마다 동기 사다리꼴과 옆면 사슬을 계산해 마지막 이탈 다음 시각을 찾는다."""
+    from eye_level_arm.control.ik import PANEL, PIVOTS
+    al = CONFIG["alignment"]
+    links = np.diff([*PIVOTS, PANEL], axis=0)
+    points = (plan.q_from, *plan.waypoints, plan.q_goal)
+    first = total = sum(plan.durations_s)
+    for start, end, duration in reversed(list(zip(points, points[1:], plan.durations_s))):
+        total -= duration
+        limits = _progress_limits(start, end)
+        if limits is None:
+            first = total
+            continue
+        v, a = limits
+        base = trapezoid_duration(start, end)
+        ramp = min(v/a, base/2)
+        t = np.arange(0., duration, .005)
+        u = t * (base/duration)
+        progress = np.where(u < ramp, .5*a*u*u, np.where(
+            u <= base-ramp, a*ramp*(u-.5*ramp), 1-.5*a*(base-u)**2))
+        angles = np.cumsum(start[1:4] + progress[:, None]*np.subtract(end[1:4], start[1:4]), axis=1)
+        c, sn = np.cos(angles), np.sin(angles)
+        y = PIVOTS[0][0] + c@links[:,0] - sn@links[:,1]
+        z = PIVOTS[0][1] + sn@links[:,0] + c@links[:,1]
+        d = np.hypot(y-eye[1], z-eye[2])
+        outside = np.flatnonzero((d < al["min_m"]) | (d > al["max_m"]) |
+                                 (np.abs((z-eye[2])*1000+drop) > al["error_mm"]))
+        if outside.size:
+            return min(first, total + (outside[-1]+1)*.005)
+        first = total
+    return max(0., first)
+
+
+def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAULT_DISTANCES) -> MovePlan:
     """R-01·02를 지키는 해 중 R-14 만족을 우선하고 대체안의 면 오차를 기록한다."""
     from eye_level_arm.interfaces import MovePlan
     q_from = tuple(map(float, q_from))
@@ -303,7 +339,7 @@ def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAU
         return (tilt > CONFIG["alignment"]["tilt_deg"], rank if tilt <= CONFIG["alignment"]["tilt_deg"] else tilt, tilt, sum(abs(x-y) for x,y in zip(q, q_from)))
     valid = segment_ok or static_segment_ok
     failure = MovePlan("no_solution", None, q_from=q_from, reason="R-01·02 만족 해 없음")
-    drop = standing_drop(eye, gaze, direct=direct)
+    drop = standing_drop(eye, gaze, margin_mm=CONFIG["standing"]["entry_margin_mm"])
     if drop > CONFIG["standing"]["max_mm"]:
         return MovePlan("no_solution", None, q_from=q_from, reason="서기 기준선 한도 초과")
     if drop:
@@ -317,19 +353,19 @@ def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAU
             if (al["min_m"] <= dist <= al["max_m"] and err <= al["error_mm"]+1e-8
                     and abs(math.degrees(a)) <= al["tilt_deg"]):
                 choices.append((drop, abs(math.degrees(a)), q))
-        # 낮은 앉기에서 손목 이동 때문에 기준각 명령이 길어지면
-        # 중심 위치는 비슷하고 손목 회전을 줄이는 후보를 먼저 확인한다.
-        if direct and choices:
-            scene = tuple(np.radians(CONFIG["pose_deg"]["scene_stand"]))
-            if choices[0][2] == scene and trapezoid_duration(q_from, scene) > al["deadline_s"]:
-                q = tuple(np.radians(CONFIG["standing"]["short_wrist_deg"]))
-                y, z, angle = panel(q)
-                tilt = abs(math.degrees(angle))
-                if (al["min_m"] <= math.hypot(y-eye[1], z-eye[2]) <= al["max_m"]
-                        and abs((z-eye[2])*1000+drop) <= al["error_mm"]
-                        and tilt <= al["tilt_deg"]
-                        and trapezoid_duration(q_from, q) < trapezoid_duration(q_from, scene)):
-                    choices.insert(0, (drop, tilt, q))
+        # 등록 오차 여유를 확보한 후보를 먼저 검사한다. 같은 등급은 생성 순서다.
+        reserve = CONFIG["standing"]["eye_variation_m"] + 2*CONFIG["standing"]["observation_noise_m"]
+
+        def near_limit(choice):
+            y, z, _ = panel(choice[2])
+            dist = math.hypot(y-eye[1], z-eye[2])
+            if (abs((z-eye[2])*1000+drop) > al["error_mm"]-1000*reserve or
+                    not al["min_m"]+reserve <= dist <= al["max_m"]-reserve):
+                return 2
+            fit = CONFIG["reference_fit"]
+            return 0 if fit["min_m"]+reserve <= dist <= fit["max_m"]-reserve else 1
+
+        choices.sort(key=near_limit)
         if not choices:
             for needed,q in sorted(distance_limited_standing(eye), key=lambda v: v[0]):
                 if needed <= CONFIG["standing"]["max_mm"] and abs(
@@ -337,19 +373,52 @@ def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAU
                     choices.append((needed, al["tilt_deg"], q))
     else:
         choices = sorted(_candidates(tuple(eye), tuple(gaze), tuple(distances)), key=priority)
+    budget = CONFIG["standing"]["entry_budget_s"]
+    deferred = []
+    best = None
     for rank, tilt, goal in choices:
         route = interlock_waypoints(q_from, goal, valid)
         if route is None:
             failure = MovePlan("blocked", goal, q_from=q_from, reason="연동 또는 정지 토크 한도")
             continue
+        if drop:
+            rank = math.ceil(rank*1e6)/1e6
+            preview = plan_route(q_from, route, valid)
+            if preview.result != "ok":
+                failure = preview
+                continue
+            estimate = standing_entry(preview, eye, rank)
+            if estimate > budget:
+                deferred.append((estimate, rank, route))
+                continue
         plan = plan_route(q_from, route, valid, ratio_fn, result_goal=goal)
-        if plan.result == "ok":
-            # 내림을 1 nm 단위로 올려 역기구학과 장면 변환의 부동소수점 차이를 흡수한다.
-            plan.drop_mm = math.ceil(rank*1e6)/1e6 if drop else 0.
+        if plan.result != "ok":
+            failure = plan
+            continue
+        if not drop:
             if tilt > CONFIG["alignment"]["tilt_deg"]:
                 plan.reason = f"R-14 만족 경로 없음 · 최소 면 오차 {tilt:.2f}°"
             return plan
-        failure = plan
+        plan.drop_mm = rank
+        actual = standing_entry(plan, eye, rank)
+        if actual <= budget:
+            return plan
+        if best is None or actual < best[0]:
+            best = actual, plan
+    # 토크 검사로 시간이 늘어날 수 있다. 더 빠를 가능성이 있는 경로만 추가 검사한다.
+    for estimate, rank, route in sorted(deferred, key=lambda x: x[0]):
+        if best and estimate >= best[0]:
+            break
+        plan = plan_route(q_from, route, valid, ratio_fn)
+        if plan.result != "ok":
+            failure = plan
+            continue
+        plan.drop_mm = rank
+        actual = standing_entry(plan, eye, rank)
+        if best is None or actual < best[0]:
+            best = actual, plan
+    if best:
+        return best[1]
     return failure
 
 

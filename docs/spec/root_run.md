@@ -64,6 +64,8 @@ D03 R-01·02는 자세 마지막 표본을 본다. 적응 채점은 선택 내�
 
 기대기에서 올라올 때 등록 앉은 눈보다 22 mm를 넘게 높아지기 전에는 서기 목표로 출발하지 않는다. 자세별 20 mm와 등록·현재 관측 두 번의 잡음 합계 1 mm를 넘는 값이다. 앉은 높이에 머물면 1초 뒤 실제 눈으로 계획한다. 근거 D06-5 S-06·07, 시험 test_recline_return·test_short_seated_pause.
 
-D03 R-01·02·03, D06-5 S-06·07. 기대기에서 22 mm, 앉기에서 60 mm 초과 상승을 구분한다. 다가오는 서기 후보는 현재 눈과 저장된 눈에서 모든 구간의 거리 하한을 확인해야 조기 출발한다. 보정 목표각과 내림이 같으면 감속하지 않는다. 채점은 자세 이름과 실제 전환 시각을 쓴다. 시험 test_direct_standing, test_six_transitions, test_seated_stretch, test_aborted_rise.
+D03 R-01·02·03, D06-5 S-06·07. 기대기에서 22 mm, 앉기에서 60 mm 초과 상승을 구분한다. 다가오는 서기 후보는 현재 눈과 저장된 눈에서 모든 구간의 거리 하한을 확인해야 조기 출발한다. 보정 내림을 적용해도 진행 목표가 거리 501~699 mm, 높이 오차 ±29 mm, 면 오차 10° 이내이면 감속하지 않는다. 채점은 자세 이름과 실제 전환 시각을 쓴다. 시험 test_direct_standing, test_six_transitions, test_seated_stretch, test_aborted_rise.
 
-앉기 출발의 보정 비교는 원래 출발각으로 목표를 다시 골라 진행률 때문에 선택이 달라지지 않게 한다. 다른 목표의 실행 경로는 감속 후 실제 출발각에서 다시 계산한다. 시험 test_direct_from_low_seated_eye.
+서기 보정 비교는 원래 출발각으로 목표를 다시 골라 진행률 때문에 선택이 달라지지 않게 한다. 다른 목표의 실행 경로는 감속 후 실제 출발각에서 다시 계산한다. 시험 test_direct_from_low_seated_eye.
+
+D06-5 S-06·08. 상승 중에도 접근 시 정지하고 안정 1초 전에는 재출발하지 않는다. 목표 유지 시 실측 내림의 근거와 실제 유지각을 별도로 남긴다. 시험 test_rising_approach, test_standing_height_offset.

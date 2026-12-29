@@ -33,3 +33,5 @@ O4 구간과 안착 유지, 관절별 속도·가속, R-14 우선·대체·도�
 test_direct_drop_limit에서 앉기 출발 내림 상한과 초과 거부를 확인한다. test_standing_path_interior에서는 양 끝이 허용 거리여도 중간이 가까운 경로를 거부한다.
 
 test_direct_from_low_seated_eye에서 낮은 앉기 여덟 건의 서기 계획 수, 이동 중 눈 거리, 끝점 거리·높이·면 각과 진입을 검사한다. [전후 비교](../../logs/day13/direct/wrist.csv)
+
+test_standing_entry_matches_commands에서 5 ms 명령과 벡터화한 마지막 이탈 시각을 대조한다. test_day13_stand는 정적 최소 내림과 실행 여유를 분리한다.

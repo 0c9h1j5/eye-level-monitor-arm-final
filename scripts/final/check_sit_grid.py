@@ -43,7 +43,7 @@ def main():
         sit = plan_move(stand, eye, EYES["sit"][1], segment_ok, model.ratio)
         if sit.result != "ok":
             raise ValueError((dy, dz, sit.result))
-        up = plan_move(sit.q_goal, *EYES["stand"], segment_ok, model.ratio, direct=True)
+        up = plan_move(sit.q_goal, *EYES["stand"], segment_ok, model.ratio)
         if up.result != "ok":
             raise ValueError((dy, dz, up.result))
         out.writerow([dy, dz, *np.degrees(sit.q_goal[1:4]).round(5),
