@@ -45,3 +45,17 @@ def test_noisy_registered_eye(tmp_path):
         rows=list(csv.DictReader(f))
     assert all(row["ok"] == "1" for row in rows[-11:])
     assert float(rows[-1]["drop_mm"]) == pytest.approx(64.7420168, abs=.001)
+
+
+def test_offset_approach_speed():
+    from eye_level_arm.control.motion import route_command
+    start = np.radians([123.9,-10,-25,40,60,-92])
+    p = plan_descent(start, REST, descent_segment_ok, StopTorqueModel().ratio)
+    assert p.result == "ok" and sum(p.durations_s) <= 30
+    assert np.degrees(p.waypoints[-1][1:3]) == pytest.approx([18.,55.4])
+    t0 = sum(p.durations_s[:-2])
+    path = [route_command(start, (*p.waypoints,p.q_goal), p.durations_s,t,descent=True)
+            for t in np.arange(t0,sum(p.durations_s),.01)]
+    velocity = np.degrees(np.diff(path,axis=0))/.01
+    assert np.max(np.abs(velocity)) <= 1+1e-8
+    assert np.max(np.abs(np.diff(velocity,axis=0)))/.01 <= 2+1e-8
