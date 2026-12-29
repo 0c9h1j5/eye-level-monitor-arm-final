@@ -358,3 +358,15 @@ def test_saved_demo_matches_current_scores_and_summary_except_revision(result):
     assert stored.pop("revision") == "1635699"
     current.pop("revision")
     assert current == stored
+
+
+def test_day13_missing_all_palms(result):
+    assert verdict(_rescore(result, "nopalms", lambda r, t: None, palms_kept=0), "R-12") == ["불합격"]
+
+
+def test_day13_retreat(tmp_path):
+    run(tmp_path, [(.5,"register"),(1.,"palm"),(12.,"to_recline"),(23.,"palm"),(26.,"end")])
+    with (tmp_path/"trace.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    assert sum(r["state"] == "S10" for r in rows) == 20
+    assert float(rows[-1]["q2_deg"]) == pytest.approx(11.2, abs=.5)

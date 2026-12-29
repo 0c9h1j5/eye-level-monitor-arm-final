@@ -191,3 +191,25 @@ def test_malformed_observation_never_raises(field, value):
     setattr(o, field, value)
     c = f.step(o)
     assert c.action in ("hold", "move", "plan") and f.guard_trips == 0
+
+
+@pytest.mark.parametrize("condition", [dict(stopped=False), dict(at_rest=True, rest_supported=True)])
+def test_day13_all_hold_counts(condition):
+    out = run_2ms(ready(), 2001, lambda k: OUT | condition)
+    assert out[-2][1].action == "hold"
+    assert out[-1][1].action == "short_brake"
+
+
+def test_day13_old_obstacle_requires_palm():
+    f = ready()
+    f.step(frame(0, gap_violation=True))
+    for k in range(1, 600):
+        assert f.step(frame(k*DT, external_power=False, gap_violation=k < 3,
+                            gap_recovered=k >= 3)).action == "hold"
+    assert f.step(frame(1.2, external_power=False, palm=True, gap_recovered=True)).action == "descend"
+
+
+def test_day13_simultaneous_support():
+    out = run_2ms(ready(), 4, lambda k: OUT | dict(stopped=k >= 2, at_rest=k >= 2,
+                                                 rest_supported=k >= 2, brake_shorted=k >= 3))
+    assert all(c.action == "hold" for _, c in out)
