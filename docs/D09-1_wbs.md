@@ -1,6 +1,6 @@
 # D09-1 상세 WBS와 개발 기준 — 눈높이 자동 모니터암
 
-D09-1 · 상세 WBS와 개발 기준 · 9일차 · 03 Design ⑨ · 작성 최현준(PM) · 검토 대기 · 상태 작성 · v1.24 · 2026-12-29
+D09-1 · 상세 WBS와 개발 기준 · 9일차 · 03 Design ⑨ · 작성 최현준(PM) · 검토 대기 · 상태 작성 · v1.25 · 2026-12-29
 
 과정 안내 9일차 양식(작업 · 담당 · 일차 · 산출물, 묶은 문서 판, 바꾸는 절차)으로 쓴 상세 WBS다. [D09 개발 기준](D09_development.md)과 함께 개발 기준 문서를 이룬다.
 
@@ -17,12 +17,12 @@ D09-1 · 상세 WBS와 개발 기준 · 9일차 · 03 Design ⑨ · 작성 최�
 | 1.1 | 팀 차터, 산출물 목록, 저장소·환경 | PM | 1 | 12-02 | [D02](D02_charter.md), [D02-1](D02-1_register.md), [D02-2](D02-2_env.md) | days.md(12-02, 1~3일차) |
 | 1.2 | 문제 정의 | PM | 2 | 12-02 | [D01](D01_problem.md), [D01-1](D01-1_look_reference.md) | days.md |
 | 1.3 | 요구사항 명세, 판정 시험, 판정 함수 | PM · 개발 | 3 | 12-02 | [D03](D03_requirements.md), `tests/unit/test_judge.py`, `src/eye_level_arm/logging/judge.py` | days.md |
-| 1.4 | 장면 구성표, 장면 XML·스크린샷, 시스템 구조·안전 개념 | 시뮬레이션·기구 | 4 | 12-03~07 | [D07](D07_scene.md), `scenes/desk.xml`, [D06](D06_architecture.md) | days.md(12-03~07, 4~7일차) |
+| 1.4 | 장면 구성표, 장면 XML·스크린샷, 시스템 구조·안전 개념 | 시뮬레이션·기구 | 4 | 12-03\~07 | [D07](D07_scene.md), `scenes/desk.xml`, [D06](D06_architecture.md) | days.md(12-03\~07, 4\~7일차) |
 | 2.1 | 기능 분해, 개념 설계, 환경 명세 | PM | 5 | 12-03~07 | [D06-1](D06-1_functions.md), [D06-2](D06-2_concept.md), [D02-2](D02-2_env.md) | days.md |
-| 2.2 | 기구 설계, 모델, 확인 그림 | 시뮬레이션·기구 | 6 | 12-03~07(최종 외형은 12-21~22) | [D06-3](D06-3_mechanism.md), `models/final/` | days.md, dev_log.md |
+| 2.2 | 기구 설계, 모델, 확인 그림 | 시뮬레이션·기구 | 6 | 12-03\~07(최종 외형은 12-21\~22) | [D06-3](D06-3_mechanism.md), `models/final/` | days.md, dev_log.md |
 | 2.3 | 구동·센서·부품표 | 구동(D06-4 작성 역할) | 7 | 12-03~07 | [D06-4](D06-4_drive_sensor_bom_plan.md) | days.md |
-| 2.4 | 동작 설계, 위험성 평가, 계획 위험 갱신 | 개발(D06-5) · QA(D08) · PM(D05) | 8 | 확인 필요(12-02~16 사이) | [D06-5](D06-5_behavior.md), [D08](D08_risk.md), [D05](D05_plan.md) | days.md(12-02~12-16, 1~9일차 문서) |
-| 2.5 | 구조 설계와 개발 기준(소프트웨어 구조, 시험 목록 v2, 개발 기준, 이 WBS) | QA(D04) · PM(이 WBS) · 개발(D06-6·D09) | 9 | 확인 필요(12-02~16 사이). 이 WBS는 12-22 작성 | [D06-6](D06-6_software.md), [D04](D04_tests.md), [D09](D09_development.md), 이 문서 | D05(9~10일차 완료), days.md |
+| 2.4 | 동작 설계, 위험성 평가, 계획 위험 갱신 | 개발(D06-5) · QA(D08) · PM(D05) | 8 | 확인 필요(12-02\~16 사이) | [D06-5](D06-5_behavior.md), [D08](D08_risk.md), [D05](D05_plan.md) | days.md(12-02\~12-16, 1\~9일차 문서) |
+| 2.5 | 구조 설계와 개발 기준(소프트웨어 구조, 시험 목록 v2, 개발 기준, 이 WBS) | QA(D04) · PM(이 WBS) · 개발(D06-6·D09) | 9 | 확인 필요(12-02\~16 사이). 이 WBS는 12-22 작성 | [D06-6](D06-6_software.md), [D04](D04_tests.md), [D09](D09_development.md), 이 문서 | D05(9\~10일차 완료), days.md |
 | 3.1 | 단위·전이 시험 작성 | QA(시험 관리) | 10 | 12-17 | `tests/unit/`, `tests/fsm/` | dev_log.md(10일차 2026-12-17) |
 | 3.2 | 모듈 명세 → 구현 요청·검토 → 점검표 | 개발(구현) · QA(점검표) | 10 | 12-17 | `docs/spec/`, `src/eye_level_arm/`, dev_log.md | dev_log.md |
 | 3.3 | 구조 대응표와 폴더 트리 | 개발(저장소) | 10 | 12-17 | [structure.md](structure.md) | dev_log.md |
@@ -58,13 +58,13 @@ D09-1 · 상세 WBS와 개발 기준 · 9일차 · 03 Design ⑨ · 작성 최�
 
 | 문서 | 판 |
 |---|---|
-| [D03 요구사항](D03_requirements.md)  | v3.25 |
-| [D04 시험 목록](D04_tests.md)  | v3.31 |
+| [D03 요구사항](D03_requirements.md)  | v3.26 |
+| [D04 시험 목록](D04_tests.md)  | v3.32 |
 | [D06 시스템 구조](D06_architecture.md) · [D06-6 소프트웨어 구조](D06-6_software.md)  | v2.10 · v2.6 |
-| [D06-3 기구](D06-3_mechanism.md) · [D06-4 구동·센서·부품표](D06-4_drive_sensor_bom_plan.md)  | v2.16 · v3.25 |
-| [D06-5 동작](D06-5_behavior.md) · [D08 위험성 평가](D08_risk.md)  | v3.20 · v3.27 |
-| [D07 장면 구성표](D07_scene.md) | v2.25 |
-| [최종 사양 기준표](final_spec.md) · [설정](../config/arm.toml)  | v2.25 · 1635699 |
+| [D06-3 기구](D06-3_mechanism.md) · [D06-4 구동·센서·부품표](D06-4_drive_sensor_bom_plan.md)  | v2.17 · v3.26 |
+| [D06-5 동작](D06-5_behavior.md) · [D08 위험성 평가](D08_risk.md)  | v3.21 · v3.27 |
+| [D07 장면 구성표](D07_scene.md) | v2.26 |
+| [최종 사양 기준표](final_spec.md) · [설정](../config/arm.toml)  | v2.26 · 1635699 |
 | [D09 개발 기준](D09_development.md)  | v1.3 |
 
 ## 바꿀 때
@@ -75,6 +75,7 @@ D09-1 · 상세 WBS와 개발 기준 · 9일차 · 03 Design ⑨ · 작성 최�
 
 ## 변경 이력
 
+- v1.25 (2026-12-29) 범위 사이의 글자가 취소선으로 보이지 않도록 물결표 표기를 고쳤다.
 - v1.24 (2026-12-29) 서기 화면 젖혀짐을 심각도 낮음인 결함 한 건으로 기록하고 개발 기준 문서의 판을 산출물 목록에 맞췄다.
 - v1.23 (2026-12-29) [12일차 평가](eval.md) 결과와 [결함 기록](defects.md)을 반영했다.
 - v1.22 (2026-12-29) 판정 범위와 결과표 호환 시험의 판을 갱신했다.

@@ -102,7 +102,7 @@ flowchart LR
 - v1.2: `gap_violation`에 직전 간격·시간, `balance_advice`에 `left_stop`을 더했다. `link_alive`의 제한 시간은 0.8 s(R-18)다(2026-12-09).
 - v1.3: `brake_command`·`brake_holds`를 더했다(브레이크 제안, 확정 전). 이 둘은 확정 전이라 시험 U-19·U-20도 제안이다.
 - v1.4: 2026-12-09. `monitor_state`·`install_limits`·`install_pinch`를 더하고 `balance_advice`에서 `left_stop`을 뺐다(출고 최대 조임 철회). `brake_command`·`brake_holds`는 J2·J3 2개로 확정. `Observation`에 `monitor`·`pinched`, `Command`에 `torque_limit`을 더했다. 함수 28 → 31개.
-- v1.6: 2026-12-11. `time_profile`을 더했다(함수 31 → 32개). 앞의 "4.0 s minimum jerk"에서 달라진 점: lean으로 가는 길 3개(sit·recline·stand → lean)는 같은 관절 직선 길을 벽 감속 시간 계획으로 간다(3.0~3.97 s, 가속 0.83~1.6 /s² 계단, jerk 제한 없음). **(2026-12-15 삭제: 벽이 없어 이 벽 감속 계획과 인자는 없앴다. D06-5)** `Fsm`에 S10 후퇴, `Observation.at_recline`, `Command.action="retreat"`를 더했다.
+- v1.6: 2026-12-11. `time_profile`을 더했다(함수 31 → 32개). 앞의 "4.0 s minimum jerk"에서 달라진 점: lean으로 가는 길 3개(sit·recline·stand → lean)는 같은 관절 직선 길을 벽 감속 시간 계획으로 간다(3.0\~3.97 s, 가속 0.83\~1.6 /s² 계단, jerk 제한 없음). **(2026-12-15 삭제: 벽이 없어 이 벽 감속 계획과 인자는 없앴다. D06-5)** `Fsm`에 S10 후퇴, `Observation.at_recline`, `Command.action="retreat"`를 더했다.
 - v1.5: 2026-12-11. `gap_violation` 0.16 → 0.60 s, `link_alive` 제한 시간 0.8 → 0.4 s(위 v1.2 줄은 당시 값).
 - v1.7: 2026-12-14 외형 4차 정렬. 웹캠을 카메라 2대로 고쳤다.
 - v1.8: 2026-12-14 결정(벽 없는 책상). `time_profile`·`gap_violation` 설명을 옵션으로 고쳤다(v1.12에서 삭제).
