@@ -158,3 +158,41 @@ def test_low_reserve_blocks_unlock():
     assert c.action == "hold" and c.warning_sound and "전원" in c.message
     assert f.step(signal(9, changed=True)).state == "S9"
     assert f.step(signal(10, palm=True)).action == "plan"
+
+
+@pytest.mark.parametrize("state, fault, recovery", [
+    ("S7", {"gap_violation": True}, {"gap_recovered": True}),
+    ("S8", {"encoder_fault": True}, {"confirm": True}),
+])
+def test_safety_stop_replaces_hold_but_approval_only_returns_to_idle(state, fault, recovery):
+    f = fixed()
+    assert f.step(signal(8, **fault)).state == state
+    f.step(signal(9))
+    assert f.step(signal(10, palm=True)).state == state   # 원인이 사라져도 확인이 필요하다
+    if state == "S7":
+        assert f.step(signal(11, palm=True, **recovery)).state == state
+        recovery = {}
+    c = f.step(signal(12, palm=True, **recovery))
+    assert (c.state, c.action) == ("S1", "hold")
+    assert f.step(signal(15, changed=True)).message == "맞출까요?"
+
+
+def test_disconnect_replaces_hold_and_requires_reconnection_before_approval():
+    f = fixed()
+    assert f.step(signal(8, link_ok=False)).state == "S6"
+    assert f.step(signal(9, link_ok=False)).action == "descend"
+    assert f.step(signal(10, at_rest=True, palm=True)).state == "S6"
+    c = f.step(signal(11, at_rest=True, palm=True))
+    assert (c.state, c.action) == ("S1", "hold")
+    assert f.step(signal(14, changed=True)).message == "맞출까요?"
+
+
+def test_power_return_does_not_restore_hold_or_cancel_emergency_landing():
+    f = fixed()
+    assert f.step(signal(8, external_power=False)).state == "outage"
+    assert f.step(signal(9, external_power=False)).action == "descend"
+    c = f.step(signal(10, palm=True, changed=True))
+    assert (c.state, c.action) == ("outage", "descend")
+    assert f.step(signal(11, at_rest=True, rest_supported=True)).action == "short"
+    c = f.step(signal(12, at_rest=True, rest_supported=True, brake_shorted=True))
+    assert (c.state, c.action) == ("off", "power_off")
