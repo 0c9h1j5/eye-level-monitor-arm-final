@@ -57,3 +57,23 @@ def test_mug_gap_also_applies_with_wrist_at_zero():
     q = np.radians([-13.9,15,0,-5,0,0])
     assert back(q).result != "ok"
     assert not Fsm()._return_ok(tuple(q))
+
+
+def test_nominal_decimal_returns_are_explicitly_checked():
+    from eye_level_arm.control.motion import rechecked_returns, verified_returns
+    model = StopTorqueModel()
+    missing = []
+    changed = 0
+    for q in verified_returns():
+        v = list(q)
+        v[4] += math.radians(-.001 if v[4] > 0 else .001)
+        decimal = tuple(np.radians(np.round(np.degrees(v), 3)))
+        changed += decimal != tuple(v)
+        if plan_descent(decimal, REST, descent_segment_ok, model.ratio).result != "ok":
+            missing.append(decimal)
+        other = list(decimal)
+        other[4] = np.nextafter(other[4], np.inf)
+        if tuple(other) not in rechecked_returns():
+            assert plan_descent(other, REST, descent_segment_ok, model.ratio).result != "ok"
+    assert len(verified_returns()) == 48 and changed == 20
+    assert len(missing) == 0
