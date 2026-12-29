@@ -10,7 +10,7 @@
 
 ## 실패 재현 방법
 
-`43d1e94`에서 `uv run python scripts/eval30.py --seed 101 --out results/repro101`을 실행한다. 다른 판은 시드와 새 출력 폴더를 함께 바꾼다. [시드별 압축 파일](../logs/eval_v09/)에서 events.jsonl의 두 번째 서기 계획과 trace.csv의 마지막 stand 행을 확인한다.
+`43d1e94`에서 `uv run python scripts/eval30.py --seed 101 --out results/repro101`을 실행한다. 다른 판은 시드와 새 출력 폴더를 함께 바꾼다. [시드별 압축 파일](../logs/eval_v09/)에서 같은 시드의 trace.csv와 gaps.csv를 시각(t)으로 대조한다. events.jsonl의 두 번째 서기 계획과 trace.csv의 마지막 stand 행을 확인한다.
 
 | 시드 | 보정 계획(초) | 마지막 서기(초) | 면 오차(°) | 거리(m) | 높이 오차(mm) |
 |---:|---:|---:|---:|---:|---:|

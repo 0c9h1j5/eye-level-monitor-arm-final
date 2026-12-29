@@ -51,6 +51,8 @@
 
 ## 시험 파일 배정
 
+아래 표는 `tests/`의 시험 파일 46개를 모았다.
+
 이전 장면의 계산 회귀 시험은 최종 외형 모델의 성능 판정에 쓰지 않는다.
 
 | 수준 | 파일 | 근거 |
@@ -182,8 +184,9 @@ eye-level-monitor-arm/
 │  ├─ system/
 │  └─ data/
 ├─ docs/
-│  ├─ README.md  D10_structure.md  dev_log.md  final_spec.md  cmf.md  days.md
+│  ├─ README.md  dev_log.md  final_spec.md  cmf.md  days.md
 │  ├─ D01~D12-1 문서와 D06-4_summary.html
+│  ├─ demo/
 │  ├─ spec/
 │  ├─ reference/
 │  ├─ img/
