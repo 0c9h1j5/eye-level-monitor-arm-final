@@ -52,7 +52,7 @@ def test_offset_approach_speed():
     start = np.radians([123.9,-10,-25,40,60,-92])
     p = plan_descent(start, REST, descent_segment_ok, StopTorqueModel().ratio)
     assert p.result == "ok" and sum(p.durations_s) <= 30
-    assert np.degrees(p.waypoints[-1][1:3]) == pytest.approx([18.,55.4])
+    assert np.degrees(p.waypoints[-2][1:3]) == pytest.approx([18.,55.4])
     t0 = sum(p.durations_s[:-2])
     path = [route_command(start, (*p.waypoints,p.q_goal), p.durations_s,t,descent=True)
             for t in np.arange(t0,sum(p.durations_s),.01)]
