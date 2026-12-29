@@ -107,14 +107,41 @@ def mechanical_ok(q_rad) -> bool:
             and _working_limits(j2, j3, j5, math.radians))
 
 
+def _front_nondecreasing(start, end):
+    """J3 단독 회전. 최소 모서리가 바뀌는 각에서 나눠 여유의 미분 부호를 확인한다."""
+    _, b, c, d, e, f = start
+    lo, hi = b+c+d, b+end[2]+d
+    # 여유 = 상수 + A cos x + B sin x − Σ r |u cos x + v sin x|
+    terms = ((306, math.sin(e)*math.cos(f), math.sin(f)),
+             (182, math.sin(e)*math.sin(f), -math.cos(f)))
+    cuts = {lo, hi, (lo+hi)/2}  # 각 구간은 π보다 짧아 미분의 양 끝 부호로 충분하다.
+    for _, u, v in terms:
+        root = math.atan2(-u, v)
+        k = math.ceil((lo-root)/math.pi)
+        while root+k*math.pi < hi:
+            cuts.add(max(lo, root+k*math.pi))
+            k += 1
+    cuts = sorted(cuts)
+    for left, right in zip(cuts, cuts[1:]):
+        x = (left+right)/2
+        a, h = 235*math.cos(d)+46+104.9*math.cos(e), 235*math.sin(d)+14
+        for radius, u, v in terms:
+            weight = math.copysign(radius, u*math.cos(x)+v*math.sin(x))
+            a -= weight*u
+            h -= weight*v
+        if any(h*math.cos(t)-a*math.sin(t) < 0 for t in (left, right)):
+            return False
+    return True
+
+
 def recovery_segment_ok(q_from, q_to) -> bool:
     """운전 하한 밖(J3 < −85°, 기구 범위 안)에서 켜졌을 때의 되돌림 구간: J3만 올려 운전 범위 안 자세로 간다(명세 safety 17)."""
     if not (mechanical_ok(q_from) and normal_goal(q_to) and six_axis_ok(q_to)):
         return False
     if math.degrees(q_from[2]) >= JOINT["j3_operating_min_deg"] - INTERLOCK["tol_deg"]:
         return False
-    same = all(abs(a - b) <= math.radians(INTERLOCK["tol_deg"]) for k, (a, b) in enumerate(zip(q_from, q_to)) if k != 2)
-    return same and q_to[2] > q_from[2] and static_segment_ok(q_from, q_to)
+    same = all(a == b for k, (a, b) in enumerate(zip(q_from, q_to)) if k != 2)
+    return same and q_to[2] > q_from[2] and _front_nondecreasing(q_from, q_to) and static_segment_ok(q_from, q_to)
 
 
 def interlock_segment_ok(q_from, q_to, *, returning=False) -> bool:

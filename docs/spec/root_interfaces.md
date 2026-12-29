@@ -35,3 +35,7 @@
 ## 2026-12-28 변경 기준 (이전 설명보다 우선)
 
 MovePlan.reason에 면 오차 초과 대체안이나 거부 이유를 기록한다.
+
+## 정지와 복구 보완
+
+Command.finish_move는 S3 맞춤 정상 완료 시에만 참이다. 근거 D03·D06-5. 시험 test_reserve_stop, test_initial_fault, test_fist, test_path_stop.

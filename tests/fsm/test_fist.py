@@ -197,3 +197,13 @@ def test_power_return_does_not_restore_hold_or_cancel_emergency_landing():
     assert f.step(signal(11, at_rest=True, rest_supported=True)).action == "short"
     c = f.step(signal(12, at_rest=True, rest_supported=True, brake_shorted=True))
     assert (c.state, c.action) == ("off", "power_off")
+
+
+@pytest.mark.parametrize("event", ["fist", "absent"])
+def test_reserve_and_stop_together(event):
+    f = moving()
+    c = f.step(signal(2.1, stopped=False, reserve_ok=False, **{event: True}))
+    assert c.state == ("S9" if event == "fist" else "S1")
+    assert c.warning_sound and not f._follow
+    for t in (2.2, 2.3, 3.5):
+        assert f.step(signal(t, posture_moving=True, move_toward_person=False, plan=OK)).action == "hold"

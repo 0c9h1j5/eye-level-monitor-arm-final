@@ -28,7 +28,7 @@ import numpy as np
 from eye_level_arm.config import load_config
 from eye_level_arm.control.ik import panel
 from eye_level_arm.control.motion import (alignment_error, plan_move, plan_descent, route_command,
-                                          stop_velocity)
+                                          stop_velocity, standing_drop)
 from eye_level_arm.decision.fsm import Fsm
 from eye_level_arm.interfaces import Observation, SelfCheck
 from eye_level_arm.io.notify import heartbeat, show_popup
@@ -430,12 +430,14 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
         else:   # hold 등
             if cmd.state != "S3":
                 want_target = None          # 계획 요청이 취소됐다(정지·연결 끊김 등)
-            if (active_plan is not None and obs.aligned and cmd.state == "S1" and not closing
-                    and not (events.absent or events.head_forward or events.shoulder_forward)):
+            if (cmd.state not in ("S1", "S2") or not obs.reserve_ok or obs.follow_off or closing
+                    or events.absent or events.head_forward or events.shoulder_forward or cmd.warning_sound):
+                finishing = False
+            elif active_plan is not None and cmd.finish_move:
                 tracking.monitor.set_reference(person)
                 events.posture_changed = False
                 finishing = True            # 기준에 들어와 끝난 맞춤: 남은 사다리꼴을 그대로 마친다
-            if ex.running(t) and (not finishing or cmd.state in ("S6", "S7", "S8", "S9", "outage")):
+            if ex.running(t) and not finishing:
                 ex.stop(t)                  # 그 밖의 멈춤은 명령 속도에서 150 ms 감속
             active_plan = None
         if not ex.running(t) or cmd.action in ("plan", "move", "descend"):
@@ -489,7 +491,7 @@ def _row(item, req, value, unit, verdict, note=""):
     return dict(item=item, requirement=req, value="" if value is None else value, unit=unit, verdict=verdict, note=note)
 
 
-def score(trace, sc, out):
+def score(trace, sc, out, *, fixed_drop=None):
     """같은 기록에서 요구별로 채점한다. 값과 판정을 다른 열에 두고, 대본이 다루지 않은 요구는 "미판정"이다.
 
     입력 시각은 대본의 예정이 아니라 기록에 실제로 남은 값(정지 입력·연결 열, 손바닥 사건)을 쓴다."""
@@ -508,12 +510,30 @@ def score(trace, sc, out):
         outside = not (LIMIT["min_m"] - tol_m <= r["dist_m"] <= LIMIT["max_m"] + tol_m and abs(r["err_mm"]) <= LIMIT["error_mm"] + tol_mm)
         return inside, outside
 
+    if fixed_drop not in (None, 0, 50):
+        raise ValueError("고정 비교는 0 또는 50 mm")
+
+    def valid_drop(samples):
+        config = CFG["standing"]
+        for r in samples:
+            drop = fixed_drop if fixed_drop is not None else r.get("drop_mm", math.nan)
+            if fixed_drop is None and not config["default_mm"] <= drop <= config["max_mm"]:
+                return False
+            if not math.isclose(r.get("raw_err_mm", math.nan)+drop, r["err_mm"], abs_tol=tol_mm):
+                return False
+            if fixed_drop is None and drop > config["default_mm"]:
+                plan = next((a for a in reversed(events) if a["t"] <= r["t"] and a.get("plan") == "ok"), {})
+                if plan.get("drop_mm") != drop or not math.isclose(
+                        standing_drop(*sc.stored), drop, abs_tol=1e-6):
+                    return False
+        return True
+
     def entry(start, end, posture):
         sel = [r for r in trace if start <= r["t"] < end and r["posture"] == posture]
         bad = [r["t"] for r in sel if (r["ok"] and measured_ok(r)[1]) or (not r["ok"] and measured_ok(r)[0])]
         e = first_stable_entry([r["t"] for r in sel], [r["ok"] for r in sel])
-        last = next((r for r in reversed(sel) if r["ok"]), sel[-1] if sel else None)
-        return (None if e is None else round(e - start, 9)), last, bad
+        last = sel[-1] if sel else None
+        return (None if e is None else round(e - start, 9)), last, bad, sel
 
     align = []
     first_palm = palms[0] if palms else None
@@ -527,7 +547,7 @@ def score(trace, sc, out):
             continue
         if "유지 뒤" in name:
             start = next((p for p in plans if start <= p < end), start)
-        e, last, bad = entry(start, end, posture)
+        e, last, bad, samples = entry(start, end, posture)
         note = f"기록 불일치: 맞춤 표시와 거리·오차가 다른 표본 {len(bad)}개" if bad else ""
         # 대본의 첫 앉기는 쉬기 출발이다. 시간은 기록하되 6초 기한에서 제외한다.
         from_rest = posture == "sit"
@@ -538,8 +558,11 @@ def score(trace, sc, out):
         rows.append(_row(name + " 최초 진입", "R-03", e, "s", verdict, note))
         ok1 = ok2 = False
         if last is not None:
-            if e is not None and not bad:
+            if not bad:
                 ok1, ok2 = alignment_checks(last["dist_m"], last["err_mm"])
+            if posture == "stand" and not valid_drop(samples):
+                ok2 = False
+                note = (note + " 서기 내림 범위·원오차·선택 근거 불일치").strip()
             rows.append(_row(name + " 거리", "R-01", last["dist_m"], "m", "합격" if ok1 else "불합격", note))
             rows.append(_row(name + " 높이 오차", "R-02", last["err_mm"], "mm", "합격" if ok2 else "불합격", note))
         # 끝까지 자세를 유지했을 때의 실제 면 오차. 계획이 대체 경로여도 10°를 그대로 적용한다.
@@ -558,9 +581,10 @@ def score(trace, sc, out):
         after = [r for r in trace if r["t"] >= b_on]
         moving = not after[0]["stopped"]
         stop_t = next((r["t"] for r in after if r["stopped"]), None)
-        resumed = None if b_off is None else next((r["t"] for r in trace if r["t"] > b_off and r["state"] == "S1"), None)
+        resumed = next((r["t"] for r in after if r["state"] == "S1"), None)
         until = resumed if resumed is not None else trace[-1]["t"]
-        kept = stop_t is not None and all(r["stopped"] for r in trace if stop_t <= r["t"] <= until)
+        held = [r for r in after if stop_t is not None and stop_t <= r["t"] <= until]
+        kept = bool(held) and all(r["stopped"] for r in held) and (resumed is None or stop_t < resumed)
         dt = None if stop_t is None else round(stop_t - b_on, 2)
         r11 = moving and dt is not None and dt <= within and kept
         note = "" if moving else "입력 때 이미 멈춰 있음"
@@ -568,9 +592,10 @@ def score(trace, sc, out):
             note = "정지한 뒤 재개 전에 다시 움직임"
         rows.append(_row("이동 중 PC 정지 입력부터 정지", "R-11", dt, "s",
                          "합격" if r11 else ("미판정" if not moving else "불합격"), note))
-        palm_after = None if b_off is None else next((p for p in palms if p > b_off), None)
+        ready = max(b_off, stop_t) if b_off is not None and stop_t is not None else math.inf
+        palm_after = next((p for p in palms if p > ready), None)
         ok12 = resumed is not None and palm_after is not None and palm_after <= resumed + 1e-9 and kept
-        why = ("" if ok12 else "입력 해제 뒤 기록된 손바닥 없음" if palm_after is None
+        why = ("" if ok12 else "입력 해제·정지 뒤 기록된 손바닥 없음" if palm_after is None
                else "재개 없음" if resumed is None else "손바닥보다 먼저 재개" if palm_after > resumed
                else "정지가 이어지지 않음")
         rows.append(_row("해제·정지 확인 뒤 새 손바닥으로 재개", "R-12", resumed, "s", "합격" if ok12 else "불합격", why))

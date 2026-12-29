@@ -21,7 +21,7 @@ def entry(plan, eye, standing):
     for t in reversed(np.arange(0, total + .005, .005)):
         q = route_command(plan.q_from, (*plan.waypoints, plan.q_goal), plan.durations_s, t)
         y, z, _ = ik.panel(q)
-        if (abs(z-eye[2])*1000 > al["error_mm"] or
+        if (abs((z-eye[2])*1000 + (plan.drop_mm if standing else 0)) > al["error_mm"] or
                 not al["min_m"] <= np.hypot(y-eye[1], z-eye[2]) <= al["max_m"]):
             break
         first = t

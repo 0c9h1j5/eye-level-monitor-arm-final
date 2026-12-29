@@ -217,7 +217,7 @@ class Fsm:
         self._button_pressed = False
         self._stopped = False
         self._connected = False
-        self._resume = "S1"
+        self._resume = "S0"
         self._registered = False
         self._obstacle_stop = False
         self._obstacle_cleared = False
@@ -309,15 +309,22 @@ class Fsm:
         if overloaded and (outage or not pressed or self.state == "S6"):
             self._follow_off()
             message = "정지 토크 여유 부족" if static_ok(obs.q_now, 1.) else "정지 토크 한도 초과"
+            if outage:
+                if self.state != "outage":
+                    self._emergency(obs, "outage", source, approved)
+                elif not self._waiting_stop:
+                    self._waiting_stop = True
+                    self._stop_by = obs.t + STOP_S
+                if not obs.stopped and obs.t >= self._stop_by:
+                    self._stop_late = True
+                    message += " · 정지 기한 초과"
             cmd = self._to("outage" if outage else "S8", obs, message=message + " · 화면을 지지하세요",
-                           warning_sound=True, power=source)
+                           warning_sound=True, power=source, stop_by_s=self._stop_by if outage else None)
             return self._budget(obs, cmd, source) if outage else cmd
 
         # 정전은 진행 중인 안전모드보다 우선한다. 복전만으로 맞춤을 재개하지 않는다.
         if outage:
             return self._budget(obs, self._emergency(obs, "outage", source, approved), source)   # ④ 예산
-        if self.state == "S0":
-            self._resume = "S0"
         if pressed and self.state != "S6":
             self._fist_stop = self._manual_hold = False
             if self.state != "S9":
@@ -489,11 +496,7 @@ class Fsm:
 
     def _normal(self, obs):
         # R-23: 용량이 부족하면 모든 이동(맞춤·기대기·후퇴)을 승인·실행 전·진행 중에 멈춘다.
-        if not obs.reserve_ok and self.state in ("S3", "S10"):
-            return self._low_reserve(obs)
-        if obs.events.absent:
-            self._follow_off()
-            return self._to("S1", obs)
+        low = not obs.reserve_ok and self.state in ("S3", "S10")
         if obs.person.fist_new and self._registered:
             # 이동 중 관절 위치를 잃은 경우에는 사람 확인 의무가 먼저다.
             self._follow_off()
@@ -502,7 +505,15 @@ class Fsm:
                 return self._to("S8", obs, message="관절 위치를 확인하세요")
             self._fist_stop = self._manual_hold = True
             self._stop_by = obs.t + STOP_S
-            return self._to("S9", obs, message="화면을 이 자리에 고정합니다", stop_by_s=self._stop_by)
+            message = "화면을 이 자리에 고정합니다"
+            if not obs.reserve_ok:
+                message += " · 예비 전원 용량을 확인하세요"
+            return self._to("S9", obs, message=message, warning_sound=not obs.reserve_ok, stop_by_s=self._stop_by)
+        if obs.events.absent:
+            self._follow_off()
+            return self._low_reserve(obs) if low else self._to("S1", obs)
+        if low:
+            return self._low_reserve(obs)
         if obs.follow_off and self._follow_was and self.state in ("S1", "S2", "S3"):
             return self._to("S1", obs, message="따라가기를 껐습니다")
         if obs.events.head_forward:
@@ -538,7 +549,7 @@ class Fsm:
                 return self._to("S1", obs)
             if obs.aligned:
                 self._follow_correct = False
-                return self._to("S1", obs)
+                return self._to("S1", obs, finish_move=True)
             if self._follow_correct and obs.posture_held_s >= FOLLOW_HOLD_S and not obs.posture_moving:
                 self._follow_correct = False
                 if not obs.same_standing_target:
@@ -632,6 +643,7 @@ class Fsm:
         if not normal_goal(plan.q_from):
             # 운전 범위 밖(J3 < −85°)에서 켜졌으면 J3만 안쪽으로 천천히 되돌리는 첫 구간만 받는다(명세 decision_fsm 25).
             if not recovery_segment_ok(plan.q_from, points[0]):
+                self._descent_reason = "복구 거부 · 화면을 손으로 지지하세요"
                 return False
             # 되돌림 구간의 계획 시간이 속도 비율 0.10의 사다리꼴보다 짧으면 실행 속도가 비율을 넘는다
             if plan.durations_s is None or plan.durations_s[0] < trapezoid_duration(plan.q_from, points[0], RECOVERY_SCALE) - 1e-6:
@@ -695,4 +707,5 @@ class Fsm:
         return cmd
 
     def _low_reserve(self, obs) -> Command:
+        self._follow_off()
         return self._to("S1", obs, message="예비 전원 용량을 확인하세요", warning_sound=True)

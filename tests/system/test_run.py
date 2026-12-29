@@ -373,3 +373,33 @@ def test_day13_retreat(tmp_path):
         rows = list(csv.DictReader(f))
     assert sum(r["state"] == "S10" for r in rows) == 20
     assert float(rows[-1]["q2_deg"]) == pytest.approx(11.2, abs=.5)
+
+
+def test_palm_and_idle_before_stop_fail(result, tmp_path):
+    source, _ = result
+    events = (source/"events.jsonl").read_text().replace("43.5,", "42.6,")
+    (tmp_path/"events.jsonl").write_text(events)
+    with (source/"trace.csv").open() as f:
+        trace = list(csv.DictReader(f))
+    for row in trace:
+        t = float(row["t"])
+        if 42 <= t < 42.8:
+            row["stopped"] = "0"
+        if t == 42.6:
+            row["state"] = "S1"
+    rows = score(trace, Scenario(), tmp_path)
+    assert verdict(rows, "R-11") == verdict(rows, "R-12") == ["불합격"]
+
+
+@pytest.mark.parametrize("key,value,req", [("dist_m", .710, "R-01"), ("err_mm", 60, "R-02")])
+def test_endpoint_after_good_entry(result, key, value, req):
+    rows = _rescore(result, key, lambda r, t: r.update({key: value, "ok": 0}) if 31 <= t < 38 else None)
+    assert verdict(rows, req, "서기") == ["불합격"]
+
+
+@pytest.mark.parametrize("drop", [49, 100, 170])
+def test_standing_drop_requires_evidence(result, drop):
+    def change(r, t):
+        if r["posture"] == "stand":
+            r.update(drop_mm=drop, raw_err_mm=float(r["err_mm"])-drop)
+    assert verdict(_rescore(result, str(drop), change), "R-02", "서기") == ["불합격"]

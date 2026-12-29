@@ -117,3 +117,11 @@ def test_operating_floor():
     assert normal_goal(rad((0, 10, -85, 35, 0, 0)))
     assert not normal_goal(rad((0, 10, -85.01, 35, 0, 0)))
     assert math.isclose(CFG["joint"]["j3_min_deg"], -164.2)     # 기구 범위는 그대로
+
+
+def test_worsening_recovery_needs_support():
+    start = tuple(rad((0, -35, -164, 10, 0, 0)))
+    goal = tuple(rad((0, -35, 0, 10, 0, 0)))
+    plan = MovePlan("ok", goal, q_from=start, durations_s=(76.25,))
+    c = _fsm().step(obs(1, plan=plan, q_now=start))
+    assert c.action == "hold" and "지지" in c.message

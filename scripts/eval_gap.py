@@ -1,4 +1,4 @@
-"""12일차 전용. 실행이 끝난 뒤 추적표를 읽고 가동부 외접 상자까지의 거리를 잰다."""
+"""12·13일차. 실행이 끝난 뒤 추적표를 읽고 가동부 외접 상자까지의 거리를 잰다."""
 
 import mujoco as mj
 import numpy as np
@@ -6,7 +6,7 @@ import numpy as np
 from eye_level_arm.interfaces import Clearances
 from eye_level_arm.safety.safety import gap_violation
 
-from eye_level_arm.safety.scene_gap import BOXES, nearest, scene
+from eye_level_arm.safety.scene_gap import BOXES, align_legs, nearest, scene
 
 
 def place(m, d, row, previous):
@@ -23,6 +23,7 @@ def place(m, d, row, previous):
                             ("person_user", "user_shoulder_l", "shoulder")):
         target = base[1:] + [float(row[key+"_y"]), float(row[key+"_z"])]
         d.mocap_pos[m.body(body).mocapid[0], 1:] += target - d.site(site).xpos[1:]
+    align_legs(m, d)
     mj.mj_forward(m, d)
     if abs(np.linalg.norm(d.site("user_eye").xpos - d.site("panel_front").xpos)
            - float(row["dist_m"])) > .00006:

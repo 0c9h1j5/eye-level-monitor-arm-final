@@ -50,7 +50,7 @@ def test_reference_poses_keep_ranges_and_interlock(name):
 
 
 @pytest.mark.parametrize("name,err,dist", [("sit", 8.42, 588.96), ("recline", -0.12, 650.72), ("stand", -17.81, 636.79)])
-def test_video_poses_meet_criteria_at_video_eyes(name, err, dist):
+def test_video_poses_meet_previous_criteria_at_video_eyes(name, err, dist):
     e, d = error_and_distance(name, POSE[name], VIDEO_EYE[name])
     assert (e, d) == (pytest.approx(err, abs=0.01), pytest.approx(dist, abs=0.01))
     assert abs(e) <= 30 and 500 <= d <= 700  # 이전 영상 높이 기준
@@ -108,7 +108,7 @@ def test_rest_to_far_poses_lowers_j4_first(goal, total):
 
 
 @pytest.mark.parametrize("a,b,total,enter", [("sit", "recline", 5.28125, 3.790), ("sit", "stand", 6.00, 5.040)])
-def test_trapezoid_enters_criteria_before_six_seconds(a, b, total, enter):
+def test_trapezoid_enters_previous_criteria_before_six_seconds(a, b, total, enter):
     qa, qb = np.radians(POSE[a]), np.radians(POSE[b])
     T = trapezoid_duration(qa, qb)
     assert T == pytest.approx(total, abs=0.005)
@@ -164,7 +164,7 @@ def test_fold_condition_is_geometric_and_preserves_sit():
     ("stand", VIDEO_EYE["stand"], 10.69),
     ("scene_stand", VIDEO_EYE["stand"], 11.830),
 ])
-def test_rest_entry_times(target, eye, entry):
+def test_rest_entry_times_with_previous_video_criterion(target, eye, entry):
     from eye_level_arm.control.motion import route_command
     from eye_level_arm.run import segment_ok
     x = rad(REST)
@@ -224,3 +224,9 @@ def test_recline_endpoint_is_exact_at_j2_upper_limit():
     actual = route_command(start, [end], [duration], duration)
     np.testing.assert_array_equal(actual, end)
     assert normal_goal(actual)
+
+
+def test_video_stand_misses_current_baseline():
+    error, _ = error_and_distance("stand", POSE["stand"], VIDEO_EYE["stand"])
+    assert error + 50 == pytest.approx(32.19, abs=.01)
+    assert error + 50 > 30

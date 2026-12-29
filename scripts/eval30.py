@@ -41,7 +41,7 @@ def episode(seed, out, *, day13=False):
                 for x in stand:
                     x["err_mm"] = float(x["raw_err_mm"])+baseline
                     x["ok"] = int(all(alignment_checks(float(x["dist_m"]),x["err_mm"])))
-                old = episode_summary(score(trace, scene, dest), seed, row["revision"])
+                old = episode_summary(score(trace, scene, dest, fixed_drop=baseline), seed, row["revision"])
                 row[f"passed_{baseline}mm"] = old["passed"]
                 row[f"entry_{baseline}mm"] = old["stand_entry_s"]
                 row[f"failed_{baseline}mm"] = old["failed"]

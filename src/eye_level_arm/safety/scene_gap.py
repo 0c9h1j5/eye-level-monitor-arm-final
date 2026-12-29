@@ -57,6 +57,19 @@ def scene(scale=1.):
 
 
 
+def align_legs(m, d):
+    """기록에서 맞춘 골반을 기준으로 넓적다리의 +Y 끝에 정강이를 잇는다."""
+    thigh = m.body("person_user_thigh").mocapid[0]
+    shin = m.body("person_user_shin").mocapid[0]
+    hip = d.mocap_pos[m.body("person_user").mocapid[0]]
+    d.mocap_pos[thigh] = hip
+    leg = m.geom("user_thigh_l")
+    knee = np.array([0., leg.pos[1]+leg.size[1], 0.])
+    offset = np.empty(3)
+    mj.mju_rotVecQuat(offset, knee, d.mocap_quat[thigh])
+    d.mocap_pos[shin] = hip + offset
+
+
 @lru_cache(maxsize=128)
 def yaw_path_clear(points, durations, item_gap, person_gap):
     """표 밖 J1 회전, 손목 0° 경로를 고정 장면에서 보수적으로 거른다."""
