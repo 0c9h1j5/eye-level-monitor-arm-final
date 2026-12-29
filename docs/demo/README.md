@@ -79,7 +79,7 @@ uv run python scripts/demo_replay.py results/replay --video
 
 ## 통합 시험과 판정 범위
 
-11일차 · 04 Development · 개발·시뮬레이션 작성 · QA 검토 대기 · 영상은 통합 기록 v1.3 기준, 평가를 덧붙인 [문서](../D11_integration.md)는 v1.4 · 2026-12-29 · 영상·원실행 `1635699` · 결과표 형식·재실행 `12faa24` · MuJoCo 4.1.0
+11일차 · 04 Development · 개발·시뮬레이션 작성 · QA 검토 대기 · 영상은 통합 기록 v1.3 기준, 평가를 덧붙인 [문서](../D11_integration.md)는 v1.5 · 2026-12-29 · 영상·원실행 `1635699` · 결과표 형식·재실행 `12faa24` · MuJoCo 4.1.0
 
 **시드 0의 passed=1은 데모 채점 항목만 통과했다는 뜻이다.** 충돌 수는 미측정·미판정으로 공란이다. 전체 안전 적합 여부는 확인하지 않았다. [무음 영상](demo_0.mp4) · [상태](../../logs/run_0.csv) · [한 판 결과](../../logs/results.csv) · [상세 판정](score.csv) · [사건](events.jsonl) · [관절·거리](trace.csv)
 

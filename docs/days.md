@@ -22,14 +22,14 @@
 | 8 | 03 Design | 동작 설계, 위험성 평가, 계획(D05) 위험 갱신 | [D06-5 동작 설계](D06-5_behavior.md), [D08 위험성 평가](D08_risk.md), [D05 계획·위험](D05_plan.md) | 상태 표 · 시간 제한 · 전이표 · 실패와 복구 / 안전 위험(위험·언제·피해·심각도·가능성·대책) · 남은 위험 / 프로젝트 위험(위험·대책·담당) |
 | 9 | 03 Design | 소프트웨어 구조서(흐름·모듈 표), 시험 목록 v2, 상세 WBS와 개발 기준, 산출물 목록 | [D06-6 소프트웨어 구조](D06-6_software.md), [D04 시험](D04_tests.md), [D09 개발 기준](D09_development.md), [D09-1 상세 WBS](D09-1_wbs.md), [D02-1](D02-1_register.md) | 층별 입력·출력과 실행 위치 / 시험 수준·요구 추적 / 개발 기준·검토 조건. 함수 단위 모듈 표(D06-6) / 작업·담당·일차·산출물 WBS와 묶은 판(D09-1) |
 | 10 | 04 Development | 구조 대응표, 폴더 트리, 모듈 명세, 단위·전이 시험, 코드, 개발 기록 | [D10 구조 대응표](D10_structure.md), `docs/spec/`, `tests/`, `src/eye_level_arm/`, [개발 기록](dev_log.md) | 블록 → 층 → 폴더 대응 · 명세 → 시험 → 구현 → 점검표 |
-| 11 | 04 Development | 단계별 통합 시험과 시드 0 데모 | [D11 통합 기록](D11_integration.md), [영상](demo/demo_0.mp4), [상태](../logs/run_0.csv), [결과](../logs/results.csv) | 모의 사람 인식과 안전 정지·단절, 최종 장면 재생 대조. 30회 평가는 12일차 |
+| 11 | 04 Development | 단계별 통합 시험과 시드 0 데모 | [D11 통합 기록](D11_integration.md), [영상](demo/demo_0.mp4), [상태](../logs/run_0.csv), [결과](../logs/results.csv) | 대본이 준 사람 정보과 안전 정지·단절, 최종 장면 재생 대조. 30회 평가는 12일차 |
 | 12 | 05 Verification | 30회 평가와 결함 기록 | [D12 평가](D12_eval.md), [D12-1 결함](D12-1_defects.md), [결과표](../logs/eval_v09/results.csv), [로그](../logs/eval_v09/) | 시드 100~129 중 25판 통과, 서기 면 오차 5판 초과. 안전 요구 전체 미판정 |
 
 **최종 높이 장면.** 거리 센서 2개(VL53L7CX)와 받침 앞 카메라를 넣은 최종 높이 장면(`scenes/desk_final.xml`)과 세 자세·센서 시야 그림이 있다([D07](D07_scene.md#최종-외형-mujoco-확인)). 세 자세 모두 R-01·02·14를 충족했다. [시야 그림](img/final/scene/fov_sheet.png)은 바뀐 앉기·서기 위치를 반영했다. 전이 시험에는 모의 관측을 넣는다. 11일차에는 최소 장면에서 눈·어깨 위치로 제어했고 12일차에는 최종 장면에 관절 기록을 재생해 간격을 쟀다. 회귀 장면은 이전 계산과 비교할 때 쓴다. 최종 STEP은 [models/final/](../models/final/)에 있다.
 
 [서기 위치 변경 전 시야 그림](img/history/scene_042fda8/fov_sheet.png)
 
-**교안 파일명과 이 저장소 경로.** 저장소는 번호 문서 체계(D01~D09)와 층별 폴더를 유지한다.
+**교안 파일명과 이 저장소 경로.** 12일차까지의 번호 문서와 교안 파일명은 [D02-1 대응표](D02-1_register.md)에서 대조할 수 있다. 13일차 결과는 [D13](D13_final.md)에 모았다.
 
 | 교안 파일 | 이 저장소 |
 |---|---|
@@ -42,7 +42,7 @@
 | docs/drive.md · sensors.md · bom.md | docs/D06-4_drive_sensor_bom_plan.md ①·②·③ |
 | docs/behavior.md · risk.md · plan.md | docs/D06-5_behavior.md · D08_risk.md · D05_plan.md |
 | docs/software.md · tests.md · wbs.md | docs/D06-6_software.md · D04_tests.md · D09-1_wbs.md(상세 WBS와 묶은 판) + D09_development.md(개발 기준) |
-| docs/D10_structure.md, docs/spec/, docs/dev_log.md | docs/D10_structure.md, docs/spec/, docs/dev_log.md |
+| docs/structure.md, docs/spec/, docs/dev_log.md | docs/D10_structure.md, docs/spec/, docs/dev_log.md |
 
 ## 초기안에서 v14까지
 
