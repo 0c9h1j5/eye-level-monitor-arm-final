@@ -1,6 +1,6 @@
 # 저장소 영상 안내
 
-문서 v1.3 · 2026-12-29
+문서 v1.4 · 2026-12-29
 
 [11일차 통합 기록과 장면표](../D11_integration.md) · [시드 0 타임라인](timeline_0.png)
 
@@ -12,7 +12,8 @@
 | [1~9일차 발표](../../발표자료/monitor-arm-demo.mp4) | 세 자세를 따라가는 39초 | 자세별 화면 배치와 팔의 움직임을 소개 | [영상 각 비교](../../scripts/final/measure_scene.py) · [제작 기록](../../발표자료/README.md) | 발표용 3D 연출. 비교 코드는 영상 제작용이 아님 | 이전 흑백 외장과 옛 자세. 서기 J2·3·4는 −16/−41.7/48°, 13일차 대표 −6/−42.5/48° |
 | [5초 이동](../media/day13/office/move_5s_rest_to_sit.mp4) · [GIF](../media/day13/office/move_5s_rest_to_sit.gif) | 쉬기에서 앉기까지 | 관절별 가속과 감속 | [경로 계산](../../src/eye_level_arm/control/motion.py) · [관절각](../../logs/day13/rest_to_sit_5s.csv) | 13일차 사무실 모의 장면, 무음 30 fps | 마지막 프레임은 4.967초다. [5초 자세](../img/final/scene/office/move_5s_t5.png)는 별도로 그렸다. |
 | [같은 경로의 MuJoCo 영상](../media/day13/move_5s_rest_to_sit.mp4) | 쉬기에서 앉기까지 | 관절각 재생 | [재생 코드](../../scripts/final/motion_figures.py) | 13일차 계산 경로, 24 fps | 쉬기 J4 0°, 앉기 J3·4 +47/−8° |
-| [정전 복귀 3배속](../media/day13/power_loss_return_x3.mp4) | 서기에서 받침까지 | 하강 순서와 시간 | [경로](../../logs/day13/descent.csv) | 13일차 정지 출발 23.37011초 | 받침 유지 1초 포함, 전원 차단 시각은 별도 |
+| [사무실 하강 예시 3배속](../media/day13/office/power_loss_return_x3.mp4) | 서기에서 정지한 채 출발 | 받침 유지 1초 포함 23.37011초 | [관절각](../../logs/day13/stand_to_rest.csv) · [시점별 그림](../D07_scene.md#정전-복귀-경로) | 13일차 모의 장면, 무음 30 fps, 7.8초 | 정전 감지부터 차단까지의 전 과정은 포함하지 않는다. |
+| [같은 경로의 MuJoCo 하강 3배속](../media/day13/power_loss_return_x3.mp4) | 서기에서 받침까지 | 하강 순서와 시간 | [경로](../../logs/day13/descent.csv) | 13일차 정지 출발 23.37011초 | 받침 유지 1초 포함, 전원 차단 시각은 별도 |
 | [이전 발표본](../../발표자료/history/monitor-arm-demo-3fb21a0.mp4) | 흑백 배색 전의 세 자세 | 발표본과 같은 자세 전환 소개 | [영상 각 비교](../../scripts/final/measure_scene.py) · [이력](../../발표자료/README.md#이전-발표자료) | 발표용 3D 연출 | 흑백 판보다 앞선 외장과 옛 자세 |
 
 [이전 그림과 영상](../img/history/before_day13/README.md)
@@ -103,6 +104,7 @@ uv run python scripts/demo_replay.py results/replay --video
 
 ## 변경 이력
 
+- v1.4 (2026-12-29) 사무실 하강 영상의 재생 배속과 정지 출발 조건을 표시했다.
 - v1.3 (2026-12-29) 5초 이동의 사무실 영상과 같은 경로의 MuJoCo 영상을 구분했다.
 
 - v1.2 (2026-12-29) 11일차 대본 입력과 정지 시점을 자막에 구분하고 13일차 이동·복귀 예시를 연결했다.

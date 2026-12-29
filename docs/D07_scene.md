@@ -1,6 +1,6 @@
 # D07 장면 구성표 — 눈높이 자동 모니터암
 
-D07 · 장면 구성표 · 4·6일차 · 작성 최현준(시뮬레이션) · 검토 대기 · 상태 작성 · v2.31 · 2026-12-29 · 파일 [scenes/desk.xml](../scenes/desk.xml), [scenes/desk_final.xml](../scenes/desk_final.xml)
+D07 · 장면 구성표 · 4·6일차 · 작성 최현준(시뮬레이션) · 검토 대기 · 상태 작성 · v2.32 · 2026-12-29 · 파일 [scenes/desk.xml](../scenes/desk.xml), [scenes/desk_final.xml](../scenes/desk_final.xml)
 
 책상·의자·물건·사람과 6축 팔을 놓은 MuJoCo 장면 구성표다. 과정 안내 양식(로봇 모델 · 작업 물체 · 고정물 · 센서 · 무작위로 바꿀 값 · 확인 코드 기대값) 순서로 쓴다. 시험은 회귀 장면 `scenes/desk.xml`(이전 외형 팔)으로 판단·안전 논리를 확인하고, 최종 높이 장면 `scenes/desk_final.xml`에서는 정지 자세와 센서 시야를 확인했다. 최종 메시로 72조합 충돌을 다시 계산했다. 기본 순서(O1)의 정전 복귀 230경로는 아직 전부 다시 확인하지 않았다. 확인용 장면의 MJCF는 최종 STEP(J2 축 책상 위 233.5 mm, 받침 패드·끝 멈춤 포함)에서 만들었고 쉬는 자세 키프레임은 J4 0°다. 높이·관절·센서 자리와 세 자세 판정은 [test_final_scene.py](../tests/integration/test_final_scene.py)로 본다. 상태 기계·이동 시험에는 아직 연결하지 않았다. 직전 형상(쉬는 자세 J4 −43°) 장면은 `scenes/history/desk_v14.xml`에, 받침을 높이기 전 장면은 `scenes/history/desk_low_base.xml`에 기록으로 남겼다.
 
@@ -172,10 +172,23 @@ J3 상한을 +56.6°로 두고 72조합을 다시 계산해도 자기 6·책상 
 
 [평상 이동 20개와 정지 출발 하강 105건](../logs/day13/descent.csv)을 계산했다. 출발별 시간과 최소 간격은 원표에 모았다.
 
+**[서기에서 쉬기까지 하강 영상 · 3배속](media/day13/office/power_loss_return_x3.mp4)**
 
-![정전 시 쉬는 자세 복귀](img/final/scene/c_power_loss_return.png)
+대표 서기 자세에서 이미 멈춘 상태로 출발하는 모의 하강 예시다. 정전 감지, 이동 중 제동, 받침 지지와 단락 확인, 전원 차단까지의 전 과정은 보여 주지 않는다. 실제 안착 여부도 검증하지 않았다.
 
-*대표 서기에서 정지한 채 출발해 관절별 속도와 가속 한도 안에서 쉬는 자세로 내려가는 예다. J4를 먼저 0°로 옮기고 J3를 +55.4°로 접은 뒤 J2를 +20°로 맞춘다. J3가 +56.6°에 도달한 뒤 받침 유지 1초까지 23.37011초다. 정전 감지부터 차단까지의 총시간은 별도다. [3배속 MP4](media/day13/power_loss_return_x3.mp4) · [GIF](media/day13/power_loss_return_x3.gif) · [이전 그림](img/history/before_day13/README.md)*
+J4를 먼저 0°로 옮기고 J3를 +55.4°로 접은 뒤 J2를 +20°로 맞춘다. J3가 +56.6°에 도달하는 22.37초부터 받침에서 1초를 유지하면 총 23.37011초다. 아래 시간은 [관절각 기록](../logs/day13/stand_to_rest.csv)의 시간이며 J1·J5·J6은 모두 0°다.
+
+| 0초 · 정지 출발 | 5초 · J4 +5.9° | 10초 · J3 −10.0° |
+|---|---|---|
+| ![서기](img/final/scene/office/power_loss_t00s.png) | ![손목 회전](img/final/scene/office/power_loss_t05s.png) | ![팔꿈치 접기](img/final/scene/office/power_loss_t10s.png) |
+| **15초 · J3 +40.0°** | **20초 · J2 +18.0°** | **23.3701초 · 유지 종료** |
+| ![팔꿈치 접기 후반](img/final/scene/office/power_loss_t15s.png) | ![어깨 회전](img/final/scene/office/power_loss_t20s.png) | ![쉬는 자세](img/final/scene/office/power_loss_t23.37s.png) |
+
+영상은 1920×1080, 초당 30프레임, 총 234프레임으로 7.8초 동안 재생된다. 소리와 자막은 없다. 한 프레임마다 경로 시간은 0.1초씩 진행한다. 마지막 프레임은 경로의 23.3초로 유지 종료 그림과 자세가 같다. 사무실 장면에서 화면의 먼 쪽 아래 모서리는 경로 시작부터 13초까지 대부분 팔에 가리고, 위 모서리는 15초부터 16초까지 잠시 가린다.
+
+![같은 경로의 MuJoCo 하강 순서](img/final/scene/c_power_loss_return.png)
+
+[MuJoCo 3배속 MP4](media/day13/power_loss_return_x3.mp4) · [GIF](media/day13/power_loss_return_x3.gif) · [이전 그림](img/history/before_day13/README.md)
 
 관절 속도·가속 한도를 지키고 최종 쉬는 자세를 끝점으로 하면 계산 모델 G-H1의 시작 자세 230개 가운데 이전 기본 순서(O1)의 최장은 **27.83 s**로 30 s 안이다(사람 거리는 보지 않은 값. [D06-4](D06-4_drive_sensor_bom_plan.md#정전-복귀-예산-결정)). 230경로를 STEP 메시로 0.1 s 간격 검사하면 자기·책상 충돌은 없고, 최장 경로(시작 −69.1, −35, 53, −13, 90, −92°)에서 화면–책상 최소 거리는 **79.3 mm**다(받침을 높이기 전 모델 값).
 
@@ -243,6 +256,7 @@ J3 상한을 +56.6°로 두고 72조합을 다시 계산해도 자기 6·책상 
 
 ## 변경 이력
 
+- v2.32 (2026-12-29) 정지 출발 하강 사무실 영상과 여섯 시점의 자세를 추가하고 3배속 재생 시간과 계산 시간을 구분했다.
 - v2.31 (2026-12-29) 대표 서기 각의 외형 렌더와 기준선이 표시된 모의 장면을 함께 연결했다.
 
 - v2.30 (2026-12-29) 5초 이동의 사무실 장면과 매초 관절각을 추가하고 영상 마지막 프레임과 5초 원본 그림을 구분했다.
