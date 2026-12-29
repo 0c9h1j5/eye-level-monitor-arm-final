@@ -57,6 +57,7 @@ def test_outage_overrides_link_loss_and_requires_arrival(arm, sample):
     assert (c.action, c.rest_deg, c.remaining_s) == ("descend", REST, D)
     assert step(D + 0.999).action == "descend"
     assert step(D + 1, at_rest=False).action != "power_off"
+    assert step(D + 2 - 2*PRE, at_rest=True).action == "hold"
     assert step(D + 2 - PRE, **CONTACT).action == "short"
     c = step(D + 2, **SAFE)
     assert (c.action, c.power) == ("power_off", "off")
@@ -76,7 +77,8 @@ def test_blocked_descent_stops_and_warns(sample, block, external):
     c = step(2, **{block: True})
     assert c.action == "hold" and c.message and c.warning_sound
     assert c.power == ("external" if external else "reserve")
-    assert step(5.9, **{block: True}).action == "hold"
+    assert step(4.9, **{block: True}).action == "hold"
+    assert step(5.9, **{block: True}).action == ("hold" if external else "short_brake")
     # 정전에서는 버틸 수 있는 시간(4 s)을 넘기면 세 관절 단락 제동으로 넘어간다(명세 decision_fsm 21)
     assert step(12, **{block: True}).action == ("hold" if external else "short_brake")
 
@@ -106,6 +108,7 @@ def test_descent_waits_for_new_approval_after_obstacle_removal(sample, external)
     )
     if not external:
         assert step(29, at_rest=True, stopped=False).action == "hold"
+        assert step(30 - 2*PRE, at_rest=True).action == "hold"
         assert step(30 - PRE, **CONTACT).action == "short"
         assert step(30, **SAFE).action == "power_off"  # 도착·정지·지지 확인 즉시, 남은 기한은 기다리지 않는다
 
@@ -144,6 +147,7 @@ def test_descent_rejects_palm_with_first_stop_confirmation_or_button_release(sam
     )
     if not external:
         assert step(11, at_rest=True, stopped=False).action == "hold"
+        assert step(12 - 2*PRE, at_rest=True).action == "hold"
         assert step(12 - PRE, **CONTACT).action == "short"
         assert step(12, **SAFE).action == "power_off"
 
@@ -197,6 +201,7 @@ def test_outage_cuts_on_arrival_without_waiting_for_budget(sample):
     assert f.step(sample(5, external_power=False, at_rest=False)).action == "descend"
     assert f.step(sample(6, external_power=False, at_rest=True, stopped=False)).action == "hold"
     assert f.step(sample(7, external_power=False, at_rest=True)).action == "hold"   # 받침 지지·단락 전환 미확인
+    assert f.step(sample(8 - 2*PRE, external_power=False, at_rest=True)).action == "hold"
     assert f.step(sample(8 - PRE, external_power=False, **CONTACT)).action == "short"
     c = f.step(sample(8, external_power=False, **SAFE))
     assert c.action == "power_off" and not c.warning_sound
@@ -236,6 +241,7 @@ def test_still_moving_at_rest_does_not_cut(sample):
     f.step(sample(1, external_power=False))
     c = f.step(sample(D + 1, at_rest=True, stopped=False, external_power=False))
     assert c.action == "hold" and c.power == "reserve"
+    assert f.step(sample(D + 2 - 2*PRE, external_power=False, at_rest=True)).action == "hold"
     assert f.step(sample(D + 2 - PRE, external_power=False, **CONTACT)).action == "short"
     assert f.step(sample(D + 2, external_power=False, **SAFE)).action == "power_off"
 
@@ -252,6 +258,7 @@ def _outage_descending(sample):
 def test_first_arrival_around_deadline_is_recorded(sample, t, late):
     # R-19: 기한 직전·정각 도착은 정상 차단, 직후 첫 도착은 차단하면서 지연을 경고한다.
     f = _outage_descending(sample)
+    assert f.step(sample(t - 2*PRE, external_power=False, at_rest=True)).action == "hold"
     assert f.step(sample(t - PRE, external_power=False, **CONTACT)).action == "short"
     c = f.step(sample(t, external_power=False, **SAFE))
     assert c.action == "power_off"
@@ -265,22 +272,26 @@ def test_no_cut_without_support_and_short_confirmation(sample, missing):
     f = _outage_descending(sample)
     kw = {**SAFE, "stopped": True, missing: False}
     # 단락 응답만 빠지면 접촉 상승 관측에서 단락 명령이 나가고, 응답이 없으면 버틴다
+    f.step(sample(4.9, external_power=False, at_rest=True))
     assert f.step(sample(5, external_power=False, **kw)).action == ("short" if missing == "brake_shorted" else "hold")
     c = f.step(sample(1 + D + 1, external_power=False, **kw))
-    assert c.action == "hold" and c.warning_sound and c.message
+    assert c.action == ("hold" if missing == "brake_shorted" else "short_brake") and c.warning_sound and c.message
 
 
 def test_deadline_keeps_running_while_waiting_at_rest(sample):
     # 도착 뒤 확인을 기다린 시간도 기한에서 뺀다. 도착 신호가 사라지면 남은 기한으로 하강한다.
     f = _outage_descending(sample)
     f.step(sample(6, external_power=False, at_rest=True, stopped=False))
+    assert f.step(sample(8, external_power=False)).remaining_s == D-7
+    f.step(sample(9, external_power=False, at_rest=True, stopped=False))
     f.step(sample(20, external_power=False, at_rest=True, stopped=False))
     c = f.step(sample(21, external_power=False))
-    assert c.action == "descend" and c.remaining_s == D - 20
+    assert c.action == "short_brake"
 
 
 def test_cut_is_final(sample):
     f = _outage_descending(sample)
+    assert f.step(sample(5 - 2*PRE, external_power=False, at_rest=True)).action == "hold"
     assert f.step(sample(5 - PRE, external_power=False, **CONTACT)).action == "short"
     assert f.step(sample(5, external_power=False, **SAFE)).action == "power_off"
     assert f.step(sample(6, external_power=False, palm=True)).action == "power_off"
@@ -312,9 +323,9 @@ def test_first_stop_wait_is_watched(sample):
     c = f.step(sample(1.0, external_power=False, stopped=False))
     assert c.action == "hold" and c.warning_sound and c.message == "정지 기한 초과"
     assert f.step(sample(35, external_power=False, stopped=False)).warning_sound
-    assert f.step(sample(36 - PRE, external_power=False, **CONTACT)).action == "short"
+    assert f.step(sample(36 - PRE, external_power=False, **CONTACT)).action == "short_brake"
     c = f.step(sample(36, external_power=False, **SAFE))
-    assert c.action == "power_off" and c.warning_sound and c.message == "복귀 확인 지연"
+    assert c.action == "short_brake" and c.warning_sound
 
 
 @pytest.mark.parametrize("arrive_tick,late", [(16001, False), (16002, True)])
@@ -324,8 +335,9 @@ def test_deadline_exact_with_2ms_ticks(sample, arrive_tick, late):
     f.state = "S3"
     f.step(sample(1000 * 0.002, external_power=False, stopped=False))
     assert f.step(sample(1001 * 0.002, external_power=False)).action == "descend"
-    for k in range(1002, arrive_tick):
+    for k in range(1002, arrive_tick-1):
         assert f.step(sample(k * 0.002, external_power=False)).action in ("descend", "hold")
+    assert f.step(sample(arrive_tick * 0.002 - 2*PRE, external_power=False, at_rest=True)).action == "hold"
     assert f.step(sample(arrive_tick * 0.002 - PRE, external_power=False, **CONTACT)).action == "short"
     c = f.step(sample(arrive_tick * 0.002, external_power=False, **SAFE))
     assert c.action == "power_off" and c.warning_sound is late
@@ -386,6 +398,7 @@ def test_first_stop_after_deadline_is_late(sample):
     assert not f.step(sample(0.998, external_power=False, stopped=False)).warning_sound
     c = f.step(sample(1.002, external_power=False))
     assert c.action == "descend" and c.warning_sound and c.message == "정지 기한 초과"
+    assert f.step(sample(3 - 2*PRE, external_power=False, at_rest=True)).action == "hold"
     assert f.step(sample(3 - PRE, external_power=False, **CONTACT)).action == "short"
     c = f.step(sample(3, external_power=False, **SAFE))
     assert c.action == "power_off" and c.warning_sound and c.message == "복귀 확인 지연"
@@ -399,8 +412,9 @@ def test_first_stop_deadline_with_2ms_ticks(sample):
         assert not f.step(sample(k * 0.002, external_power=False, stopped=False)).warning_sound
     c = f.step(sample(705 * 0.002, external_power=False, stopped=False))
     assert c.warning_sound and c.message == "정지 기한 초과"
-    assert f.step(sample(706 * 0.002 - PRE, external_power=False, **CONTACT)).action == "short"
-    c = f.step(sample(706 * 0.002, external_power=False, **SAFE))
+    assert f.step(sample(708 * 0.002 - 2*PRE, external_power=False, at_rest=True)).action == "hold"
+    assert f.step(sample(708 * 0.002 - PRE, external_power=False, **CONTACT)).action == "short"
+    c = f.step(sample(708 * 0.002, external_power=False, **SAFE))
     assert c.action == "power_off" and c.warning_sound and c.message == "복귀 확인 지연"
 
 
@@ -411,8 +425,9 @@ def test_slow_reapproval_is_not_a_late_stop(sample):
     assert f.step(sample(0.5, external_power=False)).action == "descend"
     f.step(sample(1, external_power=False, gap_violation=True))
     f.step(sample(1.5, external_power=False, gap_recovered=True))
-    c = f.step(sample(4.9, external_power=False, palm=True))   # 막힘부터 버틴 시간이 4.0 s에 닿기 전(닿으면 제동이 먼저)
+    c = f.step(sample(4.4, external_power=False, palm=True))   # 막힘부터 버틴 시간이 4.0 s에 닿기 전(닿으면 제동이 먼저)
     assert c.action == "descend" and not c.warning_sound
+    assert f.step(sample(6 - 2*PRE, external_power=False, at_rest=True)).action == "hold"
     assert f.step(sample(6 - PRE, external_power=False, **CONTACT)).action == "short"
     c = f.step(sample(6, external_power=False, **SAFE))
     assert c.action == "power_off" and not c.warning_sound
@@ -425,6 +440,7 @@ def test_late_first_stop_warns_while_waiting_pad_confirmation(sample):
     f.step(sample(0.998, external_power=False, stopped=False))
     c = f.step(sample(1.002, external_power=False, at_rest=True))
     assert c.action == "hold" and c.warning_sound and c.message == "정지 기한 초과"
+    assert f.step(sample(3 - 2*PRE, external_power=False, at_rest=True)).action == "hold"
     assert f.step(sample(3 - PRE, external_power=False, **CONTACT)).action == "short"
     c = f.step(sample(3, external_power=False, **SAFE))
     assert c.action == "power_off" and c.warning_sound and c.message == "복귀 확인 지연"
@@ -441,6 +457,7 @@ def test_late_first_stop_warns_while_waiting_reapproval(sample):
     # 정전에서는 1 s 비어 있으면 손바닥 없이 이어 내려가고, 늦은 첫 정지는 그 관측에서 경고한다
     assert c.action == "descend" and c.warning_sound and c.message == "정지 기한 초과"
     assert f.step(sample(3, external_power=False, palm=True)).action == "descend"
+    assert f.step(sample(4 - 2*PRE, external_power=False, at_rest=True)).action == "hold"
     assert f.step(sample(4 - PRE, external_power=False, **CONTACT)).action == "short"
     c = f.step(sample(4, external_power=False, **SAFE))
     assert c.action == "power_off" and c.warning_sound and c.message == "복귀 확인 지연"

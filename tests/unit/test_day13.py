@@ -94,3 +94,11 @@ def test_day13_zero_front_boundary():
     assert normal_goal(inside) and not normal_goal(outside)
     assert interlock_segment_ok(pose(0),inside)
     assert not interlock_segment_ok(inside,outside)
+
+
+def test_day13_low_reach_distance_margin():
+    from eye_level_arm.control.ik import panel
+    plan = motion.plan_move(np.radians([0,19.62,-32.56,44.94,0,0]), (0,-.80789,.6895),(0,1,0))
+    y,z,_=panel(plan.q_goal)
+    assert np.hypot(y+.80789,z-.6895) >= .510
+    assert sum(plan.durations_s)<4.1

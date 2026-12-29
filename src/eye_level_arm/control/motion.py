@@ -235,8 +235,10 @@ def standing_candidates(eye, drop):
     yield tuple(np.radians(CONFIG["pose_deg"]["scene_stand"]))
     target = eye[2] - drop/1000
     wrist = CONFIG["joint"]["j4_max_deg"]
-    for b in (-6, -4, -2, 0, 2, -8, -10, 4, *range(-11, -36, -1)):
-        for tilt in (0., -al["tilt_deg"]+1e-9):
+    for b in (-6, -4, -2, 0, 2, -8, -10, 4, -14, *range(-11, -36, -1)):
+        # 낮은 눈에서는 수직 화면 후보가 거리 하한에 걸린다. 기대기에서 J4 이동도 줄인다.
+        tilts = (CONFIG["reference_fit"]["tilt_deg"],) if b == -14 else ()
+        for tilt in (*tilts, 0., -al["tilt_deg"]+1e-9):
             v = (.239+.365*math.cos(math.radians(b))-.1509*math.sin(math.radians(tilt))
                  +.014*math.cos(math.radians(tilt))-target)/.235
             c = max(tilt-wrist, math.degrees(math.asin(max(-1.,min(1.,v)))))
