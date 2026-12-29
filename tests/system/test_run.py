@@ -354,8 +354,8 @@ def test_old_summary_format_cannot_corrupt_existing_logs(tmp_path):
 def test_saved_demo_matches_current_scores_and_summary_except_revision(result):
     from eye_level_arm.run import ROOT
     out, _ = result
-    assert (out / "score.csv").read_bytes() == (ROOT / "logs/day13/demo/score.csv").read_bytes()
-    with (ROOT / "logs/day13/demo/results.csv").open(encoding="utf-8") as f:
+    assert (out / "score.csv").read_bytes() == (ROOT / "logs/day13/pulses/demo/score.csv").read_bytes()
+    with (ROOT / "logs/day13/pulses/demo/results.csv").open(encoding="utf-8") as f:
         stored = next(csv.DictReader(f))
     with (out / "results.csv").open(encoding="utf-8") as f:
         current, = csv.DictReader(f)
@@ -404,3 +404,42 @@ def test_standing_drop_requires_evidence(result, drop):
         if r["posture"] == "stand":
             r.update(drop_mm=drop, raw_err_mm=float(r["err_mm"])-drop)
     assert verdict(_rescore(result, str(drop), change), "R-02", "서기") == ["불합격"]
+
+
+@pytest.mark.parametrize("end", [43.5, 43.9])
+def test_second_press_cancels_release(result, end):
+    rows = _rescore(result, f"again{end}", lambda r,t: r.update(button=1) if 43.2 <= t < end else None)
+    assert verdict(rows, "R-12") == ["불합격"]
+
+
+@pytest.mark.parametrize("error", [30.004, -30.003, 30., -30.])
+def test_raw_height(result, error):
+    def change(row, t):
+        if t == 37.9:
+            row.update(raw_err_mm=error-50, err_mm=round(error,2), ok=int(abs(error)<=30))
+    rows = _rescore(result, f"raw{error}", change)
+    assert verdict(rows, "R-02", "서기") == ["합격" if abs(error)<=30 else "불합격"]
+
+
+def test_raw_distance_and_legacy_boundary(result):
+    def change(row, t):
+        if t == 37.9:
+            row.update(dist_m=.499999, ok=0)
+    assert verdict(_rescore(result, "outside", change), "R-01", "서기") == ["불합격"]
+    def legacy(row, t):
+        row.pop("exact_distance", None)
+        if t == 37.9:
+            row.update(dist_m=.5)
+    assert verdict(_rescore(result, "legacy", legacy), "R-01", "서기") == ["미판정"]
+
+
+def test_between_samples_and_distance_limited_goal(tmp_path, monkeypatch):
+    import eye_level_arm.run as r
+    target = ((0., -.730, 1.), (0., 1., 0.))
+    monkeypatch.setattr(r, "STORED", target)
+    monkeypatch.setitem(r.EYES, "stand", target)
+    rows = run(tmp_path, [(43.502 if t == 43.5 else t, name) for t, name in r.SCRIPT])
+    assert verdict(rows,"R-11") == verdict(rows,"R-12") == ["합격"]
+    assert by_req(rows,"R-12")[0]["value"] == 43.502
+    assert verdict(rows,"R-02","서기") == ["합격"]
+    assert '127.043108' in (tmp_path/"events.jsonl").read_text()

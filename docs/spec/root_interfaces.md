@@ -39,3 +39,7 @@ MovePlan.reason에 면 오차 초과 대체안이나 거부 이유를 기록한�
 ## 정지와 복구 보완
 
 Command.finish_move는 S3 맞춤 정상 완료 시에만 참이다. 근거 D03·D06-5. 시험 test_reserve_stop, test_initial_fault, test_fist, test_path_stop.
+
+## 단발 신호와 재채점
+
+Observation.finishing은 실행기가 맞춤 완료 뒤 잔여 경로를 수행 중임을 알린다. 근거 D03·D06-5. 시험 test_pulses, test_reserve_stop, test_run.

@@ -75,7 +75,7 @@ _FLAG_DEFAULTS = dict(button=True, encoder_fault=True, gap_violation=True, gap_r
                       at_recline=False, to_recline=False, registered=False, external_power=False, reserve_power=False,
                       reserve_ok=False, collision=True, stopped=False, at_rest=False, rest_supported=False,
                       brake_shorted=False, follow_off=False, posture_moving=False, person_closing=False,
-                      stop_input_ok=False, same_standing_target=False)
+                      stop_input_ok=False, finishing=False, same_standing_target=False)
 
 
 def _clean(obs) -> Observation | None:
@@ -305,6 +305,8 @@ class Fsm:
         elif self._obstacle_stop and obs.gap_recovered:
             self._obstacle_cleared = True
 
+        if outage and (obs.rest_supported or obs.brake_shorted):
+            self._landing_reported = True  # 과부하로 일찍 반환하는 관측도 보존한다.
         overloaded = obs.q_now is not None and not obs.encoder_fault and not static_ok(obs.q_now)
         if overloaded and (outage or not pressed or self.state == "S6"):
             self._follow_off()
@@ -339,7 +341,7 @@ class Fsm:
             return self._to("S0", obs, message="PC 연결과 자기 점검을 기다립니다")
         if not connected or self.state == "S6":
             return self._emergency(obs, "S6", source, approved)
-        if obs.encoder_fault:
+        if obs.encoder_fault or (self.state == "S0" and self._need_confirm):
             return self._to("S8", obs, message="관절 위치를 확인하세요")
         if obs.gap_violation or obs.collision:
             return self._to("S7", obs, message="이동 경로를 확인하세요", warning_sound=True)
@@ -388,7 +390,6 @@ class Fsm:
             self._descending_since = None
             self._elapsed = 0.0
             self._stop_late = False
-            self._landing_reported = outage and (obs.rest_supported or obs.brake_shorted) and self.track.stage < 2
             last = obs.last_heartbeat_s
             self._stop_by = obs.t + STOP_S if outage else (obs.t if last is None else last) + STOP_S
             self._waiting_stop = True
@@ -401,8 +402,6 @@ class Fsm:
             self._elapsed += obs.t - self._descending_since
             self._descending_since = None
         elapsed = round(self._elapsed, 6)  # 마이크로초 단위로 비교해 누적 오차를 없앤다
-        if outage and (obs.rest_supported or obs.brake_shorted):
-            self._landing_reported = True  # 정지 대기·막힘·재승인 대기 중의 보고도 이력으로 남긴다
         if blocked:
             self._waiting_stop = True
             self._stop_checked = False
@@ -496,7 +495,7 @@ class Fsm:
 
     def _normal(self, obs):
         # R-23: 용량이 부족하면 모든 이동(맞춤·기대기·후퇴)을 승인·실행 전·진행 중에 멈춘다.
-        low = not obs.reserve_ok and self.state in ("S3", "S10")
+        low = not obs.reserve_ok and (obs.finishing or self.state in ("S3", "S10"))
         if obs.person.fist_new and self._registered:
             # 이동 중 관절 위치를 잃은 경우에는 사람 확인 의무가 먼저다.
             self._follow_off()

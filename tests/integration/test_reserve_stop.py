@@ -38,3 +38,25 @@ def test_cancel_in_executor(tmp_path, monkeypatch, event, t0):
     print(event, t0, angles[0][1], angles[n][1], stop)
     assert t0 < stop <= t0 + 1
     assert all(stopped for t, stopped in history if stop <= t < t0 + 2)
+
+
+@pytest.mark.parametrize("pulse", ["low", "absent", "normal"])
+def test_finish_until_next_posture(tmp_path, monkeypatch, pulse):
+    records = []
+
+    class Probe(r.Fsm):
+        def step(self, obs):
+            if obs.t == 19.950 and pulse != "normal":
+                obs.reserve_ok = False
+                obs.events.absent = pulse == "absent"
+            cmd = super().step(obs)
+            if obs.t >= 19.950:
+                records.append(cmd)
+            return cmd
+
+    monkeypatch.setattr(r, "Fsm", Probe)
+    r.run(tmp_path, [*r.SCRIPT[:-1], (31., "end")], seed=114)
+    if pulse != "normal":
+        assert records[0].warning_sound and "전원" in records[0].message
+    assert any(c.action == "plan" for c in records) == (pulse == "normal")
+    assert any(c.action == "move" for c in records) == (pulse == "normal")

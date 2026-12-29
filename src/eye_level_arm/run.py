@@ -289,7 +289,7 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
     sc = Scenario(script, seed, height_cm)
     ex = Executor(REST)
     trace, ok_series = [], []
-    last_state = None
+    last_state = last_stop_input = None
     drop = 0.
     aligned_since = None
     pending_plan = active_plan = None
@@ -348,17 +348,23 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
         hb = heartbeat(t) if hb_ok else None
         stopped = bool(np.max(np.abs(np.degrees(sim.qd))) < CFG["motion"]["stopped_deg_s"])
         at_rest = not ex.busy(t) and bool(np.max(np.abs(np.degrees(q_now[1:] - REST[1:]))) < CFG["motion"]["arrival_deg"])
+        stop_input = (sc.button(t), stopped)
+        if stop_input != last_stop_input:
+            log_event(out / "events.jsonl", t, {"button": stop_input[0], "stopped": stopped})
+            last_stop_input = stop_input
         if sc.palm(t):
             log_event(out / "events.jsonl", t, {"palm": True})
         if want_target is not None and not ex.busy(t) and stopped:     # 명령 감속이 끝나고 관절도 멈춘 뒤
             pending_plan = plan_move(ex.q_cmd, *want_target, segment_ok, stop_model.ratio)
-            log_event(out / "events.jsonl", t, {"drop_mm": pending_plan.drop_mm, "plan": pending_plan.result, "reason": pending_plan.reason, "goal_deg": None if pending_plan.q_goal is None
+            log_event(out / "events.jsonl", t, {"eye": list(want_target[0]), "gaze": list(want_target[1]),
+                                                 "from_rad": pending_plan.q_from, "goal_rad": pending_plan.q_goal,
+                                                 "drop_mm": pending_plan.drop_mm, "plan": pending_plan.result, "reason": pending_plan.reason, "goal_deg": None if pending_plan.q_goal is None
                                                  else np.round(np.degrees(pending_plan.q_goal), 2).tolist(),
                                                  "durations_s": pending_plan.durations_s,
                                                  "joint_speed_deg_s": round(float(np.max(np.abs(np.degrees(sim.qd)))), 3)})
             want_target = None
         obs = Observation(
-            t=t, person=person, events=events, person_closing=closing,
+            t=t, person=person, events=events, person_closing=closing, finishing=finishing and ex.running(t),
             last_heartbeat_s=t if hb_ok else sc.loss_t, button=sc.button(t), encoder_fault=False,
             gap_violation=False, gap_recovered=False, plan=pending_plan or active_plan,
             aligned=aligned_since is not None and t - aligned_since >= LIMIT["hold_s"],
@@ -448,7 +454,7 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
             trace.append(dict(t=round(t, 3), state=cmd.state, action=cmd.action, posture=sc.posture,
                               eye_y=eye[1], eye_z=eye[2], shoulder_y=sc.shoulder(t)[0],
                               shoulder_z=sc.shoulder(t)[1], fraction=sc.fraction(t),
-                              raw_err_mm=raw_err, drop_mm=selected_drop, tilt_deg=tilt, dist_m=round(dist, 4), err_mm=round(err, 2), ok=int(ok), stopped=int(stopped),
+                              raw_err_mm=raw_err, drop_mm=selected_drop, tilt_deg=tilt, dist_m=dist, exact_distance=1, err_mm=round(err, 2), ok=int(ok), stopped=int(stopped),
                               button=int(sc.button(t)), link=int(hb_ok),
                               **{f"q{j + 1}_deg": round(math.degrees(v), 8) for j, v in enumerate(q_now)}))
         if 26.5 <= t <= 28.5:
@@ -503,7 +509,7 @@ def score(trace, sc, out, *, fixed_drop=None):
     plans = [e["t"] for e in events if e.get("action") == "plan"]
     palms = sorted(e["t"] for e in events if e.get("palm"))
     trace = [{**r, **{k: float(r[k]) for k in r if k not in ("state", "action", "posture")}} for r in trace]
-    tol_m, tol_mm = 1e-4, 0.01     # 기록 반올림 폭(거리 4자리, 오차 2자리)
+    tol_m, tol_mm = 5e-5, 0.005000001     # 기록 반올림 폭(거리 4자리, 오차 2자리)
 
     def measured_ok(r):
         inside = LIMIT["min_m"] + tol_m <= r["dist_m"] <= LIMIT["max_m"] - tol_m and abs(r["err_mm"]) <= LIMIT["error_mm"] - tol_mm
@@ -513,25 +519,47 @@ def score(trace, sc, out, *, fixed_drop=None):
     if fixed_drop not in (None, 0, 50):
         raise ValueError("고정 비교는 0 또는 50 mm")
 
+    def supported(plan, drop):
+        if plan.get("drop_mm") != drop:
+            return False
+        if "goal_rad" not in plan:  # 이전 기록은 등록 눈높이와 반올림한 목표각만 남았다.
+            return math.isclose(standing_drop(*sc.stored), drop, abs_tol=1e-6)
+        eye, gaze = plan["eye"], plan["gaze"]
+        if not all(math.isfinite(v) for v in (*eye, *gaze)) or len(eye) != 3 or len(gaze) != 3:
+            return False
+        # 높이만으로 부족한 경우까지 같은 출발각에서 거리 제한 후보를 재현한다.
+        replay = plan_move(plan["from_rad"], eye, gaze, segment_ok, StopTorqueModel().ratio)
+        return (replay.result == "ok" and replay.drop_mm == drop
+                and np.allclose(replay.q_goal, plan["goal_rad"], atol=1e-10, rtol=0))
+
     def valid_drop(samples):
+        checked = set()
         config = CFG["standing"]
         for r in samples:
             drop = fixed_drop if fixed_drop is not None else r.get("drop_mm", math.nan)
             if fixed_drop is None and not config["default_mm"] <= drop <= config["max_mm"]:
                 return False
-            if not math.isclose(r.get("raw_err_mm", math.nan)+drop, r["err_mm"], abs_tol=tol_mm):
+            if "raw_err_mm" in r and not math.isclose(r["raw_err_mm"]+drop, r["err_mm"], abs_tol=tol_mm):
                 return False
             if fixed_drop is None and drop > config["default_mm"]:
                 plan = next((a for a in reversed(events) if a["t"] <= r["t"] and a.get("plan") == "ok"), {})
-                if plan.get("drop_mm") != drop or not math.isclose(
-                        standing_drop(*sc.stored), drop, abs_tol=1e-6):
-                    return False
+                key = (plan.get("t"), drop)
+                if key not in checked:
+                    if not supported(plan, drop):
+                        return False
+                    checked.add(key)
         return True
 
     def entry(start, end, posture):
         sel = [r for r in trace if start <= r["t"] < end and r["posture"] == posture]
         bad = [r["t"] for r in sel if (r["ok"] and measured_ok(r)[1]) or (not r["ok"] and measured_ok(r)[0])]
-        e = first_stable_entry([r["t"] for r in sel], [r["ok"] for r in sel])
+        def inside(r):
+            if not r["ok"] or not r.get("exact_distance"):
+                return r["ok"]
+            offset = fixed_drop if fixed_drop is not None else r.get("drop_mm", 0)
+            height = r["raw_err_mm"] + (offset if posture == "stand" else 0)
+            return all(alignment_checks(r["dist_m"], height))
+        e = first_stable_entry([r["t"] for r in sel], [inside(r) for r in sel])
         last = sel[-1] if sel else None
         return (None if e is None else round(e - start, 9)), last, bad, sel
 
@@ -558,13 +586,23 @@ def score(trace, sc, out, *, fixed_drop=None):
         rows.append(_row(name + " 최초 진입", "R-03", e, "s", verdict, note))
         ok1 = ok2 = False
         if last is not None:
-            if not bad:
-                ok1, ok2 = alignment_checks(last["dist_m"], last["err_mm"])
+            distance = last["dist_m"]
+            drop = (last.get("drop_mm", 0) if fixed_drop is None else fixed_drop) if posture == "stand" else 0
+            error = last["raw_err_mm"] + drop if "raw_err_mm" in last else last["err_mm"]
+            ok1, ok2 = alignment_checks(distance, error)
+            unknown1 = not last.get("exact_distance") and distance in (LIMIT["min_m"], LIMIT["max_m"])
+            unknown2 = "raw_err_mm" not in last and abs(error) == LIMIT["error_mm"]
+            if bad or (not last["ok"] and ok1 and ok2 and not (unknown1 or unknown2)):
+                ok1 = ok2 = False
             if posture == "stand" and not valid_drop(samples):
                 ok2 = False
                 note = (note + " 서기 내림 범위·원오차·선택 근거 불일치").strip()
-            rows.append(_row(name + " 거리", "R-01", last["dist_m"], "m", "합격" if ok1 else "불합격", note))
-            rows.append(_row(name + " 높이 오차", "R-02", last["err_mm"], "mm", "합격" if ok2 else "불합격", note))
+            for req, label, value, unit, passed, unknown in (
+                    ("R-01", " 거리", round(distance, 4), "m", ok1, unknown1),
+                    ("R-02", " 높이 오차", round(error, 2), "mm", ok2, unknown2)):
+                verdict = "미판정" if unknown else ("합격" if passed else "불합격")
+                rows.append(_row(name + label, req, value, unit, verdict, "경계 원값 없음" if unknown else note))
+            ok1, ok2 = ok1 and not unknown1, ok2 and not unknown2
         # 끝까지 자세를 유지했을 때의 실제 면 오차. 계획이 대체 경로여도 10°를 그대로 적용한다.
         final = next((r for r in reversed(trace) if start <= r["t"] < end and r["posture"] == posture), None)
         angle = final.get("tilt_deg") if final else None
@@ -574,19 +612,28 @@ def score(trace, sc, out, *, fixed_drop=None):
 
     within = CFG["safety"]["stop_within_s"]
     r11 = False
-    pressed = [r for r in trace if r.get("button")]
+    # 변화가 있는 제어 주기와 10 Hz 표본을 함께 확인한다. 구판에는 표본만 있다.
+    edges = [e for e in events if "button" in e and "stopped" in e]
+    timeline = sorted([*edges, *trace], key=lambda r: r["t"])
+    pressed = [r for r in timeline if r.get("button")]
+    if pressed and not any(r.get("button") for r in trace):
+        # 표본 사이의 짧은 누름은 유효하다. 같은 시각의 기록이 서로 모순되면 미판정이다.
+        if any(r["t"] == pressed[0]["t"] for r in trace):
+            pressed = []
     if pressed:
         b_on = pressed[0]["t"]
-        b_off = next((r["t"] for r in trace if r["t"] > b_on and not r.get("button")), None)
-        after = [r for r in trace if r["t"] >= b_on]
-        moving = not after[0]["stopped"]
+        after = [r for r in timeline if r["t"] >= b_on]
+        moving = not pressed[0]["stopped"]
         stop_t = next((r["t"] for r in after if r["stopped"]), None)
-        resumed = next((r["t"] for r in after if r["state"] == "S1"), None)
-        until = resumed if resumed is not None else trace[-1]["t"]
+        resumed = min((r["t"] for r in [*events, *trace] if r["t"] >= b_on and r.get("state") == "S1"),
+                      default=None)
+        until = resumed if resumed is not None else after[-1]["t"]
+        last_press = max(r["t"] for r in pressed if r["t"] <= until)
+        b_off = next((r["t"] for r in after if last_press < r["t"] <= until and not r["button"]), None)
         held = [r for r in after if stop_t is not None and stop_t <= r["t"] <= until]
         kept = bool(held) and all(r["stopped"] for r in held) and (resumed is None or stop_t < resumed)
-        dt = None if stop_t is None else round(stop_t - b_on, 2)
-        r11 = moving and dt is not None and dt <= within and kept
+        dt = None if stop_t is None else round(stop_t - b_on, 9)
+        r11 = moving and stop_t is not None and stop_t <= b_on + within and kept
         note = "" if moving else "입력 때 이미 멈춰 있음"
         if moving and stop_t is not None and not kept:
             note = "정지한 뒤 재개 전에 다시 움직임"
@@ -610,7 +657,7 @@ def score(trace, sc, out, *, fixed_drop=None):
         moving = bool(after) and not after[0]["stopped"]
         stop_t = next((r["t"] for r in after if r["state"] == "S6" and r["stopped"]), None)
         dt = None if stop_t is None else round(stop_t - loss_t, 2)
-        r18 = moving and dt is not None and dt <= within
+        r18 = moving and stop_t is not None and stop_t <= loss_t + within
         rows.append(_row("이동 중 PC 연결 끊김부터 정지", "R-18", dt, "s", "합격" if r18 else ("미판정" if not moving else "불합격"),
                          "" if moving else "끊김 때 이미 멈춰 있음"))
         rest = np.degrees(REST)
@@ -636,7 +683,7 @@ def score(trace, sc, out, *, fixed_drop=None):
     for req, why in [("R-06", "고개 내밂 사례 없음(상태 기계 처리만 함수 시험)"),
                      ("R-08·R-10", "사람·물건 간격 계산(clearances) 없음, 간격 위반은 이 대본에서 거짓 고정"),
                      ("R-13", "숙임 사례 없음(함수 시험만)"),
-                     ("R-19", "정전은 이 대본에 없음(함수 시험만)")]:
+                     ("R-19", "이 대본에는 정전이 없어 미판정. 113번 거부와 185번 하강은 별도 통합 시험에서 확인")]:
         rows.append(_row("이 대본에서 다루지 않음", req, None, "", "미판정", why))
     rows.append(_row("충돌 수", "R-22", None, "건", "미판정", "충돌 감지 수단 미정으로 미측정"))
     for r in rows:

@@ -70,3 +70,7 @@
 ## 정지와 복구 보완
 
 기동 통과 전 복귀점은 S0이다. 정전 첫 과부하에도 정지 감시를 시작한다. 전원 부족과 함께 들어온 고정·부재를 보존한다. 근거 D03·D06-5. 시험 test_reserve_stop, test_initial_fault, test_fist, test_path_stop.
+
+## 단발 신호와 재채점
+
+정전 시 과부하 판단 전에 지지·단락 응답을 보존한다. 재연결해도 엔코더 확인 의무가 남으면 S8이다. 잔여 이동 중에도 예비 전원 부족은 이동을 취소한다. 근거 D03·D06-5. 시험 test_pulses, test_reserve_stop, test_run.
