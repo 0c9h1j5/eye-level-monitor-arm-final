@@ -19,7 +19,7 @@ def originals():
             yield str(i), tuple(q)
 
 
-def variants():
+def variants(limits=False):
     for name,q in originals():
         stage = verified_returns().get(tuple(q))
         if stage is not None:
@@ -32,6 +32,10 @@ def variants():
             yield name, q, False, REST[1], None
     yield "yaw",tuple(np.radians([150,0,0,0,0,0])),False,REST[1],None
     yield "fold",tuple(np.radians([0,-35,0,35,90,0])),True,REST[1],None
+    if limits:
+        for sign in (-1,1):
+            q = tuple(np.radians([0,10,0,0,sign*CFG["joint"]["j5_limit_deg"],0]))
+            yield f"limit_{sign}",q,False,REST[1],None
 
 
 def validate(folder):
@@ -44,7 +48,7 @@ def validate(folder):
     for name in ("113","185"):
         if not float(rows.pop(name)[2]) < CFG["safety"]["person_gap_m"]*1000:
             raise ValueError("이전 사람 간격 위반 미재현")
-    for tag in ("diagnose","outside"):
+    for tag in ("diagnose","outside","limits"):
         with (folder/f"{tag}.csv").open() as f:
             for name,*values in csv.reader(f):
                 if not name.endswith("_start"):
@@ -52,10 +56,13 @@ def validate(folder):
     bank = (folder/"supplement.txt").read_text().splitlines()
     if len(bank)!=6 or not all("통과 106 / 106 " in bank[i] for i in (1,2,4,5)):
         raise ValueError("복귀 전원 검사 미통과")
+    limits = (folder/"limits_bank.txt").read_text().splitlines()
+    if len(limits)!=6 or not all("통과 2 / 2 " in limits[i] for i in (1,2,4,5)):
+        raise ValueError("손목 경계 전원 검사 미통과")
     model = StopTorqueModel()
-    if len(rows)!=106:
+    if len(rows)!=108:
         raise ValueError("검사 표본 누락")
-    for name,q,combined,stage,first in variants():
+    for name,q,combined,stage,first in variants(limits=True):
         t,item,person,hit,stop,static,_,valid = rows.pop(name)
         p = plan_descent(q,REST,descent_segment_ok,model.ratio)
         if not (rechecked_returns().get(q)==(combined,stage,first)
@@ -70,7 +77,7 @@ def validate(folder):
 def export():
     writer = csv.writer(sys.stdout,lineterminator="\n")
     writer.writerow(["start","j1_rad","j2_rad","j3_rad","j4_rad","j5_rad","j6_rad","combined","stage_j2_rad","first_j2_rad"])
-    for name,q,combined,stage,first in variants():
+    for name,q,combined,stage,first in variants(limits=True):
         writer.writerow([name,*q,int(combined),stage,first])
 
 

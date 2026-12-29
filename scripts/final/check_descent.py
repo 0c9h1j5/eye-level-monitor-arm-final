@@ -189,6 +189,12 @@ if "--eyes" in sys.argv:
         print("return",check(p.q_goal),flush=True)
     sys.exit(0)
 
+if "--wrist-limits" in sys.argv:
+    for sign in (-1,1):
+        q = np.radians([0,10,0,0,sign*CFG["joint"]["j5_limit_deg"],0])
+        print(f"limit_{sign}",*check(q,combined=False),sep=",",flush=True)
+    sys.exit(0)
+
 if "--outside" in sys.argv:
     for start in ([150,0,0,0,0,0],[0,-35,0,35,90,0]):
         print("fold" if start[4] else "yaw",*check(np.radians(start),combined=bool(start[4])),sep=",",flush=True)

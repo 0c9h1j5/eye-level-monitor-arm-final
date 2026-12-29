@@ -29,6 +29,10 @@ def portrait_starts():
 
 
 def starts():
+    if "--wrist-limits" in sys.argv:
+        for sign in (-1,1):
+            yield f"limit_{sign}",tuple(np.radians([0,10,0,0,sign*CFG["joint"]["j5_limit_deg"],0]))
+        return
     if "--supplement" in sys.argv:
         from recheck_routes import variants
         for name,q,*_ in variants():
@@ -89,7 +93,9 @@ def traces():
         if name == "rest":
             yield name, [], 0.0
             continue
-        if candidate:
+        if "--wrist-limits" in sys.argv:
+            plan = candidate_descent(q,REST,descent_segment_ok,stop.ratio,combined=False)
+        elif candidate:
             plan = candidate_descent(q, REST, descent_segment_ok, stop.ratio, combined=True, stage_j2=stage)
         else:
             plan = plan_descent(q, REST, descent_segment_ok, stop.ratio)
@@ -117,7 +123,7 @@ def main():
     rows = list(traces())
     if not rows:
         return
-    if not {"--portrait", "--review", "--offset", "--current", "--supplement"}.intersection(sys.argv):
+    if not {"--portrait", "--review", "--offset", "--current", "--supplement", "--wrist-limits"}.intersection(sys.argv):
         print(len(rows), "건 중 이미 안착한 쉬기 1건은 하강과 버티기 모두 0 J로 제외")
     for wait in (0., P["block_wait_s"]):
         active = [(name, [hold]*round(wait/DT) + path) for name, path, hold in rows if path]
