@@ -71,10 +71,10 @@ keyframe에 넣는 값
 
 <table>
 <tr><th width="140" align="left">자세</th><th width="370" align="left">사람 쪽에서 본 그림</th><th width="370" align="left">모니터암이 보이는 그림</th></tr>
-<tr><td>0 sit</td><td><a href="../../img/generated/render_scene/scene_v0_sit.png">img/generated/render_scene/scene_v0_sit.png</a></td><td><a href="../../img/generated/render_scene/scene_v0_sit_arm.png">img/generated/render_scene/scene_v0_sit_arm.png</a></td></tr>
+<tr><td>0 sit</td><td><a href="../../img/generated/render_scene/scene_v0_sit.png">img/generated/render_scene/scene_v0_sit.png</a></td><td><a href="../../img/history/before_day13/scene_v0_sit_arm.png">img/history/before_day13/scene_v0_sit_arm.png</a></td></tr>
 <tr><td>1 lean</td><td><a href="../../img/generated/render_scene/scene_v0_lean.png">img/generated/render_scene/scene_v0_lean.png</a></td><td><a href="../../img/generated/render_scene/scene_v0_lean_arm.png">img/generated/render_scene/scene_v0_lean_arm.png</a></td></tr>
-<tr><td>2 recline</td><td><a href="../../img/generated/render_scene/scene_v0_recline.png">img/generated/render_scene/scene_v0_recline.png</a></td><td><a href="../../img/generated/render_scene/scene_v0_recline_arm.png">img/generated/render_scene/scene_v0_recline_arm.png</a></td></tr>
-<tr><td>3 stand</td><td><a href="../../img/generated/render_scene/scene_v0_stand.png">img/generated/render_scene/scene_v0_stand.png</a></td><td><a href="../../img/generated/render_scene/scene_v0_stand_arm.png">img/generated/render_scene/scene_v0_stand_arm.png</a></td></tr>
+<tr><td>2 recline</td><td><a href="../../img/generated/render_scene/scene_v0_recline.png">img/generated/render_scene/scene_v0_recline.png</a></td><td><a href="../../img/history/before_day13/scene_v0_recline_arm.png">img/history/before_day13/scene_v0_recline_arm.png</a></td></tr>
+<tr><td>3 stand</td><td><a href="../../img/generated/render_scene/scene_v0_stand.png">img/generated/render_scene/scene_v0_stand.png</a></td><td><a href="../../img/history/before_day13/scene_v0_stand_arm.png">img/history/before_day13/scene_v0_stand_arm.png</a></td></tr>
 <tr><td>4 head_forward</td><td><a href="../../img/generated/render_scene/scene_v0_head_forward.png">img/generated/render_scene/scene_v0_head_forward.png</a></td><td><a href="../../img/generated/render_scene/scene_v0_head_forward_arm.png">img/generated/render_scene/scene_v0_head_forward_arm.png</a></td></tr>
 </table>
 
@@ -185,7 +185,7 @@ D07 · 장면 구성표 · 4·6일차 · 작성 최현준(시뮬레이션) · �
 
 | 앉기 | 기대기 | 서기 |
 |---|---|---|
-| ![앉기] (img/generated/render_scene/scene_v0_sit_arm.png) | ![기대기] (img/generated/render_scene/scene_v0_recline_arm.png) | ![서기] (img/generated/render_scene/scene_v0_stand_arm.png) |
+| ![앉기] (img/history/before_day13/scene_v0_sit_arm.png) | ![기대기] (img/history/before_day13/scene_v0_recline_arm.png) | ![서기] (img/history/before_day13/scene_v0_stand_arm.png) |
 
 *장면 v0 스크린샷. 팔은 회귀 모델이다.*
 
@@ -241,11 +241,11 @@ STEP 삼각형 메시로 v14 팔을 만들고 회귀 장면의 책상·의자·�
 
 | 앉기 (렌더) | 서기 (렌더, 82.8 mm 부족) | 위에서 본 앉기 |
 |---|---|---|
-| ![앉기 렌더] (img/final_v14/renders/v14_A_sit34_4x3.png) | ![서기 렌더] (img/final_v14/renders/v14_A_stand34_4x3.png) | ![위에서 본 앉기] (img/final_v14/mujoco/d_top_view.png) |
+| ![앉기 렌더] (img/final_v14/renders/v14_A_sit34_4x3.png) | ![서기 렌더] (img/final_v14/renders/v14_A_stand34_4x3.png) | ![위에서 본 앉기] (img/history/before_day13/d_top_view.png) |
 
 ### 자기 충돌과 관절 연동 경계
 
-![자기·책상 충돌 검사] (img/final_v14/mujoco/e_collision_check.png)
+![자기·책상 충돌 검사] (img/history/before_day13/e_collision_check.png)
 
 72개 한계 조합(J1 0, J2·J3·J4 양끝, J5·J6 양끝과 0)에서 자기 충돌은 **6건**이고 모두 긴 팔(Link1)–화면, J3 +58.5° · J4 +48° · J5 0°(J6 무관)다. Fusion 결과와 같다. 책상 판(1500 × 700 × 30 mm 가정)과의 충돌은 18건이며 대부분 J3 +58.5°에서 J5·J6를 돌린 경우다. 관절 연동 조건의 경계는 J3 +58.5°, J5 0°에서 0.5° 간격으로 찾았다.
 
@@ -272,13 +272,13 @@ STEP 삼각형 메시로 v14 팔을 만들고 회귀 장면의 책상·의자·�
 
 합격 후보 쌍 전체에서 찾아도 앉기 → 기대기 5.69 s, 앉기 → 서기 8.56 s다. 그래서 **앉기 → 기대기·서기 전환은 승인부터 6.0 s(R-03) 안에 들어오지 못한다.** 설계는 바꾸지 않았고, J4 속도 한도 상향 또는 전환 경로 최적화를 후속 과제로 둔다([D05] (D05_plan.md#프로젝트-위험)). 쉬는 자세 → 앉기는 5.0 s 이동으로 보였다.
 
-![5초 이동 쉬는 자세에서 앉기] (img/final_v14/mujoco/b_move_5s_strip.png)
+![5초 이동 쉬는 자세에서 앉기] (img/history/before_day13/b_move_5s_strip.png)
 
 *쉬는 자세 → 앉기 5.0 s 이동(1 s 간격). 이동량 J2 55° · J3 8.8° · J4 20.5°, 최고 속도 J2 22.0 °/s(한도와 같음) · J3 3.5 · J4 8.2 °/s, 경로 충돌 없음(v14 쉬는 자세 기준 그림). v14r 쉬는 자세(J4 0°)에서는 J4 이동량 22.5°, 최고 9.0 °/s로 바뀌고 5.0 s는 같다. 영상: [mp4] (media/final_v14/move_5s_rest_to_sit.mp4) · [gif] (media/final_v14/move_5s_rest_to_sit.gif)*
 
 ### 정전 복귀 경로
 
-![정전 시 쉬는 자세 복귀] (img/final_v14/mujoco/c_power_loss_return.png)
+![정전 시 쉬는 자세 복귀] (img/history/before_day13/c_power_loss_return.png)
 
 *D06-4의 가장 긴 10 °/s 경로(시작 −69.1, −35, 53, −13, 90, −92°)를 v14 형상에서 재생했다. 그림·영상은 2026-12-22 이전 시간 배분(J4 먼저 내림 6.80 s → J5·J6 0° 9.71 s → 하강 6.80 s → 받침 접근 1 °/s 1.87 s → 안착 유지 1.0 s = 26.18 s)이며, 이 배분은 J6 가속 19.6 °/s²로 한도 14.4를 넘고 받침 접근에 가감속이 없었다. 재생 스크립트는 한도를 지키는 배분으로 고쳤고 그림은 다시 만들지 않았다. 경로 위 자기·책상 충돌 없음, 화면–책상 최소 58.3 mm. 구간 배분과 끝 자세는 이 재현에서 정했고 받침 접촉은 형상에 없다. 영상(3배속): [mp4] (media/final_v14/power_loss_return_x3.mp4) · [gif] (media/final_v14/power_loss_return_x3.gif)*
 

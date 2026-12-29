@@ -1,0 +1,1174 @@
+[
+  {
+    "q": [
+      0,
+      -35.0,
+      -164.2,
+      -43.0,
+      -93.0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -792.38
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      -164.2,
+      -43.0,
+      -93.0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -793.669
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      -164.2,
+      -43.0,
+      -93.0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -741.305
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      -164.2,
+      -43.0,
+      93.0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -793.669
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      -164.2,
+      -43.0,
+      93.0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -792.38
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      -164.2,
+      -43.0,
+      93.0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -741.305
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      -164.2,
+      -43.0,
+      0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -765.413
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      -164.2,
+      -43.0,
+      0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -765.413
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      -164.2,
+      -43.0,
+      0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -650.271
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      -164.2,
+      48.0,
+      -93.0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -773.741
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      -164.2,
+      48.0,
+      -93.0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -786.312
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      -164.2,
+      48.0,
+      -93.0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -828.989
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      -164.2,
+      48.0,
+      93.0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -786.312
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      -164.2,
+      48.0,
+      93.0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -773.741
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      -164.2,
+      48.0,
+      93.0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -828.989
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      -164.2,
+      48.0,
+      0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -720.65
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      -164.2,
+      48.0,
+      0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -720.65
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      -164.2,
+      48.0,
+      0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -657.942
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      56.6,
+      -43.0,
+      -93.0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": true,
+    "normal_goal": false,
+    "front_margin_mm": -246.562
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      56.6,
+      -43.0,
+      -93.0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": true,
+    "normal_goal": false,
+    "front_margin_mm": -231.339
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      56.6,
+      -43.0,
+      -93.0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": true,
+    "normal_goal": false,
+    "front_margin_mm": -309.169
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      56.6,
+      -43.0,
+      93.0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": true,
+    "normal_goal": false,
+    "front_margin_mm": -231.339
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      56.6,
+      -43.0,
+      93.0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": true,
+    "normal_goal": false,
+    "front_margin_mm": -246.562
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      56.6,
+      -43.0,
+      93.0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": true,
+    "normal_goal": false,
+    "front_margin_mm": -309.169
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      56.6,
+      -43.0,
+      0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": true,
+    "normal_goal": true,
+    "front_margin_mm": 30.628
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      56.6,
+      -43.0,
+      0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": true,
+    "normal_goal": true,
+    "front_margin_mm": 30.628
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      56.6,
+      -43.0,
+      0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": true,
+    "normal_goal": true,
+    "front_margin_mm": 78.123
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      56.6,
+      48.0,
+      -93.0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -315.799
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      56.6,
+      48.0,
+      -93.0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -311.328
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      56.6,
+      48.0,
+      -93.0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -240.718
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      56.6,
+      48.0,
+      93.0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -311.328
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      56.6,
+      48.0,
+      93.0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -315.799
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      56.6,
+      48.0,
+      93.0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -240.718
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      56.6,
+      48.0,
+      0,
+      -92.0
+    ],
+    "self_hits": [
+      {
+        "pair": [
+          "link1",
+          "monitor"
+        ],
+        "point_mm": [
+          12.5,
+          20.0,
+          297.7
+        ]
+      }
+    ],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -217.723
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      56.6,
+      48.0,
+      0,
+      92.0
+    ],
+    "self_hits": [
+      {
+        "pair": [
+          "link1",
+          "monitor"
+        ],
+        "point_mm": [
+          -37.4,
+          39.2,
+          254.0
+        ]
+      }
+    ],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -217.723
+  },
+  {
+    "q": [
+      0,
+      -35.0,
+      56.6,
+      48.0,
+      0,
+      0
+    ],
+    "self_hits": [
+      {
+        "pair": [
+          "link1",
+          "monitor"
+        ],
+        "point_mm": [
+          -30.0,
+          59.7,
+          280.8
+        ]
+      }
+    ],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -95.722
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      -164.2,
+      -43.0,
+      -93.0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -332.519
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      -164.2,
+      -43.0,
+      -93.0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -312.95
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      -164.2,
+      -43.0,
+      -93.0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -430.18
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      -164.2,
+      -43.0,
+      93.0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -312.95
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      -164.2,
+      -43.0,
+      93.0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -332.519
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      -164.2,
+      -43.0,
+      93.0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -430.18
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      -164.2,
+      -43.0,
+      0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -252.843
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      -164.2,
+      -43.0,
+      0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -252.843
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      -164.2,
+      -43.0,
+      0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -236.529
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      -164.2,
+      48.0,
+      -93.0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -412.86
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      -164.2,
+      48.0,
+      -93.0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -402.535
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      -164.2,
+      48.0,
+      -93.0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -297.994
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      -164.2,
+      48.0,
+      93.0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -402.535
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      -164.2,
+      48.0,
+      93.0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -412.86
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      -164.2,
+      48.0,
+      93.0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -297.994
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      -164.2,
+      48.0,
+      0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -406.317
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      -164.2,
+      48.0,
+      0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -406.317
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      -164.2,
+      48.0,
+      0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -276.913
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      56.6,
+      -43.0,
+      -93.0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [
+      "monitor"
+    ],
+    "interlock": true,
+    "normal_goal": false,
+    "front_margin_mm": -94.371
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      56.6,
+      -43.0,
+      -93.0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [
+      "monitor"
+    ],
+    "interlock": true,
+    "normal_goal": false,
+    "front_margin_mm": -105.107
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      56.6,
+      -43.0,
+      -93.0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": true,
+    "normal_goal": false,
+    "front_margin_mm": -134.455
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      56.6,
+      -43.0,
+      93.0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [
+      "monitor"
+    ],
+    "interlock": true,
+    "normal_goal": false,
+    "front_margin_mm": -105.107
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      56.6,
+      -43.0,
+      93.0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [
+      "monitor"
+    ],
+    "interlock": true,
+    "normal_goal": false,
+    "front_margin_mm": -94.371
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      56.6,
+      -43.0,
+      93.0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": true,
+    "normal_goal": false,
+    "front_margin_mm": -134.455
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      56.6,
+      -43.0,
+      0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": true,
+    "normal_goal": true,
+    "front_margin_mm": 139.984
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      56.6,
+      -43.0,
+      0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": true,
+    "normal_goal": true,
+    "front_margin_mm": 139.984
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      56.6,
+      -43.0,
+      0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [],
+    "interlock": true,
+    "normal_goal": true,
+    "front_margin_mm": 212.016
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      56.6,
+      48.0,
+      -93.0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [
+      "monitor"
+    ],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -187.878
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      56.6,
+      48.0,
+      -93.0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [
+      "monitor"
+    ],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -186.223
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      56.6,
+      48.0,
+      -93.0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [
+      "monitor"
+    ],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -155.514
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      56.6,
+      48.0,
+      93.0,
+      -92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [
+      "monitor"
+    ],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -186.223
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      56.6,
+      48.0,
+      93.0,
+      92.0
+    ],
+    "self_hits": [],
+    "desk_hits": [
+      "monitor"
+    ],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -187.878
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      56.6,
+      48.0,
+      93.0,
+      0
+    ],
+    "self_hits": [],
+    "desk_hits": [
+      "monitor"
+    ],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -155.514
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      56.6,
+      48.0,
+      0,
+      -92.0
+    ],
+    "self_hits": [
+      {
+        "pair": [
+          "link1",
+          "monitor"
+        ],
+        "point_mm": [
+          12.5,
+          -36.6,
+          289.0
+        ]
+      }
+    ],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -151.82
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      56.6,
+      48.0,
+      0,
+      92.0
+    ],
+    "self_hits": [
+      {
+        "pair": [
+          "link1",
+          "monitor"
+        ],
+        "point_mm": [
+          -37.4,
+          10.2,
+          279.7
+        ]
+      }
+    ],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -151.82
+  },
+  {
+    "q": [
+      0,
+      20.0,
+      56.6,
+      48.0,
+      0,
+      0
+    ],
+    "self_hits": [
+      {
+        "pair": [
+          "link1",
+          "monitor"
+        ],
+        "point_mm": [
+          -30.0,
+          0.0,
+          311.9
+        ]
+      }
+    ],
+    "desk_hits": [],
+    "interlock": false,
+    "normal_goal": false,
+    "front_margin_mm": -44.676
+  }
+]

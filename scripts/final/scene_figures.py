@@ -22,7 +22,10 @@ M = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 OUT = Path(sys.argv[2])
 OUT.mkdir(parents=True, exist_ok=True)
 FD = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
-font = lambda s, b=False: ImageFont.truetype(str(FD / ("malgunbd.ttf" if b else "malgun.ttf")), s)
+def font(s, b=False):
+    if sys.platform == "darwin":
+        return ImageFont.truetype("/System/Library/Fonts/AppleSDGothicNeo.ttc", s, index=6 if b else 0)
+    return ImageFont.truetype(str(FD / ("malgunbd.ttf" if b else "malgun.ttf")), s)
 TEXT = (17, 17, 17)
 BLUE, ORANGE, SKY700 = (30, 120, 190), (255, 138, 31), (53, 107, 130)
 LINE, EYE = (0.0, 0.17, 0.23, 1.0), (0.21, 0.42, 0.51, 1.0)
@@ -210,7 +213,8 @@ def side(name, w=PW, h=PH):
     dr = ImageDraw.Draw(im)
     g = math.radians(r["시선각_deg"])
     L = np.linalg.norm(s - e)
-    dashed(dr, P(e), P(e + (L + 0.10) * np.array([0, math.cos(g), math.sin(g)])), SKY700, round(3 * k), 12 * k, 8 * k)   # 시선 기준선
+    drop = 0.05 if name == "서기" else 0.0
+    dashed(dr, P(e - [0, 0, drop]), P(e - [0, 0, drop] + (L + 0.10) * np.array([0, math.cos(g), math.sin(g)])), SKY700, round(3 * k), 12 * k, 8 * k)   # 시선 기준선
     dr.line([P(e), P(s)], fill=NAVY, width=round(3 * k))                                                                # 눈 → 화면 중심
     up = np.array([0, -math.sin(g), math.cos(g)])                                                                      # R-14 기준면
     dashed(dr, P(s - 0.25 * up), P(s + 0.25 * up), (200, 60, 0) if r["R14_판정"] == "미충족" else (90, 90, 90), round(3 * k), 7 * k, 6 * k)
@@ -232,7 +236,7 @@ def pose_lines(name):
     hit = "충돌 없음" if not r["자기충돌"] and min(x["mm"] for x in r["간격_mm"].values()) > 0 else "충돌 있음"
     return [(head, ORANGE700 if bad else TEXT),
             (f"R-01 눈–화면 중심 {r['R01_거리_mm']:.1f} mm (500~700) {r['R01_판정']}", c("R01_판정")),
-            (f"R-02 {'시선 선에서 벗어남' if name == '기대기' else '눈–화면 중심 높이 차'} {r['R02_오차_mm']:.1f} mm (±30) {r['R02_판정']}", c("R02_판정")),
+            (f"R-02 {'시선 선에서 벗어남' if name == '기대기' else '눈 아래 50 mm 기준 오차' if name == '서기' else '눈–화면 중심 높이 차'} {r['R02_오차_mm']:.1f} mm (±30) {r['R02_판정']}", c("R02_판정")),
             (f"R-14 기울기 오차 {r['R14_부호_deg'] + 0.0:+.1f}° (±10°, 기준 {ref}) {r['R14_판정']}".replace("-0.0°", "0.0°").replace("+0.0°", "0.0°"), c("R14_판정")),
             f"J2 / J3 / J4 = {q[1]:+.1f} / {q[2]:+.1f} / {q[3]:+.1f}° · {hit} · 사람 {r['R10_최소_mm']:.0f} mm"]
 
@@ -241,7 +245,7 @@ def fig_poses():
     names = ["앉기", "기대기", "서기", "쉬는 자세"]
     ims = [side(n) for n in names]
     ref = ROW["서기(영상 각)"]
-    foot = ["왼쪽 = 책상 뒤(팔), 오른쪽 = 사용자. 실선 = 눈에서 화면 앞면 중심, 긴 점선 = 시선 기준선, 짧은 점선 = R-14 기준면.",
+    foot = ["왼쪽 = 책상 뒤(팔), 오른쪽 = 사용자. 실선 = 눈에서 화면 앞면 중심, 긴 점선 = 자세별 기준선, 짧은 점선 = R-14 기준면.",
             f"서기 장면 각에서 기울기 오차 {ROW['서기']['R14_부호_deg']:+.1f}° · R-14 {ROW['서기']['R14_판정']}.",
             f"참고: 서기 영상 각(-16 / -41.7 / +48°)은 이 장면에서 거리 {ref['R01_거리_mm']:.2f} mm(R-01 {ref['R01_판정']}), 기울기 {ref['R14_부호_deg']:+.1f}°(R-14 {ref['R14_판정']}).",
             "최종 높이(어깨 책상 위 233.5 mm) 장면에서 잰 운동학 값. 책상 0.72 m, 걸쇠 안쪽면 설치. 처짐·강도는 보지 않는다."]
@@ -297,7 +301,7 @@ def fig_fov():
     pose("앉기")
     im, p = shot(**SIDE)
     P.append(draw_fan(im, p, "screen_cam", 35, 1, 1.0, "monitor"))
-    T.append(["화면 위 카메라 · 앉기 · 옆", "세로 시야 70°(장면 가정값, 형번 미정)", f"앉은 사람 눈까지 {top['앉기']['눈까지_deg']:.1f}°로 시야 안"])
+    T.append(["화면 위 카메라 · 앉기 · 옆", "아래 18°, 세로 시야 70° 가정, 장착 미확인", f"앉은 사람 눈까지 {top['앉기']['눈까지_deg']:.1f}°로 시야 안"])
     im, p = shot(**FRONT, ghost=True)
     P.append(plane_map(im, p, "screen_cam", None, 35, d.site("user_eye").xpos[1], "monitor", PERSON))
     T.append(["화면 위 카메라 · 앉기 · 앞(앉은 사람 눈 자리의 면)", "가로 시야는 정해지지 않아 세로 반각 35° 원뿔로 그림",
@@ -306,7 +310,7 @@ def fig_fov():
     pose("쉬는 자세")
     im, p = shot(**SIDE)
     P.append(draw_fan(im, p, "screen_cam", 35, 1, 0.9, "monitor"))
-    T.append(["화면 위 카메라 · 쉬는 자세 · 옆", "렌즈 축이 아래로 76.6°를 봄", (f"앉은 사람 눈까지 {top['쉬는 자세, 앉은 사람']['눈까지_deg']:.1f}°로 시야 밖(사각)", ORANGE700)])
+    T.append(["화면 위 카메라 · 쉬는 자세 · 옆", "렌즈 축이 아래로 94.6°를 봄", (f"앉은 사람 눈까지 {top['쉬는 자세, 앉은 사람']['눈까지_deg']:.1f}°로 시야 밖(사각)", ORANGE700)])
     im, p = shot(**SIDE)
     P.append(draw_fan(im, p, "tof_item_1_cam", 30, 1, 0.9, "monitor"))
     T.append(["거리 센서 2개 · 쉬는 자세 · 옆", "센서가 책상 뒤쪽(받침 쪽)을 향함", ("화면 앞면 아래 책상 위 물건과 사람은 보지 못함(사각)", ORANGE700)])
@@ -354,7 +358,7 @@ def fig_cams():
         T.append([f"화면 위 카메라 · {kor}", f"눈까지 렌즈 축에서 {t['눈까지_deg']:.1f}° (세로 반각 35°) {t['판정']}", "세로 70°는 장면 가정값, 가로 비율 4:3은 그림용"])
     foot = ["왼쪽은 가로 120° × 세로 90°(형번 미정 가정값)로 뽑은 그림이라 가장자리가 늘어나 보인다.",
             "보임·가림은 렌즈에서 부위 가운데 점까지 쏜 광선 판정이다. 손은 장면에 없어 어깨 앞 0.20 m 점으로 가정했다."]
-    sheet("카메라가 실제로 보는 화면 · 최종 높이 장면", [caption(i, t, 118) for i, t in zip(P, T)], foot, "camera_views.png")
+    sheet("최종 높이 장면에서 계산한 카메라별 예상 시야", [caption(i, t, 118) for i, t in zip(P, T)], foot, "camera_views.png")
     sheet(None, P, None, "camera_views_plain.png")
 
 

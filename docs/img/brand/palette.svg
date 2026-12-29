@@ -6,7 +6,7 @@
     <text x="22" y="50" font-size="16" fill="#111111" font-weight="700">주 상자</text>
     <text x="22" y="76" font-size="14" fill="#111111">#BDBDBD</text>
     <rect x="175" y="10" width="150" height="90" rx="10" fill="#17181A"/>
-    <text x="187" y="50" font-size="16" fill="#FFFFFF" font-weight="700">검정 · 제품</text>
+    <text x="183" y="50" font-size="13" fill="#FFFFFF" font-weight="700">검정 · 패드와 고정부</text>
     <text x="187" y="76" font-size="14" fill="#FFFFFF">#17181A</text>
     <rect x="340" y="10" width="150" height="90" rx="10" fill="#DDDDDD"/>
     <text x="352" y="50" font-size="16" fill="#111111" font-weight="700">보조 상자</text>

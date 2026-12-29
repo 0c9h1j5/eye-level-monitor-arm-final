@@ -17,9 +17,9 @@ def draw(rows, font):
     def label(x, y, value, size=28, color=ink, anchor="lm"):
         pen.text((x, y), value, font=ImageFont.truetype(font, size), fill=color, anchor=anchor)
 
-    label(55, 62, "눈높이 모니터암   /   30회 평가", 46)
+    label(55, 62, "눈높이 모니터암   /   12일차 30판 모의 평가", 46)
     label(1525, 62, "v0.9     ·     2026. 12. 29", 28, ink, "rm")
-    label(55, 132, "시드별 결과     O  기존 채점과 표본 간격 만족      X  서기 면 오차 10° 초과")
+    label(55, 132, "시드별 결과     O  기존 채점과 표본 간격 만족      X  서기 화면 기울기 오차 10° 초과")
     for i, r in enumerate(rows):
         x = 79 + 49*i
         ok = int(r["passed_with_samples"])
@@ -27,7 +27,7 @@ def draw(rows, font):
         label(x, 196, "O" if ok else "X", 27, "white", "mm")
         label(x, 248, r["seed"], 23, ink, "mm")
     names = ("R-01   거리", "R-02   기준선 오차", "R-03   진입 시간", "R-11   정지",
-             "R-12   재개", "R-14   면 오차", "R-15   하중·토크", "R-18   단절·복귀",
+             "R-12   재개", "R-14   화면 기울기 오차", "R-15   J2~4 토크 계산", "R-18   단절 후 하강",
              "R-08   책상·물건 표본", "R-10   사람 표본")
     for i, name in enumerate(names):
         y = 320 + 58*i
