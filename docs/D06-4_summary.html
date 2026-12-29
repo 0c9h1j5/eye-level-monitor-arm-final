@@ -25,7 +25,7 @@ aside{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}footer{border-top:1p
 <main>
 <figure>
 <img src="img/final/portfolio/front_hero_43.png" alt="최종 외형 렌더(최종 높이와 그래파이트·실버 배색)">
-<figcaption><h1>구동·센서·부품</h1><p>2.5 kg 이하 일체형 화면 · 6축 · 하모닉 감속<br>스프링·J2·J3 유지 브레이크 없음 · 정전 때 보조전원으로 쉬는 자세 복귀</p>
+<figcaption><h1>구동·센서·부품</h1><p>2.5 kg 이하 일체형 화면 · J1·J6 내장 감속 · J2～J5 하모닉<br>스프링·J2·J3 유지 브레이크 없음 · 정전 때 보조전원으로 쉬는 자세 복귀</p>
 <p><small>계산 모델 결과이며 실측 전이다. 제작·사람 근처 실구동은 보류한다.</small></p></figcaption>
 </figure>
 <section class="kpi">
@@ -41,7 +41,7 @@ aside{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}footer{border-top:1p
 <tbody>
 <tr><td>J1 기둥</td><td>±170°</td><td>AK45-36</td><td>36:1</td><td>1.554</td><td>8.0</td><td>80.6%</td></tr>
 <tr><td>J2 어깨</td><td>−35~+20°</td><td>RI60 KV120</td><td>CSF-17-100</td><td>29.76</td><td>38.5</td><td class="mark">22.7%</td></tr>
-<tr><td>J3 팔꿈치</td><td>−164.2~+58.5°</td><td>RI60 KV120</td><td>CSF-17-100</td><td>18.72</td><td>38.5</td><td>51.4%</td></tr>
+<tr><td>J3 팔꿈치</td><td>기구 −164.2～+58.5°<br>운전 −85～+56.6°</td><td>RI60 KV120</td><td>CSF-17-100</td><td>18.72</td><td>38.5</td><td>51.4%</td></tr>
 <tr><td>J4 손목</td><td>−43~+48°</td><td>TQ ILM50x08</td><td>CSD-14-100</td><td>5.57</td><td>7.511</td><td>25.9%</td></tr>
 <tr><td>J5 손목 좌우</td><td>±93°</td><td>Ø32 BLDC</td><td>CSF-8-100 + 기어</td><td>1.268</td><td>2.0</td><td>36.6%</td></tr>
 <tr><td>J6 화면</td><td>±92°</td><td>GIM6010-8</td><td>8:1</td><td>0.407</td><td>5.0</td><td>91.9%</td></tr>
@@ -53,7 +53,7 @@ aside{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}footer{border-top:1p
 <section>
 <h2>안전</h2>
 <p>PC 정지 단축키·화면 정지 1 s 안 정지(받침 버튼 없음). PC 생존 신호 0.4 s 누락 → 1 s 안 정지 → 외장 전원으로 쉬는 자세.</p>
-<p>정전 → 보조전원 4S6P 후보(PHV-5R4V505-R 24개)로 10°/s 복귀(관절 가속 한도를 지키는 230경로, 지금 순서(O1) 14.27~27.83 s, 사람 거리 미검사, 도착 기한 30 s. 사람 세 자세까지 본 계산은 <a href="D06-4_drive_sensor_bom_plan.md#정전-복귀와-사람-거리">정전 복귀와 사람 거리</a>) → 받침 안착·정지 → 받침 무전원 지지 확인 → J2·J3·J4 2채널 단락 전환 확인 → 구동 전원 차단(모의 명령). 단자전압 모델의 보수 조건(출력 요구 최대 451.0 J)에서 4S4P는 정상 127/230·모듈 하나 개방 75/230이라 4S6P(230/230, 재시간화 최저 8.84 V)로 바꿨다. 받침 실장·실측 전.</p>
+<p>정전 → 보조전원 4S6P 후보(PHV-5R4V505-R 24개)로 10°/s 복귀(이전 G-H1 230경로, 이전 검산 순서(O1) 14.27~27.83 s, 사람 거리 미검사, 도착 기한 30 s. 사람 세 자세까지 본 계산은 <a href="D06-4_drive_sensor_bom_plan.md#정전-복귀와-사람-거리">정전 복귀와 사람 거리</a>) → 받침 안착·정지 → 받침 무전원 지지 확인 → J2·J3·J4 2채널 단락 전환 확인 → 구동 전원 차단(모의 명령). 단자전압 모델의 보수 조건(출력 요구 최대 451.0 J)에서 4S4P는 정상 127/230·모듈 하나 개방 75/230이라 4S6P(230/230, 재시간화 최저 8.84 V)로 바꿨다. 받침 실장·실측 전.</p>
 <p>화면–책상 40 · 받침·기둥 28.52 · 팔 23.87 mm 진입 금지, 65.87 mm 안 0.24 m/s 이하. J2·J3 원심 과속 잠금.</p>
 </section>
 <section>
