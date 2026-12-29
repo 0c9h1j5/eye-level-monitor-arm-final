@@ -30,7 +30,7 @@
 | R8 | 아래쪽 높이 제한을 두지 않는다 (앉은 높이 -150 mm, -0.50 m 아래에서도 경고한다) | D03 R-13 | `test_seated_minus_150mm_forward_100mm_3s_warns`, `test_no_lower_height_limit` |
 | R9 | 장면의 기대기 자세는 앞으로 나온 조건을 충족하지 않는다 | D03 R-13·D07 회귀 장면 | `test_recline_gives_no_warning` |
 | R10 | 회귀 장면 keyframe에서는 lean만 True이고 recline·stand·head_forward는 False다 | D03 R-13·D07 회귀 장면 | `test_mujoco_lean_warning` |
-| R11 | 얼굴이 안 보이면 숙이기 시간을 초기화한다 | D03 R-13의 유지 시간과 얼굴 부재 판정 | 없음 |
+| R11 | 얼굴이 안 보이면 숙이기 시간을 초기화한다 | D03 R-13의 유지 시간과 얼굴 부재 판정 | test_single_missing_frame_restarts_timer |
 | R12 | 숙임 거리, 유지 시간, 앉은 높이 상한은 `[posture]`에서 읽는다. | D03 R-13·D09 | `test_lean_limits_follow_config` |
 
 ## 설정값

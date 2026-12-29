@@ -1,6 +1,6 @@
 # D02-1 산출물 목록
 
-D02-1 · 산출물 목록 · 1일차 · 작성 최현준(PM) · 검토 대기 · 상태 작성 · v4.29 · 2026-12-29
+D02-1 · 산출물 목록 · 1일차 · 작성 최현준(PM) · 검토 대기 · 상태 작성 · v4.30 · 2026-12-29
 
 과정 안내 6장 양식대로 산출물마다 실무 명칭·스테이지·작성·검토·상태·버전·관련 요구사항을 함께 관리한다. 상태는 작성 → 검토 → 승인 순서다. 개정판의 검토 열은 담당 역할이며 검토 완료 여부는 상태 열을 따른다. 문서 맨 위에는 공통 머리말(문서 · 이름 · 일차 · 작성 · 검토 · 상태 · 판 · 날짜)을 붙인다. 일차별 안내와 문서의 대응은 [1~11일차 문서 안내](days.md)에 있다. 안전·개발 검토 조건(이전 D08-D09 검토안)은 [D09](D09_development.md#안전개발-검토-조건)에 합쳤다.
 
@@ -9,10 +9,10 @@ D02-1 · 산출물 목록 · 1일차 · 작성 최현준(PM) · 검토 대기 ·
 | D01 | [문제 정의서](D01_problem.md) | Problem Statement | 2 | 01 | PM | 독립 교차 검토 | 작성 | v4.7 | R-01~R-06, R-13 |
 | D01-1 | [외형 기준](D01-1_look_reference.md) | Industrial Design Reference | 2 | 01 | 기구 | 독립 디자인 검토 | 작성 | v2.7 | R-15 |
 | D02 | [팀 차터](D02_charter.md) | Project Charter | 1 | 01 | PM | 독립 교차 검토 | 작성 | v4.3 | — |
-| D02-1 | [산출물 목록](D02-1_register.md) | Deliverable Register | 1 | 01 | PM | 독립 교차 검토 | 작성 | v4.29 | — |
+| D02-1 | [산출물 목록](D02-1_register.md) | Deliverable Register | 1 | 01 | PM | 독립 교차 검토 | 작성 | v4.30 | — |
 | D02-2 | [개발 환경 명세](D02-2_env.md) | Development Environment | 1·5 | 01·03 | 개발 | 독립 교차 검토 | 작성 | v2.3 | — |
 | D03 | [요구사항 명세](D03_requirements.md) | PRD / SRS | 3 | 02 | PM | QA | 작성 | v3.25 | R-01~R-26(09·20 보류) / T-01~T-34(09·21~23 결번) |
-| D04 | [시험 목록 · 요구사항 추적](D04_tests.md) | Traceability Matrix | 3·9 | 02·03 | QA | PM | 작성 | v3.27 | R-01~R-26(09·20 보류) / T-01~T-34(09·21~23 결번) |
+| D04 | [시험 목록 · 요구사항 추적](D04_tests.md) | Traceability Matrix | 3·9 | 02·03 | QA | PM | 작성 | v3.28 | R-01~R-26(09·20 보류) / T-01~T-34(09·21~23 결번) |
 | D05 | [계획 · 위험 목록](D05_plan.md) | Project Plan / Risk Register | 8 | 02 | PM | 독립 교차 검토 | 작성 | v3.18 | — |
 | D06 | [시스템 구조 · 인터페이스](D06_architecture.md) | System Architecture / ICD | 4 | 03 | 시뮬레이션 | 개발·QA | 작성 | v2.9 | R-01~R-26(09·20 보류) / T-01~T-34(09·21~23 결번) |
 | D06-1 | [기능 분해](D06-1_functions.md) | Functional Decomposition | 5 | 03 | PM | QA | 작성 | v2.7 | R-01~R-26(09·20 보류) / T-01~T-34(09·21~23 결번) |
@@ -24,14 +24,16 @@ D02-1 · 산출물 목록 · 1일차 · 작성 최현준(PM) · 검토 대기 ·
 | D07 | [장면 구성표](D07_scene.md) | Simulation Scene | 4·6 | 03 | 시뮬레이션 | PM | 작성 | v2.25 | R-01, R-02, R-08, R-10, R-14 |
 | D08 | [안전 개념 · 위험성 평가](D08_risk.md) | Safety Concept / Risk Assessment | 4·8 | 03 | QA | 독립 교차 검토 | 작성 | v3.27 | R-01~R-26(09·20 보류) / T-01~T-34(09·21~23 결번) |
 | D09 | [구조 설계와 개발 기준](D09_development.md) | Development Baseline | 9 | 03 | 개발 | QA | 작성 | v1.2 | — |
-| D09-1 | [상세 WBS와 개발 기준](D09-1_wbs.md) | WBS · Development Baseline | 9 | 03 | PM | 확인 필요 | 작성 | v1.19 | — |
-| D10 | [통합 기록](integration.md) · [시드 0 영상](demo/demo_0.mp4) · [결과](../logs/results.csv) | Integration Report | 11 | 04 | 개발·시뮬레이션 | QA | 작성 | v1.0 | R-01~07·11~15·18·25 |
+| D09-1 | [상세 WBS와 개발 기준](D09-1_wbs.md) | WBS · Development Baseline | 9 | 03 | PM | 확인 필요 | 작성 | v1.20 | — |
+| D10 | [통합 기록](integration.md) · [시드 0 영상](demo/demo_0.mp4) · [결과](../logs/results.csv) | Integration Report | 11 | 04 | 개발·시뮬레이션 | QA | 작성 | v1.1 | R-01~07·11~15·18·25 |
 | — | [최종 사양 기준표](final_spec.md) | Specification Baseline | 1~8 공통 | 03 | PM | 독립 교차 검토 | 작성 | v2.24 | 전체 |
 | — | [CMF](cmf.md) | Color·Material·Finish | 5·6·7 | 03 | 기구 | 독립 디자인 검토 | 작성 | v3.6 | R-15 |
 
 [DH 계산 이력](reference/history/D06-3_dh_v3_history.md) · [구조 대응표](structure.md) · [개발 기록](dev_log.md) · [한 장 요약](D06-4_summary.html)
 
 ## 변경 이력
+
+- v4.30 (2026-12-29) D04·D09-1·D10의 독립 검수 결과를 반영했다.
 
 - v4.29 (2026-12-29) [11일차 통합](integration.md) 실행·시험과 데모 자료를 반영했다.
 

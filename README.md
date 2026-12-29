@@ -39,12 +39,12 @@
 
 ```sh
 uv sync
-uv run python -m eye_level_arm.run --seed 0    # logs/run_0.csv, logs/results.csv, results/run/
+uv run python -m eye_level_arm.run --seed 0 --out results/new --logs results/new
 ```
 
 ## 시드 0 결과
 
-눈·어깨 관측으로 자세를 판정한다. 시드 11에서는 서기 면 오차 14.2647°로 R-14를 통과하지 못했다. 추가 시드는 `--out results/extra/11 --logs results/extra --seed 11`처럼 분리한다.
+눈·어깨 관측으로 자세를 판정한다. 독립 검수 0~13 중 7·9·11·13은 서기 면 오차가 10°를 넘어 실패했다. 기본 실행은 추적 중인 결과표를 변경한다. [출력·코드판 주의사항](docs/demo/README.md#코드판과-평가-파일)을 확인한다. 추가 시드는 `--out results/extra/11 --logs results/extra --seed 11`처럼 분리한다.
 
 | 확인 | 값 | 판정 |
 |---|---|---|
