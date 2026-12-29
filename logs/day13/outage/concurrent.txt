@@ -1,0 +1,4 @@
+113 blocked 손목 복귀 간격·전원 미확인 warm min median max ms [14.84341593 17.0608334  19.45749996]
+185 ok None warm min median max ms [17.61679212 19.02389608 20.50583297]
+unique 176
+48 20 96
