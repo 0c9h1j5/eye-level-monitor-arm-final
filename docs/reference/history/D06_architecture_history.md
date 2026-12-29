@@ -141,7 +141,7 @@ flowchart LR
   style L fill:#FFFFFF,color:#002B3B
 ```
 
-판단(`decision`)만 행동(`control`)을 부른다. 감지는 행동을 부르지 않는다. 층 사이 값은 [interfaces.py] (../src/eye_level_arm/interfaces.py)로만 주고받는다([구조 대응표] (D10_structure.md)).
+판단(`decision`)만 행동(`control`)을 부른다. 감지는 행동을 부르지 않는다. 층 사이 값은 [interfaces.py] (../src/eye_level_arm/interfaces.py)로만 주고받는다([구조 대응표] (structure.md)).
 
 ## 인터페이스 표
 

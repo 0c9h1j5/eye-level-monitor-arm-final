@@ -21,7 +21,7 @@ uv run pytest -q
 uv run python scripts/check_links.py
 ```
 
-[실행 환경] (docs/D02-2_env.md) · [구조 대응표] (docs/D10_structure.md) · [시험 목록] (docs/D04_tests.md)
+[실행 환경] (docs/D02-2_env.md) · [구조 대응표] (docs/structure.md) · [시험 목록] (docs/D04_tests.md)
 
 시험이 쓰는 MuJoCo 장면(`scenes/desk.xml`)의 팔은 이전 외형의 회귀 모델이며 판단·안전 논리 확인에 쓴다. 최종 외형 v14는 별도 MJCF·장면(`scenes/desk_v14.xml`)으로 자세·충돌·정전 복귀 경로를 확인했다([v14 MuJoCo 확인] (docs/D07_scene.md#최종-외형-v14-mujoco-확인)). 이 장면을 시험에 연결하는 일은 남아 있다.
 
