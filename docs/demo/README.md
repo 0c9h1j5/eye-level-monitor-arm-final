@@ -60,7 +60,7 @@ uv run python scripts/demo_replay.py results/replay --video
 
 첫 실행은 1,201표본과 상태 전이를 대조하고 그림을 쓴다. 두 번째는 960×540, 10 fps H.264 무음 영상 `results/replay/demo_0.mp4`와 10·20·32초 스틸을 만든다. 사람과 의자 자세는 키프레임을 보간하고 눈과 어깨는 기록에 맞춘다. 팔은 매 표본의 실제 관절각을 쓴다. 메시 장면은 시각화와 좌표 대조용이며 충돌·간격의 근거로 쓸 수 없다.
 
-[현행 시드 0](../../logs/day13/return/demo/results.csv)은 진입 3.8·3.9·4.5초, 서기 542.1 mm·−2.21 mm·0.5°, 쉬기 도착 18.2초, 최대 토크 비율 0.721이다. 새 실행은 `uv run python -m eye_level_arm.run --seed 0 --out results/new --logs results/new` 후 같은 폴더를 재생한다. 기본 실행에서는 `logs/results.csv`에 한 행씩 추가하고 `logs/run_0.csv`는 해당 판으로 교체한다. 기본 로그는 시드 0만 보관하며 [실패 네 건](../reference/day11/r14_raw.zip)은 별도 검수 자료다.
+[현행 시드 0](../../logs/day13/direct/demo/results.csv)은 진입 3.8·3.9·3.5초, 서기 542.1 mm·−2.21 mm·0.5°, 쉬기 도착 18.2초, 최대 토크 비율 0.721이다. 새 실행은 `uv run python -m eye_level_arm.run --seed 0 --out results/new --logs results/new` 후 같은 폴더를 재생한다. 기본 실행에서는 `logs/results.csv`에 한 행씩 추가하고 `logs/run_0.csv`는 해당 판으로 교체한다. 기본 로그는 시드 0만 보관하며 [실패 네 건](../reference/day11/r14_raw.zip)은 별도 검수 자료다.
 
 ### 코드판과 평가 파일
 
