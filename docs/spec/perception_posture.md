@@ -3,7 +3,7 @@
 > 작성 최현준 · 검토 최현준
 > 상태 초안 · 근거 D03 ②③, D06-6 모듈 표, D06-5 전이표, D04 U-02·U-03
 
-`PostureMonitor`는 아직 빈 틀이다(전부 `NotImplementedError`). `LeanDetector`는 구현돼 있다.
+`PostureMonitor`가 최초 등록 기준의 `LeanDetector`를 소유한다. [U-02 시험](../../tests/unit/test_posture_monitor.py)으로 경계를 확인한다.
 
 ## 함수
 
@@ -20,11 +20,11 @@
 
 | 번호 | 코드가 지킬 것 | 근거 | 테스트 |
 |---|---|---|---|
-| R1 | 어깨가 앞뒤 80 mm 또는 위아래 100 mm를 넘게 변한 상태가 3 s 이어지면 `posture_changed` (숙이기는 제외) | D03 R-04 | 없음 (D04 U-02 계획만 있음) |
-| R2 | 어깨가 기준에서 30 mm 안인데 눈만 앞으로 50 mm 넘게 나온 상태가 10 s 이어지면 `head_forward` | D03 R-06 | 없음 (D04 U-02) |
-| R3 | 얼굴이 1 s 넘게 안 보이면 `absent` | D03 판정 기준 | 없음 (D04 U-02) |
-| R4 | `suppress` 뒤에는 그 어깨에서 30 mm 안이면 다시 묻지 않고, 벗어나거나 `set_reference`를 하면 해제한다 | D06-5 이전 판의 같은 자세 억제 | 없음 (D04 U-03) |
-| R5 | `set_reference`는 도착(TR-20) 때 기준 자세를 지금 자세로 바꾼다 | D06-5 TR-20 | 없음 |
+| R1 | 어깨가 앞뒤 80 mm 또는 위아래 100 mm를 넘게 변한 상태가 3 s 이어지면 `posture_changed` (숙이기는 제외) | D03 R-04 | test_change |
+| R2 | 어깨가 기준에서 30 mm 안인데 눈만 앞으로 50 mm 넘게 나온 상태가 10 s 이어지면 `head_forward` | D03 R-06 | test_head_and_absence |
+| R3 | 얼굴이 1 s 넘게 안 보이면 `absent` | D03 판정 기준 | test_head_and_absence |
+| R4 | `suppress` 뒤에는 그 어깨에서 30 mm 안이면 다시 묻지 않고, 벗어나거나 `set_reference`를 하면 해제한다 | D06-5 이전 판의 같은 자세 억제 | test_suppress_and_arrival |
+| R5 | `set_reference`는 도착(TR-20) 때 기준 자세를 지금 자세로 바꾼다 | D06-5 TR-20 | test_suppress_and_arrival |
 | R6 | `LeanDetector`는 앞으로 80 mm 초과가 3.0 s 이어지는 동안만 True를 반환한다. 중간에 끊기면 시간을 다시 센다. | D03 R-13 | `test_threshold_and_interrupted_lean` |
 | R7 | 어깨 높이가 등록한 앉은 높이보다 150 mm 넘게 높으면 서 있는 것으로 보고 경고하지 않고 시간도 다시 센다 | D03 R-13 제안 | `test_standing_forward_80mm_for_3s_gives_no_warning`, `test_standing_plus_360mm_forward_100mm_3s_gives_no_warning`, `test_upper_limit_boundary_and_standing_up_midway_resets_timer` |
 | R8 | 아래쪽 높이 제한을 두지 않는다 (앉은 높이 -150 mm, -0.50 m 아래에서도 경고한다) | D03 R-13 | `test_seated_minus_150mm_forward_100mm_3s_warns`, `test_no_lower_height_limit` |
@@ -35,11 +35,11 @@
 
 ## 설정값
 
-- `PostureMonitor` 쪽 숫자(80 mm·100 mm·3 s, 눈 50 mm·10 s, 얼굴 1 s, 억제 30 mm)는 설계 문서 기준이다. `config/arm.toml`에는 아직 없다.
+- `PostureMonitor` 쪽 숫자(80 mm·100 mm·3 s, 눈 50 mm·10 s, 얼굴 1 s, 억제 30 mm)는 설계 문서 기준이다. `config/arm.toml`의 [posture]에서 읽는다.
 - `LeanDetector`는 [arm.toml](../../config/arm.toml)의 `[posture]`를 읽는다. `lean_forward_m`은 0.080 m, `lean_hold_s`는 3.0 s, `seated_z_above_m`은 0.150 m다. 마지막 값은 실측 전 제안이다(D03 R-13).
 
 ## 하지 않는 것
 
 - 이동·제안·팝업을 하지 않는다. 제안할지는 상태 기계(`decision/fsm.py`)가 정한다.
 - 화면 목표를 계산하지 않는다(`control/target.py`).
-- 문서 틈: `PostureMonitor.update`의 인자에 `LeanDetector`의 결과가 없다. 숙이기를 `posture_changed`에서 빼고 `shoulder_forward`를 누가 채우는지는 정해지지 않았다.
+- 숙임 후보는 즉시 자세 변화에서 제외하고 3 s 뒤 `shoulder_forward`를 채운다.

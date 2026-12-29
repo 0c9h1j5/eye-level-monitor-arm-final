@@ -1,0 +1,2 @@
+seed,passed,revision,sit_distance_m,sit_error_mm,sit_entry_s,sit_tilt_deg,recline_distance_m,recline_error_mm,recline_entry_s,recline_tilt_deg,stand_distance_m,stand_error_mm,stand_entry_s,stand_tilt_deg,button_s,resume_s,loss_s,rest_s,torque_ratio,failed
+0,1,1635699,0.589,8.42,3.8,4.0,0.6507,-0.12,3.9,0.0,0.5444,-17.24,3.5,7.0,0.5,43.5,0.8,18.3,0.722,
