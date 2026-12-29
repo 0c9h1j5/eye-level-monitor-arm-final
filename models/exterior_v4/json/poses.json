@@ -4,7 +4,7 @@
   "length": "m"
  },
  "reference_only": true,
- "reference_note": "관절값·전환 경유는 3차 후보(06bbb91) 그대로다. 4차는 받침(J1)이 월드에서 옮겨져, 같은 관절값의 화면 위치가 base_shift_world_m 만큼 다르다. 3차의 도달·간격 판정을 넘겨받지 않으며 목표·전환 재계산은 코드 쪽 범위",
+ "reference_note": "관절값·전환 경유는 옮기지 않은 3차 후보 그대로다. 4차는 받침(J1)이 월드에서 옮겨져, 같은 관절값의 화면 위치가 base_shift_world_m 만큼 다르다. 3차의 도달·간격 판정을 넘겨받지 않으며 목표·전환 재계산은 코드 쪽 범위",
  "base_shift_world_m": [
   0.0,
   0.069,
@@ -27,7 +27,7 @@
   "head_forward"
  ],
  "fusion_check_used": "after_reopen",
- "source": "코드 쪽 MuJoCo 후보 06bbb91(eye-level-monitor-arm, 가지 0c9h1j5/mujoco-6axis-interference-check) models/exterior_v1/overrides.json 의 candidate. 사본은 ref/candidate_06bbb91/",
+ "source": "이 저장소로 옮기지 않은 MuJoCo 후보 장면의 models/exterior_v1/overrides.json에서 candidate 값을 가져왔다.",
  "notes": {
   "target": "목표 = 눈 위치에서 기준선 방향으로 눈-화면 거리만큼 간 점이 화면 중심, 화면 법선은 기준선 반대. 눈-화면 거리 기준 500~700 mm",
   "fusion": "Fusion 값은 fusion_check_used 에 적힌 시점(after_reopen = 저장 후 다시 연 뒤, before_save = 저장 전)에 조인트를 그 자세로 놓고 읽은 것. Fusion은 조인트 값을 0.1° 단위로 가져 화면 중심이 0.5 mm 안쪽으로 어긋난다",

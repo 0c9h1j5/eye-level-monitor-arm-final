@@ -1,6 +1,6 @@
 # D06-3 이전 이력 — v3 DH 파라미터와 정기구학
 
-[PR #13](https://github.com/0c9h1j5/eye-level-monitor-arm/pull/13)의 c81270a에서 옮긴 표다. 현재 시험은 [외형 4차](D06-3_mechanism_history.md#dh-파라미터와-정기구학)만 다룬다.
+이전 저장소 PR 13의 브랜치는 이 저장소로 옮기지 않았다. 당시의 DH 표는 이 문서에 옮겨 두었다. 현재 시험은 [외형 4차](D06-3_mechanism_history.md#dh-파라미터와-정기구학)만 다룬다.
 
 당시 모델 `models/monitor_arm_v3.xml`의 **표준 DH**다: `T(i−1→i) = Rz(θ)·Tz(d)·Tx(a)·Rx(α)`. q는 MuJoCo 관절각이고 도는 방향도 같다. 수정 DH(Craig) 표는 두지 않는다. 쓰는 코드가 없고, 표가 둘이면 섞어 쓰기 쉽다.
 

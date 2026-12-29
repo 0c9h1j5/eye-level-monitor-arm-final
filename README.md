@@ -2,6 +2,26 @@
 
 6축 모니터암의 외형 설계, 경로·토크·전원 계산, 제어·안전 논리와 MuJoCo 최소 통합 실행이다. 실물과 [카메라 인식은 아직 없다](docs/D06-4_drive_sensor_bom_plan.md#사람을-알아보는-방법). 대본으로 눈 위치·손바닥·정지 입력을 넣어 세 자세 이동, PC 정지 입력, PC 연결 끊김을 재생한다. 센서 결측·정전은 따로 넣은 신호로 돌린 함수 시험이고, 실행 중 사람과의 거리 감시는 구현하지 않았다.
 
+## 버전별로 보기
+
+| 버전 | 브랜치 | 한 일 | 날짜 |
+|---|---|---|---|
+| 0.1.0 | [`v0.1.0-first-submission`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.1.0-first-submission) | 첫 제출본. 6축 팔 V3와 1~6일차 문서 | 11/26~12/2 |
+| 0.2.0 | [`v0.2.0-restart-day1-6`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.2.0-restart-day1-6) | 범위를 줄여 다시 시작. 1~6일차 문서와 새 팔 모델 | 12/2~12/3 |
+| 0.3.0 | [`v0.3.0-drive-sensors`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.3.0-drive-sensors) | 모터 힘 계산, 부품표, 센서 | 12/7 |
+| 0.4.0 | [`v0.4.0-safety-exterior4`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.4.0-safety-exterior4) | 외형 4차, 위험 평가, 뒷벽 조건 삭제, 안전 감시 | 12/15 |
+| 0.5.0 | [`v0.5.0-repo-structure`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.5.0-repo-structure) | 10일차 표준 폴더 구조 | 12/17 |
+| 0.6.0 | [`v0.6.0-exterior14-docs`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.6.0-exterior14-docs) | 최종 외형에 맞춰 1~8일차 문서 정리 | 12/22 |
+| 0.7.0 | [`v0.7.0-final-design`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.7.0-final-design) | 최종 설계, 정전 때 내려오기, 따라가기 | 12/22~12/23 |
+| 0.8.0 | [`v0.8.0-day1-9-review`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.8.0-day1-9-review) | 1~9일차 검토, 화면 2.5 kg, 최종 높이 | 12/28~12/29 |
+| 0.9.0 | [`v0.9.0-day11-demo`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.9.0-day11-demo) | 그래파이트·실버 색, 주먹 정지, 11일차 데모 | 12/29 |
+| 1.0.0 | [`main`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/main) | 현재 모델, 12일차 평가와 13일차 결함 수정 | 공개 준비 중 |
+
+[버전별 변경 기록](CHANGELOG.md) · [13일차 수정과 재시험 결과](docs/D13_final.md)
+
+**옛 버전 보는 법** — 표에서 브랜치를 열거나, 전체를 받은 뒤(약 700 MB) `git switch --detach v0.9.0`처럼 원하는 태그로 이동한다.
+현재 버전만 받으려면 `git clone --single-branch https://github.com/0c9h1j5/eye-level-monitor-arm-final.git`을 쓴다(약 210 MB).
+
 ![최종 외형 렌더(최종 높이와 그래파이트·실버 배색)](docs/img/final/portfolio/front_hero_43.png)
 
 *최종 외형 렌더(J2 축 239 mm, 전체 높이 815 mm). 렌더는 STEP을 메시로 바꿔 만든 그림이다. [현재 배색](docs/cmf.md#최종-색)은 브러시드 그래파이트 몸체와 실버 관절, 검정 고정부와 패드다.*

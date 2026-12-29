@@ -1,6 +1,6 @@
 [project]
 name = "eye-level-monitor-arm"
-version = "0.1.0"
+version = "1.0.0"
 description = "자세가 바뀌어도 화면이 눈높이·거리를 스스로 맞추는 모니터암 MuJoCo 시뮬레이션"
 requires-python = ">=3.11"
 dependencies = [
@@ -12,6 +12,7 @@ analysis = [
     "scipy>=1.14",
 ]
 dev = [
+    "commitizen>=4.21.2",
     "imageio-ffmpeg>=0.8.2",
     "pillow>=13.0.0",
     "pytest",
@@ -28,3 +29,9 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-name = "eye_level_arm"
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+version_provider = "pep621"
+tag_format = "v$version"
+changelog_file = "CHANGELOG.md"

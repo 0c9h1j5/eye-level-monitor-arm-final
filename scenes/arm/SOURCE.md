@@ -1,8 +1,6 @@
 # 모니터암(V3) 원본
 
-- 저장소: 이전 작업 저장소 `monitor-arm-class-submission` (이 저장소와 같은 상위 폴더에 따로 받아 둔 사본)
-- 파일: `models/monitor_arm_v2.xml` (브랜치 `0c9h1j5/day6-mechanism`)
-- 커밋: `38dccffda9243c3d977405cd32c0870de7a6bedc`
+- 원본은 이 저장소의 [`v0.1.0`에 있는 `models/monitor_arm_v2.xml`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/blob/v0.1.0/models/monitor_arm_v2.xml)이다.
 - 가져온 것: `arm_base` 몸체와 그 아래(관절 j1~j6, `tip` 표시점)
 
 ## 원본에서 바꾼 곳 (`monitor_arm.xml`)

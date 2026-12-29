@@ -131,7 +131,7 @@ Blender 재렌더(팔 관절·기둥·ToF 광선·스프링 고리·사람 몸 �
 ## 알아 둘 점
 
 - 장면 v0의 모니터암은 보이기·자세 확인용이다. 모니터를 버티는 힘은 7일차 구동 설계에서 본다(장면에서는 위치 구동기와 중력 보상으로 자세를 지킨다).
-- 모니터암 모델은 우리 이전 작업이라 라이선스 문제가 없다. 가져온 원본 파일과 커밋을 `scenes/arm/SOURCE.md`에 적는다. 처음 v0에서 썼던 Menagerie UR5e는 너무 커서 바꿨다(PR #5 기록).
+- 모니터암 모델은 우리 이전 작업이라 라이선스 문제가 없다. 가져온 원본 파일과 버전 태그를 `scenes/arm/SOURCE.md`에 적는다. 처음 v0에서 썼던 Menagerie UR5e는 너무 커서 바꿨다(이전 저장소 PR 5 기록).
 - 팔 모델(`models/`·`scenes/arm/`)은 `<compiler angle="radian" autolimits="true"/>`를 스스로 갖는다. 그래서 `desk.xml` 없이 따로 열어도 관절 범위와 모양이 같다.
 - 장면은 외형 4차 팔(`models/monitor_arm_v4.xml`: J1 ±170°, J2 ±100°, J3 ±150°, J4·J6 ±175°, J5 -100°~+14.5°)을 쓴다. keyframe은 `models/exterior_v4/overrides.json` 확정 자세에서 `scripts/make_keyframes.py`가 만든다(`--check`로 대조). 이전 V3 원본·v3 모델은 이력으로 남긴다.
 - 줄이기 전 구성표(다른 사람 대역, 클램프 깊이 카메라, 화면 끝 보기 자세)는 브랜치 `day4-scene-full`에 있다.

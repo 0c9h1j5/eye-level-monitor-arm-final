@@ -116,7 +116,7 @@ head_forward: 눈 y -0.39 z 1.19, 어깨 y -0.50 z 1.00
 
 ### 결과
 
-- 바뀐 파일: 새로 `scenes/arm/monitor_arm.xml`, `scenes/arm/SOURCE.md`(원본 경로·커밋 38dccff), 고침 `scenes/desk.xml`(UR5e 뺌, 모니터암 include, C클램프 표시 x -0.25), `scenes/monitor.xml`(손끝 monitor_mount에 달리게 다시 씀, 장착판 3개 geom은 모니터암의 VESA 판으로 대체), `docs/img/scene_v0_*.png` 6장, `logs/dev_log.md`. 지움 `scenes/ur5e/`. `docs/` 문서, `scripts/check_scene.py`, `tests/`는 안 바꿨다.
+- 바뀐 파일: 새로 `scenes/arm/monitor_arm.xml`, `scenes/arm/SOURCE.md`(원본 경로와 태그 `v0.1.0`), 고침 `scenes/desk.xml`(UR5e 뺌, 모니터암 include, C클램프 표시 x -0.25), `scenes/monitor.xml`(손끝 monitor_mount에 달리게 다시 씀, 장착판 3개 geom은 모니터암의 VESA 판으로 대체), `docs/img/scene_v0_*.png` 6장, `logs/dev_log.md`. 지움 `scenes/ur5e/`. `docs/` 문서, `scripts/check_scene.py`, `tests/`는 안 바꿨다.
 - 모니터암 관절각(j1~j6, 5개 keyframe 모두 같음): `1.768 -0.231 2.153 1.639 -3.326 1.213`. 화면 가운데 (0, 0.15, 1.20), 모니터 자세는 세계 축과 같아 화면이 -y를 본다(계산으로 확인).
 - 확인 코드 출력 전체(`uv run python scripts/check_scene.py`):
 

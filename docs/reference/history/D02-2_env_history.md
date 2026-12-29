@@ -10,7 +10,7 @@ D02-2 · 개발 환경 명세 · 작성 최현준 · 검토 최현준 · 상태 
 <tr><td>주요 라이브러리</td><td>numpy 2.5.5, pillow 13.0.0(그림), imageio-ffmpeg 0.8.2(영상), pytest 9.2.0(시험)</td></tr>
 <tr><td>모델 파일</td><td>MJCF (MuJoCo 4.1 문법)</td></tr>
 <tr><td>코드 작성</td><td>코드 작성 보조 도구와 별도 검토 도구를 쓰고, 결과는 최현준이 확인한다</td></tr>
-<tr><td>저장소</td><td>GitHub <a href="https://github.com/0c9h1j5/eye-level-monitor-arm">0c9h1j5/eye-level-monitor-arm</a></td></tr>
+<tr><td>저장소</td><td>당시 자료는 이 저장소의 <code>v0.2.0</code>부터 <code>v0.6.0</code>까지의 버전별 브랜치에 있다.</td></tr>
 </table>
 
 교안 공통 표(Windows · MuJoCo 3.17.0)와 다른 이유: 1일차에 MuJoCo 최신판으로 정했고, 맥북에서 개발한다.
