@@ -1,7 +1,7 @@
 """시뮬레이터 연결 자리.
 
 실물로 가면 이 폴더만 로봇 드라이버로 바꾼다(강의 10일차 표준 구조). MuJoCo를 직접 쓰는 코드는 이 층에 둔다.
-지금은 정지 토크 모델(StopTorqueModel)만 있다. 통합 실행의 장면 연결은 run.py가 쓴다.
+run.py가 최소 장면 ArmSim과 정지 토크 모델 StopTorqueModel을 사용한다.
 """
 from __future__ import annotations
 

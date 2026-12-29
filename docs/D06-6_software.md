@@ -36,11 +36,11 @@ flowchart LR
 
 ## 모듈 표
 
-함수 단위 표다. 주요 인자는 [코드](../src/eye_level_arm/) 순서로 적고 기본값은 생략했다. 입력·출력·단위·근거는 [모듈 명세](spec/_template.md)(`docs/spec/<층>_<파일>.md`)를 따른다. 시험 칸은 그 함수를 직접 부르거나 그 함수가 만든 결과를 단언하는 시험 파일이다. **미구현**은 함수 틀(이름·설명)만 있고 `NotImplementedError`를 내는 것이다.
+함수 단위 표다. 주요 인자는 [코드](../src/eye_level_arm/) 순서로 적고 기본값은 생략했다. 입력·출력·단위·근거는 [모듈 명세](spec/_template.md)(`docs/spec/<층>_<파일>.md`)를 따른다. 시험 칸에서 직접 호출과 통합 실행을 통한 간접 확인을 구분한다. 검증하지 않은 함수는 시험 없음으로 적는다. **미구현**은 함수 틀(이름·설명)만 있고 `NotImplementedError`를 내는 것이다.
 
 | 층 | 파일 | 함수·자료형 | 입력(단위) | 출력(단위) | 상태 | 시험 | 명세 |
 |---|---|---|---|---|---|---|---|
-| 감지 | perception/perception.py | `read_person(model, data, inputs)` | MuJoCo 모델·상태, 모의 입력(시각·눈·시선·어깨·손바닥·확인). 쉬는 자세의 받침 앞 카메라 입력은 아직 없음 | `PersonState`(m) | 구현(대본 입력) | test_run.py 간접 | [U-01](spec/perception_read.md) |
+| 감지 | perception/perception.py | `read_person(model, data, inputs)` | MuJoCo 모델·상태, 모의 입력(시각·눈·시선·어깨·손바닥·확인). 쉬는 자세의 받침 앞 카메라 입력은 아직 없음 | `PersonState`(m) | 구현(대본 입력) | test_run.py 간접 | [U-01](spec/perception_perception.md) |
 | 감지 | perception/posture.py | `PostureMonitor.__init__(reference)`·`update(person, t)`·`set_reference(person)`·`suppress(person)` | 사람 상태(m), 시각(s) | `PostureEvents`(자세 변화·고개 내밂·자리 비움·숙이기) | 구현 | test_posture_monitor.py | [perception_posture](spec/perception_posture.md) |
 | 감지 | perception/posture.py | `LeanDetector.__init__(seated)`·`update(person, t)` | 앉기 사람 상태(m), 사람 상태(m), 시각(s) | 숙이기 여부(bool) | 구현 | test_lean_warning.py | [perception_posture](spec/perception_posture.md) |
 | 판단 | decision/fsm.py | `Fsm.step(obs)` | `Observation`(손바닥·주먹은 `person.palm_new`·`person.fist_new`) | `Command`(상태·행동·문구·전원·기한 s·휴식 목표 °) | 구현 | test_fsm_recline.py, test_fsm_interlock.py, test_lean_warning.py, test_hold.py, test_install.py, [test_fist.py](../tests/fsm/test_fist.py) | [decision_fsm](spec/decision_fsm.md) |
@@ -48,12 +48,12 @@ flowchart LR
 | 행동 | control/ik.py | `solve(position, rotation, q0, bounds_deg)` | 화면 목표(m)·회전행렬, 시작 관절각 6개(rad), 관절 범위(°) | 관절각 6개(rad) 또는 None | 구현(옆면 사슬, 위치 2 mm) | test_ik.py | [control_ik](spec/control_ik.md) |
 | 행동 | control/motion.py | `time_profile(duration_s)` | 이동 시간(s) | 시각(s)·진행률 배열 | 구현 | test_motion.py | [control_motion](spec/control_motion.md) |
 | 행동 | control/motion.py | `interlock_waypoints(q_from, q_goal, segment_ok)` | 출발·목표 관절각(rad), 구간 판정 함수 | 지날 자세들(rad, 마지막이 목표) 또는 None | 구현 | test_interlock.py, test_fsm_interlock.py | [control_motion](spec/control_motion.md) |
-| 행동 | control/motion.py | `plan_move(q_from, eye, gaze, segment_ok, ratio_fn, distances)` | 출발 관절각(rad), 눈 위치(m), 시선 단위벡터, 구간 판정·정지 토크 비율 함수, 후보 거리(m) | `MovePlan` | 구현(plan_route로 구간·정지 토크 검사) | test_run.py, test_path_stop.py | [control_motion](spec/control_motion.md) |
-| 행동 | control/motion.py | `plan_route(q_from, points, segment_ok, ratio_fn, scale, result_goal)` | 출발·경유·결과 각(rad), 구간 검사·토크 비율 함수, 속도 배율 | MovePlan(구간 시간 s) | 구현 | test_path_stop.py | [명세](spec/control_motion.md) |
+| 행동 | control/motion.py | `plan_move(q_from, eye, gaze, segment_ok, ratio_fn, distances)` | 출발 관절각(rad), 눈 위치(m), 시선 단위벡터, 구간 판정·정지 토크 비율 함수, 후보 거리(m) | `MovePlan` | 구현(plan_route로 구간·정지 토크 검사) | test_demo_steps.py·test_pose_routes.py | [control_motion](spec/control_motion.md) |
+| 행동 | control/motion.py | `plan_route(q_from, points, segment_ok, ratio_fn, scale, result_goal)` | 출발·경유·결과 각(rad), 구간 검사·토크 비율 함수, 속도 배율 | MovePlan(구간 시간 s) | 구현 | test_pose_routes.py·test_descent.py | [명세](spec/control_motion.md) |
 | 행동 | control/motion.py | plan_descent(q_from, rest, segment_ok, ratio_fn) | 출발·쉬기 각(rad), 구간·감속 검사 | J2를 물리는 계획 또는 거부 이유 | 구현, 간격 판정 미연결 | test_descent.py | [명세](spec/control_motion.md) |
-| 행동 | control/motion.py | `route_command(q_from, points, durations, t, descent=False)` | 출발·경유 각(rad), 구간 시간·경과(s) | 6축 명령(rad) | 구현 | test_run.py | [명세](spec/control_motion.md) |
+| 행동 | control/motion.py | `route_command(q_from, points, durations, t, descent=False)` | 출발·경유 각(rad), 구간 시간·경과(s) | 6축 명령(rad) | 구현 | test_pose_routes.py·test_descent.py, test_run.py 간접 | [명세](spec/control_motion.md) |
 | 안전 | safety/return_route.py | `order_ok(c)`·`select_order(evaluate, sequence)` | ReturnCheck(m·s·건수), 평가 함수와 순서 목록 | bool, 순서명 또는 None | 구현, 통합 판정 자료 미연결 | test_return_route.py | [명세](spec/safety_return_route.md) |
-| 행동 | control/motion.py | `joint_command(q_from, q_goal, t)` | 출발·목표 관절각(rad), 경과 시간(s) | 관절 명령(rad) | 구현(route_command와 같은 사다리꼴) | test_run.py | [control_motion](spec/control_motion.md) |
+| 행동 | control/motion.py | `joint_command(q_from, q_goal, t)` | 출발·목표 관절각(rad), 경과 시간(s) | 관절 명령(rad) | 구현(route_command와 같은 사다리꼴) | 직접 시험 없음 | [control_motion](spec/control_motion.md) |
 | 행동 | control/motion.py | `alignment_error(screen_center, screen_normal, eye, gaze)` | 화면 가운데(m)·법선, 눈 위치(m)·시선 | 거리(m), 기준선 오차(mm), 화면 면 오차(°) | 구현 | test_run.py | [control_motion](spec/control_motion.md) |
 | 행동 | control/install.py | `ready(checks)` | `SelfCheck` 또는 None | 기동 허용(bool) | 구현 | test_install.py | [control_install](spec/control_install.md) |
 | 안전 | safety/safety.py | `link_alive(last_heartbeat_s, t, timeout_s)` | 마지막 수신 시각(s), 현재 시각(s), 기한(s) | 연결(bool) | 구현 | test_heartbeat.py | [safety_safety](spec/safety_safety.md) |
@@ -79,7 +79,7 @@ flowchart LR
 | 루트 | config.py | `load_config(path)` | 설정 파일 경로 또는 생략 | 설정 사전 | 구현 | test_power.py | [root_config](spec/root_config.md) |
 | 루트 | run.py | `main()`·`run(out_dir, script=None, return_check=None, *, seed=0, logs=None)`·`score(trace, sc, out)` | 출력 폴더, 대본, 복귀 판정 함수. 채점에는 추적 표본·시나리오·출력 경로 | 채점 행과 실행 기록 | 구현(대본 실행) | test_run.py | [root_run](spec/root_run.md) |
 
-[모의 입력](spec/perception_read.md)과 [최소 장면·정지 토크](spec/io_sim.md)는 따로 점검했다. 안전 층의 간격 계산 두 함수와 엔코더 이상 판정은 미구현이다.
+[모의 입력 점검](spec/perception_perception_check.md)과 [최소 장면·정지 토크 점검](spec/io_sim_check.md)은 직접 시험과 간접 확인을 구분한다. 안전 층의 간격 계산 두 함수와 엔코더 이상 판정은 미구현이다.
 
 ## 변경 이력
 
@@ -97,7 +97,7 @@ flowchart LR
 <details>
 <summary>정리 전 판 (v1.0~v1.17)</summary>
 
-- v1.17 (2026-12-17) 새 소프트웨어 구조와 이전 설계를 분리했다.
+- v1.17 (2026-12-17) 받침 내장 PC와 정전 하강을 전제로 한 소프트웨어 구조를 이전 판과 구분했다.
 - v1.16 (2026-12-16) 받침 내장 PC와 정전 하강 등 새 설계와 구현의 차이를 적었다.
 - v1.15 (2026-12-15) 장착 잠금과 제어 감시를 넣고 전이를 60 → 63개로 늘렸다.
 - v1.14 (2026-12-15) 숙이기 범위를 앉은 높이 ±100 mm → 위로 150 mm 이내로 바꾸고 하한을 없앴다.

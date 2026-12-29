@@ -10,7 +10,7 @@
 | 함수 | 입력 | 출력 | 근거 |
 |---|---|---|---|
 | `log_event(path, t, event)` | 쓸 파일 경로, 시각(s), 이벤트 내용(dict) | JSON 한 줄 | D06-5(상태가 바뀔 때) |
-| `write_result(path, row)` | 쓸 파일 경로, 시험 값(dict) | `results.csv` 한 줄 | R-07, D06 11 |
+| `write_result(path, row)` | 쓸 파일 경로, 시험 값(dict) | 지정한 CSV 한 행 | R-07, D06 11 |
 
 ## 규칙
 
@@ -18,9 +18,9 @@
 |---|---|---|---|
 | R1 | `log_event`를 한 번 부르면 JSON 한 줄을 쓴다 | D06-6 기록 층·D04 U-15 | test_run.py |
 | R2 | `write_result`를 한 번 부르면 한 줄을 쓴다 | D03 R-07·D04 U-15 | test_run.py |
-| L1 | log_event는 JSON 한 줄(시각 포함)을 덧붙이고, write_result는 처음에 머리줄을 쓴 CSV 한 줄을 덧붙인다. | D06-5·R-07 | test_run.py |
+| L1 | log_event는 JSON 한 줄(시각 포함)을 덧붙이고, write_result는 지정한 CSV가 없거나 비어 있으면 열 이름을 먼저 쓰고 한 행을 덧붙인다. | D06-5·R-07 | test_run.py |
 
-문서 틈: JSON 키 이름과 CSV 열·순서, 헤더를 쓸지는 설계 문서에 정해져 있지 않다.
+[실행기](../../src/eye_level_arm/run.py)가 사건과 상태 변화, 명령, 추적값, 판정을 기록한다(D06 인터페이스 11). 시드 0 데모와 v0.9 평가를 보관한다.
 
 ## 설정값
 
@@ -29,4 +29,4 @@
 ## 하지 않는 것
 
 - 성공·실패를 가르지 않는다(`logging/judge.py`의 `judge_episode`).
-- 상태가 바뀌었는지 스스로 감지하지 않는다. 부르는 쪽(상태 기계)이 바뀔 때 부른다.
+- 기록 함수는 상태 변화를 스스로 판정하지 않는다. 호출 시점은 실행기가 정한다.

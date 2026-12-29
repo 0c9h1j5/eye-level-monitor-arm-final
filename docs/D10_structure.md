@@ -13,11 +13,12 @@
 | 상태 기계 `Fsm`과 안전모드 S6·정전 하강·차단 | 판단 | `src/eye_level_arm/decision/fsm.py` |
 | 목표 `screen_target` | 행동 | `src/eye_level_arm/control/target.py` |
 | 역기구학 `solve` | 행동 | `src/eye_level_arm/control/ik.py` |
-| 이동 `plan_move`·`time_profile`·`joint_command`·`alignment_error`·`interlock_waypoints` | 행동 | `src/eye_level_arm/control/motion.py` |
+| 이동 `plan_move`·`time_profile`·`route_command`(실행 명령)·`alignment_error`·`interlock_waypoints` | 행동 | `src/eye_level_arm/control/motion.py` |
 | 일체형 기동 점검 `ready` | 행동 | `src/eye_level_arm/control/install.py` |
 | 간격·연결·전원·관절 범위·루프 감시 `gap_violation`·`link_alive`·`power_source`·`normal_goal`·`working_limits`·`interlock_ok`·`interlock_segment_ok`·`normal_route`·`j4_interlock_max_deg`·`LoopWatchdog` | 안전 | `src/eye_level_arm/safety/safety.py` |
+| 복귀 순서 검사 `order_ok`·`select_order`(실시간 순서 판정 자료 미연결) | 안전 | `src/eye_level_arm/safety/return_route.py` |
 | 사용자 PC의 USB 생존 신호 수신 `PCLink` (보드 시각) | 연결 | `src/eye_level_arm/io/pc.py` |
-| PC 팝업 (미구현) | 연결 | `src/eye_level_arm/io/notify.py` |
+| `show_popup` 모의 요청(목록에 저장, PC 창은 띄우지 않음) | 연결 | `src/eye_level_arm/io/notify.py` |
 | 시뮬레이터 연결 (`mj_step`) | 연결 | `src/eye_level_arm/io/sim.py`(최소 장면 ArmSim, 정지 토크 모델), 통합 실행 `run.py` |
 | 기록 `log_event`·`write_result` | 기록 | `src/eye_level_arm/logging/logger.py` |
 | 판정 `judge_episode` | 기록 | `src/eye_level_arm/logging/judge.py` |
@@ -51,7 +52,7 @@
 
 ## 시험 파일 배정
 
-아래 표는 `tests/`의 시험 파일 46개를 모았다.
+아래 표는 `tests/`의 시험 파일 50개를 모았다.
 
 이전 장면의 계산 회귀 시험은 최종 외형 모델의 성능 판정에 쓰지 않는다.
 
@@ -102,6 +103,10 @@
 | unit/ | test_return_route.py | 복귀 순서 |
 | unit/ | test_search_scripts.py | 탐색 스크립트 |
 | unit/ | test_step_bodies.py | STEP 부품 |
+| 단위 `unit/` | test_day13.py | 서기 기준선과 카메라 시야 |
+| 단위 `unit/` | test_day13_review.py | 13일차 경로와 보정 검토 |
+| 단위 `unit/` | test_recheck.py | 복귀 경로 재검사 |
+| 통합 `integration/` | test_outage_refusal.py | 정전 하강 거부와 대기 시간 |
 | 시스템 `system/` | test_run.py | T-33 대본 채점 R-01·02·03·11·12·14·15·18. R-25 전체는 미판정. [30판과 간격 재생](D12_eval.md) |
 
 ## 폴더 트리
