@@ -27,3 +27,22 @@
 - [timeline_0](timeline_0.png)
 
 [이전 영상과 GIF](../../../media/final_v14)
+
+## 외형과 기구 그림 교체 전
+
+정면·측면과 관절 확대는 최종 색 적용 전, 쉬기·끝 멈춤·걸쇠는 조임 손잡이 추가 전의 그림이다. 서기 그림은 이전 기준각을 썼다.
+
+- [final_a_front](final_a_front.png)
+- [fusion_clamp_34](fusion_clamp_34.png)
+- [fusion_clamp_side](fusion_clamp_side.png)
+- [fusion_rest_contact](fusion_rest_contact.png)
+- [fusion_rest_front34](fusion_rest_front34.png)
+- [fusion_rest_side](fusion_rest_side.png)
+- [fusion_stop_m35](fusion_stop_m35.png)
+- [fusion_stop_p20](fusion_stop_p20.png)
+- [fusion_switch_seat](fusion_switch_seat.png)
+- [posture_stand_43](posture_stand_43.png)
+- [v14_A_closeup_J2_4x3](v14_A_closeup_J2_4x3.png)
+- [v14_A_closeup_J3_4x3](v14_A_closeup_J3_4x3.png)
+- [v14_A_closeup_wrist_4x3](v14_A_closeup_wrist_4x3.png)
+- [v14_A_side_4x3](v14_A_side_4x3.png)

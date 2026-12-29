@@ -1,6 +1,6 @@
 # D10 구조 대응표 — 눈높이 자동 모니터암
 
-10일차 · 작성 개발 · QA 검토 대기 · 상태 작성 · v1.1 · 2026-12-29
+10일차 · 작성 개발 · QA 검토 대기 · 상태 작성 · v1.2 · 2026-12-29
 
 04 Development · 근거 [D06 시스템 구조](D06_architecture.md)(블록도·인터페이스 표), [D06-6 소프트웨어 구조서](D06-6_software.md#모듈-표)(함수 단위 모듈 표), [D09](D09_development.md), [D06-3](D06-3_mechanism.md), [D08](D08_risk.md), [D04](D04_tests.md) · 이 표대로 폴더를 만든다.
 
@@ -45,7 +45,7 @@
 | 모듈 표 한 줄 ([D06-6 모듈 표](D06-6_software.md#모듈-표)·D09) | `docs/spec/<층>_<파일>.md`, 점검표는 `docs/spec/<층>_<파일>_check.md` |
 | 상태 기계 시작점 | `src/eye_level_arm/run.py` |
 | 시험 U·S·I·T (D04) | `tests/unit/`·`tests/fsm/`·`tests/integration/`·`tests/system/` |
-| 그림·영상 | `docs/img/generated/<스크립트>/`, 손으로 만든 것은 `docs/img/manual/`, 영상은 `docs/media/generated/<스크립트>/`. 렌더·MuJoCo 그림은 `docs/img/final_v14/{renders,mujoco}/`, 최종 외형 Fusion 캡처는 `docs/img/final/fusion_*.png`, 영상은 `docs/media/final_v14/`. 이 렌더·MuJoCo 그림과 영상은 직전 형상에서 만든 것이다. 서기 위치 변경 전 그림은 `docs/img/history/scene_042fda8/`. 최종 MJCF 확인 재현 스크립트는 `scripts/final/`, [현재 하강 비교](reference/final/descent.md), 최종 높이 정지 자세·시야는 [measure.json](reference/final/measure.json), 이전 높이 결과는 [mujoco_results.json](reference/final/mujoco_results.json), 직전 형상 스크립트는 `scripts/history/final_v14/` |
+| 그림·영상 | `docs/img/generated/<스크립트>/`, 손으로 만든 것은 `docs/img/manual/`, 영상은 `docs/media/generated/<스크립트>/`. 최종 외형 렌더는 `docs/img/final/portfolio/`, 장면 그림은 `docs/img/final/scene/`, 13일차 영상은 `docs/media/day13/`. 이전 렌더와 Fusion 캡처는 [교체 전 기록](img/history/before_day13/README.md)과 `docs/img/final_v14/`에 두었다. 서기 위치 변경 전 그림은 `docs/img/history/scene_042fda8/`. 최종 MJCF 확인 재현 스크립트는 `scripts/final/`, [현재 하강 비교](reference/final/descent.md), 최종 높이 정지 자세·시야는 [measure.json](reference/final/measure.json), 이전 높이 결과는 [mujoco_results.json](reference/final/mujoco_results.json), 직전 형상 스크립트는 `scripts/history/final_v14/` |
 | 번호 없는 참고 설명 | `docs/reference/` |
 
 기존 장면의 J2 소프트 한계는 회귀용이다. 최종 외형 모델은 `working_limits`·`normal_goal`로 6축 정상 범위를 판정한다.
@@ -220,6 +220,8 @@ eye-level-monitor-arm/
 - 회귀 모델의 질량·센서와 최종 사양 값([final_spec.md](final_spec.md))은 별도로 관리한다. [장면 전환 범위](D07_scene.md)를 따른다.
 
 ## 변경 이력
+
+- v1.2 (2026-12-29) 최종 외형 렌더와 장면 그림, 이전 캡처의 보관 위치를 구분했다.
 
 - v1.1 (2026-12-29) 경로 명령·복귀 순서 함수와 모의 알림을 구분하고 13일차 시험 파일을 추가했다.
 

@@ -1,6 +1,6 @@
 # D07 장면 구성표 — 눈높이 자동 모니터암
 
-D07 · 장면 구성표 · 4·6일차 · 작성 최현준(시뮬레이션) · 검토 대기 · 상태 작성 · v2.30 · 2026-12-29 · 파일 [scenes/desk.xml](../scenes/desk.xml), [scenes/desk_final.xml](../scenes/desk_final.xml)
+D07 · 장면 구성표 · 4·6일차 · 작성 최현준(시뮬레이션) · 검토 대기 · 상태 작성 · v2.31 · 2026-12-29 · 파일 [scenes/desk.xml](../scenes/desk.xml), [scenes/desk_final.xml](../scenes/desk_final.xml)
 
 책상·의자·물건·사람과 6축 팔을 놓은 MuJoCo 장면 구성표다. 과정 안내 양식(로봇 모델 · 작업 물체 · 고정물 · 센서 · 무작위로 바꿀 값 · 확인 코드 기대값) 순서로 쓴다. 시험은 회귀 장면 `scenes/desk.xml`(이전 외형 팔)으로 판단·안전 논리를 확인하고, 최종 높이 장면 `scenes/desk_final.xml`에서는 정지 자세와 센서 시야를 확인했다. 최종 메시로 72조합 충돌을 다시 계산했다. 기본 순서(O1)의 정전 복귀 230경로는 아직 전부 다시 확인하지 않았다. 확인용 장면의 MJCF는 최종 STEP(J2 축 책상 위 233.5 mm, 받침 패드·끝 멈춤 포함)에서 만들었고 쉬는 자세 키프레임은 J4 0°다. 높이·관절·센서 자리와 세 자세 판정은 [test_final_scene.py](../tests/integration/test_final_scene.py)로 본다. 상태 기계·이동 시험에는 아직 연결하지 않았다. 직전 형상(쉬는 자세 J4 −43°) 장면은 `scenes/history/desk_v14.xml`에, 받침을 높이기 전 장면은 `scenes/history/desk_low_base.xml`에 기록으로 남겼다.
 
@@ -99,7 +99,9 @@ STEP 삼각형 메시로 팔을 만들고 회귀 장면의 책상·의자·물�
 
 | 앉기 (장면 각, 최종 높이) | 서기 (13일차 장면 각) | 위에서 본 앉기 (MuJoCo, 최종 높이) |
 |---|---|---|
-| ![앉기 렌더](img/final/portfolio/posture_sit_43.png) | ![서기 장면](img/final/scene/pose_stand_plain.png) | ![위에서 본 앉기](img/final/scene/d_top_view.png) |
+| ![앉기 렌더](img/final/portfolio/posture_sit_43.png) | ![대표 서기 렌더](img/final/portfolio/posture_stand_43.png) | ![위에서 본 앉기](img/final/scene/d_top_view.png) |
+
+서기 렌더는 J2 −6°, J3 −42.5°, J4 +48°다. [기준선을 표시한 서기 장면](img/final/scene/pose_stand_plain.png) · [이전 서기 그림](img/history/before_day13/posture_stand_43.png)
 
 ### 자기 충돌과 관절 연동 경계
 
@@ -240,6 +242,8 @@ J3 상한을 +56.6°로 두고 72조합을 다시 계산해도 자기 6·책상 
 [회귀 모델 자료](reference/exterior_v4/report.md)
 
 ## 변경 이력
+
+- v2.31 (2026-12-29) 대표 서기 각의 외형 렌더와 기준선이 표시된 모의 장면을 함께 연결했다.
 
 - v2.30 (2026-12-29) 5초 이동의 사무실 장면과 매초 관절각을 추가하고 영상 마지막 프레임과 5초 원본 그림을 구분했다.
 

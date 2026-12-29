@@ -38,7 +38,7 @@
 | 무엇 | 어디 |
 |---|---|
 | 최종 외형 모델(STEP·매개변수·관절 표·질량) | [models/final/](../models/final/README.md) |
-| 최종 렌더 / 이전 렌더·MuJoCo 그림 | `img/final/portfolio/` / `img/final_v14/` |
+| 최종 렌더 / 이전 렌더·MuJoCo 그림 | `img/final/portfolio/` / [교체 전 그림](img/history/before_day13/README.md) · `img/final_v14/` |
 | 장면 | `scenes/desk.xml`(시험용 회귀 장면), `scenes/desk_final.xml`(최종 외형 확인용, 최종 높이 MJCF), 통합 실행은 `src/eye_level_arm/io/sim.py`의 최소 장면 |
 | 코드 | `src/eye_level_arm/`(감지·판단·행동·안전·기록·연결 층), 통합 실행 `run.py` |
 | 계산 스크립트 | `scripts/`([안내](../scripts/README.md)) |
@@ -60,7 +60,7 @@ docs/
 ├─ dev_log.md             개발 기록
 ├─ spec/                  모듈 명세와 점검표
 ├─ img/
-│  ├─ final/              최종 외형 Fusion 캡처와 CAD 그림
+│  ├─ final/              최종 외형 렌더와 장면 그림
 │  ├─ final_v14/          렌더와 MuJoCo 그림(직전 형상에서 만듦)
 │  ├─ generated/          스크립트가 만든 그림
 │  ├─ history/            결정 이유를 보이는 이전 그림
