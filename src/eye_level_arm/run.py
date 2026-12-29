@@ -132,7 +132,8 @@ class Scenario:
     def sample(self, t, sim):
         yz = self.shoulder(t)
         eye, gaze = self.eye(t)
-        noise = self.rng.uniform(-.0005, .0005, 4)
+        bound = CFG["standing"]["observation_noise_m"]
+        noise = self.rng.uniform(-bound, bound, 4)
         eye[1:] += noise[:2]
         return read_person(sim.model, sim.data, dict(t=t, eye=eye, gaze=gaze, shoulder=yz+noise[2:]))
 
@@ -184,6 +185,27 @@ class Tracking:
         if m.lean.candidate(person) or not person.face_visible:
             moving, held, direction = False, 0., None
         return events, moving, held, direction, closing
+
+
+def plan_retreat(start, ratio):
+    """기대기 위치에서 상대 이동한다. J4 여유가 작으면 위쪽으로 물린다."""
+    from eye_level_arm.control.motion import plan_route
+    pose = CFG["pose_deg"]
+    delta = np.subtract(pose["retreat"], pose["recline"])
+    required = panel(np.radians(pose["retreat"]))[0] - panel(np.radians(pose["recline"]))[0]
+    for bend in (delta[2], -delta[2]):
+        delta[2] = bend
+        goal = np.degrees(start) + delta
+        goal[3] = min(goal[3], CFG["joint"]["j4_max_deg"])
+        q = np.radians(goal)
+        if panel(q)[0]-panel(start)[0] < required-1e-10:
+            continue
+        plan = plan_route(start, [q], segment_ok, ratio)
+        if (plan.result == "ok" and sum(plan.durations_s) <= CFG["motion"]["retreat_s"] + 1e-9
+                and plan_descent(q, REST, descent_segment_ok, ratio).result == "ok"):
+            return plan
+    from eye_level_arm.interfaces import MovePlan
+    return MovePlan("blocked", None, q_from=tuple(start), reason="후퇴 거리 또는 시간 한도")
 
 
 class Executor:
@@ -273,6 +295,7 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
     aligned_since = None
     pending_plan = active_plan = None
     want_target = None          # 이동 중 들어온 계획 요청: 감속해 멈춘 뒤 세운다
+    recline_goal = None
     finishing = False
     tracking = None
     person = direction = None
@@ -297,7 +320,11 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
             if tracking is None:
                 tracking = Tracking(person, sc.stored)
             events, moving, held, direction, closing = tracking.update(person, t, q_now)
-        observed_d, observed_e, _ = alignment_error(c, n, person.eye, person.gaze)
+        # 보정 관측이 등록값의 센서 오차 안이면 등록된 높이를 유지한다.
+        measured = np.array(person.eye, copy=True)
+        if person.gaze[2] <= 0 and abs(measured[2]-tracking.stored[0][2]) <= CFG["standing"]["observation_noise_m"]:
+            measured[2] = tracking.stored[0][2]
+        observed_d, observed_e, _ = alignment_error(c, n, measured, person.gaze)
         observed_ok = all(alignment_checks(observed_d, observed_e + drop))
         aligned_since = (aligned_since if aligned_since is not None else t) if observed_ok else None
         person.palm_new = sc.palm(t)
@@ -320,8 +347,8 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
             gap_violation=False, gap_recovered=False, plan=pending_plan or active_plan,
             aligned=aligned_since is not None and t - aligned_since >= LIMIT["hold_s"],
             checks=SelfCheck(True, True, True), registered=t >= sc.register_t,
-            at_recline=stopped and not ex.busy(t) and bool(np.max(np.abs(
-                np.degrees(q_now) - CFG["pose_deg"]["recline"])) < CFG["motion"]["arrival_deg"]),
+            at_recline=stopped and not ex.busy(t) and recline_goal is not None and bool(
+                np.max(np.abs(np.degrees(q_now-recline_goal))) < CFG["motion"]["arrival_deg"]),
             stopped=stopped, at_rest=at_rest, q_now=tuple(q_now),
             posture_moving=moving, posture_held_s=held, move_toward_person=direction,
             stop_input_ok=hb["stop_input_ok"] if hb else True,
@@ -340,7 +367,7 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
         submitted, pending_plan = obs.plan, None
         if cmd.action == "plan":
             aligned_since = None            # 새 목표: 기준 1 s 유지를 처음부터 다시 잰다
-            target = sc.stored if cmd.target == "stored" else (person.eye, person.gaze)
+            target = sc.stored if cmd.target == "stored" else (measured, person.gaze)
             if ex.busy(t):
                 ex.stop(t)                  # 움직이는 중이면 명령을 감속한다(속도 불연속 없음)
             want_target = target            # 명령 감속이 끝나고 관절이 멈춘 걸음에서 계획한다
@@ -348,14 +375,15 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
         elif cmd.action == "move":
             if submitted is not active_plan:
                 active_plan = submitted
+                recline_goal = (np.asarray(submitted.q_goal)
+                                if panel(submitted.q_goal)[2] > G32/2 else None)
                 drop = active_plan.drop_mm
                 aligned_since = None
                 ex.start(active_plan, t)
         elif cmd.action == "retreat":
             if active_plan is None:
-                from eye_level_arm.control.motion import plan_route
-                retreat = plan_route(ex.q_cmd, [np.radians(CFG["pose_deg"]["retreat"])],
-                                     segment_ok, stop_model.ratio)
+                recline_goal = None
+                retreat = plan_retreat(ex.q_cmd, stop_model.ratio)
                 duration = CFG["motion"]["retreat_s"]
                 if retreat.result == "ok" and sum(retreat.durations_s) <= duration + 1e-9:
                     retreat.durations_s = (duration,)

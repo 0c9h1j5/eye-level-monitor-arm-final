@@ -75,6 +75,7 @@ ik_tol_m = 0.002
 deadline_s = 6.0  # 목표 계산 0.1 + 이동 5.0 + 자리 잡기 0.4 + 여유 0.5
 
 [standing]
+observation_noise_m = 0.0005 # 모의 눈·어깨 관측의 축별 오차 한계
 default_mm = 50
 max_mm = 150
 eye_min_m = 0.61 # 수평 시선, 등록 앉기와 서기 사이의 분리값(모델 좌표)

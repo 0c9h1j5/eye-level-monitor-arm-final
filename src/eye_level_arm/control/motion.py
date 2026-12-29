@@ -249,6 +249,36 @@ def standing_candidates(eye, drop):
             yield tuple(np.radians([0,b,c-b,tilt-c,0,0]))
 
 
+def distance_limited_standing(eye):
+    """J4 상한·화면 기울기 하한에서 거리 경계와 만나는 최고점부터 검사한다."""
+    from eye_level_arm.control.ik import panel
+    al, joint = CONFIG["alignment"], CONFIG["joint"]
+    wrist = joint["j4_max_deg"]
+    c = -wrist - al["tilt_deg"] + 1e-9
+
+    def candidate(b):
+        q = tuple(np.radians([0,b,c-b,wrist,0,0]))
+        y,z,_ = panel(q)
+        return q, math.hypot(y-eye[1], z-eye[2]), z
+
+    for sign, bound in ((-1, joint["j2_min_deg"]), (1, joint["j2_max_deg"])):
+        prev = 0.
+        for b in range(sign, int(bound)+sign, sign):
+            q,d,z = candidate(b)
+            if al["min_m"] <= d <= al["max_m"]:
+                lo,hi = prev,b
+                for _ in range(32):
+                    mid = (lo+hi)/2
+                    if al["min_m"] <= candidate(mid)[1] <= al["max_m"]:
+                        hi = mid
+                    else:
+                        lo = mid
+                q,_,z = candidate(hi)
+                yield max(CONFIG["standing"]["default_mm"], (eye[2]-z)*1000-al["error_mm"]), q
+                break
+            prev = b
+
+
 def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAULT_DISTANCES) -> MovePlan:
     """R-01·02를 지키는 해 중 R-14 만족을 우선하고 대체안의 면 오차를 기록한다."""
     from eye_level_arm.interfaces import MovePlan
@@ -271,17 +301,23 @@ def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAU
             err = abs((z-eye[2])*1000+drop)
             if (al["min_m"] <= dist <= al["max_m"] and err <= al["error_mm"]+1e-8
                     and abs(math.degrees(a)) <= al["tilt_deg"]):
-                choices.append((0, abs(math.degrees(a)), q))
+                choices.append((drop, abs(math.degrees(a)), q))
+        if not choices:
+            for needed,q in sorted(distance_limited_standing(eye)):
+                if needed <= CONFIG["standing"]["max_mm"] and abs(
+                        (panel(q)[1]-eye[2])*1000+needed) <= al["error_mm"]:
+                    choices.append((needed, al["tilt_deg"], q))
     else:
         choices = sorted(_candidates(tuple(eye), tuple(gaze), tuple(distances)), key=priority)
-    for _, tilt, goal in choices:
+    for rank, tilt, goal in choices:
         route = interlock_waypoints(q_from, goal, valid)
         if route is None:
             failure = MovePlan("blocked", goal, q_from=q_from, reason="연동 또는 정지 토크 한도")
             continue
         plan = plan_route(q_from, route, valid, ratio_fn, result_goal=goal)
         if plan.result == "ok":
-            plan.drop_mm = drop
+            # 내림을 1 nm 단위로 올려 역기구학과 장면 변환의 부동소수점 차이를 흡수한다.
+            plan.drop_mm = math.ceil(rank*1e6)/1e6 if drop else 0.
             if tilt > CONFIG["alignment"]["tilt_deg"]:
                 plan.reason = f"R-14 만족 경로 없음 · 최소 면 오차 {tilt:.2f}°"
             return plan
