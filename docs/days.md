@@ -21,9 +21,9 @@
 | 7 | 03 Design | 구동·전기 설계, 센서 설계, BOM, 확인 그림, 모델·장면 갱신 | [D06-4 구동·센서·BOM](D06-4_drive_sensor_bom_plan.md), [한 장 요약](D06-4_summary.html) | 토크 표 · 모터 사양 · 속도 · 전원과 연결 · 비상 정지 / 필요한 감지 · 센서 사양과 확인 · 결정 · 남은 위험 / BOM(부품·사양·수량·시뮬레이션 요소·근거) · 실물 확인 필요 항목 · 비슷한 완제품 |
 | 8 | 03 Design | 동작 설계, 위험성 평가, 계획(D05) 위험 갱신 | [D06-5 동작 설계](D06-5_behavior.md), [D08 위험성 평가](D08_risk.md), [D05 계획·위험](D05_plan.md) | 상태 표 · 시간 제한 · 전이표 · 실패와 복구 / 안전 위험(위험·언제·피해·심각도·가능성·대책) · 남은 위험 / 프로젝트 위험(위험·대책·담당) |
 | 9 | 03 Design | 소프트웨어 구조서(흐름·모듈 표), 시험 목록 v2, 상세 WBS와 개발 기준, 산출물 목록 | [D06-6 소프트웨어 구조](D06-6_software.md), [D04 시험](D04_tests.md), [D09 개발 기준](D09_development.md), [D09-1 상세 WBS](D09-1_wbs.md), [D02-1](D02-1_register.md) | 층별 입력·출력과 실행 위치 / 시험 수준·요구 추적 / 개발 기준·검토 조건. 함수 단위 모듈 표(D06-6) / 작업·담당·일차·산출물 WBS와 묶은 판(D09-1) |
-| 10 | 04 Development | 구조 대응표, 폴더 트리, 모듈 명세, 단위·전이 시험, 코드, 개발 기록 | [구조 대응표](structure.md), `docs/spec/`, `tests/`, `src/eye_level_arm/`, [개발 기록](dev_log.md) | 블록 → 층 → 폴더 대응 · 명세 → 시험 → 구현 → 점검표 |
-| 11 | 04 Development | 단계별 통합 시험과 시드 0 데모 | [통합 기록](integration.md), [영상](demo/demo_0.mp4), [상태](../logs/run_0.csv), [결과](../logs/results.csv) | 모의 사람 인식과 안전 정지·단절, 최종 장면 재생 대조. 30회 평가는 12일차 |
-| 12 | 05 Verification | 30회 평가와 결함 기록 | [평가](eval.md), [결함](defects.md), [결과표](../logs/eval_v09/results.csv), [로그](../logs/eval_v09/) | 시드 100~129 중 25판 통과, 서기 면 오차 5판 초과. 안전 요구 전체 미판정 |
+| 10 | 04 Development | 구조 대응표, 폴더 트리, 모듈 명세, 단위·전이 시험, 코드, 개발 기록 | [D10 구조 대응표](D10_structure.md), `docs/spec/`, `tests/`, `src/eye_level_arm/`, [개발 기록](dev_log.md) | 블록 → 층 → 폴더 대응 · 명세 → 시험 → 구현 → 점검표 |
+| 11 | 04 Development | 단계별 통합 시험과 시드 0 데모 | [D11 통합 기록](D11_integration.md), [영상](demo/demo_0.mp4), [상태](../logs/run_0.csv), [결과](../logs/results.csv) | 모의 사람 인식과 안전 정지·단절, 최종 장면 재생 대조. 30회 평가는 12일차 |
+| 12 | 05 Verification | 30회 평가와 결함 기록 | [D12 평가](D12_eval.md), [D12-1 결함](D12-1_defects.md), [결과표](../logs/eval_v09/results.csv), [로그](../logs/eval_v09/) | 시드 100~129 중 25판 통과, 서기 면 오차 5판 초과. 안전 요구 전체 미판정 |
 
 **최종 높이 장면.** 거리 센서 2개(VL53L7CX)와 받침 앞 카메라를 넣은 최종 높이 장면(`scenes/desk_final.xml`)과 세 자세·센서 시야 그림이 있다([D07](D07_scene.md#최종-외형-mujoco-확인)). 세 자세 모두 R-01·02·14를 충족했다. [시야 그림](img/final/scene/fov_sheet.png)은 바뀐 앉기·서기 위치를 반영했다. 상태 기계 시험은 회귀 장면으로 돈다. 최종 STEP은 [models/final/](../models/final/)에 있다.
 
@@ -42,7 +42,7 @@
 | docs/drive.md · sensors.md · bom.md | docs/D06-4_drive_sensor_bom_plan.md ①·②·③ |
 | docs/behavior.md · risk.md · plan.md | docs/D06-5_behavior.md · D08_risk.md · D05_plan.md |
 | docs/software.md · tests.md · wbs.md | docs/D06-6_software.md · D04_tests.md · D09-1_wbs.md(상세 WBS와 묶은 판) + D09_development.md(개발 기준) |
-| docs/structure.md, docs/spec/, docs/dev_log.md | docs/structure.md, docs/spec/, docs/dev_log.md |
+| docs/D10_structure.md, docs/spec/, docs/dev_log.md | docs/D10_structure.md, docs/spec/, docs/dev_log.md |
 
 ## 설계가 바뀐 과정
 
@@ -125,8 +125,8 @@ flowchart LR
 
 - v2.19 (2026-12-29) 범위 사이의 글자가 취소선으로 보이지 않도록 물결표 표기를 고쳤다.
 - v2.18 (2026-12-29) J5의 기어쌍과 J1·J6의 내장 감속기를 포함해 여섯 축의 구성을 적었다.
-- v2.17 (2026-12-29) [12일차 평가](eval.md) 결과와 [결함 기록](defects.md)을 반영했다.
-- v2.16 (2026-12-29) [11일차 통합](integration.md) 실행·시험과 데모 자료를 반영했다.
+- v2.17 (2026-12-29) [12일차 평가](D12_eval.md) 결과와 [결함 기록](D12-1_defects.md)을 반영했다.
+- v2.16 (2026-12-29) [11일차 통합](D11_integration.md) 실행·시험과 데모 자료를 반영했다.
 
 - v2.15 (2026-12-28) 새 앉기·서기 위치의 자세와 센서 시야 그림을 반영했다.
 - v2.14 (2026-12-28) 서기와 시야 그림의 적용 범위 구분.

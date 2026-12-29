@@ -1,6 +1,6 @@
 # D02-1 산출물 목록
 
-D02-1 · 산출물 목록 · 1일차 · 작성 최현준(PM) · 검토 대기 · 상태 작성 · v4.36 · 2026-12-29
+D02-1 · 산출물 목록 · 1일차 · 작성 최현준(PM) · 검토 대기 · 상태 작성 · v4.37 · 2026-12-29
 
 과정 안내 6장 양식대로 산출물마다 실무 명칭·스테이지·작성·검토·상태·버전·관련 요구사항을 함께 관리한다. 상태는 작성 → 검토 → 승인 순서다. 개정판의 검토 열은 담당 역할이며 검토 완료 여부는 상태 열을 따른다. 문서 맨 위에는 공통 머리말(문서 · 이름 · 일차 · 작성 · 검토 · 상태 · 판 · 날짜)을 붙인다. 일차별 안내와 문서의 대응은 [1~12일차 문서 안내](days.md)에 있다. 안전·개발 검토 조건(이전 D08-D09 검토안)은 [D09](D09_development.md#안전개발-검토-조건)에 합쳤다.
 
@@ -25,27 +25,39 @@ D02-1 · 산출물 목록 · 1일차 · 작성 최현준(PM) · 검토 대기 ·
 | D08 | [안전 개념 · 위험성 평가](D08_risk.md) | Safety Concept / Risk Assessment | 4·8 | 03 | QA | 독립 교차 검토 | 작성 | v3.27 | R-01\~R-26(09·20 보류) / T-01\~T-34(09·21\~23 결번) |
 | D09 | [구조 설계와 개발 기준](D09_development.md) | Development Baseline | 9 | 03 | 개발 | QA | 작성 | v1.3 | R-26 |
 | D09-1 | [상세 WBS와 개발 기준](D09-1_wbs.md) | WBS · Development Baseline | 9 | 03 | PM | 확인 필요 | 작성 | v1.25 | — |
-| D10 | [통합 기록](integration.md) · [시드 0 영상](demo/demo_0.mp4) · [결과](../logs/results.csv) | Integration Report | 11 | 04 | 개발·시뮬레이션 | QA | 작성 | v1.4 | R-01\~07·11\~15·18·25 |
-| D11 | [30회 평가](eval.md) · [결과표](../logs/eval_v09/results.csv) · [로그](../logs/eval_v09/) | Verification Report | 12 | 05 | 최현준 | QA | 작성 | v0.9.1 | R-01\~03·07·08·10\~12·14·15·18 |
-| D12 | [결함 기록](defects.md) | Defect Log | 12 | 05 | 최현준 | PM | 작성 | v0.9.1 | R-14 |
+| D10 | [구조 대응표](D10_structure.md) | Structure Map | 10 | 04 | 개발 | QA | 작성 | v1.0 | 전체 |
+| D11 | [통합 기록](D11_integration.md) · [시드 0 영상](demo/demo_0.mp4) · [결과](../logs/results.csv) | Integration Report | 11 | 04 | 개발·시뮬레이션 | QA | 작성 | v1.4 | R-01\~07·11\~15·18·25 |
+| D12 | [30회 평가](D12_eval.md) · [결과표](../logs/eval_v09/results.csv) · [로그](../logs/eval_v09/) | Verification Report | 12 | 05 | 최현준 | QA | 작성 | v0.9.1 | R-01\~03·07·08·10\~12·14·15·18 |
+| D12-1 | [결함 기록](D12-1_defects.md) | Defect Log | 12 | 05 | 최현준 | PM | 작성 | v0.9.1 | R-14 |
 | — | [최종 사양 기준표](final_spec.md) | Specification Baseline | 1~8 공통 | 03 | PM | 독립 교차 검토 | 작성 | v2.26 | 전체 |
 | — | [CMF](cmf.md) | Color·Material·Finish | 5·6·7 | 03 | 기구 | 독립 디자인 검토 | 작성 | v3.8 | R-15 |
 
-[DH 계산 이력](reference/history/D06-3_dh_v3_history.md) · [구조 대응표](structure.md) · [개발 기록](dev_log.md) · [한 장 요약](D06-4_summary.html)
+[DH 계산 이력](reference/history/D06-3_dh_v3_history.md) · [개발 기록](dev_log.md) · [한 장 요약](D06-4_summary.html)
+
+| 번호 | 교안 파일 이름 | 저장소 문서 |
+|---|---|---|
+| D10 | `structure.md` | [D10_structure.md](D10_structure.md) |
+| D11 | `integration.md` | [D11_integration.md](D11_integration.md) |
+| D12 | `eval.md` | [D12_eval.md](D12_eval.md) |
+| D12-1 | `defects.md` | [D12-1_defects.md](D12-1_defects.md) |
+
+13일차 문서는 `D13_fixes.md`와 `D13-1_release.md`로 작성할 예정이다.
 
 ## 변경 이력
+
+- v4.37 (2026-12-29) 10일차 구조 대응표를 D10으로 등록하고 통합·평가·결함을 D11·D12·D12-1로 옮겼다.
 
 - v4.36 (2026-12-29) 범위 사이의 글자가 취소선으로 보이지 않도록 물결표 표기를 고쳤다.
 - v4.35 (2026-12-29) D-01의 분류와 심각도를 확정한 D09-1을 v1.23 → v1.24로 갱신했다.
 - v4.34 (2026-12-29) 주먹 고정(R-26)과 축별 감속기 설명을 고친 문서의 판을 맞췄다.
-- v4.33 (2026-12-29) [12일차 평가](eval.md) 결과와 [결함 기록](defects.md)을 반영했다.
+- v4.33 (2026-12-29) [12일차 평가](D12_eval.md) 결과와 [결함 기록](D12-1_defects.md)을 반영했다.
 - v4.32 (2026-12-29) 데모 판정 범위와 실패 원로그 보완을 반영했다.
 
 - v4.31 (2026-12-29) 공통 판정 재검수와 실패 원로그를 반영했다.
 
 - v4.30 (2026-12-29) D04·D09-1·D10의 독립 검수 결과를 반영했다.
 
-- v4.29 (2026-12-29) [11일차 통합](integration.md) 실행·시험과 데모 자료를 반영했다.
+- v4.29 (2026-12-29) [11일차 통합](D11_integration.md) 실행·시험과 데모 자료를 반영했다.
 
 - v4.28 주먹 고정 해제 조건을 명시한 문서의 판과 D08의 관련 요구·시험 범위를 갱신했다.
 

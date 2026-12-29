@@ -15,7 +15,7 @@ D06-6 · 소프트웨어 구조 · 9일차 · 작성 최현준(개발) · 검토
 | control | 정상 목표의 경로와 휴식 자세 명령을 구분한다. | PC 계획·보드 구동 |
 | logging | 모든 층의 사건과 시험 결과를 기록한다. | 사용자 PC |
 
-[interfaces.py](../src/eye_level_arm/interfaces.py)의 Observation과 Command가 판단의 입출력이다. [구조 대응표](structure.md)에서 각 모듈의 위치를 확인할 수 있다. 실제 USB 통신 규약, PC가 꺼졌을 때 보드의 경고 출력 수단과 구동기 통신은 미확인이다.
+[interfaces.py](../src/eye_level_arm/interfaces.py)의 Observation과 Command가 판단의 입출력이다. [구조 대응표](D10_structure.md)에서 각 모듈의 위치를 확인할 수 있다. 실제 USB 통신 규약, PC가 꺼졌을 때 보드의 경고 출력 수단과 구동기 통신은 미확인이다.
 
 [시스템 구조](D06_architecture.md)의 감지·안전 입력을 최소 장면에서는 대본으로 대신한다. 카메라 두 대와 거리 센서 두 개는 설계 단계다.
 

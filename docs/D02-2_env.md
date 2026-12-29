@@ -22,9 +22,9 @@ D02-2 · 개발 환경 명세 · 1·5일차 · 작성 최현준(개발) · 검�
 
 | 폴더 | 들어갈 것 |
 |---|---|
-| `docs/` | 산출물 문서 D01~D09, [최종 사양 기준표](final_spec.md), [CMF 제안](cmf.md), 그림(`docs/img/`) |
+| `docs/` | 산출물 문서 D01~D12-1, [최종 사양 기준표](final_spec.md), [CMF 제안](cmf.md), 그림(`docs/img/`) |
 | `config/` | 설정값 `arm.toml`. 코드에 숫자를 박지 않는다 |
-| `src/eye_level_arm/` | 감지·판단·행동·안전·기록·연결 층 ([구조 대응표](structure.md)) |
+| `src/eye_level_arm/` | 감지·판단·행동·안전·기록·연결 층 ([구조 대응표](D10_structure.md)) |
 | `tests/` | `unit/`·`fsm/`·`integration/`·`system/` |
 | `models/`, `scenes/` | MJCF 모델과 장면 |
 | `results/`, `logs/` | 실행 결과. 저장소에 올리지 않는다 |

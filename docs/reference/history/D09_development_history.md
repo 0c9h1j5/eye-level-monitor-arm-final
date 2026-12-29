@@ -83,7 +83,7 @@ D09 · 구조 설계와 개발 기준 · 작성 최현준 · v0.7 · 2026-12-17
 
 ## 개발 기준
 
-[요구사항] (D03_requirements.md) → [시험] (D04_tests.md) → [모듈 명세] (spec/_template.md) → 구현 → 점검표 순서로 진행한다. [구조 대응표] (structure.md)에 따라 감지·판단·행동·안전·기록·연결을 나눈다. 층 사이 자료는 [interfaces.py] (../src/eye_level_arm/interfaces.py)에서만 정의한다.
+[요구사항] (D03_requirements.md) → [시험] (D04_tests.md) → [모듈 명세] (spec/_template.md) → 구현 → 점검표 순서로 진행한다. [구조 대응표] (D10_structure.md)에 따라 감지·판단·행동·안전·기록·연결을 나눈다. 층 사이 자료는 [interfaces.py] (../src/eye_level_arm/interfaces.py)에서만 정의한다.
 
 | 검토 대상 | 완료 기준 |
 |---|---|

@@ -1,4 +1,6 @@
-# 구조 대응표 — 눈높이 자동 모니터암
+# D10 구조 대응표 — 눈높이 자동 모니터암
+
+10일차 · 작성 개발 · QA 검토 대기 · 상태 작성 · v1.0 · 2026-12-29
 
 04 Development · 근거 [D06 시스템 구조](D06_architecture.md)(블록도·인터페이스 표), [D06-6 소프트웨어 구조서](D06-6_software.md#모듈-표)(함수 단위 모듈 표), [D09](D09_development.md), [D06-3](D06-3_mechanism.md), [D08](D08_risk.md), [D04](D04_tests.md) · 이 표대로 폴더를 만든다.
 
@@ -163,8 +165,8 @@ eye-level-monitor-arm/
 │  ├─ system/
 │  └─ data/
 ├─ docs/
-│  ├─ README.md  structure.md  dev_log.md  final_spec.md  cmf.md  days.md
-│  ├─ D01~D09 문서와 D06-4_summary.html
+│  ├─ README.md  D10_structure.md  dev_log.md  final_spec.md  cmf.md  days.md
+│  ├─ D01~D12-1 문서와 D06-4_summary.html
 │  ├─ spec/
 │  ├─ reference/
 │  ├─ img/

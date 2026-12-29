@@ -6,11 +6,11 @@
 
 *최종 외형 렌더(J2 축 239 mm, 전체 높이 815 mm). 렌더는 STEP을 메시로 바꿔 만든 그림이다. [현재 배색](docs/cmf.md#최종-색)은 브러시드 그래파이트 몸체와 실버 관절, 검정 고정부와 패드다.*
 
-[11일차 통합 기록](docs/integration.md) · [시드 0 무음 영상](docs/demo/demo_0.mp4) · [영상별 기능과 코드](docs/demo/README.md#저장소-영상-안내) · [상태와 거리 그림](docs/demo/timeline_0.png) · [재생법](docs/demo/README.md)
+[11일차 통합 기록](docs/D11_integration.md) · [시드 0 무음 영상](docs/demo/demo_0.mp4) · [영상별 기능과 코드](docs/demo/README.md#저장소-영상-안내) · [상태와 거리 그림](docs/demo/timeline_0.png) · [재생법](docs/demo/README.md)
 
 ## 12일차 30회 평가
 
-[평가 보고](docs/eval.md) · [결과 그림](docs/img/generated/eval30/results.png) · [결함](docs/defects.md) · [30판 결과](logs/eval_v09/results.csv) · [판별 로그](logs/eval_v09/)
+[평가 보고](docs/D12_eval.md) · [결과 그림](docs/img/generated/eval30/results.png) · [결함](docs/D12-1_defects.md) · [30판 결과](logs/eval_v09/results.csv) · [판별 로그](logs/eval_v09/)
 
 시드 100~129 중 기존 채점은 25/30, 사람·책상·물건의 표본 간격을 더해도 25/30이다. 5판에서 서기 면 오차가 10°를 넘었다. 간격은 실행 뒤 0.1초마다 단순 형상으로 재어 안전 요구 전체는 미판정이다. 다시 돌릴 때는 `uv run python scripts/eval30.py --jobs 4 --out results/recheck`처럼 새 폴더를 쓴다.
 
@@ -94,6 +94,6 @@ uv run python -m eye_level_arm.run --seed 0 --out results/new --logs results/new
 
 ## 더 보기
 
-[1~9일차 발표자료(흑백 판 PDF·사용 영상)](발표자료/README.md) · [문서 지도와 일차별 문서](docs/README.md) · [최종 사양 기준표](docs/final_spec.md) · [모델](models/final/README.md) · [설정](config/arm.toml) · [구조 대응표](docs/structure.md) · [작업 규칙](CONTRIBUTING.md)
+[1~9일차 발표자료(흑백 판 PDF·사용 영상)](발표자료/README.md) · [문서 지도와 일차별 문서](docs/README.md) · [최종 사양 기준표](docs/final_spec.md) · [모델](models/final/README.md) · [설정](config/arm.toml) · [구조 대응표](docs/D10_structure.md) · [작업 규칙](CONTRIBUTING.md)
 
 시험은 판단·안전 논리의 회귀 시험이며 제품 검증이 아니다.
