@@ -75,6 +75,9 @@ ik_tol_m = 0.002
 deadline_s = 6.0  # R-03 자세별 최초 진입 기한(쉬기 출발 제외). 대표 이동 예산 예시로 목표 계산 0.1 + 이동 5.0 + 자리 잡기 0.4 + 여유 0.5
 
 [standing]
+sit_rise_m = 0.060 # 앉은 채 허리 펴기 50 mm와 관측 오차 구분
+recline_rise_m = 0.022 # 앉은 높이 흔들림 20 mm와 관측 오차 구분
+entry_margin_mm = 10 # 직접 일어서기에서 높이 허용대 안쪽으로 진입
 observation_noise_m = 0.0005 # 모의 눈·어깨 관측의 축별 오차 한계
 default_mm = 50
 max_mm = 150

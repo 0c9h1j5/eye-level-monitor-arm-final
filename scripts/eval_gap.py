@@ -43,7 +43,7 @@ def rim_gap(head, radius):
     return min(distances) - radius
 
 
-def measure(rows, scale=1.):
+def measure(rows, scale=1., *, end_s=120):
     m, d, moving, groups = scene(scale)
     previous = current = "sit"
     before = {}
@@ -81,8 +81,8 @@ def measure(rows, scale=1.):
             sample[key+"_mm"] = gap*1000
             sample[key+"_pair"] = part+"/"+target
         samples.append(sample)
-    if len(samples) != 1201:
-        raise ValueError("120초 미완료")
+    if len(samples) != round(end_s*10) + 1:
+        raise ValueError(f"{end_s}초 미완료")
     for key in groups:
         result[key+"_contacts"] = contacts[key]
         result[key+"_warnings"] = sum(r[key+"_warning"] for r in samples)

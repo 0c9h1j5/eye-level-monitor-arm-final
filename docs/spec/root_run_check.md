@@ -25,3 +25,5 @@ test_run.py에서 사람 간격 판정 함수가 없을 때만 별도 생략 기
 test_reserve_stop에서 2 ms 명령과 정지 시각을 확인했다. test_run은 재개 순서와 자세 끝점·내림값 반례를 거부했다. [결과](../D13_checks.md)
 
 test_run에서 단축키 재입력, 43.502초 복귀, 거리·높이 경계와 거리 제한 계획을 대조한다. test_reserve_stop에서 114번의 다음 자세까지 명령을 검사한다.
+
+앉기에서 바로 서는 대본은 test_direct_standing으로 거리·높이·진입과 계획 수를 확인한다. 여섯 방향은 test_six_transitions, 앉은 채 펴기와 되돌아 앉기는 test_seated_stretch와 test_aborted_rise로 확인한다.

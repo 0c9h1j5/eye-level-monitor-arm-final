@@ -71,7 +71,7 @@ def test_replanning_decelerates_without_command_jump(result):
     q = np.array([[float(r[f"cmd{j}_deg"]) for j in range(1, 7)] for r in rows])
     v = np.diff(q, axis=0) / np.diff(t)[:, None]
     a = np.diff(v, axis=0) / np.diff(t)[1:, None]
-    # 선 뒤 보정(27.5 s 무렵)은 감속(150 ms) 뒤 다시 출발한다: 명령 가속은 감속 경사 수준(수십 °/s²)을 넘지 않는다
+    # 같은 목표를 유지하거나 다른 목표로 감속할 때도 명령 가속 한도를 지킨다.
     assert np.abs(a).max() < 200
 
 
@@ -354,8 +354,8 @@ def test_old_summary_format_cannot_corrupt_existing_logs(tmp_path):
 def test_saved_demo_matches_current_scores_and_summary_except_revision(result):
     from eye_level_arm.run import ROOT
     out, _ = result
-    assert (out / "score.csv").read_bytes() == (ROOT / "logs/day13/return/demo/score.csv").read_bytes()
-    with (ROOT / "logs/day13/return/demo/results.csv").open(encoding="utf-8") as f:
+    assert (out / "score.csv").read_bytes() == (ROOT / "logs/day13/direct/demo/score.csv").read_bytes()
+    with (ROOT / "logs/day13/direct/demo/results.csv").open(encoding="utf-8") as f:
         stored = next(csv.DictReader(f))
     with (out / "results.csv").open(encoding="utf-8") as f:
         current, = csv.DictReader(f)
@@ -516,3 +516,80 @@ def test_short_seated_pause(tmp_path, next_pose):
         assert plans[0]["target"] == "stored" and 27 < plans[0]["t"] < 27.5
     else:
         assert all(e["target"] != "stored" and e["t"] >= 29.5 for e in plans)
+
+
+@pytest.mark.parametrize("seed,height", [(0, None), (100, None), (200, 150), (229, 185)])
+def test_direct_standing(tmp_path, seed, height):
+    import eye_level_arm.run as r
+    script = r.SCRIPT[:2] + [(12., "to_stand"), (25., "end")]
+    rows = run(tmp_path, script, seed=seed, height_cm=height)
+    start = Scenario(script, seed=seed, height_cm=height).changes[0][0]
+    events = [json.loads(x) for x in (tmp_path/"events.jsonl").read_text().splitlines()]
+    plans = [e for e in events if e["t"] >= start and e.get("plan") == "ok"]
+    assert plans and plans[0]["t"] < start + Scenario(script, seed=seed, height_cm=height).durations[start]
+    assert len(plans) == 1
+    assert 50 <= plans[0]["drop_mm"] <= 150
+    for req in ("R-01", "R-02", "R-03"):
+        assert verdict(rows, req, "서기") == ["합격"]
+    assert 0 < next(x["value"] for x in by_req(rows,"R-03") if "서기" in x["item"]) <= 6
+
+
+@pytest.mark.parametrize("seed,height", [(i,None) for i in (0,100,101,102,103,104)] + [(200,150),(229,185)])
+@pytest.mark.parametrize("poses", [("stand","sit"), ("recline","stand","recline"), ("recline","sit","stand")])
+def test_six_transitions(tmp_path, poses, seed, height):
+    import eye_level_arm.run as r
+    script = r.SCRIPT[:2] + [(12.+13*i, "to_"+pose) for i,pose in enumerate(poses)]
+    script.append((12.+13*len(poses), "end"))
+    scene = Scenario(script, seed=seed, height_cm=height)
+    run(tmp_path, script, seed=seed, height_cm=height)
+    events = [json.loads(x) for x in (tmp_path/"events.jsonl").read_text().splitlines()]
+    with (tmp_path/"trace.csv").open() as stream:
+        trace = list(csv.DictReader(stream))
+    for (start, pose), (end, _) in zip(scene.changes, [*scene.changes[1:], script[-1]]):
+        samples = [row for row in trace if start <= float(row["t"]) < end]
+        plan = next(e for e in events if start <= e["t"] < end and e.get("action") == "plan")
+        elapsed_from = start if pose == "stand" else plan["t"]
+        last = samples[-1]
+        assert all(r.alignment_checks(float(last["dist_m"]), float(last["raw_err_mm"])+float(last["drop_mm"])))
+        entry = r.first_stable_entry([float(x["t"]) for x in samples], [int(x["ok"]) for x in samples])
+        assert entry is not None and r.within_deadline(round(entry-elapsed_from, 6)), (pose, entry, elapsed_from)
+
+
+@pytest.mark.parametrize("rise", [.02,.03,.04,.05])
+def test_seated_stretch(tmp_path, monkeypatch, rise):
+    import eye_level_arm.run as r
+    eye, gaze = r.EYES["sit"]
+    monkeypatch.setitem(r.EYES, "stand", ((0., eye[1], eye[2]+rise), gaze))
+    monkeypatch.setattr(r, "STORED", Scenario(height_cm=170).stored)
+    run(tmp_path, r.SCRIPT[:2]+[(12., "to_stand"), (15., "end")])
+    events = [json.loads(x) for x in (tmp_path/"events.jsonl").read_text().splitlines()]
+    assert not any(e.get("target") == "stored" for e in events)
+
+
+def test_aborted_rise(tmp_path):
+    import eye_level_arm.run as r
+    run(tmp_path, r.SCRIPT[:2]+[(12., "to_stand"), (13.6, "to_sit"), (25., "end")])
+    events = [json.loads(x) for x in (tmp_path/"events.jsonl").read_text().splitlines()]
+    assert any(e.get("target") == "stored" and e["t"] < 13.6 for e in events)
+    assert any(13.6 < e["t"] < 14.6 and e.get("stopped") for e in events)
+    assert not any(13.6 < e["t"] < 16.1 and e.get("action") == "plan" for e in events)
+
+
+def test_direct_drop_limit():
+    from eye_level_arm.run import plan_move
+    p = plan_move(np.zeros(6), (0, -.80789, 1.0171), (0, 1, 0), direct=True)
+    assert p.result == "ok" and p.drop_mm == 150
+    assert plan_move(np.zeros(6), (0, -.80789, 1.025), (0, 1, 0), direct=True).result == "no_solution"
+
+
+def test_standing_path_interior():
+    from eye_level_arm.interfaces import MovePlan
+    from eye_level_arm.run import panel, standing_path_clear
+    a = np.radians([0, -60, 0, 0, 0, 0])
+    eye = (0., *panel(np.zeros(6))[:2])
+    far = (0., -2., 0.)
+    p = MovePlan("ok", -a, q_from=a)
+    assert all(np.linalg.norm(np.subtract(panel(q)[:2], eye[1:])) > .5 for q in (a, -a))
+    assert standing_path_clear(p, (far, far))
+    assert not standing_path_clear(p, (far, eye))
+    assert not standing_path_clear(p, (eye, far))

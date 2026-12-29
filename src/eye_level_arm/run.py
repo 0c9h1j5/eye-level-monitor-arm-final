@@ -26,7 +26,7 @@ from pathlib import Path
 import numpy as np
 
 from eye_level_arm.config import load_config
-from eye_level_arm.control.ik import panel
+from eye_level_arm.control.ik import PANEL, PIVOTS, panel
 from eye_level_arm.control.motion import (alignment_error, plan_move, plan_descent, route_command,
                                           stop_velocity, standing_drop)
 from eye_level_arm.decision.fsm import Fsm
@@ -57,6 +57,7 @@ EYES = {
 SCRIPT = [(0.5, "register"), (1.0, "palm"), (12.0, "to_recline"), (25.0, "to_stand"), (38.0, "to_sit"),
           (42.0, "button_on"), (42.5, "button_off"), (43.5, "palm"), (46.0, "to_recline"), (51.0, "palm"),
           (53.0, "link_loss"), (120.0, "end")]
+SIT_STAND = SCRIPT[:2] + [(12., "to_stand"), (25., "end")]
 TRANSIT_S = 1.5    # 자세를 바꾸는 데 걸리는 시간(시뮬레이션 값)
 # D07 desk_final 키프레임의 좌우 어깨 중점 (받침 기준 y,z)
 SHOULDERS = {"sit": (-.81092, .28415), "stand": (-.85789, .64553),
@@ -156,6 +157,29 @@ def toward(q_now, q_goal, eye):
     return math.hypot(y1 - eye[1], z1 - eye[2]) <= math.hypot(y0 - eye[1], z0 - eye[2])
 
 
+def standing_path_clear(plan, eyes):
+    """동기 보간 구간의 중점 거리에서 각 링크가 그릴 수 있는 최대 호 길이를 뺀다."""
+    lengths = [math.dist(a, b) for a, b in zip(PIVOTS, [*PIVOTS[1:], PANEL])]
+    points = [plan.q_from, *plan.waypoints, plan.q_goal]
+    for start, end in zip(points, points[1:]):
+        dq = np.cumsum(np.subtract(end, start)[1:4])
+        span = sum(length * abs(angle) for length, angle in zip(lengths, dq))
+        pending = [(np.asarray(start), np.asarray(end), span)]
+        while pending:
+            a, b, arc = pending.pop()
+            mid = (a+b)/2
+            yz = panel(mid)[:2]
+            spare = min(math.dist(yz, eye[1:]) for eye in eyes) - LIMIT["min_m"]
+            if not math.isfinite(spare + arc):
+                return False
+            if spare >= arc/2:
+                continue
+            if spare < 0 or arc <= 1e-8:  # 하한을 입증하지 못하면 기다린다
+                return False
+            pending.extend(((a, mid, arc/2), (mid, b, arc/2)))
+    return True
+
+
 class Tracking:
     """10 Hz 관측만으로 이동과 정착을 구분한다. 정답·전환 시각은 받지 않는다."""
 
@@ -167,7 +191,7 @@ class Tracking:
         self.last_move = None
         self.rising = False
 
-    def update(self, person, t, q):
+    def update(self, person, t, q, *, command=None, ratio=None):
         m = self.monitor
         events = m.update(person, t)
         here = center(person)
@@ -180,12 +204,18 @@ class Tracking:
             self.rising = dz > CFG["motion"]["moving_m"]
         held = 0. if self.last_move is None else round(t - self.last_move, 6)
         direction = None
-        # 앉은 눈 흔들림 20 mm + 등록·현재 관측 잡음 합계 1 mm보다 크게 잡는다.
-        above_seat = self.seated_z is not None and person.eye[2] > self.seated_z + .022
-        if self.rising and moving and above_seat:
-            guess = plan_move(q, *self.stored)
+        standing = CFG["standing"]
+        reclined = panel(q)[2] > G32/2
+        threshold = standing["recline_rise_m" if reclined else "sit_rise_m"]
+        rise = person.eye[2] - self.seated_z if self.seated_z is not None else 0.
+        if self.rising and moving and rise > threshold:
+            guess = (plan_move(q, *self.stored) if reclined else
+                     plan_move(q if command is None else command, *self.stored, segment_ok, ratio, direct=True))
             if guess.result == "ok":
                 direction = any(toward(q, guess.q_goal, x) for x in (person.eye, here))
+                if direction and rise > standing["sit_rise_m"] and standing_path_clear(
+                        guess, (person.eye, self.stored[0])):
+                    direction = False
         closing = dz < -CFG["motion"]["moving_m"] or (dy > CFG["motion"]["moving_m"] and not self.rising)
         if m.lean.candidate(person) or not person.face_visible:
             moving, held, direction = False, 0., None
@@ -299,11 +329,17 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
     aligned_since = None
     pending_plan = active_plan = None
     want_target = None          # 이동 중 들어온 계획 요청: 감속해 멈춘 뒤 세운다
+    direct = comparing = False
     recline_goal = None
     finishing = False
     tracking = None
     person = direction = None
     descent_plan = None
+
+    def target_plan(q, eye, gaze):
+        if direct:
+            return plan_move(q, eye, gaze, segment_ok, stop_model.ratio, direct=True)
+        return plan_move(q, eye, gaze, segment_ok, stop_model.ratio)
 
     def descent_refusal(t):
         nonlocal descent_plan
@@ -342,7 +378,8 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
                 tracking = Tracking(person, sc.stored)
             if tracking.seated_z is None and t >= sc.register_t and person.face_visible:
                 tracking.seated_z = person.eye[2]
-            events, moving, held, direction, closing = tracking.update(person, t, q_now)
+            events, moving, held, direction, closing = tracking.update(
+                person, t, q_now, command=ex.q_cmd, ratio=stop_model.ratio)
         # 보정 관측이 등록값의 센서 오차 안이면 등록된 높이를 유지한다.
         measured = np.array(person.eye, copy=True)
         if person.gaze[2] <= 0 and abs(measured[2]-tracking.stored[0][2]) <= CFG["standing"]["observation_noise_m"]:
@@ -364,28 +401,27 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
         if sc.palm(t):
             log_event(out / "events.jsonl", t, {"palm": True})
         if want_target is not None and not ex.busy(t) and stopped:     # 명령 감속이 끝나고 관절도 멈춘 뒤
-            pending_plan = plan_move(ex.q_cmd, *want_target, segment_ok, stop_model.ratio)
-            log_event(out / "events.jsonl", t, {"eye": list(want_target[0]), "gaze": list(want_target[1]),
+            pending_plan = target_plan(ex.q_cmd, *want_target)
+            log_event(out / "events.jsonl", t, {"direct": direct, "eye": list(want_target[0]), "gaze": list(want_target[1]),
                                                  "from_rad": pending_plan.q_from, "goal_rad": pending_plan.q_goal,
                                                  "drop_mm": pending_plan.drop_mm, "plan": pending_plan.result, "reason": pending_plan.reason, "goal_deg": None if pending_plan.q_goal is None
                                                  else np.round(np.degrees(pending_plan.q_goal), 2).tolist(),
                                                  "durations_s": pending_plan.durations_s,
                                                  "joint_speed_deg_s": round(float(np.max(np.abs(np.degrees(sim.qd)))), 3)})
             want_target = None
+        same_goal = False
+        if comparing and active_plan is not None and not moving and held >= CFG["follow"]["approach_hold_s"]:
+            comparing = False
+            correction = target_plan(q_now, measured, person.gaze)
+            same_goal = (correction.result == "ok" and correction.drop_mm == active_plan.drop_mm
+                         and np.allclose(correction.q_goal, active_plan.q_goal, atol=1e-9, rtol=0))
         obs = Observation(
             t=t, person=person, events=events, person_closing=closing, finishing=finishing,
             last_heartbeat_s=t if hb_ok else sc.loss_t, button=stop_input[0], encoder_fault=False,
             gap_violation=False, gap_recovered=False, plan=pending_plan or active_plan,
             aligned=aligned_since is not None and t - aligned_since >= LIMIT["hold_s"],
             checks=SelfCheck(True, True, True), registered=t >= sc.register_t,
-            # 최고점으로 이동 중 두 눈 좌표가 등록 오차 안이고 기존 경로가
-            # 실측 거리에도 맞으면 같은 목표로 다시 감속·가속하지 않는다.
-            same_standing_target=bool(
-                active_plan is not None and active_plan.drop_mm > CFG["standing"]["default_mm"]
-                and np.array_equal(person.gaze, tracking.stored[1])
-                and measured[2] == tracking.stored[0][2]
-                and abs(measured[1]-tracking.stored[0][1]) <= CFG["standing"]["observation_noise_m"]
-                and LIMIT["min_m"] <= math.dist(panel(active_plan.q_goal)[:2], measured[1:]) <= LIMIT["max_m"]),
+            same_standing_target=same_goal,
             at_recline=stopped and not ex.busy(t) and recline_goal is not None and bool(
                 np.max(np.abs(np.degrees(q_now-recline_goal))) < CFG["motion"]["arrival_deg"]),
             stopped=stopped, at_rest=at_rest, q_now=tuple(q_now),
@@ -406,6 +442,11 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
         submitted, pending_plan = obs.plan, None
         if cmd.action == "plan":
             aligned_since = None            # 새 목표: 기준 1 s 유지를 처음부터 다시 잰다
+            if cmd.target == "stored":
+                direct = bool(panel(q_now)[2] <= G32/2)
+            elif active_plan is None:
+                direct = False
+            comparing = cmd.target == "stored"
             target = sc.stored if cmd.target == "stored" else (measured, person.gaze)
             if ex.busy(t):
                 ex.stop(t)                  # 움직이는 중이면 명령을 감속한다(속도 불연속 없음)
@@ -472,13 +513,15 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
         write_result(out / "trace.csv", row)
     (out / "ok_2ms.json").write_text(json.dumps(ok_series))
     rows = score(trace, sc, out)
-    write_result(results, episode_summary(rows, seed, revision))
+    write_result(results, episode_summary(rows, seed, revision, sit_stand=script == SIT_STAND))
     return rows
 
 
-def episode_summary(rows, seed, revision):
+def episode_summary(rows, seed, revision, *, sit_stand=False):
     """passed는 데모 채점 항목의 결합값이다. 미측정 안전 항목은 별도 열로 보존한다."""
     scope = ("R-01", "R-02", "R-03", "R-11", "R-12", "R-14", "R-15", "R-18")
+    if sit_stand:
+        scope = ("R-01", "R-02", "R-03", "R-14")
     tested = [r for r in rows if r["requirement"] in scope]
     complete = {r["requirement"] for r in tested} == set(scope)
     passed = complete and all(r["verdict"] in ("합격", "참고") for r in tested)
@@ -491,7 +534,7 @@ def episode_summary(rows, seed, revision):
                              ("loss_s","R-18","정지"), ("rest_s","R-18","도착"), ("torque_ratio","R-15","토크")):
         summary[field] = next((r["value"] for r in tested if r["requirement"] == req and word in r["item"]), "")
     summary["failed"] = "|".join(r["item"] for r in tested if r["verdict"] in ("불합격", "미판정"))
-    summary["scope"] = "demo_only"
+    summary["scope"] = "sit_stand" if sit_stand else "demo_only"
     summary["scored_requirements"] = "|".join(scope)
     summary["unjudged"] = "|".join(sorted({
         req for r in rows if r["verdict"] == "미판정" for req in r["requirement"].split("·")
@@ -537,7 +580,8 @@ def score(trace, sc, out, *, fixed_drop=None):
         if not all(math.isfinite(v) for v in (*eye, *gaze)) or len(eye) != 3 or len(gaze) != 3:
             return False
         # 높이만으로 부족한 경우까지 같은 출발각에서 거리 제한 후보를 재현한다.
-        replay = plan_move(plan["from_rad"], eye, gaze, segment_ok, StopTorqueModel().ratio)
+        replay = plan_move(plan["from_rad"], eye, gaze, segment_ok, StopTorqueModel().ratio,
+                           direct=plan.get("direct", False))
         return (replay.result == "ok" and replay.drop_mm == drop
                 and np.allclose(replay.q_goal, plan["goal_rad"], atol=1e-10, rtol=0))
 
@@ -569,10 +613,14 @@ def score(trace, sc, out, *, fixed_drop=None):
 
     align = []
     first_palm = palms[0] if palms else None
-    starts = [w for w, _ in sc.changes] + [sc.end_t]*3
-    for name, start, end, posture in [("앉기(손바닥 승인부터)", first_palm, starts[0], "sit"),
-                                      ("기대기(따라가기, 1 s 유지 뒤 출발부터)", starts[0], starts[1], "recline"),
-                                      ("서기(따라가기, 일어서기 시작부터)", starts[1], starts[2], "stand")]:
+    changes = [*sc.changes, (sc.end_t, None)]
+    windows = [("앉기(손바닥 승인부터)", first_palm, changes[0][0], "sit")]
+    labels = {"recline": "기대기(따라가기, 1 s 유지 뒤 출발부터)",
+              "stand": "서기(따라가기, 일어서기 시작부터)"}
+    for (start, posture), (end, _) in zip(changes, changes[1:]):
+        if posture in labels:
+            windows.append((labels.pop(posture), start, end, posture))
+    for name, start, end, posture in windows:
         if start is None:
             rows.append(_row(name + " 최초 진입", "R-03", None, "s", "미판정", "기록에 손바닥 없음"))
             align.append(False)
@@ -691,8 +739,9 @@ def score(trace, sc, out, *, fixed_drop=None):
     worst = max(float(np.max(np.abs(model.torque(qi, vi, ai)[1:4]) / margin)) for qi, vi, ai in zip(q, v, a))
     rows.append(_row("실행 궤적 필요 토크 × 1.35 ÷ 전류 한도 최대", "R-15", round(worst, 3), "비율",
                      "합격" if worst <= 1.0 else "불합격"))
-    r15 = bool(align) and all(align) and bool(r11) and worst <= 1.0
-    rows.append(_row("2.5 kg 화면으로 R-01~03·R-11 동시 충족", "R-15", None, "", "합격" if r15 else "불합격",
+    r15 = len(align) == 3 and all(align) and bool(r11) and worst <= 1.0
+    joint_verdict = "미판정" if len(align) < 3 else ("합격" if r15 else "불합격")
+    rows.append(_row("2.5 kg 화면으로 R-01~03·R-11 동시 충족", "R-15", None, "", joint_verdict,
                      "" if r15 else "세 맞춤(거리·높이 오차·진입)·정지 입력·토크 가운데 합격이 아닌 것이 있음"))
     for req, why in [("R-06", "고개 내밂 사례 없음(상태 기계 처리만 함수 시험)"),
                      ("R-08·R-10", "사람·물건 간격 계산(clearances) 없음, 간격 위반은 이 대본에서 거짓 고정"),

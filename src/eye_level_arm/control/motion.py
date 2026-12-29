@@ -217,7 +217,7 @@ def _candidates(eye, gaze, distances):
 DEFAULT_DISTANCES = tuple(CONFIG["alignment"]["distances_m"])
 
 
-def standing_drop(eye, gaze):
+def standing_drop(eye, gaze, *, direct=False):
     """수평 시선 서기. J2=0, J4 상한, 면 각 −10°에서 가장 높은 중심을 얻는다.
 
     z = 239+365 cos B−235 sin C−150.9 sin A+14 cos A (mm).
@@ -229,7 +229,10 @@ def standing_drop(eye, gaze):
         return 0.
     wrist = CONFIG["joint"]["j4_max_deg"]
     top = np.radians([0,0,-wrist-al["tilt_deg"],wrist,0,0])
-    return max(s["default_mm"], (eye[2]-panel(top)[1])*1000 - al["error_mm"])
+    required = (eye[2]-panel(top)[1])*1000 - al["error_mm"]
+    if direct and required <= s["max_mm"]:
+        required = min(required + s["entry_margin_mm"], s["max_mm"])
+    return max(s["default_mm"], required)
 
 
 def standing_candidates(eye, drop):
@@ -291,7 +294,7 @@ def distance_limited_standing(eye):
             yield max(s["default_mm"], (eye[2]-z)*1000-al["error_mm"]), q
 
 
-def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAULT_DISTANCES) -> MovePlan:
+def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAULT_DISTANCES, *, direct=False) -> MovePlan:
     """R-01·02를 지키는 해 중 R-14 만족을 우선하고 대체안의 면 오차를 기록한다."""
     from eye_level_arm.interfaces import MovePlan
     q_from = tuple(map(float, q_from))
@@ -300,7 +303,7 @@ def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAU
         return (tilt > CONFIG["alignment"]["tilt_deg"], rank if tilt <= CONFIG["alignment"]["tilt_deg"] else tilt, tilt, sum(abs(x-y) for x,y in zip(q, q_from)))
     valid = segment_ok or static_segment_ok
     failure = MovePlan("no_solution", None, q_from=q_from, reason="R-01·02 만족 해 없음")
-    drop = standing_drop(eye, gaze)
+    drop = standing_drop(eye, gaze, direct=direct)
     if drop > CONFIG["standing"]["max_mm"]:
         return MovePlan("no_solution", None, q_from=q_from, reason="서기 기준선 한도 초과")
     if drop:
