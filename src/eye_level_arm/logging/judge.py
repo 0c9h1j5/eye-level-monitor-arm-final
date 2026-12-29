@@ -12,6 +12,17 @@ from eye_level_arm.config import load_config
 LIMIT = load_config()["alignment"]
 
 
+def alignment_checks(eye_screen_m, height_err_mm):
+    """R-01과 R-02의 독립 판정. 충돌·간격을 측정하지 않은 실행에도 쓴다."""
+    return (LIMIT["min_m"] <= eye_screen_m <= LIMIT["max_m"],
+            abs(height_err_mm) <= LIMIT["error_mm"])
+
+
+def within_deadline(settle_s):
+    """R-03의 기한을 적용하는 이동에만 쓴다."""
+    return 0.0 <= settle_s <= LIMIT["deadline_s"]
+
+
 def judge_episode(eye_screen_m, height_err_mm, settle_s, collisions,
                   safety_stop=False, clearance_violation=False):
     """시험 한 번을 판정해 "success", "fail", "safety_stop" 중 하나를 돌려준다.
@@ -28,9 +39,7 @@ def judge_episode(eye_screen_m, height_err_mm, settle_s, collisions,
         return "fail"
     if safety_stop:
         return "safety_stop"
-    ok = (LIMIT["min_m"] <= eye_screen_m <= LIMIT["max_m"]
-          and abs(height_err_mm) <= LIMIT["error_mm"]
-          and 0.0 <= settle_s <= LIMIT["deadline_s"])
+    ok = all(alignment_checks(eye_screen_m, height_err_mm)) and within_deadline(settle_s)
     return "success" if ok else "fail"
 
 

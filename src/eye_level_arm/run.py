@@ -19,6 +19,7 @@ import argparse
 import json
 import math
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -31,7 +32,7 @@ from eye_level_arm.decision.fsm import Fsm
 from eye_level_arm.interfaces import Observation, SelfCheck
 from eye_level_arm.io.notify import heartbeat, show_popup
 from eye_level_arm.io.sim import ArmSim, StopTorqueModel
-from eye_level_arm.logging.judge import first_stable_entry
+from eye_level_arm.logging.judge import LIMIT, alignment_checks, first_stable_entry, within_deadline
 from eye_level_arm.logging.logger import log_event, write_result
 from eye_level_arm.perception.posture import PostureMonitor, center
 from eye_level_arm.perception.perception import read_person
@@ -41,7 +42,6 @@ CFG = load_config()
 ROOT = Path(__file__).resolve().parents[2]
 DT = CFG["cycle"]["step_ms"] / 1000
 EVERY = CFG["cycle"]["perception_every_steps"]
-A = CFG["alignment"]
 DECEL = CFG["safety"]["stop_decel_s"]
 REST = np.radians([CFG["rest"][f"j{k}_deg"] for k in range(1, 7)])
 FLOOR_Z = -0.7145
@@ -265,7 +265,7 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None):
         q_now = sim.q
         c, n = sim.screen()
         dist, err, tilt = alignment_error(c, n, eye, gaze)
-        ok = A["min_m"] <= dist <= A["max_m"] and abs(err) <= A["error_mm"]
+        ok = all(alignment_checks(dist, err))
         ok_series.append((round(t, 3), sc.posture, int(ok)))
         if k % EVERY == 0:
             person = sc.sample(t, sim)
@@ -273,7 +273,7 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None):
                 tracking = Tracking(person)
             events, moving, held, direction, closing = tracking.update(person, t, q_now)
         observed_d, observed_e, _ = alignment_error(c, n, person.eye, person.gaze)
-        observed_ok = A["min_m"] <= observed_d <= A["max_m"] and abs(observed_e) <= A["error_mm"]
+        observed_ok = all(alignment_checks(observed_d, observed_e))
         aligned_since = (aligned_since if aligned_since is not None else t) if observed_ok else None
         person.palm_new = sc.palm(t)
         hb_ok = sc.heartbeat_ok(t)
@@ -401,8 +401,8 @@ def score(trace, sc, out):
     tol_m, tol_mm = 1e-4, 0.01     # 기록 반올림 폭(거리 4자리, 오차 2자리)
 
     def measured_ok(r):
-        inside = A["min_m"] + tol_m <= r["dist_m"] <= A["max_m"] - tol_m and abs(r["err_mm"]) <= A["error_mm"] - tol_mm
-        outside = not (A["min_m"] - tol_m <= r["dist_m"] <= A["max_m"] + tol_m and abs(r["err_mm"]) <= A["error_mm"] + tol_mm)
+        inside = LIMIT["min_m"] + tol_m <= r["dist_m"] <= LIMIT["max_m"] - tol_m and abs(r["err_mm"]) <= LIMIT["error_mm"] - tol_mm
+        outside = not (LIMIT["min_m"] - tol_m <= r["dist_m"] <= LIMIT["max_m"] + tol_m and abs(r["err_mm"]) <= LIMIT["error_mm"] + tol_mm)
         return inside, outside
 
     def entry(start, end, posture):
@@ -410,7 +410,7 @@ def score(trace, sc, out):
         bad = [r["t"] for r in sel if (r["ok"] and measured_ok(r)[1]) or (not r["ok"] and measured_ok(r)[0])]
         e = first_stable_entry([r["t"] for r in sel], [r["ok"] for r in sel])
         last = next((r for r in reversed(sel) if r["ok"]), sel[-1] if sel else None)
-        return (None if e is None else round(e - start, 2)), last, bad
+        return (None if e is None else round(e - start, 9)), last, bad
 
     align = []
     first_palm = palms[0] if palms else getattr(sc, "palm_t", None)
@@ -428,15 +428,15 @@ def score(trace, sc, out):
         note = f"기록 불일치: 맞춤 표시와 거리·오차가 다른 표본 {len(bad)}개" if bad else ""
         # 대본의 첫 앉기는 쉬기 출발이다. 시간은 기록하되 6초 기한에서 제외한다.
         from_rest = posture == "sit"
-        ok3 = e is not None and not bad and (from_rest or e <= A["deadline_s"])
+        ok3 = e is not None and not bad and (from_rest or within_deadline(e))
         verdict = "참고" if from_rest and ok3 else ("합격" if ok3 else "불합격")
         if from_rest:
             note = ("쉬기 출발 · 6초 기한 제외 " + note).strip()
         rows.append(_row(name + " 최초 진입", "R-03", e, "s", verdict, note))
         ok1 = ok2 = False
         if last is not None:
-            ok1 = e is not None and not bad and A["min_m"] <= last["dist_m"] <= A["max_m"]
-            ok2 = e is not None and not bad and abs(last["err_mm"]) <= A["error_mm"]
+            if e is not None and not bad:
+                ok1, ok2 = alignment_checks(last["dist_m"], last["err_mm"])
             rows.append(_row(name + " 거리", "R-01", last["dist_m"], "m", "합격" if ok1 else "불합격", note))
             rows.append(_row(name + " 높이 오차", "R-02", last["err_mm"], "mm", "합격" if ok2 else "불합격", note))
         # 끝까지 자세를 유지했을 때의 실제 면 오차. 계획이 대체 경로여도 10°를 그대로 적용한다.
@@ -508,9 +508,9 @@ def score(trace, sc, out):
     for req, why in [("R-06", "고개 내밂 사례 없음(상태 기계 처리만 함수 시험)"),
                      ("R-08·R-10", "사람·물건 간격 계산(clearances) 없음, 간격 위반은 이 대본에서 거짓 고정"),
                      ("R-13", "숙임 사례 없음(함수 시험만)"),
-                     ("R-19", "정전은 이 대본에 없음(함수 시험만)"),
-                     ("R-22", "충돌 감지 수단 미정")]:
+                     ("R-19", "정전은 이 대본에 없음(함수 시험만)")]:
         rows.append(_row("이 대본에서 다루지 않음", req, None, "", "미판정", why))
+    rows.append(_row("충돌 수", "R-22", None, "건", "미판정", "충돌 감지 수단 미정으로 미측정"))
     for r in rows:
         write_result(Path(out) / "score.csv", r)
     return rows
@@ -523,6 +523,9 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--logs", type=Path, default=ROOT / "logs")
     a = ap.parse_args()
+    if a.logs.resolve() == (ROOT / "logs").resolve():
+        print("주의: 추적 파일 logs/results.csv에 추가하고 상태표를 교체합니다. "
+              "별도 기록에는 --logs와 --out을 함께 지정하세요.", file=sys.stderr)
     script = SCRIPT[:2] + [(11., "end")] if a.first else None
     for r in run(a.out, script, seed=a.seed, logs=a.logs):
         print(r)

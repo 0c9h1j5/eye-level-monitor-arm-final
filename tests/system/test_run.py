@@ -283,3 +283,33 @@ def test_revision_marks_input_changes_only(tmp_path):
     (tmp_path / "config").mkdir()
     (tmp_path / "config/arm.toml").touch()
     assert code_revision(tmp_path) == version + "-dirty"
+
+
+@pytest.mark.parametrize("distance,error,elapsed,failed", [
+    (.5, -30, 6., None), (.7, 30, 6., None), (.4999, 0, 6., "R-01"),
+    (.7001, 0, 6., "R-01"), (.6, -30.01, 6., "R-02"),
+    (.6, 30.01, 6., "R-02"), (.6, 0, 6.001, "R-03"),
+])
+def test_score_matches_episode_alignment_boundaries(result, distance, error, elapsed, failed):
+    from eye_level_arm.logging.judge import judge_episode
+    # 합성 기록에서만 충돌 0을 가정한다. 서기 시작 25 s 이후 1초 이상 유지.
+    def change(row, t):
+        if row["posture"] == "stand":
+            if t < 31:
+                row.update(ok="0", dist_m=".8")
+            else:
+                row.update(ok="1", dist_m=str(distance), err_mm=str(error))
+                if t == 31:
+                    row["t"] = str(25 + elapsed)
+
+    rows = _rescore(result, f"edge-{distance}-{error}-{elapsed}", change)
+    for req in ("R-01", "R-02", "R-03"):
+        assert verdict(rows, req, "서기") == ["불합격" if req == failed else "합격"]
+    assert judge_episode(distance, error, elapsed, collisions=0) == ("fail" if failed else "success")
+
+
+def test_unmeasured_collisions_are_not_zero(result):
+    _, rows = result
+    collision, = by_req(rows, "R-22")
+    assert collision["value"] == "" and collision["verdict"] == "미판정"
+    assert "충돌 수" in collision["item"]
