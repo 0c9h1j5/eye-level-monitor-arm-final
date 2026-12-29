@@ -160,6 +160,12 @@ def check(a, route=None):
     ]
 
 
+if "--portrait" in sys.argv:
+    from check_descent_bank import portrait_starts
+    for name, q in portrait_starts():
+        print(",".join(map(str, [name, "descent", *check(q)])), flush=True)
+    sys.exit(0)
+
 jobs = list(poses.items())
 for index, (a, b) in enumerate(itertools.permutations(poses, 2)):
     x = poses[a]

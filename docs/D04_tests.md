@@ -18,7 +18,7 @@ D04 · 시험 목록 · 요구사항 추적 · 3·9일차 · 작성 최현준(QA
 
 [하강 승인 시험](../tests/fsm/test_descent.py)에서 손목 목표의 하강 시간 초과 거부, 이미 안착과 경로 거부 구분, 과부하 중 정지 입력 우선순위를 확인했다. [쉬기 전환 시험](../tests/unit/test_pose_routes.py)은 영상·장면의 기대기와 서기 진입 시각 네 값을 확인한다.
 
-[평상 이동 20개와 정지 출발 하강 105건](reference/final/descent.md)에서 시간·간격과 정지 토크를 계산했다. 이동 중 정전과 실물 안착은 검증하지 않았다.
+[평상 이동 20개와 정지 출발 하강 105건](../logs/day13/descent.csv)에서 시간·간격과 정지 토크를 계산했다. 이동 중 정전과 실물 안착은 검증하지 않았다.
 
 주먹 입력 22건을 포함한 현재 732개 시험이 통과했다. 실물 성능은 아직 검증하지 않았다.
 
@@ -26,8 +26,8 @@ D04 · 시험 목록 · 요구사항 추적 · 3·9일차 · 작성 최현준(QA
 
 | 요구사항 | 테스트 | 시나리오(Given / When / Then) | 작성 | 결과(15일차) | 현재 근거 | 남은 검증 |
 |---|---|---|---|---|---|---|
-| R-01\~03 | T-01\~03 | 2.5 kg 이하 화면 / 세 자세로 맞춤 / 0.50\~0.70 m, ±30 mm, 6 s 경계 안은 통과, 밖은 실패 (앉기는 첫 손바닥 승인, 기대기는 1 s 유지 뒤 첫 계획 요청, 서기는 일어서기 시작부터, 1 s 유지 확인) | 9일차 개정 |  | [test_judge.py](../tests/unit/test_judge.py) 판정 함수, [check_reach_final.py](../scripts/check_reach_final.py) 조건부 도달 추정(고정 책상 0.72 m, 장면의 사용자 한 명, 걸쇠 안쪽면 설치, 앉기 0.0·서기 19.6·기대기 0.0 mm). MuJoCo 확인([D07](D07_scene.md#최종-외형-mujoco-확인), 최종 높이 장면: 앉기 589.0 mm·8.4 mm, 기대기 634.6·12.5, 서기 544.4·17.2). [test_final_scene.py](../tests/integration/test_final_scene.py) | 진입 시각은 test_pose_routes.py(사다리꼴, 영상·장면 눈)와 test_run.py(통합 실행)에서 잰다. 전환별 종료·진입은 [D07 전환표](D07_scene.md#자세-전환-시간) 한 곳에 둔다. 메시 장면의 정렬은 정지 자세에서 측정했다. 하강 간격과 시간은 별도 계산했다 |
-| R-03 | T-03b | 대표 이동 / 5 s 명령 / 진행률 단조 증가, 속도·가속 한도 준수 | 9일차 개정 |  | 대표 이동 5.0 s 시간 배분, 진행률 0→1 단조 증가. 사다리꼴 전환 시간·관절 속도·가속 한도, 장면 눈 진입 시각(계산 0.1초와 서기 인식 0.5초 포함, 앉기 → 서기 5.565초, 반대 5.145초), 쉬기 ↔ 기대기·후퇴·서기의 경유 순서와 시간(쉬기 출발은 6초 판정 제외). [test_motion.py](../tests/unit/test_motion.py), [test_trapezoid.py](../tests/unit/test_trapezoid.py), [test_pose_routes.py](../tests/unit/test_pose_routes.py) | 계획·관절 명령은 T-33에 연결했다. 장면 눈 위치로 진입 시간을 계산했다. 실물은 미측정 |
+| R-01\~03 | T-01\~03 | 2.5 kg 이하 화면 / 세 자세로 맞춤(서기 눈 아래 50~150 mm, 선택값 기록) / 0.50\~0.70 m, ±30 mm, 6 s 경계 안은 통과, 밖은 실패 (앉기는 첫 손바닥 승인, 기대기는 1 s 유지 뒤 첫 계획 요청, 서기는 일어서기 시작부터, 1 s 유지 확인) | 9일차 개정 |  | [test_judge.py](../tests/unit/test_judge.py) 판정 함수, [check_reach_final.py](../scripts/check_reach_final.py) 조건부 도달 추정(고정 책상 0.72 m, 장면의 사용자 한 명, 걸쇠 안쪽면 설치, 앉기 0.0·서기 19.6·기대기 0.0 mm). MuJoCo 확인([D07](D07_scene.md#최종-외형-mujoco-확인), 최종 높이 장면: 앉기 589.0 mm·8.4 mm, 기대기 634.6·12.5, 서기 544.4·17.2). [test_final_scene.py](../tests/integration/test_final_scene.py) | 진입 시각은 test_pose_routes.py(사다리꼴, 영상·장면 눈)와 test_run.py(통합 실행)에서 잰다. 전환별 종료·진입은 [D07 전환표](D07_scene.md#자세-전환-시간) 한 곳에 둔다. 메시 장면의 정렬은 정지 자세에서 측정했다. 하강 간격과 시간은 별도 계산했다 |
+| R-03 | T-03b | 대표 이동 / 5 s 명령 / 진행률 단조 증가, 속도·가속 한도 준수 | 9일차 개정 |  | 대표 이동 5.0 s 시간 배분, 진행률 0→1 단조 증가. 사다리꼴 전환 시간·관절 속도·가속 한도, 장면 눈 진입 시각(계산 0.1초와 서기 인식 0.5초 포함, 앉기 → 서기 5.095초, 반대 5.080초), 쉬기 ↔ 기대기·후퇴·서기의 경유 순서와 시간(쉬기 출발은 6초 판정 제외). [test_motion.py](../tests/unit/test_motion.py), [test_trapezoid.py](../tests/unit/test_trapezoid.py), [test_pose_routes.py](../tests/unit/test_pose_routes.py) | 계획·관절 명령은 T-33에 연결했다. 장면 눈 위치로 진입 시간을 계산했다. 실물은 미측정 |
 | R-11 | T-11b | 이동 중 / 정지 입력 / 150 ms 감속 거리 확인 | 9일차 개정 |  | [test_stop_decel.py](../tests/unit/test_stop_decel.py) | 실제 정지 파형·전류, 과속 잠금 체결 충격 |
 | R-08·10 | T-08b | 센서 2개 / 하나라도 결측 / S7 정지, 재승인 전 대기 | 9일차 개정 |  | [test_sensor_missing.py](../tests/unit/test_sensor_missing.py), [test_sensor_missing_hold.py](../tests/fsm/test_sensor_missing_hold.py) | 근거리 빈틈(50 mm에서 가운데 약 248 mm), 실제 센서 결측 신호 |
 | R-04\~05 | T-04\~05 | 따라가기·수동 고정 꺼짐 / 자세 변화 3 s 유지 / 2 s 안에 제안, 10 s 무응답 시 취소 | 9일차 개정 |  | [test_fsm_recline.py](../tests/fsm/test_fsm_recline.py)(10 s 무응답), [U-02](../tests/unit/test_posture_monitor.py)(3 s 지속) | 제안 지연 실측 |
@@ -36,7 +36,7 @@ D04 · 시험 목록 · 요구사항 추적 · 3·9일차 · 작성 최현준(QA
 | R-08·10 | T-08·10 | 물건·사람 접근 / 간격 검사 / 40·50 mm 미만이면 위반 | 9일차 개정 |  | [test_hold.py](../tests/integration/test_hold.py)·test_fsm_recline.py · [간격 도구 시험](../tests/integration/test_eval_gap.py) · [표본 간격](D12_eval.md) | 근접 구역 0.24 m/s 감속, 센서 시야·사각지대, 정전 복귀 경로의 사람 거리는 T-19c(계산 자료 대조, 실물 미확인) |
 | R-11\~12 | T-11\~12 | 이동 중 / 손바닥과 정지 동시 입력 / 1 s 안 정지, 해제 뒤 새 승인 필요 | 9일차 개정 |  | 정지 입력(PC 정지 단축키·화면 정지, 시험에서는 `button` 관측값)과 손바닥을 함께 준 뒤, 해제와 같은 관측의 손바닥 거부와 다음 관측 재입력. test_fsm_recline.py·test_install.py | 실제 1 s 정지, PC 정지 입력의 전달 지연, 정지 입력만 끊기는 경우 |
 | R-13 | T-13 | 숙임 / 손바닥 입력 / 경고 한 번, 승인 무시 | 9일차 개정 |  | [test_lean_warning.py](../tests/fsm/test_lean_warning.py) | — |
-| R-14 | T-14 | 세 자세 / 시선에 맞춤 / 각도 오차 ±10° 이내 | 9일차 개정 |  | [test_final_scene.py](../tests/integration/test_final_scene.py). 앉기 +4.0°, 기대기 0.0° 충족. **서기(`scene_stand`) −7° 충족**. 시드 7·9·11·13은 각각 13.7646°·14.2384°·14.2647°·14.4610° 실패(test_tilt_failure_kept_in_episode_summary). [12일차 25/30, 서기 보정 5판 실패](D12-1_defects.md) | 이동 중 기울기 확인 |
+| R-14 | T-14 | 세 자세 / 시선에 맞춤 / 각도 오차 ±10° 이내 | 9일차 개정 |  | [test_final_scene.py](../tests/integration/test_final_scene.py). 앉기 +4.0°, 기대기 0.0° 충족. **서기(`scene_stand`) −0.5° 충족**. 이전 기준 시드 7·9·11·13은 각각 13.7646°·14.2384°·14.2647°·14.4610° 실패. 새 기준 재시험은 통과하고 별도 10.01° 입력은 실패(test_tilt_failure_kept_in_episode_summary). [12일차 25/30, 서기 보정 5판 실패](D12-1_defects.md) | 이동 중 기울기 확인 |
 | R-15(R-01\~03 공통 조건) | T-15 | 2.5 kg 이하 화면(상한에서 계산) / 이동·정지 / 6축 토크 한도와 R-01\~03·11 충족 | 9일차 개정 |  | [정적 비교와 이동 계산](D06-4_drive_sensor_bom_plan.md). 데모 R-15는 정렬·진입·정지·J2\~4 계산 토크로 파생한 판정 | J5 정적 토크 한도 초과(비교 자세 B), 화면 질량 실측, 최종 높이 모델의 질량 갱신과 6축 토크 재검증, 열·듀티 |
 | R-16 | T-16 | 설치 조건 실물 확인 미실시. 기동 / 점검 실패 주입 / 등록·첫 승인 금지 | 9일차 개정 |  | [test_install.py](../tests/integration/test_install.py) | — |
 | R-17 | T-17 | PC 연결 / 경고 발생 / 팝업·소리 출력 | 9일차 개정 |  | 시험 없음 | 실제 장치 |
@@ -45,7 +45,7 @@ D04 · 시험 목록 · 요구사항 추적 · 3·9일차 · 작성 최현준(QA
 | R-16·17 | T-24 | 내부 배선 / 관절 회전 / 단선 없음 | 9일차 개정 |  | 실물 미확인 | 손목 케이블 굽힘 수명 |
 | R-19 | T-19b | 230개 경로 / 전원·시간 계산 / 4S6P 정상·개방 모두 하한 유지, 30 s 이내 | 9일차 개정 |  | 정전 복귀 230경로의 시간 배분이 관절 속도·가속 한도를 지키는지, 최장이 도착 기한 30 s 안인지, 4S6P가 230경로 전부(정상·모듈 하나 개방)를 통과하는지. [test_return_paths.py](../tests/integration/test_return_paths.py) | 최종 형상 질량·관성으로 재계산, 운전 중 인계·막힘 대기 소비. 사람 거리는 T-19c |
 | R-10·R-19 | T-19c | 세 자세 / 복귀 순서 탐색 / 사람 50 mm 미달 등으로 순서가 없으면 승인 거부 | 9일차 개정 |  | 정전 복귀 순서 고르기와 이동 승인: 사람 세 자세 50 mm·충돌 0·연동 위반 0·30 s 이하를 모두 지키는 첫 순서, 앉은 사람만 통과하는 목표 거부, 판정 실패 시 거부, 잘못된 계산 결과(자료형·불리언·불가능한 시간)는 그 순서의 실패, 후보에 O5 없음, 계산 결과 자료로 순서 없는 12개 재현과 평소 자세 67개 통과(최소 51.1 mm), 막힘 시간·보조전원 값, 장면 사람 모형이 책상·의자를 뚫지 않음. [test_return_route.py](../tests/unit/test_return_route.py)·[test_return_gate.py](../tests/fsm/test_return_gate.py)·[test_power_loss_clearance.py](../tests/integration/test_power_loss_clearance.py)·[test_scene_person.py](../tests/integration/test_scene_person.py) | 순서별 거리·충돌·연동·시간을 내는 계산 함수 없음(미리 계산한 표 필요), 판정 함수를 연결한 경우에만 검사하며 지금 통합 실행은 생략(기록 남김은 [test_run.py](../tests/system/test_run.py)), 새 계획의 목표만 검사, 첫 통과 규칙의 막힘·보조전원 미계산. test_power_loss_clearance.py는 자료와 문서 값의 대조이며 자료를 다시 만들지 않는다 |
-| R-01·15 | T-25 | 관절 한계 / 경계 안팎 목표 / 운전 범위 밖 거부 | 9일차 개정 |  | 관절 기구 범위(J1 ±170, J2 −35~+20, J3 −164.2~+58.5, J4 −43~+48, J5 ±93, J6 ±92°)와 운전 범위(J3 상한 +56.6°, J3 > +41.1°에서 J2별 J4 상한). 기구 범위 경계와 바로 밖은 J2 양끝, J3 양끝, J4 양끝, J5 양끝, J1은 +171°, J6는 +93°만, 간섭 각도 J3 +68.5° 거부. 운전 범위는 쉬는 자세(두 경계 위)·부동소수 오차, J2별 J4 경계 안팎, 길 중간의 위반, J4 먼저 내리는 경유점, 대표 자세 20개 전환, 정전 복귀 230경로. test_motion.py·test_fsm_recline.py·test_interlock.py·test_fsm_interlock.py·test_interlock_routes.py | J1·J6 양끝과 음수 바깥, J5·J6를 돌린 자세의 연동 경계, 책상 충돌, 실제 경로 계획과 연결 |
+| R-01·15 | T-25 | 관절 한계 / 경계 안팎 목표 / 운전 범위 밖 거부 | 9일차 개정 |  | 관절 기구 범위(J1 ±170, J2 −35~+20, J3 −164.2~+58.5, J4 −43~+48, J5 ±93, J6 ±92°)와 운전 범위(J1 ±120°, 네 모서리 뒤 접기 금지, J3 상한 +56.6°, J3 > +41.1°에서 J2별 J4 상한). 기구 범위 경계와 바로 밖은 J2 양끝, J3 양끝, J4 양끝, J5 양끝, J1은 +171°, J6는 +93°만, 간섭 각도 J3 +68.5° 거부. 운전 범위는 쉬는 자세(두 경계 위)·부동소수 오차, J2별 J4 경계 안팎, 길 중간의 위반, J4 먼저 내리는 경유점, 대표 자세 20개 전환, 정전 복귀 230경로. test_motion.py·test_fsm_recline.py·test_interlock.py·test_fsm_interlock.py·test_interlock_routes.py | J1·J6 양끝과 음수 바깥, J5·J6를 돌린 자세의 연동 경계, 책상 충돌, 실제 경로 계획과 연결 |
 | R-21 | T-26 | 루프 단계 누락 / 감시 기한 도달 / 정지 요청 | 9일차 개정 |  | [test_loop_watchdog.py](../tests/unit/test_loop_watchdog.py) | 축별 정지·유지 |
 | R-22 | T-27 | 이동 중 / 밀기·충돌 / 정지 | 9일차 개정 |  | 시험 없음 | 감지 수단·임계 |
 | R-23 | T-28 | 보조전원 부족 / 이동 시도 / 이동 금지·경고 | 9일차 개정 |  | test_fsm_recline.py(점검 결과 입력 기준) | C·ESR 측정과 일일 점검, 단락·워치독 자가시험 구현 |
@@ -254,3 +254,7 @@ T-09·21~23은 결번이다. 회귀 모델 시험(`test_exterior_v4.py`·`test_t
 </details>
 
 - 이전 판과 바뀐 기록은 [기록](reference/history/D04_tests_history.md)에 있다.
+
+## 13일차 결정 및 검증
+
+test_day13.py는 J1 양끝과 뒤 접기 경계·구간 내부, 범위 밖 복귀, 하향 시선, 키 양끝과 카메라를 검사한다. test_run.py에서 손바닥 기록 전체 누락 및 별도 기대기 후퇴 대본을 확인한다. [계산과 재현](D13_validation.md)

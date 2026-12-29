@@ -1,0 +1,37 @@
+sit 0 mesh_all, monitor, corners 117.337 -245.577 -293.34
+sit 120 mesh_all, monitor, corners 224.269 224.269 223.343
+recline 0 mesh_all, monitor, corners -90.017 -517.742 -532.074
+recline 120 mesh_all, monitor, corners 426.423 426.423 426.46
+retreat 0 mesh_all, monitor, corners -90.017 -425.574 -438.054
+retreat 120 mesh_all, monitor, corners 405.323 405.323 405.728
+scene_stand 0 mesh_all, monitor, corners -53.873 -344.992 -400.764
+scene_stand 120 mesh_all, monitor, corners 266.983 266.983 265.948
+rest 0 mesh_all, monitor, corners -90.017 -180.943 -184.86
+rest 120 mesh_all, monitor, corners 331.994 331.994 333.453
+max rear nominal screen corners -184.8598083730857
+legacy 230 (old_ok, new_ok, yaw_out, folded) Counter({(True, True, np.False_, False): 55, (False, False, np.False_, True): 46, (False, False, np.False_, False): 45, (False, np.False_, np.True_, True): 24, (True, False, np.False_, True): 23, (True, np.False_, np.True_, False): 14, (False, np.False_, np.True_, False): 14, (True, np.False_, np.True_, True): 9})
+longest legacy 27.830000000000002
+150 sit ok 0.0 None
+angles [  0. -35.  47.  -8.   0.   0.] move 4.999999999999999 stop 0.7056993111628083 return ok 13.193681613863427 None
+eye horizontal vertical [0.   2.82] True
+hand horizontal vertical [ 18.77 -20.22] True
+150 recline ok 0.0 None
+angles [  0.      19.5552 -32.3796  44.8244   0.       0.    ] move 5.801523809939405 stop 0.7056993111628083 return ok 20.436154854249537 None
+eye horizontal vertical [0.   1.76] True
+hand horizontal vertical [ 15.65 -24.34] True
+150 stand ok 50 None
+angles [  0.     -14.       0.8458  21.1542   0.       0.    ] move 3.9054282332994568 stop 0.7062687683032864 return ok 17.15095249065476 None
+eye horizontal vertical [ 0.   10.03] True
+hand horizontal vertical [ 22.33 -17.9 ] True
+185 sit ok 0.0 None
+angles [  0. -35.  47.  -8.   0.   0.] move 4.999999999999999 stop 0.7056993111628083 return ok 13.193681613863427 None
+eye horizontal vertical [0.   2.82] True
+hand horizontal vertical [ 21.8  -22.52] True
+185 recline ok 0.0 None
+angles [  0.      18.6326 -15.6975  29.0649   0.       0.    ] move 4.9374562180763375 stop 0.7056993111628083 return ok 17.191992299411595 None
+eye horizontal vertical [0.   1.76] True
+hand horizontal vertical [ 18.51 -26.3 ] True
+185 stand ok 143.8178788511293 None
+angles [  0.   0. -58.  48.   0.   0.] move 3.6358674319595448 stop 0.6969097494912256 return ok 24.320113636263642 None
+eye horizontal vertical [0.   6.46] True
+hand horizontal vertical [ 26.14 -21.26] True

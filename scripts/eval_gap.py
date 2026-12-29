@@ -58,7 +58,7 @@ def nearest(m, d, moving, targets):
                 m.geom(i).name, m.geom(j).name) for i in moving for j in targets)
 
 
-def measure(rows, scale=1.):
+def scene(scale=1.):
     spec = mj.MjSpec.from_file(str(ROOT / "scenes/desk_final.xml"))
     for name, bounds in BOXES.items():
         lo, hi = np.array(bounds) / 1000
@@ -88,6 +88,11 @@ def measure(rows, scale=1.):
         if name.startswith("user_"):
             groups["person"].append(i)
     assert len(groups["item"]) == 9 and len(groups["person"]) >= 19
+    return m, d, moving, groups
+
+
+def measure(rows, scale=1.):
+    m, d, moving, groups = scene(scale)
     previous = current = "sit"
     before = {}
     contacts = dict.fromkeys(groups, 0)

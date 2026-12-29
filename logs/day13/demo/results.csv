@@ -1,0 +1,2 @@
+seed,passed,revision,sit_distance_m,sit_error_mm,sit_entry_s,sit_tilt_deg,recline_distance_m,recline_error_mm,recline_entry_s,recline_tilt_deg,stand_distance_m,stand_error_mm,stand_entry_s,stand_tilt_deg,button_s,resume_s,loss_s,rest_s,torque_ratio,failed,scope,scored_requirements,unjudged,collision_count,collision_verdict
+0,1,0a98985,0.589,8.42,3.8,4.0,0.6507,-0.12,3.9,0.0,0.5421,-2.21,3.3,0.5,0.5,43.5,0.8,18.2,0.721,,demo_only,R-01|R-02|R-03|R-11|R-12|R-14|R-15|R-18,R-06|R-08|R-10|R-13|R-19|R-22,,미판정

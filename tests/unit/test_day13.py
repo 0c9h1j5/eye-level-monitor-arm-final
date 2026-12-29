@@ -102,3 +102,19 @@ def test_day13_low_reach_distance_margin():
     y,z,_=panel(plan.q_goal)
     assert np.hypot(y+.80789,z-.6895) >= .510
     assert sum(plan.durations_s)<4.1
+
+
+def test_day13_camera_at_150_mm_below_eye():
+    """광학 경계만 검사한다. 이 눈높이에서 150 mm가 계획상 최상위라는 뜻은 아니다."""
+    import mujoco as mj
+    m = mj.MjModel.from_xml_path("scenes/desk_final.xml")
+    d = mj.MjData(m)
+    mj.mj_resetDataKeyframe(m, d, m.key("stand").id)
+    d.qpos[:6] = np.radians([0,0,-58,48,0,0])
+    mj.mj_forward(m,d)
+    cam = d.cam("screen_cam")
+    eye = d.site("user_eye").xpos.copy()
+    eye[2] = d.site("panel_front").xpos[2]+.150
+    for p in [eye, eye+[.222,.15,-.222], eye+[-.222,.15,-.222]]:
+        x,y,z = cam.xmat.reshape(3,3).T @ (p-cam.xpos)
+        assert max(abs(y), .75*abs(x)) < -z*np.tan(np.radians(35))

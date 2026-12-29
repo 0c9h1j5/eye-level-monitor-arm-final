@@ -1,0 +1,25 @@
+{"t": 0.0, "note": "정전 복귀 확인 생략", "reason": "목표 하강 계획은 검사하며 별도 사람 간격·충돌 판정 함수가 없다"}
+{"t": 0.0, "state": "S1", "action": "hold", "message": null, "target": null}
+{"t": 0.5, "state": "S2", "action": "hold", "message": "맞출까요?", "target": null}
+{"t": 1.0, "palm": true}
+{"t": 1.0, "state": "S3", "action": "plan", "message": null, "target": null}
+{"t": 1.002, "drop_mm": 0.0, "plan": "ok", "reason": null, "goal_deg": [0.0, -35.0, 47.0, -8.0, 0.0, 0.0], "durations_s": [4.999999999999999], "joint_speed_deg_s": 0.0}
+{"t": 5.76, "state": "S1", "action": "hold", "message": null, "target": null}
+{"t": 14.5, "state": "S3", "action": "plan", "message": null, "target": "measured"}
+{"t": 14.502, "drop_mm": 0.0, "plan": "ok", "reason": null, "goal_deg": [0.0, 20.0, -24.5, 36.5, 0.0, 0.0], "durations_s": [5.28125], "joint_speed_deg_s": 0.0}
+{"t": 19.39, "state": "S1", "action": "hold", "message": null, "target": null}
+{"t": 25.1, "state": "S3", "action": "plan", "message": null, "target": "stored"}
+{"t": 25.102, "drop_mm": 50, "plan": "ok", "reason": null, "goal_deg": [0.0, -6.0, -42.5, 48.0, 0.0, 0.0], "durations_s": [3.4377582547616425], "joint_speed_deg_s": 0.0}
+{"t": 27.864, "drop_mm": 50, "plan": "ok", "reason": null, "goal_deg": [0.0, -6.0, -42.5, 48.0, 0.0, 0.0], "durations_s": [1.3616644275593506], "joint_speed_deg_s": 0.495}
+{"t": 29.294, "state": "S1", "action": "hold", "message": null, "target": null}
+{"t": 40.5, "state": "S3", "action": "plan", "message": null, "target": "measured"}
+{"t": 40.502, "drop_mm": 0.0, "plan": "ok", "reason": null, "goal_deg": [0.0, -35.0, 47.0, -8.0, 0.0, 0.0], "durations_s": [6.0], "joint_speed_deg_s": 0.0}
+{"t": 42.0, "state": "S9", "action": "hold", "message": null, "target": null}
+{"t": 43.5, "palm": true}
+{"t": 43.5, "state": "S1", "action": "hold", "message": null, "target": null}
+{"t": 43.502, "state": "S2", "action": "hold", "message": "맞출까요?", "target": null}
+{"t": 51.0, "palm": true}
+{"t": 51.0, "state": "S3", "action": "plan", "message": null, "target": null}
+{"t": 51.002, "drop_mm": 0.0, "plan": "ok", "reason": null, "goal_deg": [0.0, 20.0, -24.5, 36.5, 0.0, 0.0], "durations_s": [3.698020670996432], "joint_speed_deg_s": 0.0}
+{"t": 53.4, "state": "S6", "action": "hold", "message": null, "target": null}
+{"t": 53.788, "descend_plan": "ok", "reason": null, "durations_s": [5.291566253585667, 8.889304264517529, 2.1320071635561044, 1.7000000000000017, 1.0]}

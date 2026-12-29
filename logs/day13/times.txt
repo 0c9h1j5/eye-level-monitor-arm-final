@@ -1,0 +1,11 @@
+sit stand 6.0 4.495 5.095
+stand sit 6.0 4.98 5.08
+recline stand 3.4378 2.535 3.135
+stand recline 3.4378 2.7 2.8
+retreat stand 3.1024 2.36 2.96
+sit Y Z(table) mm -172.018 487.071 gravity Nm [ 0.       0.86897 13.31554  3.9263   0.       0.     ]
+recline Y Z(table) mm -494.502 526.834 gravity Nm [ 0.      20.33489 13.10291  3.55241  0.       0.     ]
+retreat Y Z(table) mm -426.76 502.186 gravity Nm [ 0.      16.82223 12.77462  3.19039  0.       0.     ]
+stand Y Z(table) mm -171.349 822.222 gravity Nm [0.      2.78139 8.83815 3.77137 0.      0.     ]
+scene_stand Y Z(table) mm -268.335 787.821 gravity Nm [ 0.       7.82179 10.2024   3.89988  0.       0.     ]
+rest Y Z(table) mm -227.888 204.338 gravity Nm [ 0.      10.86499  3.63301  1.3483   0.       0.     ]

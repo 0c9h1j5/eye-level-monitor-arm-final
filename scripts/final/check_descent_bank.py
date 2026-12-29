@@ -22,7 +22,16 @@ from eye_level_arm.run import CFG, REST, segment_ok
 DT, P = power.DT, power.POWER
 
 
+def portrait_starts():
+    for pose in ("scene_stand", "recline"):
+        for angle in (-92, 92):
+            yield f"{pose}_{angle}", tuple(np.radians([*CFG["pose_deg"][pose][:5], angle]))
+
+
 def starts():
+    if "--portrait" in sys.argv:
+        yield from portrait_starts()
+        return
     poses = {k: tuple(np.radians(CFG["pose_deg"][k])) for k in ("sit", "recline", "retreat")}
     poses.update(stand=tuple(np.radians(CFG["pose_deg"]["scene_stand"])), rest=tuple(REST))
     yield from poses.items()
@@ -56,6 +65,9 @@ def traces():
             continue
         plan = plan_descent(q, REST, segment_ok, stop.ratio)
         if plan.result != "ok":
+            if "--portrait" in sys.argv:
+                print(name, plan.reason, "전원 미판정")
+                continue
             raise ValueError((name, plan.reason))
         out = []
         for x, y, dur in zip((q, *plan.waypoints), plan.waypoints, plan.durations_s):
@@ -74,7 +86,10 @@ def traces():
 
 def main():
     rows = list(traces())
-    print(len(rows), "건 중 이미 안착한 쉬기 1건은 하강과 버티기 모두 0 J로 제외")
+    if not rows:
+        return
+    if "--portrait" not in sys.argv:
+        print(len(rows), "건 중 이미 안착한 쉬기 1건은 하강과 버티기 모두 0 J로 제외")
     for wait in (0., P["block_wait_s"]):
         active = [(name, [hold]*round(wait/DT) + path) for name, path, hold in rows if path]
         w = np.zeros((len(active), max(len(path) for _, path in active)))
