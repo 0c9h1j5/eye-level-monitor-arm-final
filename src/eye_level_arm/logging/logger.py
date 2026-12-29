@@ -1,4 +1,4 @@
-"""이벤트와 시험 결과를 남긴다(D06-5 상태 변화, D06 인터페이스 ⑧). 결과는 results/·logs/에만 쓰고 저장소에 올리지 않는다."""
+"""이벤트와 시험 결과를 남긴다(D06-5 상태 변화, D06 인터페이스 ⑧). 결과는 results/·logs/에 쓰고 시드 0 데모만 보관한다."""
 from __future__ import annotations
 
 import csv
@@ -20,7 +20,7 @@ def write_result(path, row) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
     new = not p.exists()
     with p.open("a", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(row))
+        w = csv.DictWriter(f, fieldnames=list(row), lineterminator="\n")
         if new:
             w.writeheader()
         w.writerow(row)

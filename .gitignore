@@ -6,3 +6,5 @@ results/*
 !results/.gitkeep
 logs/*.csv
 logs/*.log
+!logs/run_0.csv
+!logs/results.csv

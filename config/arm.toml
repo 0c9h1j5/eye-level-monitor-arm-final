@@ -100,7 +100,14 @@ scene_stand = [0, -3, -52, 48, 0, 0]
 approach_hold_s = 1.0   # 다가가는 이동(기대기·앉기)과 판정 불가는 새 자세가 이만큼 유지된 뒤 출발. 이동 중 사람이 되돌아와 멈춘 뒤에도 같다
 away_detect_s = 0.5     # 멀어지는 이동(일어서기)을 알아채는 목표 시간(인식 쪽 목표, 미측정)
 
-[posture] # D03 R-13
+[posture] # D03 R-04·06·13, D06-5
+change_y_m = 0.080
+change_z_m = 0.100
+change_s = 3.0
+same_m = 0.030
+head_m = 0.050
+head_s = 10.0
+absent_s = 1.0
 lean_forward_m = 0.080
 lean_hold_s = 3.0
 seated_z_above_m = 0.150  # 실측 전 제안

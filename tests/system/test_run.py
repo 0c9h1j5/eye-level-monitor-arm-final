@@ -160,3 +160,69 @@ def test_skipped_return_check_is_recorded_once(result):
 def test_no_skip_record_when_a_return_check_is_given(tmp_path):
     run(tmp_path, [(0.5, "register"), (1.0, "end")], return_check=lambda q_goal: True)
     assert "정전 복귀 확인 생략" not in (tmp_path / "events.jsonl").read_text(encoding="utf-8")
+
+
+def test_demo_replay_and_transition_log(result, tmp_path):
+    out, rows = result
+    assert run(tmp_path, seed=0) == rows
+    for name in ("run_0.csv", "results.csv", "trace.csv", "events.jsonl"):
+        assert (tmp_path / name).read_bytes() == (out / name).read_bytes()
+    with (out / "run_0.csv").open() as f:
+        changes = [(float(x["t_s"]), x["state"]) for x in csv.DictReader(f)]
+    events = [json.loads(x) for x in (out / "events.jsonl").read_text().splitlines()]
+    assert changes == [(x["t"], x["state"]) for x in events if "state" in x]
+    assert all(a[1] != b[1] for a, b in zip(changes, changes[1:]))
+    with (out / "results.csv").open() as f:
+        summary, = csv.DictReader(f)
+    assert summary["seed"] == "0" and summary["passed"] == "1"
+    assert float(summary["stand_entry_s"]) == by_req(rows, "R-03")[2]["value"]
+    assert summary["revision"]
+
+
+def test_seed_changes_only_simulated_inputs():
+    a, b, other = Scenario(seed=2), Scenario(seed=2), Scenario(seed=3)
+    assert a.changes == b.changes != other.changes
+    assert a.durations == b.durations != other.durations
+    for k in a.offset:
+        assert np.array_equal(a.offset[k], b.offset[k])
+        assert not np.array_equal(a.offset[k], other.offset[k])
+        assert max(abs(a.offset[k])) <= .02
+
+
+def test_no_script_or_destination_leak(monkeypatch, tmp_path):
+    # 대본에 서기가 있지만 관측은 끝까지 앉기. 대본 목적지·정렬 정답을 바꿔도 명령은 같다.
+    from eye_level_arm.run import EYES
+    original, observed = Scenario.sample, Scenario()
+    monkeypatch.setattr(Scenario, "sample", lambda self, t, sim: original(observed, t, sim))
+    for name, pose in (("a", "stand"), ("b", "recline")):
+        if name == "b":
+            observed = Scenario()
+            monkeypatch.setitem(EYES, pose, ((0, -.3, .8), (0., 1., 0.)))
+        run(tmp_path / name, [(.5, "register"), (1., "palm"), (2., "to_" + pose), (10., "end")])
+    a = (tmp_path / "a/events.jsonl").read_text()
+    assert a == (tmp_path / "b/events.jsonl").read_text()
+    assert a.count('"plan": "ok"') == 1 and '"t": 5.76, "state": "S1"' in a
+
+
+def test_after_alignment_lean_warns_once_without_follow(monkeypatch, tmp_path):
+    from eye_level_arm.decision.fsm import Fsm
+    original, step = Scenario.sample, Fsm.step
+    warnings = []
+
+    def lean(self, t, sim):
+        p = original(self, t, sim)
+        if t >= 8:
+            p.shoulder_l, p.shoulder_r = (-.2, -.7, .28), (.2, -.7, .28)
+        return p
+
+    def record(self, obs):
+        cmd = step(self, obs)
+        if cmd.warning_sound:
+            warnings.append(obs.t)
+        return cmd
+
+    monkeypatch.setattr(Scenario, "sample", lean)
+    monkeypatch.setattr(Fsm, "step", record)
+    run(tmp_path, [(.5, "register"), (1., "palm"), (13., "end")])
+    assert warnings == [11.]
+    assert (tmp_path / "events.jsonl").read_text().count('"plan": "ok"') == 1

@@ -8,10 +8,10 @@ from eye_level_arm.interfaces import PersonState
 def read_person(model, data, inputs) -> PersonState:
     """장면(쓰지 않음), 시험 입력 → 사람 상태.
 
-    inputs: dict(t, eye(m), gaze, palm, confirm). 어깨는 눈 아래 0.2 m, 좌우 0.2 m로 둔다(시뮬레이션 값).
+    inputs: dict(t, eye(m), gaze, palm, confirm). shoulder(y,z)가 없으면 어깨는 눈 아래 0.2 m, 좌우 0.2 m로 둔다(시뮬레이션 값).
     """
     eye = tuple(inputs["eye"])
-    shoulder_z = eye[2] - 0.2
+    y, z = inputs.get("shoulder", (eye[1], eye[2] - 0.2))
     return PersonState(True, inputs["t"], eye, tuple(inputs["gaze"]),
-                       (-0.2, eye[1], shoulder_z), (0.2, eye[1], shoulder_z),
+                       (-0.2, y, z), (0.2, y, z),
                        bool(inputs.get("palm", False)), bool(inputs.get("confirm", False)), False)

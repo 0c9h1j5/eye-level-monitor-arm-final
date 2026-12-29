@@ -1,6 +1,6 @@
 """통합 실행(최소 장면 하나): python -m eye_level_arm.run [--out results/run]
 
-**대본으로 돌려 보는 실행이다.** 사람의 눈 위치·손바닥·자세 변화·정지 입력·생존 신호는 시험 대본이 주는 시뮬레이션 값이고
+**대본으로 돌려 보는 실행이다.** 사람의 눈 위치·어깨·손바닥·정지 입력·생존 신호는 시험 대본이 주는 시뮬레이션 값이고
 카메라 인식은 없다. 간격 위반·엔코더 고장·자기 점검은 이 대본에서 쓰지 않으며(거짓·정상으로 고정) 별도 함수 시험에서 본다.
 
 한 걸음(2 ms)마다: 생존 신호·정지 입력 → 관측(엔코더 각·정지 여부·정렬) → 상태 기계 → 사다리꼴 명령 → mj_step.
@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -27,11 +28,12 @@ from eye_level_arm.control.ik import panel
 from eye_level_arm.control.motion import (alignment_error, plan_move, plan_descent, route_command,
                                           stop_velocity)
 from eye_level_arm.decision.fsm import Fsm
-from eye_level_arm.interfaces import Observation, PostureEvents, SelfCheck
+from eye_level_arm.interfaces import Observation, SelfCheck
 from eye_level_arm.io.notify import heartbeat, show_popup
 from eye_level_arm.io.sim import ArmSim, StopTorqueModel
 from eye_level_arm.logging.judge import first_stable_entry
 from eye_level_arm.logging.logger import log_event, write_result
+from eye_level_arm.perception.posture import PostureMonitor, center
 from eye_level_arm.perception.perception import read_person
 from eye_level_arm.safety.safety import interlock_segment_ok, six_axis_segment_ok
 
@@ -55,7 +57,11 @@ SCRIPT = [(0.5, "register"), (1.0, "palm"), (12.0, "to_recline"), (25.0, "to_sta
           (42.0, "button_on"), (42.5, "button_off"), (43.5, "palm"), (46.0, "to_recline"), (51.0, "palm"),
           (53.0, "link_loss"), (120.0, "end")]
 TRANSIT_S = 1.5    # 자세를 바꾸는 데 걸리는 시간(시뮬레이션 값)
-PROPOSE_HOLD_S = 3.0   # R-04: 새 자세 3 s 유지면 제안(따라가기 꺼짐)
+# D07 desk_final 키프레임의 좌우 어깨 중점 (받침 기준 y,z)
+SHOULDERS = {"sit": (-.81092, .28415), "stand": (-.85789, .64553),
+             "recline": (-.973533, .000531)}
+# R-25 사전 등록 예시. 대본의 실제 목적지와 별개인 사용자 프로필.
+STORED = ((0., -.80789, .84553), (0., 1., 0.))
 
 
 def segment_ok(a, b):
@@ -63,10 +69,14 @@ def segment_ok(a, b):
 
 
 class Scenario:
-    """시각 → 사람 입력(눈·시선·손바닥·자세 변화·정지 입력)과 생존 신호."""
+    """시각 → 사람 입력(눈·시선·어깨·손바닥·정지 입력)과 생존 신호."""
 
-    def __init__(self, script=None):
+    def __init__(self, script=None, seed=0):
         script = SCRIPT if script is None else script
+        self.rng = np.random.default_rng(seed)
+        self.offset = {name: self.rng.uniform(-.02, .02, 2) if seed else np.zeros(2)
+                       for name in EYES}
+        self.duration = TRANSIT_S
         self.end_t = script[-1][0]
         self.posture, self.prev, self.change_t = "sit", "sit", -10.0
         self.palm_ts = [w for w, e in script if e == "palm"]
@@ -75,26 +85,41 @@ class Scenario:
         self.button_on_t = next((w for w, e in script if e == "button_on"), None)
         self.button_off_t = next((w for w, e in script if e == "button_off"), None)
         self.loss_t = next((w for w, e in script if e == "link_loss"), None)
-        self.changes = [(w, e[3:]) for w, e in script if e.startswith("to_")]
+        self.changes = [(round(w + self.rng.uniform(-.3, .3), 1) if seed else w, e[3:])
+                        for w, e in script if e.startswith("to_")]
+        self.durations = {w: round(self.rng.uniform(1.2, 1.8), 1) if seed else TRANSIT_S
+                          for w, _ in self.changes}
 
     def update(self, t):
         for when, posture in self.changes:
             if abs(t - when) < DT / 2:
+                self.duration = self.durations[when]
                 self.prev, self.posture, self.change_t = self.posture, posture, t
+
+    def fraction(self, t):
+        return min(1., max(0., (t - self.change_t) / self.duration))
 
     def eye(self, t):
         e0, g0 = EYES[self.prev]
         e1, g1 = EYES[self.posture]
-        u = min(1.0, max(0.0, (t - self.change_t) / TRANSIT_S))
+        u = self.fraction(t)
         e = np.add(np.multiply(e0, 1 - u), np.multiply(e1, u))
         g = np.add(np.multiply(g0, 1 - u), np.multiply(g1, u))
+        e[1:] += (1-u)*self.offset[self.prev] + u*self.offset[self.posture]
         return e, g / np.linalg.norm(g)
 
-    def moving(self, t):
-        return 0 <= t - self.change_t < TRANSIT_S
+    def shoulder(self, t):
+        u = self.fraction(t)
+        def shoulders(name):
+            return self.offset[name] + SHOULDERS[name]
+        return (1-u)*shoulders(self.prev) + u*shoulders(self.posture)
 
-    def held_s(self, t):
-        return max(0.0, t - self.change_t - TRANSIT_S)
+    def sample(self, t, sim):
+        yz = self.shoulder(t)
+        eye, gaze = self.eye(t)
+        noise = self.rng.uniform(-.0005, .0005, 4)
+        eye[1:] += noise[:2]
+        return read_person(sim.model, sim.data, dict(t=t, eye=eye, gaze=gaze, shoulder=yz+noise[2:]))
 
     def palm(self, t):
         return any(0 <= t - p < DT / 2 for p in self.palm_ts)
@@ -107,10 +132,42 @@ class Scenario:
 
 
 def toward(q_now, q_goal, eye):
-    """목표 경로에서 사람(눈)–화면 거리가 줄어드는지(따라가기 방향 판정)."""
+    """계획 끝점에서 관측한 눈 또는 어깨와 화면 사이 거리가 줄어드는지(따라가기 방향 판정)."""
     y0, z0, _ = panel(q_now)
     y1, z1, _ = panel(q_goal)
-    return math.hypot(y1 - eye[1], z1 - eye[2]) < math.hypot(y0 - eye[1], z0 - eye[2])
+    return math.hypot(y1 - eye[1], z1 - eye[2]) <= math.hypot(y0 - eye[1], z0 - eye[2])
+
+
+class Tracking:
+    """10 Hz 관측만으로 이동과 정착을 구분한다. 정답·전환 시각은 받지 않는다."""
+
+    def __init__(self, person):
+        self.monitor = PostureMonitor(person)
+        self.previous = center(person)
+        self.last_move = None
+        self.rising = False
+
+    def update(self, person, t, q):
+        m = self.monitor
+        events = m.update(person, t)
+        here = center(person)
+        dy, dz = here[1] - self.previous[1], here[2] - self.previous[2]
+        self.previous = here
+        # 흔들림 최대 차 1 mm보다 큰 관측 변화. 숙임은 경고 전에도 추종하지 않는다.
+        moving = math.hypot(dy, dz) > .003
+        if moving:
+            self.last_move = t
+            self.rising = dz > .003
+        held = 0. if self.last_move is None else round(t - self.last_move, 6)
+        direction = None
+        if self.rising and moving:
+            guess = plan_move(q, *STORED)
+            if guess.result == "ok":
+                direction = any(toward(q, guess.q_goal, x) for x in (person.eye, here))
+        closing = dz < -.003 or (dy > .003 and not self.rising)
+        if m.lean.candidate(person) or not person.face_visible:
+            moving, held, direction = False, 0., None
+        return events, moving, held, direction, closing
 
 
 class Executor:
@@ -157,7 +214,7 @@ def at_rest_cmd(q):
     return bool(np.max(np.abs(np.asarray(q)[1:] - REST[1:])) < 1e-6)
 
 
-def run(out_dir, script=None, return_check=None):
+def run(out_dir, script=None, return_check=None, *, seed=0, logs=None):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     for f in ("events.jsonl", "trace.csv", "score.csv", "command.csv"):
@@ -169,7 +226,10 @@ def run(out_dir, script=None, return_check=None):
         # 정전 복귀 판정 자료(미리 계산한 표)가 없어 복귀 시 사람 간격과 충돌 판정을 생략한다. 조용히 넘어가지 않고 한 번 남긴다
         log_event(out / "events.jsonl", 0.0, {"note": "정전 복귀 확인 생략",
                                               "reason": "목표 하강 계획은 검사하며 별도 사람 간격·충돌 판정 함수가 없다"})
-    sc = Scenario(script)
+    logs = Path(logs) if logs else out
+    state_log = logs / f"run_{seed}.csv"
+    state_log.unlink(missing_ok=True)
+    sc = Scenario(script, seed)
     ex = Executor(REST)
     trace, ok_series = [], []
     last_state = None
@@ -177,7 +237,7 @@ def run(out_dir, script=None, return_check=None):
     pending_plan = active_plan = None
     want_target = None          # 이동 중 들어온 계획 요청: 감속해 멈춘 뒤 세운다
     finishing = False
-    last_aligned_t = -1.0
+    tracking = None
     person = direction = None
     rejected = None
     rest_logged = False
@@ -192,15 +252,14 @@ def run(out_dir, script=None, return_check=None):
         dist, err, _ = alignment_error(c, n, eye, gaze)
         ok = A["min_m"] <= dist <= A["max_m"] and abs(err) <= A["error_mm"]
         ok_series.append((round(t, 3), sc.posture, int(ok)))
-        aligned_since = (aligned_since if aligned_since is not None else t) if ok else None
-        if k % EVERY == 0:      # 사람 상태 10 Hz
-            person = read_person(sim.model, sim.data, {"t": t, "eye": eye, "gaze": gaze})
-            if sc.moving(t) or sc.held_s(t) > 0:
-                target_eye, target_gaze = EYES[sc.posture]
-                guess = plan_move(ex.q_cmd, target_eye, target_gaze)
-                direction = toward(ex.q_cmd, guess.q_goal, target_eye) if guess.q_goal is not None else None
-            else:
-                direction = None
+        if k % EVERY == 0:
+            person = sc.sample(t, sim)
+            if tracking is None:
+                tracking = Tracking(person)
+            events, moving, held, direction, closing = tracking.update(person, t, q_now)
+        observed_d, observed_e, _ = alignment_error(c, n, person.eye, person.gaze)
+        observed_ok = A["min_m"] <= observed_d <= A["max_m"] and abs(observed_e) <= A["error_mm"]
+        aligned_since = (aligned_since if aligned_since is not None else t) if observed_ok else None
         person.palm_new = sc.palm(t)
         hb_ok = sc.heartbeat_ok(t)
         hb = heartbeat(t) if hb_ok else None
@@ -215,18 +274,14 @@ def run(out_dir, script=None, return_check=None):
                                                  "durations_s": pending_plan.durations_s,
                                                  "joint_speed_deg_s": round(float(np.max(np.abs(np.degrees(sim.qd)))), 3)})
             want_target = None
-        held = sc.held_s(t)
         obs = Observation(
-            t=t, person=person,
-            # R-04 자세 변화: 맞춘 기준 자세에서 바뀐 채 3 s 유지. 바뀐 뒤 이미 맞췄으면 기준이 새 자세라 변화가 아니다
-            events=PostureEvents(PROPOSE_HOLD_S <= held < PROPOSE_HOLD_S + 0.5 and last_aligned_t < sc.change_t,
-                                 False, False, False),
+            t=t, person=person, events=events, person_closing=closing,
             last_heartbeat_s=t if hb_ok else sc.loss_t, button=sc.button(t), encoder_fault=False,
             gap_violation=False, gap_recovered=False, plan=pending_plan or active_plan,
             aligned=aligned_since is not None and t - aligned_since >= 1.0,
             checks=SelfCheck(True, True, True), registered=t >= sc.register_t,
             stopped=stopped, at_rest=at_rest, q_now=tuple(q_now),
-            posture_moving=sc.moving(t), posture_held_s=held, move_toward_person=direction,
+            posture_moving=moving, posture_held_s=held, move_toward_person=direction,
             stop_input_ok=hb["stop_input_ok"] if hb else True,
         )
         cmd = fsm.step(obs)
@@ -235,11 +290,15 @@ def run(out_dir, script=None, return_check=None):
         if cmd.state != last_state:
             log_event(out / "events.jsonl", t, {"state": cmd.state, "action": cmd.action, "message": cmd.message,
                                                  "target": cmd.target})
+            write_result(state_log, dict(t_s=round(t, 3), state=cmd.state))
+            if last_state == "S2" and cmd.state == "S1":
+                tracking.monitor.suppress(person)
+                events.posture_changed = False
             last_state = cmd.state
         submitted, pending_plan = obs.plan, None
         if cmd.action == "plan":
             aligned_since = None            # 새 목표: 기준 1 s 유지를 처음부터 다시 잰다
-            target = (EYES["stand"] if cmd.target == "stored" else (eye, gaze))
+            target = STORED if cmd.target == "stored" else (person.eye, person.gaze)
             if ex.busy(t):
                 ex.stop(t)                  # 움직이는 중이면 명령을 감속한다(속도 불연속 없음)
             want_target = target            # 명령 감속이 끝나고 관절이 멈춘 걸음에서 계획한다
@@ -268,8 +327,11 @@ def run(out_dir, script=None, return_check=None):
         else:   # hold 등
             if cmd.state != "S3":
                 want_target = None          # 계획 요청이 취소됐다(정지·연결 끊김 등)
-            if active_plan is not None and obs.aligned and cmd.state == "S1":
-                finishing, last_aligned_t = True, t            # 기준에 들어와 끝난 맞춤: 남은 사다리꼴을 그대로 마친다
+            if (active_plan is not None and obs.aligned and cmd.state == "S1" and not closing
+                    and not (events.absent or events.head_forward or events.shoulder_forward)):
+                tracking.monitor.set_reference(person)
+                events.posture_changed = False
+                finishing = True            # 기준에 들어와 끝난 맞춤: 남은 사다리꼴을 그대로 마친다
             if ex.running(t) and (not finishing or cmd.state in ("S6", "S7", "S8", "S9", "outage")):
                 ex.stop(t)                  # 그 밖의 멈춤은 명령 속도에서 150 ms 감속
             active_plan = None
@@ -279,15 +341,34 @@ def run(out_dir, script=None, return_check=None):
         sim.step(q_cmd)
         if k % EVERY == 0:
             trace.append(dict(t=round(t, 3), state=cmd.state, action=cmd.action, posture=sc.posture,
+                              eye_y=eye[1], eye_z=eye[2], shoulder_y=sc.shoulder(t)[0],
+                              shoulder_z=sc.shoulder(t)[1], fraction=sc.fraction(t),
                               dist_m=round(dist, 4), err_mm=round(err, 2), ok=int(ok), stopped=int(stopped),
                               button=int(sc.button(t)), link=int(hb_ok),
-                              **{f"q{j + 1}_deg": round(math.degrees(v), 3) for j, v in enumerate(q_now)}))
-        if k % 1 == 0 and 26.5 <= t <= 28.5:
+                              **{f"q{j + 1}_deg": round(math.degrees(v), 8) for j, v in enumerate(q_now)}))
+        if 26.5 <= t <= 28.5:
             write_result(out / "command.csv", dict(t=round(t, 3), **{f"cmd{j + 1}_deg": round(math.degrees(v), 5) for j, v in enumerate(q_cmd)}))
     for row in trace:
         write_result(out / "trace.csv", row)
     (out / "ok_2ms.json").write_text(json.dumps(ok_series))
-    return score(trace, sc, out)
+    rows = score(trace, sc, out)
+    try:
+        revision = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
+    except (OSError, subprocess.CalledProcessError):
+        revision = "unknown"
+    tested = [r for r in rows if r["requirement"] in {"R-01","R-02","R-03","R-11","R-12","R-15","R-18"}]
+    passed = all(r["verdict"] in ("합격", "참고") for r in tested)
+    summary = dict(seed=seed, passed=int(passed), revision=revision)
+    for pose, name in zip(("sit", "recline", "stand"), ("앉기", "기대기", "서기")):
+        for req, field in (("R-01", "distance_m"), ("R-02", "error_mm"), ("R-03", "entry_s")):
+            summary[f"{pose}_{field}"] = next((r["value"] for r in tested
+                                               if r["requirement"] == req and r["item"].startswith(name)), "")
+    for field, req, word in (("button_s","R-11","정지"), ("resume_s","R-12","재개"),
+                             ("loss_s","R-18","정지"), ("rest_s","R-18","도착"), ("torque_ratio","R-15","토크")):
+        summary[field] = next((r["value"] for r in tested if r["requirement"] == req and word in r["item"]), "")
+    summary["failed"] = "|".join(r["item"] for r in tested if r["verdict"] in ("불합격", "미판정"))
+    write_result(logs / "results.csv", summary)
+    return rows
 
 
 def _row(item, req, value, unit, verdict, note=""):
@@ -322,9 +403,10 @@ def score(trace, sc, out):
 
     align = []
     first_palm = palms[0] if palms else getattr(sc, "palm_t", None)
-    for name, start, end, posture in [("앉기(손바닥 승인부터)", first_palm, 12.0, "sit"),
-                                      ("기대기(따라가기, 1 s 유지 뒤 출발부터)", 12.0, 25.0, "recline"),
-                                      ("서기(따라가기, 일어서기 시작부터)", 25.0, 38.0, "stand")]:
+    starts = [w for w, _ in sc.changes] + [sc.end_t]*3
+    for name, start, end, posture in [("앉기(손바닥 승인부터)", first_palm, starts[0], "sit"),
+                                      ("기대기(따라가기, 1 s 유지 뒤 출발부터)", starts[0], starts[1], "recline"),
+                                      ("서기(따라가기, 일어서기 시작부터)", starts[1], starts[2], "stand")]:
         if start is None:
             rows.append(_row(name + " 최초 진입", "R-03", None, "s", "미판정", "기록에 손바닥 없음"))
             align.append(False)
@@ -407,9 +489,9 @@ def score(trace, sc, out):
     r15 = bool(align) and all(align) and bool(r11) and worst <= 1.0
     rows.append(_row("2.5 kg 화면으로 R-01~03·R-11 동시 충족", "R-15", None, "", "합격" if r15 else "불합격",
                      "" if r15 else "세 맞춤(거리·높이 오차·진입)·정지 입력·토크 가운데 합격이 아닌 것이 있음"))
-    for req, why in [("R-06", "고개 내밂 감지 없음(상태 기계 처리만 함수 시험)"),
+    for req, why in [("R-06", "고개 내밂 사례 없음(상태 기계 처리만 함수 시험)"),
                      ("R-08·R-10", "사람·물건 간격 계산(clearances) 없음, 간격 위반은 이 대본에서 거짓 고정"),
-                     ("R-13", "숙임 감지기 입력을 이 대본에서 쓰지 않음(함수 시험만)"),
+                     ("R-13", "숙임 사례 없음(함수 시험만)"),
                      ("R-19", "정전은 이 대본에 없음(함수 시험만)"),
                      ("R-22", "충돌 감지 수단 미정")]:
         rows.append(_row("이 대본에서 다루지 않음", req, None, "", "미판정", why))
@@ -421,8 +503,12 @@ def score(trace, sc, out):
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", default=str(ROOT / "results" / "run"))
+    ap.add_argument("--first", action="store_true", help="등록과 첫 맞춤만 11초간 실행")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--logs", type=Path, default=ROOT / "logs")
     a = ap.parse_args()
-    for r in run(a.out):
+    script = SCRIPT[:2] + [(11., "end")] if a.first else None
+    for r in run(a.out, script, seed=a.seed, logs=a.logs):
         print(r)
 
 
