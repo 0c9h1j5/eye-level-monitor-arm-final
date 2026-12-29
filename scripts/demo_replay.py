@@ -29,7 +29,7 @@ def chart(rows, states, path):
         return 80 + 11 * float(t)
     def y(d):
         return 409 - float(d) * 245
-    label(30, 18, "SEED 0    /    Eye to screen (m)     •     target 0.50 to 0.70 m")
+    label(30, 18, "SEED 0    /    Eye to screen (m)     |     target 0.50 to 0.70 m")
     draw.rectangle((80, y(.7), 1400, y(.5)), "#c7eddf")
     for v in (.2, .5, .7, 1, 1.3):
         draw.line((80, y(v), 1400, y(v)), "#cad5df")
@@ -55,6 +55,9 @@ def replay(folder, video=False):
     previous = current = "sit"
     peak = distance_error = index = 0
     if video:
+        options = mj.MjvOption()
+        options.flags[mj.mjtVisFlag.mjVIS_RANGEFINDER] = False
+        options.sitegroup[:] = 0
         camera = mj.MjvCamera()
         mj.mjv_defaultCamera(camera)
         camera.lookat[:] = (0, -.28, .97)
@@ -93,7 +96,7 @@ def replay(folder, video=False):
         d = np.linalg.norm(data.site("user_eye").xpos - data.site("panel_front").xpos)
         distance_error = max(distance_error, abs(d - float(row["dist_m"])))
         if video:
-            renderer.update_scene(data, camera=camera)
+            renderer.update_scene(data, camera=camera, scene_option=options)
             image = Image.fromarray(renderer.render())
             draw = ImageDraw.Draw(image)
             draw.rectangle((18, 18, 415, 62), "#142c41")

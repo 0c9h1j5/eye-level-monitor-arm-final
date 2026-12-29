@@ -249,7 +249,7 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None):
         sim.set_eye(eye)
         q_now = sim.q
         c, n = sim.screen()
-        dist, err, _ = alignment_error(c, n, eye, gaze)
+        dist, err, tilt = alignment_error(c, n, eye, gaze)
         ok = A["min_m"] <= dist <= A["max_m"] and abs(err) <= A["error_mm"]
         ok_series.append((round(t, 3), sc.posture, int(ok)))
         if k % EVERY == 0:
@@ -343,7 +343,7 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None):
             trace.append(dict(t=round(t, 3), state=cmd.state, action=cmd.action, posture=sc.posture,
                               eye_y=eye[1], eye_z=eye[2], shoulder_y=sc.shoulder(t)[0],
                               shoulder_z=sc.shoulder(t)[1], fraction=sc.fraction(t),
-                              dist_m=round(dist, 4), err_mm=round(err, 2), ok=int(ok), stopped=int(stopped),
+                              tilt_deg=tilt, dist_m=round(dist, 4), err_mm=round(err, 2), ok=int(ok), stopped=int(stopped),
                               button=int(sc.button(t)), link=int(hb_ok),
                               **{f"q{j + 1}_deg": round(math.degrees(v), 8) for j, v in enumerate(q_now)}))
         if 26.5 <= t <= 28.5:
@@ -356,11 +356,11 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None):
         revision = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
     except (OSError, subprocess.CalledProcessError):
         revision = "unknown"
-    tested = [r for r in rows if r["requirement"] in {"R-01","R-02","R-03","R-11","R-12","R-15","R-18"}]
+    tested = [r for r in rows if r["requirement"] in {"R-01","R-02","R-03","R-11","R-12","R-14","R-15","R-18"}]
     passed = all(r["verdict"] in ("합격", "참고") for r in tested)
     summary = dict(seed=seed, passed=int(passed), revision=revision)
     for pose, name in zip(("sit", "recline", "stand"), ("앉기", "기대기", "서기")):
-        for req, field in (("R-01", "distance_m"), ("R-02", "error_mm"), ("R-03", "entry_s")):
+        for req, field in (("R-01", "distance_m"), ("R-02", "error_mm"), ("R-03", "entry_s"), ("R-14", "tilt_deg")):
             summary[f"{pose}_{field}"] = next((r["value"] for r in tested
                                                if r["requirement"] == req and r["item"].startswith(name)), "")
     for field, req, word in (("button_s","R-11","정지"), ("resume_s","R-12","재개"),
@@ -384,7 +384,7 @@ def score(trace, sc, out):
     ev_path = Path(out) / "events.jsonl"
     if ev_path.exists():
         events = [json.loads(x) for x in ev_path.read_text(encoding="utf-8").splitlines() if x.strip()]
-    plans = [e["t"] for e in events if e.get("plan") == "ok"]
+    plans = [e["t"] for e in events if e.get("action") == "plan"]
     palms = sorted(e["t"] for e in events if e.get("palm")) or list(getattr(sc, "palm_ts", []))
     trace = [{**r, **{k: float(r[k]) for k in r if k not in ("state", "action", "posture")}} for r in trace]
     tol_m, tol_mm = 1e-4, 0.01     # 기록 반올림 폭(거리 4자리, 오차 2자리)
@@ -428,6 +428,11 @@ def score(trace, sc, out):
             ok2 = e is not None and not bad and abs(last["err_mm"]) <= A["error_mm"]
             rows.append(_row(name + " 거리", "R-01", last["dist_m"], "m", "합격" if ok1 else "불합격", note))
             rows.append(_row(name + " 높이 오차", "R-02", last["err_mm"], "mm", "합격" if ok2 else "불합격", note))
+        # 끝까지 자세를 유지했을 때의 실제 면 오차. 계획이 대체 경로여도 10°를 그대로 적용한다.
+        final = next((r for r in reversed(trace) if start <= r["t"] < end and r["posture"] == posture), None)
+        angle = final.get("tilt_deg") if final else None
+        verdict14 = "미판정" if angle is None else ("합격" if abs(angle) <= 10 else "불합격")
+        rows.append(_row(name + " 면 오차", "R-14", round(angle, 4) if angle is not None else None, "deg", verdict14))
         align.append(ok3 and ok1 and ok2)
 
     within = CFG["safety"]["stop_within_s"]

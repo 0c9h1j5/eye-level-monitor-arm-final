@@ -226,3 +226,12 @@ def test_after_alignment_lean_warns_once_without_follow(monkeypatch, tmp_path):
     run(tmp_path, [(.5, "register"), (1., "palm"), (13., "end")])
     assert warnings == [11.]
     assert (tmp_path / "events.jsonl").read_text().count('"plan": "ok"') == 1
+
+
+def test_tilt_failure_kept_in_episode_summary(tmp_path):
+    rows = run(tmp_path, seed=11)
+    assert verdict(rows, "R-14", "서기") == ["불합격"]
+    with (tmp_path / "results.csv").open() as f:
+        summary, = csv.DictReader(f)
+    assert summary["passed"] == "0" and float(summary["stand_tilt_deg"]) > 10
+    assert "면 오차" in summary["failed"]
