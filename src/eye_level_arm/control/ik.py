@@ -36,7 +36,8 @@ def solve(position, rotation, q0, bounds_deg=None) -> np.ndarray | None:
     bounds_deg(J2·J3·J4 (하한, 상한), 기본은 설정의 운전 범위) 안으로 자른다. 위치를 2 mm 안으로 못 맞추면 None이다.
     """
     from eye_level_arm.config import load_config
-    j = load_config()["joint"]
+    cfg = load_config()
+    j = cfg["joint"]
     if bounds_deg is None:
         bounds_deg = ((j["j2_min_deg"], j["j2_max_deg"]), (j["j3_operating_min_deg"], j["j3_operating_max_deg"]),
                       (j["j4_min_deg"], j["j4_max_deg"]))
@@ -65,4 +66,4 @@ def solve(position, rotation, q0, bounds_deg=None) -> np.ndarray | None:
         if np.linalg.norm(step) < 1e-7:
             break
     err = np.array(panel(q)) - goal
-    return q if math.hypot(err[0], err[1]) < 2e-3 else None
+    return q if math.hypot(err[0], err[1]) < cfg["alignment"]["ik_tol_m"] else None

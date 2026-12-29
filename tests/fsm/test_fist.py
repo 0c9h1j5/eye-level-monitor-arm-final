@@ -193,6 +193,7 @@ def test_power_return_does_not_restore_hold_or_cancel_emergency_landing():
     assert f.step(signal(9, external_power=False)).action == "descend"
     c = f.step(signal(10, palm=True, changed=True))
     assert (c.state, c.action) == ("outage", "descend")
+    assert f.step(signal(10.5, at_rest=True)).action == "hold"
     assert f.step(signal(11, at_rest=True, rest_supported=True)).action == "short"
     c = f.step(signal(12, at_rest=True, rest_supported=True, brake_shorted=True))
     assert (c.state, c.action) == ("off", "power_off")

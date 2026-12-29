@@ -36,12 +36,41 @@ def _working_limits(j2, j3, j5, angle) -> bool:
             and abs(j5) <= angle(JOINT["j5_limit_deg"]))
 
 
-def normal_goal(q_rad) -> bool:
+def front_margin_mm(q):
+    """J1을 0으로 놓은 외곽 네 모서리 중 최소 전방 거리. STEP 영점, check_stop_decel.CORNERS."""
+    _, b, c, d, e, f = q
+    a = b + c + d
+    ca, sa = math.cos(a), math.sin(a)
+    u = ca * math.sin(e)
+    y = -365*math.sin(b) - 235*math.cos(b+c) - ca*(46+104.9*math.cos(e)) - 14*sa
+    return -y - 306*abs(u*math.cos(f)+sa*math.sin(f)) - 182*abs(u*math.sin(f)-sa*math.cos(f))
+
+
+def front_segment_ok(a, b):
+    # 각 모서리 y 변화율 상한은 회전축부터 모서리까지의 최대 거리 × 각속도의 합.
+    span = sum(r*abs(x-y) for r,x,y in zip((0, 1200, 800, 550, 480, 360), a, b))
+    stack = [(a, b, span)]
+    while stack:
+        left, right, width = stack.pop()
+        mid = tuple((x+y)/2 for x,y in zip(left,right))
+        margin = front_margin_mm(mid)
+        if margin <= 0:
+            return False
+        if margin <= width/2:
+            if width < 1e-6:
+                return False
+            stack.extend(((left,mid,width/2),(mid,right,width/2)))
+    return True
+
+
+def normal_goal(q_rad, *, returning=False) -> bool:
     """정상 이동 목표(rad)가 6축 기구 범위, J3 운전 상한, 큰 접힘 연동을 지키는지 본다(D06-3, D08 H-04)."""
     if q_rad is None or len(q_rad) != 6 or not all(map(math.isfinite, q_rad)):
         return False
     j1, j2, j3, j4, j5, j6 = q_rad
-    return (abs(j1) <= math.radians(JOINT["j1_limit_deg"])
+    return ((returning or (abs(j1) <= math.radians(JOINT["j1_operating_limit_deg"])
+                            and front_margin_mm(q_rad) > 0))
+            and abs(j1) <= math.radians(JOINT["j1_limit_deg"])
             and math.radians(JOINT["j4_min_deg"]) <= j4 <= math.radians(JOINT["j4_max_deg"])
             and abs(j6) <= math.radians(JOINT["j6_limit_deg"])
             and _working_limits(j2, j3, j5, math.radians)
@@ -88,13 +117,16 @@ def recovery_segment_ok(q_from, q_to) -> bool:
     return same and q_to[2] > q_from[2] and static_segment_ok(q_from, q_to)
 
 
-def interlock_segment_ok(q_from, q_to) -> bool:
+def interlock_segment_ok(q_from, q_to, *, returning=False) -> bool:
     """두 자세(rad)를 잇는 관절 공간 직선 전체가 정상 범위와 연동을 지키는지 정확히 본다.
 
     끝점이 normal_goal을 지키면 범위·J3 상한은 직선 전체에서 지켜진다. 연동은 J2가 표본 각도를,
     J3가 연동 시작 각도를 지나는 점으로 직선을 나눠, 구간마다 J4 양 끝값을 그 구간의 상한과 비교한다.
     """
-    if not (normal_goal(q_from) and normal_goal(q_to) and static_segment_ok(q_from, q_to)):
+    if returning and q_from[0] != q_to[0]:
+        return False
+    if not (normal_goal(q_from, returning=returning) and normal_goal(q_to, returning=returning)
+            and (returning or front_segment_ok(q_from, q_to)) and static_segment_ok(q_from, q_to)):
         return False
     a = [math.degrees(float(v)) for v in q_from]
     d = [math.degrees(float(v)) - x for v, x in zip(q_to, a)]

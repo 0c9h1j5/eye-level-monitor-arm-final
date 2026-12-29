@@ -29,3 +29,46 @@ def test_day13_fold():
     a,b = [np.radians([0,-35,0,35,x,0]) for x in (0,90)]
     assert normal_goal(a)
     assert not normal_goal(b) and not interlock_segment_ok(a,b)
+
+
+@pytest.mark.parametrize("z,expected", [(.84553,50), (1.0171,143.82), (1.025,None)])
+def test_day13_stand(z,expected):
+    from eye_level_arm.control.ik import panel
+    p = motion.plan_move(np.zeros(6), (0,-.80789,z), (0,1,0))
+    if expected is None:
+        assert p.result == "no_solution"
+        return
+    assert p.result == "ok"
+    assert getattr(p,"drop_mm",0) == pytest.approx(expected, abs=.01)
+    y,h,a = panel(p.q_goal)
+    assert .5 <= np.hypot(y+.80789,h-z) <= .7
+    assert abs(h-z+p.drop_mm/1000) <= .030000001 and abs(np.degrees(a)) <= 10
+
+
+def test_day13_outside_return():
+    from eye_level_arm.run import descent_segment_ok, REST, StopTorqueModel
+    for q in ([150,0,0,0,0,0],[0,-35,0,35,90,0]):
+        start=np.radians(q)
+        p=motion.plan_descent(start, REST, descent_segment_ok, StopTorqueModel().ratio)
+        assert p.result == "ok" and p.q_goal[0] == start[0]
+
+
+@pytest.mark.parametrize("pose", ["sit","recline","stand"])
+def test_day13_fov(pose):
+    import mujoco as mj
+    m=mj.MjModel.from_xml_path("scenes/desk_final.xml")
+    d=mj.MjData(m)
+    mj.mj_resetDataKeyframe(m,d,m.key(pose).id)
+    mj.mj_forward(m,d)
+    c=d.cam("screen_cam")
+    for point in [d.site("user_eye").xpos, d.site("user_shoulder_l").xpos + [0,.2,0]]:
+        x,y,z=c.xmat.reshape(3,3).T@(point-c.xpos)
+        assert -z > 0 and max(abs(y),abs(x)*.75) < -z*np.tan(np.radians(35))
+
+
+def test_day13_profile():
+    from eye_level_arm.run import Scenario, FLOOR_Z
+    for h in [150,185]:
+        sc = Scenario(height_cm=h)
+        sc.update(25.)
+        assert sc.eye(28.)[0][2]-FLOOR_Z == pytest.approx(.00936*h)

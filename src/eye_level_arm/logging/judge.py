@@ -48,7 +48,7 @@ def first_stable_entry(times, ok, hold_s=None):
 
     R-03: 기준에 들어온 뒤 1 s 유지되면 처음 들어온 시점을 쓴다.
     """
-    hold_s = 1.0 if hold_s is None else hold_s
+    hold_s = LIMIT["hold_s"] if hold_s is None else hold_s
     start = None
     for t, good in zip(times, ok):
         if good:

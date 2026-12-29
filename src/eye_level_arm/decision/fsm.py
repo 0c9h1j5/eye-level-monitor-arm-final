@@ -112,10 +112,10 @@ class Track:
 
     - 정지: 정지 요청이 남았는지, 기한, 지금까지 이어진 정지가 시작된 시각.
     - 막힘: 정전 한 번 동안 마지막으로 막힌 시각.
-    - 안착 순서(stage): 0 없음 → 2 도착·정지인 채 접촉이 켜짐(직전 관측에서 접촉·응답이 꺼져 있었음. 도착·정지와 같은 관측 포함)
+    - 안착 순서(stage): 0 없음 → 2 도착·정지인 채 접촉이 켜짐(직전 관측에서 접촉·응답이 꺼져 있었음. 직전부터 도착·정지 필요)
       → 3 단락 명령을 실제로 냄 → 4 그 뒤 관측에서 응답 켜짐. 도착·정지·접촉·응답 가운데 하나라도 꺼지거나 응답이 명령보다
       먼저 켜지면 0으로 돌아가고, 접촉이 다시 꺼졌다 켜져야 한다.
-    - 정전 한 번: 정지 원인(막힘·정지 입력·엔코더·충돌, 정전 직전부터 남은 정지 입력·장애물 정지 포함)이 생긴 뒤 버틴 시간 합.
+    - 정전 한 번: 정전 첫 관측부터 버틴 시간 합.
     """
 
     def __init__(self):
@@ -136,7 +136,7 @@ class Track:
 
     def new_outage(self, latched=False):
         self.first = True
-        self.cause = latched          # 정전 직전부터 남은 정지 원인이 있으면 첫 관측부터 센다
+        self.requires_palm = latched          # 정전 직전부터 남은 정지 원인이 있으면 첫 관측부터 센다
         self.wait_used = 0.0
         self.last_block_t = None      # 정전 전 막힘은 1 s 비움으로 풀지 않는다(새 승인 필요, R-08). 예산은 위에서 센다
 
@@ -147,10 +147,8 @@ class Track:
     def observe(self, obs, outage, blocked):
         dt = 0.0 if self.t_prev is None else max(0.0, obs.t - self.t_prev)
         self.dt, self.t_prev = dt, obs.t
-        if outage and self.cause and not self.first and self.last_state == "outage" and self.last_action == "hold":
-            self.wait_used += dt                    # 정지 원인이 생긴 뒤, 직전 최종 출력이 버팀이었던 시간
-        if outage and blocked:
-            self.cause = True
+        if outage and not self.first and self.last_state == "outage" and self.last_action == "hold":
+            self.wait_used += dt                    # 직전 최종 출력이 버팀이었던 시간
         # 정지: 멈춰 있어야 할 때 다시 움직이면 확인을 무효로 하고 새 기한으로 다시 요구한다
         if obs.stopped:
             if self.stop_since is None:
@@ -169,7 +167,7 @@ class Track:
         if not (obs.at_rest and obs.stopped):
             self.stage = 0
         elif self.stage in (0, 1):
-            self.stage = 2 if (contact and not response and self.prev_low) else (1 if not (contact or response) else 0)
+            self.stage = 2 if (contact and not response and self.stage == 1) else (1 if not (contact or response) else 0)
         elif self.stage == 2:
             self.stage = 0 if (response or not contact) else 2
         elif self.stage == 3:
@@ -421,11 +419,12 @@ class Fsm:
         if self._obstacle_stop:
             # 정전 중에는 PC가 꺼져 손바닥을 볼 수 없을 수 있으므로 1 s 비어 있으면 손바닥 없이 이어 내려간다(명세 decision_fsm 21).
             last = self.track.last_block_t
-            clear_1s = (outage and not self._button_latched and last is not None
+            clear_1s = (outage and not self.track.requires_palm and not self._button_latched and last is not None
                         and obs.t - last >= RESUME_CLEAR_S - 1e-9)
             if not ((self._obstacle_cleared and approved) or clear_1s) or not obs.stopped:
                 return Command(state, "hold", "정지 기한 초과" if first_stop_late else None,
                                first_stop_late, power=source)
+            self.track.requires_palm = False
             self._obstacle_stop = False
             self._obstacle_cleared = False
         self._waiting_stop = False
@@ -640,7 +639,7 @@ class Fsm:
             if self._descent_ratio is None:
                 self._descent_ratio = StopTorqueModel().ratio
             plan = plan_descent(q_goal, tuple(map(math.radians, REST)),
-                                lambda a, b: interlock_segment_ok(a, b) and six_axis_segment_ok(a, b),
+                                lambda a, b: interlock_segment_ok(a, b, returning=True) and six_axis_segment_ok(a, b),
                                 self._descent_ratio)
             if plan.result != "ok":
                 self._descent_reason = plan.reason

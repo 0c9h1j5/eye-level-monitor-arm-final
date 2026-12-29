@@ -93,7 +93,7 @@ for (nm, axis, org, lo, hi, rest), b in zip(JOINTS, BODIES[1:]):
         pf = (PANEL_FRONT - origin[b]) / 1000; cp = (CAMERA_PT - origin[b]) / 1000
         body_xml += (f'{ind}  <site name="panel_front" pos="{pf[0]:.5f} {pf[1]:.5f} {pf[2]:.5f}" size="0.006" rgba="0 0 0 0"/>\n'
                      f'{ind}  <site name="camera" pos="{cp[0]:.5f} {cp[1]:.5f} {cp[2]:.5f}" size="0.004" rgba="0 0 0 0"/>\n'
-                     f'{ind}  <camera name="screen_cam" pos="{cp[0]:.5f} {cp[1]-0.002:.5f} {cp[2]:.5f}" xyaxes="-1 0 0 0 0 1" fovy="70"/>\n'
+                     f'{ind}  <camera name="screen_cam" pos="{cp[0]:.5f} {cp[1]-0.002:.5f} {cp[2]:.5f}" xyaxes="-1 0 0 0 -0.3090169944 0.9510565163" fovy="70"/>\n'
                      f'{ind}  <!-- 화면 아래 거리 센서 2개(VL53L7CX, 60° x 60°, 8 x 8 구역). site의 +z와 카메라 시선이 화면 아래쪽 -->\n')
         for i, p in tof.items():
             tp = vec((p - origin[b]) / 1000)
@@ -157,7 +157,7 @@ for kname, person, qd in (("sit", "sit", PD["sit"]), ("lean", "lean", PD["sit"])
     elif person in ("sit", "lean", "head_forward"):
         m0.key_mpos[kid].reshape(-1, 3)[:, 1:] += [-0.09494, -0.00135]
     keys.append(f'    <key name="{kname}" qpos="{q} {items}" ctrl="{q}" mpos="{fmt(m0.key_mpos[kid].ravel())}" mquat="{fmt(m0.key_mquat[kid].ravel())}"/>')
-note = ("관절각: 앉기(-35, 47, -8)와 서기는 장면 기준(config/arm.toml [pose_deg]). 서기는 이 장면의 눈 위치에 맞춘 scene_stand(-3, -52, 48)다. "
+note = ("관절각: 앉기(-35, 47, -8)와 서기는 장면 기준(config/arm.toml [pose_deg]). 서기는 이 장면의 눈 위치에 맞춘 scene_stand(-6, -42.5, 48)다. "
         "팔 높이는 최종 STEP(J2 축 책상 위 233.5 mm). scenes/desk.xml 기준 서기 인체 Y −141.91 mm, Z +0.03 mm, 앉기 인체·의자 Y −94.94 mm, Z −1.35 mm 이동")
 desk = desk.replace("</mujoco>", f"  <!-- {note} -->\n  <keyframe>\n" + "\n".join(keys) + "\n  </keyframe>\n</mujoco>")
 (ROOT / "scenes/desk_final.xml").write_bytes(desk.encode("utf-8"))

@@ -58,13 +58,24 @@ def nearest(m, d, moving, targets):
                 m.geom(i).name, m.geom(j).name) for i in moving for j in targets)
 
 
-def measure(rows):
+def measure(rows, scale=1.):
     spec = mj.MjSpec.from_file(str(ROOT / "scenes/desk_final.xml"))
     for name, bounds in BOXES.items():
         lo, hi = np.array(bounds) / 1000
         spec.body(name).add_geom(name="box_"+name, type=mj.mjtGeom.mjGEOM_BOX,
                                  pos=(lo+hi)/2, size=(hi-lo)/2, mass=0.,
                                  contype=0, conaffinity=0)
+    if scale != 1.:
+        for g in spec.geoms:
+            if g.name.startswith("user_"):
+                g.size[:] *= scale
+                if np.any(g.fromto):
+                    g.fromto[:] *= scale
+                else:
+                    g.pos[:] *= scale
+        for site in spec.sites:
+            if site.name.startswith("user_"):
+                site.pos[:] *= scale
     m = spec.compile()
     d = mj.MjData(m)
     mj.mj_resetDataKeyframe(m, d, m.key("sit").id)

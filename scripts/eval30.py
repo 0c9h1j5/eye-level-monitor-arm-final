@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 
-from eye_level_arm.run import run
+from eye_level_arm.run import Scenario, run, score, episode_summary, alignment_checks
 from eval_gap import measure
 
 
@@ -19,18 +19,38 @@ def save(path, rows):
         writer.writerows(rows)
 
 
-def episode(seed, out):
+def episode(seed, out, *, day13=False):
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        scores = run(folder, seed=seed, logs=folder)
+        height = 150+35*(seed-200)/29 if day13 and 200 <= seed <= 229 else None
+        scene = Scenario(seed=seed, height_cm=height)
+        scores = run(folder, seed=seed, logs=folder, height_cm=height)
         with (folder/"results.csv").open(encoding="utf-8") as f:
             row = next(csv.DictReader(f))
         with (folder/"trace.csv").open(encoding="utf-8") as f:
-            gaps, samples = measure(csv.DictReader(f))
+            trace = list(csv.DictReader(f))
+            gaps, samples = measure(trace, scene.scale)
+        if day13:
+            stand = [x for x in trace if x["posture"] == "stand"]
+            row.update(height_cm=height, drop_mm=stand[-1]["drop_mm"], raw_mm=stand[-1]["raw_err_mm"])
+            for baseline in (0, 50):
+                dest = folder / str(baseline)
+                dest.mkdir()
+                (dest/"events.jsonl").write_bytes((folder/"events.jsonl").read_bytes())
+                for x in stand:
+                    x["err_mm"] = float(x["raw_err_mm"])+baseline
+                    x["ok"] = int(all(alignment_checks(float(x["dist_m"]),x["err_mm"])))
+                old = episode_summary(score(trace, scene, dest), seed, row["revision"])
+                row[f"passed_{baseline}mm"] = old["passed"]
+                row[f"entry_{baseline}mm"] = old["stand_entry_s"]
+                row[f"failed_{baseline}mm"] = old["failed"]
         save(folder/"gaps.csv", samples)
         with zipfile.ZipFile(out/f"run_{seed}.zip", "x", zipfile.ZIP_DEFLATED) as archive:
             for name in (f"run_{seed}.csv", "trace.csv", "score.csv", "events.jsonl", "gaps.csv"):
                 archive.write(folder/name, name)
+            if day13:
+                for baseline in (0, 50):
+                    archive.write(folder/str(baseline)/"score.csv",f"score_{baseline}mm.csv")
         for req in row["scored_requirements"].split("|"):
             values = [r["verdict"] for r in scores if r["requirement"] == req]
             row[req] = ("불합격" if "불합격" in values else "합격" if values and
@@ -47,13 +67,17 @@ def main():
     ap.add_argument("--out", type=Path, default=Path("logs/eval_v09"))
     ap.add_argument("--seed", type=int, help="한 판만 별도 재현")
     ap.add_argument("--jobs", type=int, choices=range(1, 5), default=4)
+    ap.add_argument("--day13", action="store_true", help="기존 30판과 키 균등 격자 30판을 새 폴더에 평가")
     a = ap.parse_args()
+    if a.day13 and a.out == Path("logs/eval_v09"):
+        ap.error("--day13 requires a separate --out")
+    seeds = [*range(100,130), *range(200,230)] if a.day13 else range(100,130)
     a.out.mkdir(parents=True, exist_ok=False)
     if a.seed is None:
         with ProcessPoolExecutor(a.jobs) as pool:
-            rows = list(pool.map(partial(episode, out=a.out), range(100, 130)))
+            rows = list(pool.map(partial(episode, out=a.out, day13=a.day13), seeds))
     else:
-        rows = [episode(a.seed, a.out)]
+        rows = [episode(a.seed, a.out, day13=a.day13)]
     save(a.out/"results.csv", rows)
     for key in rows[0]["scored_requirements"].split("|") + [
             "passed", "item_sample_pass", "person_sample_pass", "passed_with_samples", "failed"]:

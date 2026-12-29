@@ -103,7 +103,7 @@
                   <geom name="Monitor_ToF_2" type="mesh" mesh="Monitor_ToF_2" material="glass"/>
                   <site name="panel_front" pos="0.00000 -0.05290 0.00000" size="0.006" rgba="0 0 0 0"/>
                   <site name="camera" pos="0.00000 -0.05350 0.19150" size="0.004" rgba="0 0 0 0"/>
-                  <camera name="screen_cam" pos="0.00000 -0.05550 0.19150" xyaxes="-1 0 0 0 0 1" fovy="70"/>
+                  <camera name="screen_cam" pos="0.00000 -0.05550 0.19150" xyaxes="-1 0 0 0 -0.3090169944 0.9510565163" fovy="70"/>
                   <!-- 화면 아래 거리 센서 2개(VL53L7CX, 60° x 60°, 8 x 8 구역). site의 +z와 카메라 시선이 화면 아래쪽 -->
                   <site name="tof_item_1_site" pos="-0.15300 -0.04550 -0.18170" zaxis="0 0 -1" size="0.003" rgba="0 0 0 0"/>
                   <camera name="tof_item_1_cam" pos="-0.15300 -0.04550 -0.18170" xyaxes="1 0 0 0 1 0" fovy="60" resolution="8 8"/>

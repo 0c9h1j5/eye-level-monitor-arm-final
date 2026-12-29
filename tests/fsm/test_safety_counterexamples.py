@@ -106,9 +106,12 @@ def _outage_descending():
 def test_signals_true_before_arrival_never_cut():
     f = _outage_descending()
     f.step(obs(2, external_power=False, stopped=True, rest_supported=True, brake_shorted=True))
-    for t in (3, 4, 5):
+    for t in (3, 4, 4.9):
         c = f.step(obs(t, external_power=False, stopped=True, at_rest=True, rest_supported=True, brake_shorted=True))
         assert c.action == "hold" and c.warning_sound and c.message == "받침·단락 신호 고착 의심"
+
+
+    assert f.step(obs(5, external_power=False, stopped=True, at_rest=True, rest_supported=True, brake_shorted=True)).action == "short_brake"
 
 
 def test_short_response_before_command_is_stuck():
@@ -141,8 +144,8 @@ def test_outage_block_resumes_after_one_clear_second_without_palm():
 def test_outage_block_limit_switches_to_short_brake():
     f = _outage_descending()
     assert f.step(obs(2, external_power=False, stopped=True, gap_violation=True)).action == "hold"
-    assert f.step(obs(5.9, external_power=False, stopped=True, gap_violation=True)).action == "hold"
-    c = f.step(obs(6.0, external_power=False, stopped=True, gap_violation=True))
+    assert f.step(obs(4.9, external_power=False, stopped=True, gap_violation=True)).action == "hold"
+    c = f.step(obs(5.0, external_power=False, stopped=True, gap_violation=True))
     assert c.action == "short_brake" and c.warning_sound
     assert f.step(obs(9, external_power=False, stopped=True)).action == "short_brake"   # 되돌리지 않는다
 

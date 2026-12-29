@@ -210,7 +210,37 @@ def _candidates(eye, gaze, distances):
     return out
 
 
-DEFAULT_DISTANCES = (0.60, 0.63, 0.57, 0.66, 0.54, 0.68, 0.52)
+DEFAULT_DISTANCES = tuple(CONFIG["alignment"]["distances_m"])
+
+
+def standing_drop(eye, gaze):
+    """수평 시선 서기. J2=0, J4 상한, 면 각 −10°에서 가장 높은 중심을 얻는다.
+
+    z = 239+365 cos B−235 sin C−150.9 sin A+14 cos A (mm).
+    B=J2, C=J2+J3, A=C+J4. C≥−58°, A≥−10°에서 세 항의 최댓값을 동시에 달성한다.
+    """
+    from eye_level_arm.control.ik import panel
+    s, al = CONFIG["standing"], CONFIG["alignment"]
+    if eye[2] < s["eye_min_m"] or gaze[2] > 0:
+        return 0.
+    wrist = CONFIG["joint"]["j4_max_deg"]
+    top = np.radians([0,0,-wrist-al["tilt_deg"],wrist,0,0])
+    return max(s["default_mm"], (eye[2]-panel(top)[1])*1000 - al["error_mm"])
+
+
+def standing_candidates(eye, drop):
+    from eye_level_arm.control.ik import panel
+    al = CONFIG["alignment"]
+    # 기준 자세, 이어서 수직 화면과 J4 한계에 맞춘 후보. 마지막은 높이 한계점.
+    yield tuple(np.radians(CONFIG["pose_deg"]["scene_stand"]))
+    target = eye[2] - drop/1000
+    wrist = CONFIG["joint"]["j4_max_deg"]
+    for b in (-6, -4, -2, 0, 2, -8, -10, 4):
+        for tilt in (0., -al["tilt_deg"]+1e-9):
+            v = (.239+.365*math.cos(math.radians(b))-.1509*math.sin(math.radians(tilt))
+                 +.014*math.cos(math.radians(tilt))-target)/.235
+            c = max(tilt-wrist, math.degrees(math.asin(max(-1.,min(1.,v)))))
+            yield tuple(np.radians([0,b,c-b,tilt-c,0,0]))
 
 
 def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAULT_DISTANCES) -> MovePlan:
@@ -219,17 +249,34 @@ def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAU
     q_from = tuple(map(float, q_from))
     def priority(candidate):
         rank, tilt, q = candidate
-        return (tilt > 10, rank if tilt <= 10 else tilt, tilt, sum(abs(x-y) for x,y in zip(q, q_from)))
+        return (tilt > CONFIG["alignment"]["tilt_deg"], rank if tilt <= CONFIG["alignment"]["tilt_deg"] else tilt, tilt, sum(abs(x-y) for x,y in zip(q, q_from)))
     valid = segment_ok or static_segment_ok
     failure = MovePlan("no_solution", None, q_from=q_from, reason="R-01·02 만족 해 없음")
-    for _, tilt, goal in sorted(_candidates(tuple(eye), tuple(gaze), tuple(distances)), key=priority):
+    drop = standing_drop(eye, gaze)
+    if drop > CONFIG["standing"]["max_mm"]:
+        return MovePlan("no_solution", None, q_from=q_from, reason="서기 기준선 한도 초과")
+    if drop:
+        from eye_level_arm.control.ik import panel
+        choices = []
+        al = CONFIG["alignment"]
+        for q in standing_candidates(eye, drop):
+            y,z,a = panel(q)
+            dist = math.hypot(y-eye[1], z-eye[2])
+            err = abs((z-eye[2])*1000+drop)
+            if (al["min_m"] <= dist <= al["max_m"] and err <= al["error_mm"]+1e-8
+                    and abs(math.degrees(a)) <= al["tilt_deg"]):
+                choices.append((0, abs(math.degrees(a)), q))
+    else:
+        choices = sorted(_candidates(tuple(eye), tuple(gaze), tuple(distances)), key=priority)
+    for _, tilt, goal in choices:
         route = interlock_waypoints(q_from, goal, valid)
         if route is None:
             failure = MovePlan("blocked", goal, q_from=q_from, reason="연동 또는 정지 토크 한도")
             continue
         plan = plan_route(q_from, route, valid, ratio_fn, result_goal=goal)
         if plan.result == "ok":
-            if tilt > 10:
+            plan.drop_mm = drop
+            if tilt > CONFIG["alignment"]["tilt_deg"]:
                 plan.reason = f"R-14 만족 경로 없음 · 최소 면 오차 {tilt:.2f}°"
             return plan
         failure = plan
@@ -264,13 +311,15 @@ def plan_route(q_from, points, segment_ok, ratio_fn=None, scale=1.0, result_goal
     return MovePlan("ok", goal, q_from=seq[0], waypoints=tuple(seq[1:-1]), durations_s=tuple(durations))
 
 
-def return_points(q_from, rest, segment_ok):
+def return_points(q_from, rest, segment_ok, combined=False):
     """J1 유지, 손목 정렬 → J4 0° → J2를 물리며 접기 → J2 → 느린 안착."""
     q = tuple(map(float, q_from))
     goal = (q[0], *rest[1:])
     if q == goal:
         return ()
     points = [(*q[:4], 0., 0.), (*q[:3], 0., 0., 0.)]
+    if combined:
+        points = points[1:]
     if q[2] < STAGE:
         points.append((q[0], min(q[1], SETBACK), STAGE, *goal[3:]))
     points.extend([(*goal[:2], STAGE, *goal[3:]), goal])
@@ -283,10 +332,10 @@ def return_points(q_from, rest, segment_ok):
     return tuple(seq[1:])
 
 
-def plan_descent(q_from, rest, segment_ok, ratio_fn):
+def plan_descent(q_from, rest, segment_ok, ratio_fn, *, combined=False):
     from eye_level_arm.interfaces import MovePlan
     start = tuple(q_from)
-    points = return_points(start, rest, segment_ok)
+    points = return_points(start, rest, segment_ok, combined)
     if points is None:
         return MovePlan("blocked", None, q_from=start, reason="하강 경로 거부")
     if not points:
@@ -300,6 +349,8 @@ def plan_descent(q_from, rest, segment_ok, ratio_fn):
         durations.append(t)
     durations.append(POWER["pad_hold_s"])
     if sum(durations) > POWER["descent_s"]:
+        if not combined and (start[4] or start[5]):
+            return plan_descent(start, rest, segment_ok, ratio_fn, combined=True)
         return MovePlan("blocked", None, q_from=start, reason="하강 시간 초과")
     return MovePlan("ok", points[-1], q_from=start, waypoints=points, durations_s=tuple(durations))
 
@@ -339,7 +390,8 @@ def alignment_error(screen_center, screen_normal, eye, gaze) -> tuple:
     기준선 오차는 시선에 수직인 위쪽 방향 성분(D03 R-02: 시선이 위로 기울면 시선 선에서 벗어난 거리)이다.
     """
     c, n, e, g = (np.asarray(v, float) for v in (screen_center, screen_normal, eye, gaze))
-    g = g / np.linalg.norm(g)
+    from eye_level_arm.control.target import effective_gaze
+    g = effective_gaze(g)
     d = c - e
     up = np.array([0.0, -g[2], g[1]]) if abs(g[0]) < 1e-9 else np.cross(np.cross(g, [0, 0, 1.0]), g)
     up = up / np.linalg.norm(up)
