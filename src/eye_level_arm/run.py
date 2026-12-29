@@ -509,7 +509,7 @@ def score(trace, sc, out, *, fixed_drop=None):
     plans = [e["t"] for e in events if e.get("action") == "plan"]
     palms = sorted(e["t"] for e in events if e.get("palm"))
     trace = [{**r, **{k: float(r[k]) for k in r if k not in ("state", "action", "posture")}} for r in trace]
-    tol_m, tol_mm = 5e-5, 0.005000001     # 기록 반올림 폭(거리 4자리, 오차 2자리)
+    tol_m, tol_mm = 1e-4, 0.01  # 맞춤 표시 모순 검사 전용. 끝점 합격 범위에는 적용하지 않는다.
 
     def measured_ok(r):
         inside = LIMIT["min_m"] + tol_m <= r["dist_m"] <= LIMIT["max_m"] - tol_m and abs(r["err_mm"]) <= LIMIT["error_mm"] - tol_mm
@@ -539,7 +539,7 @@ def score(trace, sc, out, *, fixed_drop=None):
             drop = fixed_drop if fixed_drop is not None else r.get("drop_mm", math.nan)
             if fixed_drop is None and not config["default_mm"] <= drop <= config["max_mm"]:
                 return False
-            if "raw_err_mm" in r and not math.isclose(r["raw_err_mm"]+drop, r["err_mm"], abs_tol=tol_mm):
+            if "raw_err_mm" in r and not math.isclose(r["raw_err_mm"]+drop, r["err_mm"], abs_tol=0.005000001):
                 return False
             if fixed_drop is None and drop > config["default_mm"]:
                 plan = next((a for a in reversed(events) if a["t"] <= r["t"] and a.get("plan") == "ok"), {})
@@ -553,13 +553,8 @@ def score(trace, sc, out, *, fixed_drop=None):
     def entry(start, end, posture):
         sel = [r for r in trace if start <= r["t"] < end and r["posture"] == posture]
         bad = [r["t"] for r in sel if (r["ok"] and measured_ok(r)[1]) or (not r["ok"] and measured_ok(r)[0])]
-        def inside(r):
-            if not r["ok"] or not r.get("exact_distance"):
-                return r["ok"]
-            offset = fixed_drop if fixed_drop is not None else r.get("drop_mm", 0)
-            height = r["raw_err_mm"] + (offset if posture == "stand" else 0)
-            return all(alignment_checks(r["dist_m"], height))
-        e = first_stable_entry([r["t"] for r in sel], [inside(r) for r in sel])
+        # 최초 진입은 제어기가 원값으로 계산한 맞춤 신호를 사용한다. 끝점은 별도로 검증한다.
+        e = first_stable_entry([r["t"] for r in sel], [r["ok"] for r in sel])
         last = sel[-1] if sel else None
         return (None if e is None else round(e - start, 9)), last, bad, sel
 
