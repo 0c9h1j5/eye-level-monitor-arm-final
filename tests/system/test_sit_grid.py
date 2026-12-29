@@ -19,4 +19,9 @@ def test_all_sitting_eyes():
     }
     for r in rows:
         angles = tuple(float(r[f"stand_j{j}_deg"]) for j in (2, 3, 4))
-        assert angles == ((-8, -33.29706, 31.29706) if int(r["dz_mm"]) == -20 else (-6, -42.5, 48))
+        if int(r["dz_mm"]) != -20:
+            assert angles == (-6, -42.5, 48)
+        elif int(r["dy_mm"]) in (-40, -30, -20, 10, 40):
+            assert angles == (-6, -34.79512, 30.79512)
+        else:
+            assert angles == (-8, -33.29706, 31.29706)

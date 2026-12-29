@@ -28,7 +28,7 @@ import numpy as np
 from eye_level_arm.config import load_config
 from eye_level_arm.control.ik import PANEL, PIVOTS, panel
 from eye_level_arm.control.motion import (alignment_error, plan_move, plan_descent, route_command,
-                                          stop_velocity, standing_drop)
+                                          stop_velocity, standing_drop, can_keep_standing)
 from eye_level_arm.decision.fsm import Fsm
 from eye_level_arm.interfaces import Observation, SelfCheck
 from eye_level_arm.io.notify import heartbeat, show_popup
@@ -178,15 +178,6 @@ def standing_path_clear(plan, eyes):
                 return False
             pending.extend(((a, mid, arc/2), (mid, b, arc/2)))
     return True
-
-
-def can_keep_standing(goal, eye, drop):
-    """등록·현재 관측 두 번의 잡음 여유를 남긴다."""
-    y, z, angle = panel(goal)
-    margin = 2*CFG["standing"]["observation_noise_m"]
-    return bool(LIMIT["min_m"]+margin <= math.hypot(y-eye[1], z-eye[2]) <= LIMIT["max_m"]-margin
-                and abs((z-eye[2])*1000+drop) <= LIMIT["error_mm"]-1000*margin
-                and abs(math.degrees(angle)) <= LIMIT["tilt_deg"])
 
 
 class Tracking:
@@ -417,7 +408,7 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
             log_event(out / "events.jsonl", t, {"palm": True})
         if want_target is not None and not ex.busy(t) and stopped:     # 명령 감속이 끝나고 관절도 멈춘 뒤
             pending_plan = target_plan(ex.q_cmd, *want_target)
-            log_event(out / "events.jsonl", t, {"eye": list(want_target[0]), "gaze": list(want_target[1]),
+            log_event(out / "events.jsonl", t, {"planner_version": 2, "eye": list(want_target[0]), "gaze": list(want_target[1]),
                                                  "from_rad": pending_plan.q_from, "goal_rad": pending_plan.q_goal,
                                                  "drop_mm": pending_plan.drop_mm, "plan": pending_plan.result, "reason": pending_plan.reason, "goal_deg": None if pending_plan.q_goal is None
                                                  else np.round(np.degrees(pending_plan.q_goal), 2).tolist(),
@@ -429,7 +420,8 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
             comparing = False
             correction = target_plan(active_plan.q_from, measured, person.gaze)
             if correction.result == "ok" and correction.drop_mm:
-                same_goal = can_keep_standing(active_plan.q_goal, measured, correction.drop_mm)
+                same_goal = can_keep_standing(active_plan.q_goal, measured, correction.drop_mm,
+                                              correction.q_goal)
                 if same_goal and correction.drop_mm != drop:
                     drop = correction.drop_mm
                     aligned_since = None
@@ -603,13 +595,68 @@ def score(trace, sc, out, *, fixed_drop=None):
         if replay.result != "ok" or replay.drop_mm != drop:
             return False
         if plan.get("kept"):
-            original = next((e for e in reversed(events) if e["t"] < plan["t"] and e.get("plan") == "ok"), None)
-            return (original is not None and original.get("goal_rad") == plan["goal_rad"]
-                    and original.get("from_rad") == plan["from_rad"]
-                    and can_keep_standing(plan["goal_rad"], eye, drop))
-        return np.allclose(replay.q_goal, plan["goal_rad"], atol=1e-10, rtol=0)
+            return can_keep_standing(plan["goal_rad"], eye, drop, replay.q_goal)
+        if np.allclose(replay.q_goal, plan["goal_rad"], atol=1e-10, rtol=0):
+            return True
+        if "planner_version" in plan:
+            return False
+        older = plan_move(plan["from_rad"], eye, gaze, segment_ok, StopTorqueModel().ratio,
+                          replay_legacy=True)
+        return (older.result == "ok" and older.drop_mm == drop
+                and np.allclose(older.q_goal, plan["goal_rad"], atol=1e-10, rtol=0))
+
+    def corrections_valid(samples):
+        # 등록 명령 → 계획 승인 → 한 번의 실측 보정 순서만 허용한다.
+        if not any(e.get("kept") for e in events):
+            return True
+        if not samples or any(a["t"] > b["t"] for a, b in zip(events, events[1:])):
+            return False
+        requested = None
+        first_request = True
+        active = None
+        by_time = {r["t"]: r for r in samples}
+        noise = CFG["standing"]["observation_noise_m"]
+        stored, gaze = sc.stored
+        settled = next((row["t"] for row in samples if row.get("fraction", 0) >= 1-1e-9), None)
+        for e in events:
+            if e.get("kept"):
+                r = by_time.get(e["t"])
+                if (not active or not r or r["action"] != "move" or e["t"] <= active["t"]
+                        or settled is None or e["t"] != round(settled+CFG["follow"]["approach_hold_s"], 3)
+                        or any(e.get(k) != active.get(k) for k in ("from_rad", "goal_rad", "gaze"))
+                        or not e.get("goal_rad") or len(e.get("eye", ())) != 3):
+                    return False
+                x, y, z = e["eye"]
+                snapped = z == stored[2] and abs(z-r["eye_z"]) <= 2*noise
+                if (x != stored[0] or abs(y-r["eye_y"]) > noise
+                        or not (snapped or (abs(z-stored[2]) > noise and abs(z-r["eye_z"]) <= noise))):
+                    return False
+                following = next((row for row in samples if row["t"] > e["t"]), None)
+                if (not following or following["drop_mm"] == r["drop_mm"]
+                        or not supported(active, r["drop_mm"])
+                        or not supported(e, following["drop_mm"])):
+                    return False
+                active = None
+            elif "action" in e:
+                requested = None
+                if e["action"] == "plan" and e["t"] >= samples[0]["t"]:
+                    if first_request and e.get("target") == "stored":
+                        requested = e["t"]
+                    first_request = False
+                active = None
+            elif "plan" in e:
+                registered = (requested is not None and requested < e["t"] and e["plan"] == "ok"
+                              and e.get("eye") == list(stored) and e.get("gaze") == list(gaze))
+                active = e if registered else None
+                requested = None
+            elif e.get("button") or e.get("stopped") or e.get("cancel"):
+                requested = None
+                active = None
+        return True
 
     def valid_drop(samples):
+        if fixed_drop is None and not corrections_valid(samples):
+            return False
         checked = set()
         config = CFG["standing"]
         for r in samples:

@@ -136,3 +136,20 @@ def test_standing_entry_matches_commands():
             break
         first = t
     assert motion.standing_entry(plan, eye, plan.drop_mm) == pytest.approx(first)
+
+
+def test_standing_case_budget_and_same_goal():
+    eye, gaze = (0., -.80789, .78), (0, 1, 0)
+    cases = tuple(motion.standing_cases(eye, gaze))
+    assert len(cases) == 9
+    for axis in (1, 2):
+        assert sorted({round(point[axis]-eye[axis], 6) for point, _ in cases}) == [-.0205, 0, .0205]
+    start = np.radians(motion.CONFIG["pose_deg"]["sit"])
+    plan = motion.plan_move(start, eye, gaze)
+    worst = max(motion.standing_entry(plan, point, drop) for point, drop in cases)
+    assert motion.standing_entry(plan, eye, plan.drop_mm, cases=cases) == pytest.approx(worst)
+    high = (0., -.80789, 1.02074)
+    goal = np.radians([0, -6, -52, 48, 0, 0])
+    assert not motion.can_keep_standing(goal, high, 150)
+    assert motion.can_keep_standing(goal, high, 150, goal.copy())
+    assert not motion.can_keep_standing(goal, high, 150, start)

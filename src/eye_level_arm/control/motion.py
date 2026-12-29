@@ -227,22 +227,56 @@ def _candidates(eye, gaze, distances):
 DEFAULT_DISTANCES = tuple(CONFIG["alignment"]["distances_m"])
 
 
+def _standing_top():
+    from eye_level_arm.control.ik import panel
+    wrist = CONFIG["joint"]["j4_max_deg"]
+    return panel(np.radians([0, 0, -wrist-CONFIG["alignment"]["tilt_deg"], wrist, 0, 0]))[1]
+
+
 def standing_drop(eye, gaze, *, margin_mm=0.):
     """수평 시선 서기. J2=0, J4 상한, 면 각 −10°에서 가장 높은 중심을 얻는다.
 
     z = 239+365 cos B−235 sin C−150.9 sin A+14 cos A (mm).
     B=J2, C=J2+J3, A=C+J4. C≥−58°, A≥−10°에서 세 항의 최댓값을 동시에 달성한다.
     """
-    from eye_level_arm.control.ik import panel
     s, al = CONFIG["standing"], CONFIG["alignment"]
     if eye[2] < s["eye_min_m"] or gaze[2] > 0:
         return 0.
-    wrist = CONFIG["joint"]["j4_max_deg"]
-    top = np.radians([0,0,-wrist-al["tilt_deg"],wrist,0,0])
-    required = (eye[2]-panel(top)[1])*1000 - al["error_mm"]
+    required = (eye[2]-_standing_top())*1000 - al["error_mm"]
     if required <= s["max_mm"]:
         required = min(required + margin_mm, s["max_mm"])
     return max(s["default_mm"], required)
+
+
+def standing_cases(eye, gaze):
+    """등록 눈 주위의 앞뒤·높이 세 위치씩에서 실제 보정에 쓸 내림을 계산한다."""
+    s = CONFIG["standing"]
+    noise = s["observation_noise_m"]
+    radius = s["eye_variation_m"] + noise
+    # 높이 한도에서 두 관측의 여유를 남긴다. 한도 자체는 standing_drop과 공유한다.
+    highest = _standing_top() + (s["max_mm"] + CONFIG["alignment"]["error_mm"])/1000
+    upper = min(eye[2]+radius, highest-2*noise-1e-6)
+    for dy in (-radius, 0., radius):
+        for z in (eye[2]-radius, eye[2], upper):
+            point = (eye[0], eye[1]+dy, z)
+            drop = standing_drop(point, gaze, margin_mm=s["entry_margin_mm"])
+            if drop:
+                yield point, drop
+
+
+def _fits_standing(position, eye, drop):
+    y, z, angle = position
+    al = CONFIG["alignment"]
+    margin = 2*CONFIG["standing"]["observation_noise_m"]
+    return bool(al["min_m"]+margin <= math.hypot(y-eye[1], z-eye[2]) <= al["max_m"]-margin
+                and abs((z-eye[2])*1000+drop) <= al["error_mm"]-1000*margin
+                and abs(math.degrees(angle)) <= al["tilt_deg"])
+
+
+def can_keep_standing(goal, eye, drop, corrected=None):
+    from eye_level_arm.control.ik import panel
+    return _fits_standing(panel(goal), eye, drop) or (
+        corrected is not None and bool(np.allclose(goal, corrected, atol=1e-9, rtol=0)))
 
 
 def standing_candidates(eye, drop):
@@ -307,7 +341,7 @@ def distance_limited_standing(eye):
             yield max(s["default_mm"], (eye[2]-z)*1000-al["error_mm"]), q
 
 
-def standing_entry(plan, eye, drop):
+def standing_entry(plan, eye, drop, *, cases=()):
     """5 ms마다 동기 사다리꼴과 옆면 사슬을 계산해 마지막 이탈 다음 시각을 찾는다."""
     from eye_level_arm.control.ik import PANEL, PIVOTS
     al = CONFIG["alignment"]
@@ -331,16 +365,20 @@ def standing_entry(plan, eye, drop):
         c, sn = np.cos(angles), np.sin(angles)
         y = PIVOTS[0][0] + c@links[:,0] - sn@links[:,1]
         z = PIVOTS[0][1] + sn@links[:,0] + c@links[:,1]
-        d = np.hypot(y-eye[1], z-eye[2])
-        outside = np.flatnonzero((d < al["min_m"]) | (d > al["max_m"]) |
-                                 (np.abs((z-eye[2])*1000+drop) > al["error_mm"]))
+        outside_mask = np.zeros(len(t), dtype=bool)
+        for point, offset in cases or ((eye, drop),):
+            d = np.hypot(y-point[1], z-point[2])
+            outside_mask |= ((d < al["min_m"]) | (d > al["max_m"]) |
+                             (np.abs((z-point[2])*1000+offset) > al["error_mm"]))
+        outside = np.flatnonzero(outside_mask)
         if outside.size:
             return min(first, total + (outside[-1]+1)*.005)
         first = total
     return max(0., first)
 
 
-def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAULT_DISTANCES) -> MovePlan:
+def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAULT_DISTANCES,
+              *, replay_legacy=False) -> MovePlan:
     """R-01·02를 지키는 해 중 R-14 만족을 우선하고 대체안의 면 오차를 기록한다."""
     from eye_level_arm.interfaces import MovePlan
     q_from = tuple(map(float, q_from))
@@ -363,19 +401,27 @@ def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAU
             if (al["min_m"] <= dist <= al["max_m"] and err <= al["error_mm"]+1e-8
                     and abs(math.degrees(a)) <= al["tilt_deg"]):
                 choices.append((drop, abs(math.degrees(a)), q))
-        # 등록 오차 여유를 확보한 후보를 먼저 검사한다. 같은 등급은 생성 순서다.
-        reserve = CONFIG["standing"]["eye_variation_m"] + 2*CONFIG["standing"]["observation_noise_m"]
+        s = CONFIG["standing"]
+        cases = () if replay_legacy else tuple(standing_cases(eye, gaze))
+        robust = set()
+        reserve = s["eye_variation_m"] + 2*s["observation_noise_m"]
 
-        def near_limit(choice):
-            y, z, _ = panel(choice[2])
-            dist = math.hypot(y-eye[1], z-eye[2])
-            if (abs((z-eye[2])*1000+drop) > al["error_mm"]-1000*reserve or
-                    not al["min_m"]+reserve <= dist <= al["max_m"]-reserve):
+        def priority_standing(choice):
+            goal = choice[2]
+            pos = panel(goal)
+            dist = math.hypot(pos[0]-eye[1], pos[1]-eye[2])
+            if replay_legacy:  # 이전 기록의 등록 목표각을 검증할 때만 사용한다.
+                if (abs((pos[1]-eye[2])*1000+drop) > al["error_mm"]-1000*reserve
+                        or not al["min_m"]+reserve <= dist <= al["max_m"]-reserve):
+                    return 2
+            elif all(_fits_standing(pos, point, offset) for point, offset in cases):
+                robust.add(goal)
+            else:
                 return 2
             fit = CONFIG["reference_fit"]
             return 0 if fit["min_m"]+reserve <= dist <= fit["max_m"]-reserve else 1
 
-        choices.sort(key=near_limit)
+        choices.sort(key=priority_standing)
         if not choices:
             for needed,q in sorted(distance_limited_standing(eye), key=lambda v: v[0]):
                 if needed <= CONFIG["standing"]["max_mm"] and abs(
@@ -387,6 +433,15 @@ def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAU
     rest = tuple(math.radians(CONFIG["rest"][f"j{k}_deg"]) for k in range(1, 7))
     timed_stand = drop and q_from != rest
     budget = CONFIG["standing"]["entry_budget_s"]
+    def entry_cost(plan, offset):
+        nominal = standing_entry(plan, eye, offset)
+        if not robust:
+            return nominal
+        if tuple(plan.q_goal) not in robust:
+            return nominal + s["replan_s"]
+        worst = standing_entry(plan, eye, offset, cases=cases)
+        return max(nominal, budget + (worst - s["entry_worst_s"]))
+
     deferred = []
     best = None
     for rank, tilt, goal in choices:
@@ -401,7 +456,7 @@ def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAU
             if preview.result != "ok":
                 failure = preview
                 continue
-            estimate = standing_entry(preview, eye, rank)
+            estimate = entry_cost(preview, rank)
             if estimate > budget:
                 deferred.append((estimate, rank, route))
                 continue
@@ -416,7 +471,7 @@ def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAU
         plan.drop_mm = rank
         if not timed_stand:
             return plan
-        actual = standing_entry(plan, eye, rank)
+        actual = entry_cost(plan, rank)
         if actual <= budget:
             return plan
         if best is None or actual < best[0]:
@@ -430,7 +485,7 @@ def plan_move(q_from, eye, gaze, segment_ok=None, ratio_fn=None, distances=DEFAU
             failure = plan
             continue
         plan.drop_mm = rank
-        actual = standing_entry(plan, eye, rank)
+        actual = entry_cost(plan, rank)
         if best is None or actual < best[0]:
             best = actual, plan
     if best:

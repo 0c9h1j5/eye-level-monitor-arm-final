@@ -609,7 +609,7 @@ def test_direct_from_low_seated_eye(tmp_path, seed):
         assert verdict(rows, req, "서기") == ["합격"], (seed, req, by_req(rows, req))
 
 
-@pytest.mark.parametrize("height,delta", [(169.5,0), (169.6,0), (170,15), (182,1)])
+@pytest.mark.parametrize("height,delta", [(169.5,0), (169.6,0), (170,15), (182,1), (184,13), (183.2,20), (167.39,20), (161.38,20), (185,5)])
 def test_standing_height_offset(tmp_path, monkeypatch, height, delta):
     from eye_level_arm.run import SIT_STAND
     init = Scenario.__init__
@@ -667,3 +667,64 @@ def test_rising_approach(tmp_path, monkeypatch, start):
     plans = [e["t"] for e in events if e.get("action") == "plan" and e["t"] >= approach]
     assert plans and plans[0] >= stable-1e-6
     assert all(x["action"] not in ("plan", "move") for x in trace if approach <= float(x["t"]) < stable-1e-6)
+
+
+def archived_standing(name):
+    from pathlib import Path
+    from zipfile import ZipFile
+    from eye_level_arm.run import SCRIPT
+
+    origin, height, _, _ = name.split("_")
+    start = 12 if origin == "sit" else 25
+    script = SCRIPT[:2 if origin == "sit" else 3] + [(start, "to_stand"), (start+10, "end")]
+    with ZipFile(Path(__file__).parents[2]/"logs/day13/k-recheck/standing"/name) as archive:
+        events = [json.loads(line) for line in archive.read("events.jsonl").splitlines()]
+        trace = list(csv.DictReader(archive.read("trace.csv").decode().splitlines()))
+    return Scenario(script, height_cm=float(height)), trace, events
+
+
+def correction_score(path, scene, trace, events):
+    (path/"events.jsonl").write_text("".join(json.dumps(e)+"\n" for e in events))
+    return verdict(score(trace, scene, path), "R-02", "서기")
+
+
+def test_archived_corrections(tmp_path):
+    from pathlib import Path
+    with (Path(__file__).parents[2]/"logs/day13/k-recheck/standing/results.csv").open(encoding="utf-8") as f:
+        archives = [r["archive"] for r in csv.DictReader(f) if int(r["kept"])]
+    assert len(archives) == 92
+    for name in archives:
+        assert correction_score(tmp_path, *archived_standing(name)) == ["합격"], name
+
+
+def test_false_correction_after_replan(tmp_path):
+    scene, trace, events = archived_standing("sit_170_0_30.zip")
+    original = next(e for e in events if e["t"] == 14.972 and "plan" in e)
+    fake = {k: original[k] for k in ("from_rad", "goal_rad", "gaze")}
+    fake.update(t=15., kept=True, eye=[0., -.80789, .95818], drop_mm=94.897879)
+    for r in trace:
+        if float(r["t"]) > 15:
+            error = float(r["raw_err_mm"]) + fake["drop_mm"]
+            r.update(drop_mm=fake["drop_mm"], err_mm=round(error, 2),
+                     ok=int(abs(error) <= 30 and .5 <= float(r["dist_m"]) <= .7))
+    events.append(fake)
+    events.sort(key=lambda e: e["t"])
+    assert correction_score(tmp_path, scene, trace, events) == ["불합격"]
+
+
+@pytest.mark.parametrize("change", ["duplicate", "hold", "cancel", "eye", "time", "target"])
+def test_correction_requires_live_registration(tmp_path, change):
+    scene, trace, events = archived_standing("sit_182_0_1.zip")
+    assert correction_score(tmp_path, scene, trace, events) == ["합격"]
+    event = next(e for e in events if e.get("kept"))
+    if change == "duplicate":
+        events.insert(events.index(event), event.copy())
+    elif change in ("hold", "cancel"):
+        events.insert(events.index(event), dict(t=14.4, action=change))
+    elif change == "eye":
+        event["eye"][1] += .002
+    elif change == "time":
+        event["t"] += .001
+    else:
+        next(e for e in events if e.get("target") == "stored")["target"] = None
+    assert correction_score(tmp_path, scene, trace, events) == ["불합격"]
