@@ -231,10 +231,13 @@ def test_after_alignment_lean_warns_once_without_follow(monkeypatch, tmp_path):
 @pytest.mark.parametrize("seed", [7, 9, 11, 13])
 def test_tilt_failure_kept_in_episode_summary(tmp_path, seed):
     rows = run(tmp_path, seed=seed)
+    assert verdict(rows, "R-14", "서기") == ["합격"]
+    from eye_level_arm.run import episode_summary
+    rows = _rescore((tmp_path, rows), "overtilt",
+                    lambda r,t: r.update(tilt_deg="10.01") if r["posture"]=="stand" else None)
     assert verdict(rows, "R-14", "서기") == ["불합격"]
-    with (tmp_path / "results.csv").open() as f:
-        summary, = csv.DictReader(f)
-    assert summary["passed"] == "0" and float(summary["stand_tilt_deg"]) > 10
+    summary = episode_summary(rows, seed, "replay")
+    assert summary["passed"] == 0 and float(summary["stand_tilt_deg"]) > 10
     assert "면 오차" in summary["failed"]
 
 
@@ -350,12 +353,12 @@ def test_old_summary_format_cannot_corrupt_existing_logs(tmp_path):
 def test_saved_demo_matches_current_scores_and_summary_except_revision(result):
     from eye_level_arm.run import ROOT
     out, _ = result
-    assert (out / "score.csv").read_bytes() == (ROOT / "docs/demo/score.csv").read_bytes()
-    with (ROOT / "logs/results.csv").open(encoding="utf-8") as f:
+    assert (out / "score.csv").read_bytes() == (ROOT / "logs/day13/demo/score.csv").read_bytes()
+    with (ROOT / "logs/day13/demo/results.csv").open(encoding="utf-8") as f:
         stored = next(csv.DictReader(f))
     with (out / "results.csv").open(encoding="utf-8") as f:
         current, = csv.DictReader(f)
-    assert stored.pop("revision") == "1635699"
+    assert stored.pop("revision")
     current.pop("revision")
     assert current == stored
 

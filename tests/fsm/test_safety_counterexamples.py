@@ -24,7 +24,7 @@ def move(plan, **kw):
 # --- 여섯 축 형상(반례 2) ---------------------------------------------------------
 @pytest.mark.parametrize("q", [(0, 20, 56.6, 0, 0, 90), (0, -35, 56.6, 4, 30, 90)])
 def test_wrist_rotation_in_fold_passes_interlock_but_not_six_axis_rule(q):
-    assert normal_goal(rad(q))                 # 연동식만으로는 통과한다
+    assert normal_goal(rad(q), returning=True)                 # 연동식만으로는 통과한다
     assert not six_axis_ok(rad(q))             # 메시에서 화면이 기둥·긴 팔과 닿는다
     c = move(MovePlan("ok", rad(q), q_from=rad(REST)), q_now=rad(REST))
     assert (c.state, c.action) == ("S7", "hold")

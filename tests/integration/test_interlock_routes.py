@@ -32,8 +32,8 @@ def test_route_j3_stays_below_operating_limit(routes):
 def test_all_230_routes_keep_interlock(routes):
     assert len(routes) == 230
     bad = [k for k, pts in enumerate(routes)
-           if not all(normal_goal(p) for p in pts)
-           or not all(interlock_segment_ok(a, b) for a, b in zip(pts, pts[1:]))]
+           if not all(normal_goal(p, returning=True) for p in pts)
+           or not all(interlock_segment_ok(a, b, returning=True) for a, b in zip(pts, pts[1:]))]
     assert bad == []
 
 
@@ -43,4 +43,4 @@ def test_route_samples_keep_interlock():
     longest = max(idx, key=lambda i: crp.timing(crp.ROUTES["routes"][i])[0])
     for i in (idx[0], longest):
         qs = [q for q, _, _ in crp.samples(crp.ROUTES["routes"][i])]
-        assert all(normal_goal(np.asarray(q)) for q in qs)
+        assert all(normal_goal(np.asarray(q), returning=True) for q in qs)

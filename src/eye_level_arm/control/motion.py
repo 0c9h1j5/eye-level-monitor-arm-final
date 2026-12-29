@@ -235,7 +235,7 @@ def standing_candidates(eye, drop):
     yield tuple(np.radians(CONFIG["pose_deg"]["scene_stand"]))
     target = eye[2] - drop/1000
     wrist = CONFIG["joint"]["j4_max_deg"]
-    for b in (-6, -4, -2, 0, 2, -8, -10, 4):
+    for b in (-6, -4, -2, 0, 2, -8, -10, 4, *range(-11, -36, -1)):
         for tilt in (0., -al["tilt_deg"]+1e-9):
             v = (.239+.365*math.cos(math.radians(b))-.1509*math.sin(math.radians(tilt))
                  +.014*math.cos(math.radians(tilt))-target)/.235
@@ -349,7 +349,8 @@ def plan_descent(q_from, rest, segment_ok, ratio_fn, *, combined=False):
         durations.append(t)
     durations.append(POWER["pad_hold_s"])
     if sum(durations) > POWER["descent_s"]:
-        if not combined and (start[4] or start[5]):
+        from eye_level_arm.safety.safety import front_margin_mm
+        if not combined and front_margin_mm(start) <= 0 and (start[4] or start[5]):
             return plan_descent(start, rest, segment_ok, ratio_fn, combined=True)
         return MovePlan("blocked", None, q_from=start, reason="하강 시간 초과")
     return MovePlan("ok", points[-1], q_from=start, waypoints=points, durations_s=tuple(durations))

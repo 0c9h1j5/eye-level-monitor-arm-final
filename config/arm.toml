@@ -62,7 +62,7 @@ tof_max_age_s = 0.1  # 거리 센서 값의 나이 상한(감지 지연 상한�
 tof_count = 2  # 화면 아래 거리 센서 수(VL53L7CX 2개). 하나라도 값이 없으면 움직이지 않는다 (D08 H-02)
 
 [install]
-desk_back_clearance_m = 0.185  # 이전 r7 형상의 설치 확인 기준(경로 최대 181.6 mm). 최종 외형은 재계산 필요
+desk_back_clearance_m = 0.430  # 기준 다섯 자세의 J1 ±120° 회전 끝에서 최대 426.43 mm. 임의 경로 보증 아님
 
 [alignment] # D03 R-01~03
 min_m = 0.50
@@ -151,7 +151,7 @@ return_deg_s = 10        # 정전 시 저속 복귀 목표
 approach_deg_s = 1.0     # 받침 접근 속도
 approach_accel_deg_s2 = 2.0  # 받침 접근 가감속(관절 가속 한도 안)
 pad_hold_s = 1.0         # 받침 안착·체결 유지
-block_wait_s = 4.0       # 정전 하강 중 막혀 버틸 수 있는 시간. 230경로 모두 6 V 위를 지키는 가장 긴 출발 전 대기(모듈 하나 개방 4.0 s, 정상 5.5 s), scripts/check_block_wait.py
+block_wait_s = 4.0       # 정전 첫 관측부터 정지·막힘·안착 때 누적 버팀 한도. 230경로 모두 6 V 위를 지키는 가장 긴 출발 전 대기(모듈 하나 개방 4.0 s, 정상 5.5 s), scripts/check_block_wait.py
 resume_clear_s = 1.0     # 정전 하강이 막혔다 풀리면 이만큼 비어 있는 것을 확인한 뒤 손바닥 없이 이어서 내려온다
 budget_predict_max_s = 0.1   # 정전 대기 예산: 관측 간격이 이 안(판단 주기 2 ms~사람 상태 10 Hz)이면 다음 관측까지 버틸 시간을 미리 더해 4.0 s를 넘기 전에 제동한다
 approach_joint = 3       # 받침 접근을 맡는 관절(J3, 쉬는 자세 직전에서 마지막 approach_deg만큼 접는다)

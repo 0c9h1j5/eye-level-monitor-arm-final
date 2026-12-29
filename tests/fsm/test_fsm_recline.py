@@ -199,17 +199,19 @@ def test_final_range_boundary_in_radian_plan():
         (0, -j5, "move"),
         (j3, j5, "hold"),                             # 여섯 축 규칙: J3 > 0°에서 J5를 돌리면 화면이 기둥·긴 팔과 닿는다(메시 반례)
     ):
-        plan = MovePlan("ok", (0, 0, angle, 0, wrist, 0), q_from=(0.0,) * 6)
+        plan = MovePlan("ok", (0, math.radians(10) if wrist else 0, angle, 0, wrist, 0), q_from=(0.0,) * 6)
         assert in_state("S3").step(obs(1, plan=plan)).action == action
 
 
 @pytest.mark.parametrize("angles,action", [
-    ((0, -35, 0, 0, 0, 0), "move"),
+    ((0, -35, 0, 0, 0, 0), "hold"),
+    ((0, -35, 0, 35, 0, 0), "move"),
     ((0, -36, 0, 0, 0, 0), "hold"),
     ((0, 21, 0, 0, 0, 0), "hold"),
     ((0, 0, 68.5, 0, 0, 0), "hold"),
     ((0, 0, -164.2, 0, 0, 0), "hold"),   # 기구 하한이지만 운전 하한 −85° 밖(2026-12-22 확정)
-    ((0, 0, -85, 0, 0, 0), "move"),
+    ((0, 0, -85, 0, 0, 0), "hold"),
+    ((0, 10, -85, 35, 0, 0), "move"),
     ((0, 0, -85.01, 0, 0, 0), "hold"),
     ((0, 0, 0, -43, 0, 0), "move"),
     ((0, 0, 0, -44, 0, 0), "hold"),

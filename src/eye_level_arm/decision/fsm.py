@@ -129,14 +129,13 @@ class Track:
         self.moved = False            # 이동 명령을 낸 뒤 아직 정지를 보지 못함(새 실행은 정지를 본 뒤에만)
         self.last_block_t = None
         self.stage = 0
-        self.prev_low = False
         self.short_cmd_t = None
         self.suspect = False
         self.new_outage()
 
     def new_outage(self, latched=False):
         self.first = True
-        self.requires_palm = latched          # 정전 직전부터 남은 정지 원인이 있으면 첫 관측부터 센다
+        self.requires_palm = latched          # 정전 전 걸린 정지는 새 승인으로만 해제
         self.wait_used = 0.0
         self.last_block_t = None      # 정전 전 막힘은 1 s 비움으로 풀지 않는다(새 승인 필요, R-08). 예산은 위에서 센다
 
@@ -176,7 +175,6 @@ class Track:
             self.stage = 4 if (contact and response) else 0
         if self.stage < 3:
             self.short_cmd_t = None
-        self.prev_low = not (contact or response)
         self.suspect = (contact or response) and self.stage in (0, 1)
         if outage:
             self.first = False
@@ -402,7 +400,7 @@ class Fsm:
             self._stop_checked = False
             if outage:
                 self._stop_by = obs.t + STOP_S  # 막힘이 풀린 뒤 정지 대기는 마지막 막힘부터 다시 잰다
-            # 대기 예산(막힘 뒤 버틴 시간의 누적)은 매 관측 이력에서 세고 _budget이 모든 분기에서 본다
+            # 대기 예산(정전 첫 관측부터 버틴 시간의 누적)은 매 관측 이력에서 세고 _budget이 모든 분기에서 본다
             return Command(state, "hold", "하강 중단. 정지 원인을 확인하세요", True, power=source)
         now = round(obs.t, 6)
         stop_by = None if self._stop_by is None else round(self._stop_by, 6)

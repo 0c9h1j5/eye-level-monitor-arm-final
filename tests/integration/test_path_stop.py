@@ -45,7 +45,7 @@ def test_worst_path_is_stretched_into_limit():
     assert not normal_goal(old)
     assert stop_ratio_along(old, qb, RATIO) > .98
     assert stop_checked_duration(old, qb, RATIO)[2] <= .95
-    assert normal_goal(qa) and normal_goal(qb)
+    assert not normal_goal(qa) and not normal_goal(qb)  # 뒤 접기 및 J1 −134.1°
     assert stop_ratio_along(qa, qb, RATIO) > 0.95                   # 검사를 끄면(최소 시간) 넘는다
     duration, scale, worst = stop_checked_duration(qa, qb, RATIO)
     assert scale < 1.0 and duration > trapezoid_duration(qa, qb)
@@ -68,7 +68,7 @@ def _fsm():
     return f
 
 
-def test_fsm_rejects_minimum_time_on_worst_path_and_accepts_stretched():
+def test_fsm_rejects_fold_even_if_stretched():
     qa, qb = rad(WORST_PATH[0]), rad(WORST_PATH[1])
     old = tuple(rad(PREVIOUS_PATH[0]))
     stretched = stop_checked_duration(old, qb, RATIO)[0]
@@ -79,7 +79,7 @@ def test_fsm_rejects_minimum_time_on_worst_path_and_accepts_stretched():
     f = _fsm()
     assert f.step(obs(1, plan=MovePlan("ok", tuple(qb), q_from=tuple(qa), durations_s=(t_min,)), q_now=tuple(qa))).action == "hold"
     f = _fsm()
-    assert f.step(obs(1, plan=MovePlan("ok", tuple(qb), q_from=tuple(qa), durations_s=(t_ok,)), q_now=tuple(qa))).action == "move"
+    assert f.step(obs(1, plan=MovePlan("ok", tuple(qb), q_from=tuple(qa), durations_s=(t_ok,)), q_now=tuple(qa))).action == "hold"
     f = _fsm()
     assert f.step(obs(1, plan=MovePlan("ok", tuple(qb), q_from=tuple(qa)), q_now=tuple(qa))).action == "hold"   # 시간 없음
 
@@ -92,8 +92,8 @@ def test_fsm_accepts_representative_transition_at_minimum_time():
 
 
 def test_recovery_from_below_operating_floor_moves_only_j3_slowly():
-    start = tuple(rad((0, -20, -120, 0, 30, 0)))           # 손으로 밀었거나 이전 기록: J3 −120° (운전 하한 −85° 밖)
-    inside = tuple(rad((0, -20, -80, 0, 30, 0)))           # J3만 올림
+    start = tuple(rad((0, 10, -120, 35, 0, 0)))           # 손으로 밀었거나 이전 기록: J3 −120° (운전 하한 −85° 밖)
+    inside = tuple(rad((0, 10, -80, 35, 0, 0)))           # J3만 올림
     k = CFG["joint"]["recovery_speed_scale"]
     slow = trapezoid_duration(start, inside, k)
     c = _fsm().step(obs(1, plan=MovePlan("ok", inside, q_from=start, durations_s=(slow,)), q_now=start))
@@ -107,13 +107,13 @@ def test_recovery_from_below_operating_floor_moves_only_j3_slowly():
     q = np.array([route_command(start, [inside], [slow], x) for x in t])
     peak = np.degrees(np.max(np.abs(np.diff(q[:, 2]) / np.diff(t))))
     assert peak <= CFG["joint"]["cmd_speed_deg_s"][2] * k + 1e-6
-    moved_j2 = tuple(rad((0, -10, -80, 0, 30, 0)))
+    moved_j2 = tuple(rad((0, 11, -80, 35, 0, 0)))
     assert _fsm().step(obs(1, plan=MovePlan("ok", moved_j2, q_from=start, durations_s=(slow * 2,)), q_now=start)).action == "hold"
     # 되돌리는 속도(×0.10)에서는 정지 토크가 95 % 안이다
     assert stop_ratio_along(start, inside, RATIO, scale=k) <= 0.95
 
 
 def test_operating_floor():
-    assert normal_goal(rad((0, 0, -85, 0, 0, 0)))
-    assert not normal_goal(rad((0, 0, -85.01, 0, 0, 0)))
+    assert normal_goal(rad((0, 10, -85, 35, 0, 0)))
+    assert not normal_goal(rad((0, 10, -85.01, 35, 0, 0)))
     assert math.isclose(CFG["joint"]["j3_min_deg"], -164.2)     # 기구 범위는 그대로

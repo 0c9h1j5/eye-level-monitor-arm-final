@@ -20,7 +20,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 CFG = tomllib.loads((ROOT / "config/arm.toml").read_text(encoding="utf-8"))
 AL, SAFE, POSE = CFG["alignment"], CFG["safety"], CFG["pose_deg"]
-TILT_TOL_DEG = 10.0                                # D03 R-14
+TILT_TOL_DEG = AL["tilt_deg"]                                # D03 R-14
 RECLINE_GAZE_DEG = 32.0                            # scripts/check_reach_final.py RECLINE_GAZE_DEG, tests/unit/test_pose_routes.py GAZE_DEG
 GAZE_SOURCE = "scripts/check_reach_final.py RECLINE_GAZE_DEG = 32, tests/unit/test_pose_routes.py GAZE_DEG, docs/D06-3_mechanism.md 세 자세 도달 추정"
 ARM = ["arm_base", "column", "link1", "link2", "wrist", "gimbal", "monitor"]
@@ -96,12 +96,13 @@ def posture(sc, name, key, q, gaze, role):
         g = np.radians(gaze)
         line = np.array([0.0, np.cos(g), np.sin(g)])
         dist = float(np.linalg.norm(v))
-        err = float(abs(v[2])) if gaze == 0 else float(np.linalg.norm(v - (v @ line) * line))
+        drop = CFG["standing"]["default_mm"] if key == "stand" else 0
+        err = float(abs(v[2]+drop/1000)) if gaze == 0 else float(np.linalg.norm(v - (v @ line) * line))
         tilt = float(np.degrees(np.arctan2(-n[2], -n[1])))             # 수직 화면 0°, +는 화면 앞면이 아래를 봄
         off = float(np.degrees(np.arccos(np.clip(-n @ line, -1, 1))))  # 기준면과 화면이 이루는 각
         out |= dict(시선각_deg=gaze, 눈화면선각_deg=round(float(np.degrees(np.arctan2(v[2], v[1]))), 2),
                     R01_거리_mm=round(dist * 1000, 2), R01_판정="충족" if AL["min_m"] <= dist <= AL["max_m"] else "미충족",
-                    R02_오차_mm=round(err * 1000, 2), R02_부호_mm=round(float(v[2] * np.cos(g) - v[1] * np.sin(g)) * 1000, 2),
+                    R02_오차_mm=round(err * 1000, 2), R02_부호_mm=round(float(v[2] * np.cos(g) - v[1] * np.sin(g)) * 1000 + drop, 2),
                     R02_판정="충족" if err * 1000 <= AL["error_mm"] else "미충족",
                     화면기울기_deg=round(tilt, 2), R14_오차_deg=round(off, 2), R14_부호_deg=round(tilt - gaze, 2),
                     R14_판정="충족" if off <= TILT_TOL_DEG else "미충족")
@@ -221,7 +222,7 @@ def main():
     out = dict(장면="scenes/desk_final.xml", 어깨높이_책상위_mm=round(float(j2), 2), mujoco=mujoco.__version__,
                기준=dict(R01="0.50~0.70 m", R02="±30 mm", R14="±10°", R08="물건·책상 40 mm 이상", R10="사람 50 mm 이상"),
                기대기_시선각=dict(deg=RECLINE_GAZE_DEG, 출처=GAZE_SOURCE, 장면_머리_기울기_deg=round(float(np.degrees(np.arctan2(head[2], head[1]))), 2)),
-               잰_방법=dict(R01="user_eye site → panel_front site 직선거리(mj_forward)", R02="앉기·서기는 두 site의 높이 차, 기대기는 눈에서 32° 위로 그은 시선 선까지 수직 거리",
+               잰_방법=dict(R01="user_eye site → panel_front site 직선거리(mj_forward)", R02="앉기는 두 site의 높이 차, 서기는 눈 아래 50 mm와의 높이 차, 기대기는 눈에서 32° 위로 그은 시선 선까지 수직 거리",
                           R14="monitor 몸체 앞면 법선과 기준면 법선 사이 각. 기대기는 시선(32° 위)에 수직인 면, 앉기·서기는 수직 화면",
                           간격="장면 메시 29개 삼각형과 책상·의자·물건·사람 geom 사이 FCL 최소 거리. 받침 몸체(책상에 붙음)는 책상·물건·사람 간격에서 뺌. 자기 최소는 이웃하지 않은 링크 짝, 자기충돌은 21쌍 모두"),
                자세=rows, 거리센서=tof(sc), 카메라=cameras(sc))

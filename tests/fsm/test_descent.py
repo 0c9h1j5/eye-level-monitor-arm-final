@@ -19,12 +19,13 @@ def test_j5_limit_depends_on_j6_and_tilt():
     assert normal_goal(np.radians([0, 0, 0, 48, 55, 0]))
     assert not normal_goal(np.radians([0, 0, 0, 48, 56, 0]))
     assert not normal_goal(np.radians([0, 0, 0, 48, 55, 92]))
-    assert normal_goal(np.radians([0, 0, 0, 48, 56, -92]))
+    assert static_ok(np.radians([0, 0, 0, 48, 56, -92]))
+    assert not normal_goal(np.radians([0, 0, 0, 48, 56, -92]))  # 뒤 접기
 
 
 def test_interior_overload_blocks_even_with_permissive_callback():
     a, b = np.radians([[0, -20, -80, -20, 40, 0], [0, -20, -20, -20, 40, 0]])
-    assert normal_goal(a) and normal_goal(b) and not normal_goal((a+b)/2)
+    assert static_ok(a) and static_ok(b) and not static_ok((a+b)/2)
     assert not segment_ok(a, b)
     assert plan_route(a, [b], lambda *_: True).result == "blocked"
 
@@ -40,7 +41,7 @@ def test_overload_holds_and_warns_even_on_reserve(j2, raw_ok, external):
 
 
 @pytest.mark.parametrize("key,time", [("sit", 13.19368), ("recline", 18.81576), ("retreat", 18.17576),
-                                      ("scene_stand", 24.02011)])
+                                      ("scene_stand", 23.37011)])
 def test_descent_limits_and_pad(key, time):
     q = POSES[key]
     plan = plan_descent(q, REST, segment_ok, MODEL.ratio)
@@ -75,7 +76,7 @@ def test_move_prioritizes_face_then_reports_fallback_and_unreachable():
     assert best.result == "ok" and best.reason is None
     np.testing.assert_allclose(best.q_goal, POSES["scene_stand"])
     other = plan_move(REST, *EYES["stand"], segment_ok, distances=(.60, .54))
-    assert other.result == "ok" and "R-14" in other.reason
+    assert other.result == "ok" and other.drop_mm == 50 and other.reason is None
     bad = plan_move(REST, (0, -4, 5), (0, 1, 0), segment_ok)
     assert bad.result == "no_solution" and bad.q_goal is None
 

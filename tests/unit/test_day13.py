@@ -31,7 +31,7 @@ def test_day13_fold():
     assert not normal_goal(b) and not interlock_segment_ok(a,b)
 
 
-@pytest.mark.parametrize("z,expected", [(.84553,50), (1.0171,143.82), (1.025,None)])
+@pytest.mark.parametrize("z,expected", [(.68950,50), (.84553,50), (1.0171,143.82), (1.025,None)])
 def test_day13_stand(z,expected):
     from eye_level_arm.control.ik import panel
     p = motion.plan_move(np.zeros(6), (0,-.80789,z), (0,1,0))
@@ -72,3 +72,25 @@ def test_day13_profile():
         sc = Scenario(height_cm=h)
         sc.update(25.)
         assert sc.eye(28.)[0][2]-FLOOR_Z == pytest.approx(.00936*h)
+
+
+def test_day13_reject_interior_fold():
+    # 두 끝에서 전방이나 중간에서 후방이 되는 관절 직선
+    from eye_level_arm.safety.safety import front_margin_mm
+    a,b=np.radians([[0, 10.51,-50.73,27.38,-65.87,73.64], [0,-22.84,-25.67,29.17,-35.33,-54.36]])
+    assert front_margin_mm(a)>0 and front_margin_mm(b)>0
+    assert not interlock_segment_ok(a,b)
+    assert normal_goal(a) and normal_goal(b)
+    assert front_margin_mm((a+b)/2)<0
+
+
+def test_day13_zero_front_boundary():
+    from eye_level_arm.safety.safety import front_margin_mm
+    from scipy.optimize import brentq
+    def pose(x):
+        return np.radians([0,-35,0,35,x,0])
+    limit = brentq(lambda x:front_margin_mm(pose(x)),0,90)
+    inside,outside = pose(limit-.0001),pose(limit+.0001)
+    assert normal_goal(inside) and not normal_goal(outside)
+    assert interlock_segment_ok(pose(0),inside)
+    assert not interlock_segment_ok(inside,outside)
