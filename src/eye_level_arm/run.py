@@ -161,6 +161,7 @@ class Tracking:
 
     def __init__(self, person, stored=STORED):
         self.stored = stored
+        self.seated_z = None
         self.monitor = PostureMonitor(person)
         self.previous = center(person)
         self.last_move = None
@@ -179,7 +180,9 @@ class Tracking:
             self.rising = dz > CFG["motion"]["moving_m"]
         held = 0. if self.last_move is None else round(t - self.last_move, 6)
         direction = None
-        if self.rising and moving:
+        # 앉은 눈 흔들림 20 mm + 등록·현재 관측 잡음 합계 1 mm보다 크게 잡는다.
+        above_seat = self.seated_z is not None and person.eye[2] > self.seated_z + .022
+        if self.rising and moving and above_seat:
             guess = plan_move(q, *self.stored)
             if guess.result == "ok":
                 direction = any(toward(q, guess.q_goal, x) for x in (person.eye, here))
@@ -337,6 +340,8 @@ def run(out_dir, script=None, return_check=None, *, seed=0, logs=None, height_cm
             person = sc.sample(t, sim)
             if tracking is None:
                 tracking = Tracking(person, sc.stored)
+            if tracking.seated_z is None and t >= sc.register_t and person.face_visible:
+                tracking.seated_z = person.eye[2]
             events, moving, held, direction, closing = tracking.update(person, t, q_now)
         # 보정 관측이 등록값의 센서 오차 안이면 등록된 높이를 유지한다.
         measured = np.array(person.eye, copy=True)

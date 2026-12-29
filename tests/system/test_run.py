@@ -354,8 +354,8 @@ def test_old_summary_format_cannot_corrupt_existing_logs(tmp_path):
 def test_saved_demo_matches_current_scores_and_summary_except_revision(result):
     from eye_level_arm.run import ROOT
     out, _ = result
-    assert (out / "score.csv").read_bytes() == (ROOT / "logs/day13/pulses/demo/score.csv").read_bytes()
-    with (ROOT / "logs/day13/pulses/demo/results.csv").open(encoding="utf-8") as f:
+    assert (out / "score.csv").read_bytes() == (ROOT / "logs/day13/return/demo/score.csv").read_bytes()
+    with (ROOT / "logs/day13/return/demo/results.csv").open(encoding="utf-8") as f:
         stored = next(csv.DictReader(f))
     with (out / "results.csv").open(encoding="utf-8") as f:
         current, = csv.DictReader(f)
@@ -450,7 +450,8 @@ def test_second_script_press(tmp_path, start, end, approval):
     from eye_level_arm.run import SCRIPT, episode_summary
     script = [*SCRIPT, (start, "button_on"), (end, "button_off")]
     if start == 51.5:
-        script.append((approval, "palm"))
+        # 대기 복귀 뒤 다시 맞춤을 승인해야 53초 단절도 이동 중에 시험한다.
+        script.extend([(approval, "palm"), (52.4, "palm")])
     rows = run(tmp_path, sorted(script))
     events = [json.loads(x) for x in (tmp_path/"events.jsonl").read_text().splitlines()]
     assert any(e["t"] == start and e.get("button") for e in events)
@@ -477,3 +478,41 @@ def test_second_stop_too_late(result, tmp_path):
     assert by_req(rows, "R-11")[0]["value"] == 2.288
     assert verdict(rows, "R-11") == verdict(rows, "R-12") == ["불합격"]
     assert episode_summary(rows, 0, "test")["passed"] == 0
+
+
+@pytest.mark.parametrize("seed", [0, 100, 101, 102, 103, 104])
+@pytest.mark.parametrize("target", ["sit", "stand"])
+def test_recline_return(tmp_path, seed, target):
+    import eye_level_arm.run as r
+    script = r.SCRIPT[:3] + [(25., "to_"+target), (38., "end")]
+    scene = Scenario(script, seed=seed)
+    start = scene.changes[1][0]
+    run(tmp_path, script, seed=seed)
+    events = [json.loads(x) for x in (tmp_path/"events.jsonl").read_text().splitlines()]
+    plans = [e for e in events if e["t"] >= start and e.get("action") == "plan"]
+    with (tmp_path/"trace.csv").open() as stream:
+        trace = [x for x in csv.DictReader(stream) if float(x["t"]) >= start]
+    settled = next(float(x["t"]) for x in trace if float(x["fraction"]) >= 1)
+    if target == "sit":
+        assert len(plans) == 1 and plans[0]["target"] == "measured"
+        assert plans[0]["t"] == pytest.approx(settled + 1, abs=.100001)
+    else:
+        assert plans[0]["target"] == "stored"
+        assert plans[0]["t"] > start + .1
+    last = trace[-1]
+    assert all(r.alignment_checks(float(last["dist_m"]), float(last["raw_err_mm"])+float(last["drop_mm"])))
+    entry = r.first_stable_entry([float(x["t"]) for x in trace], [int(x["ok"]) for x in trace])
+    assert entry is not None and r.within_deadline(round(entry - (start if target == "stand" else plans[0]["t"]), 6))
+
+
+@pytest.mark.parametrize("next_pose", ["recline", "stand"])
+def test_short_seated_pause(tmp_path, next_pose):
+    import eye_level_arm.run as r
+    # 26.5초에 앉은 높이에 닿고 0.5초만 머문다.
+    run(tmp_path, r.SCRIPT[:3] + [(25., "to_sit"), (27., "to_"+next_pose), (33., "end")])
+    events = [json.loads(x) for x in (tmp_path/"events.jsonl").read_text().splitlines()]
+    plans = [e for e in events if e["t"] >= 25 and e.get("action") == "plan"]
+    if next_pose == "stand":
+        assert plans[0]["target"] == "stored" and 27 < plans[0]["t"] < 27.5
+    else:
+        assert all(e["target"] != "stored" and e["t"] >= 29.5 for e in plans)
