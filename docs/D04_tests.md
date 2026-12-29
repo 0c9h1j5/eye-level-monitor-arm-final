@@ -68,9 +68,9 @@ T-09·21~23은 결번이다. 회귀 모델 시험(`test_exterior_v4.py`·`test_t
 | U-02 | 단위 | PostureMonitor.update | 자세 변화 3 s, 내밂 10 s 경계 | R-04·06 | test_posture_monitor.py |
 | U-03 | 단위 | suppress·set_reference | 같은 자세 재제안 억제 | R-05 | test_suppress_and_arrival |
 | U-04 | 단위 | screen_target | 화면 법선이 눈을 향함 | R-02·14 | test_ik.py |
-| U-05 | 단위 | solve | 세 자세 오차 2 mm 이내, 도달 불가 시 None | R-01·02 | test_ik.py |
+| U-05 | 단위 | solve | 세 자세 화면 중심의 Y·Z 위치 오차(유클리드 거리) 2 mm 미만, 도달 불가 시 None. 기울기는 R-14로 별도 판정 | R-01·02 | test_ik.py |
 | U-06 | 단위 | plan_move | 막힌 구간 거부 | R-08 | 경로 시험과 연계 |
-| U-07 | 단위 | joint_command·route_command | 대표 5 s 이동과 구간 시간 | R-03 | test_motion.py·test_run.py 연계 |
+| U-07 | 단위 | time_profile·route_command·joint_command | 대표 속도 곡선과 구간별 경로 명령 | R-03 | test_motion.py(곡선), test_pose_routes.py(경로 명령), test_run.py(간접). joint_command 직접 시험 없음 |
 | U-08 | 단위 | alignment_error | 거리와 기준선 오차 | R-01·02 | T-33 연계 |
 | U-10 | 단위 | clearances·path_clearances | 물건 40 mm, 사람 50 mm 비교 | R-08·10 | 미구현 |
 | U-11 | 단위 | gap_violation | 간격 경계와 접근 예측 | R-08·10 | test_hold.py |
@@ -121,25 +121,25 @@ T-09·21~23은 결번이다. 회귀 모델 시험(`test_exterior_v4.py`·`test_t
 | S-06 | 전이 | S1 | 따라가기 켜짐, 사람에게서 멀어지는 이동(일어서기)을 알아챔 → 바로 S3 계획(저장된 선 눈높이), 손바닥 없음. 선 자세를 1 s 유지하면 실제 눈높이로 한 번 다시 계획하되 이미 정렬됐으면 생략 | R-25 | test_follow |
 | S-07 | 전이 | S1 | 따라가기 켜짐, 다가가는 이동(기대기·앉기) 또는 방향 판정 불가 → 새 자세 1 s 유지 뒤 S3 계획(실제 눈), 손바닥 없음 | R-25 | test_follow |
 | S-08 | 전이 | S3 | 따라가기 이동 중 사람이 다시 앉거나 화면 쪽으로 옴 → S1 정지 → 1 s 유지 뒤 다시 계획 | R-25 | test_follow |
-| S-09 | 전이 | S3 | 따라가기로 기대기에서 출발한 이동이 막힘 → S10 후퇴 2 s 뒤 따라가기를 유지하고 새 승인 없이 다시 계획 가능 | R-25 | test_follow |
+| S-09 | 전이 | S3 | 따라가기 중 기대기에서 사람과 멀어지는 서기로 가는 길이 막힘 → S10 후퇴 2 s 뒤 따라가기를 유지하고 새 승인 없이 다시 계획 가능 | R-25 | test_follow |
 | S-10 | 전이 | S1~S3 | 따라가기 끄기 입력(PC 단축키·화면 단추) → S1, 이동 중이면 멈춤. 이후 자세 변화는 다시 제안 | R-25 | test_follow |
 | S-11 | 전이 | 모든 상태 | 정지 입력·연결 끊김·정전·사람 없음·재시작 → 따라가기 꺼짐(새 손바닥으로만 다시 켜짐) | R-25 | test_follow |
 | S-12 | 전이 | S1·S2 | 숙임 → S1 유지, 같은 숙임에 팝업·경고음 한 번, 손바닥 무시 | R-13 | test_lean_warning |
 | S-13 | 전이 | S2 | 10 s 무응답 → S1 | R-05 | test_fsm_recline |
 | S-14 | 전이 | S2 | 새 손바닥(기대기 아님), 보조전원 정상 → S3 계획, 따라가기 켜짐 | R-04·25 | test_fsm_recline |
 | S-15 | 전이 | S2·S1 | 수동 고정 없이 기대기에서 새 손바닥 → S10 후퇴 2 s → S1, 따라가기가 꺼져 있으면 일어선 뒤 다시 제안하고 새 승인 대기 | R-04 | test_fsm_recline |
-| S-16 | 전이 | S3 | 계획 결과 `blocked` → S7, 제거 확인 다음 관측 이후 새 손바닥 + 정지 확인으로 복귀 | R-08 | test_fsm_recline(blocked만) |
+| S-16 | 전이 | S3 | S-09 이외의 계획 결과 `blocked` → S7, 제거와 실제 정지 확인 뒤 새 손바닥으로 복귀 | R-08 | test_fsm_recline(blocked만) |
 | S-17 | 전이 | S3 | 계획 결과 `no_solution`·`torque` → S7 "안전한 이동 경로를 확인할 수 없습니다"(경고음 없음), 실제 정지를 확인한 뒤 새 손바닥으로 S1 | R-03 | test_fsm_recline |
 | S-18 | 전이 | S3 | 목표 관절각이 6축 정상 범위 밖 → 거부 → S7 | R-15 | test_fsm_recline·test_motion |
 | S-19 | 전이 | S3 | 기준 안 1 s 유지 → 기준 자세 갱신 → S1 | R-01~03 | 시험 없음(정렬 판정은 입력 플래그) |
 | S-20 | 전이 | S3 | 6 s 안에 기준에 못 들어옴 → 판정 실패로 기록(상태 기계는 시간 초과 전이 없음) | R-03 | 전이 시험 해당 없음. test_score_matches_episode_alignment_boundaries에서 6.000 s 통과·6.001 s 실패 확인 |
 | S-21 | 전이 | S2·S3·S10 | 승인 때·실행 직전·진행 중 보조전원 부족 → 이동 취소 → S1, 정지·경고(맞춤·기대기·후퇴 모두) | R-23 | test_fsm_recline |
 | S-22 | 전이 | S0~S3·S9·S10 | 간격 위반·충돌 → S7 정지·경고(S6·outage에서는 하강 중단·버팀·경고) | R-08·10 | test_fsm_recline·test_hold·test_fist |
-| S-23 | 전이 | S7 | 제거 확인 다음 관측 이후의 새 손바닥 → S1 | R-08 | test_hold·test_fist |
+| S-23 | 전이 | S7 | 막힘 제거와 실제 정지를 확인한 뒤 다음 관측부터 새 손바닥 → 기동 전 S0, 기동 뒤 S1 | R-08 | test_hold·test_fist |
 | S-24 | 전이 | S0~S3·S7·S9·S10 | 엔코더 이상 → S8 | H-05(요구 번호 미정, U-12 감지 미구현) | test_fsm_recline·test_fist |
-| S-25 | 전이 | S8 | 사람 확인 입력 + 새 손바닥 → 기동 전이면 S0, 기동 뒤에는 S1(S3에서 들어와도 S1) | H-05(요구 번호 미정, U-12 감지 미구현) | test_fist(기동 뒤) |
-| S-26 | 전이 | S6·outage·off 외 모든 상태 | 정지 입력 → S9, 1 s 안 정지(S6·outage에서는 하강 중단·버팀) | R-11 | test_fsm_recline·test_hold |
-| S-27 | 전이 | S9 | 정지 입력 해제 다음 관측 이후의 새 손바닥(해제와 같은 관측은 거부) → 기동 전이면 S0, 기동 뒤에는 S1 | R-12 | test_fsm_recline·test_install |
+| S-25 | 전이 | S8 | 실제 정지 확인 뒤 사람 확인 입력과 새 손바닥 → 기동 전이면 S0, 기동 뒤에는 S1(S3에서 들어와도 S1) | H-05(요구 번호 미정, U-12 감지 미구현) | test_fist(기동 뒤) |
+| S-26 | 전이 | S0～S3·S7～S10 | 정지 입력 → S9, 1 s 안 정지(S6·outage에서는 하강 중단·버팀) | R-11 | test_fsm_recline·test_hold |
+| S-27 | 전이 | S9 | 일반 정지 입력 해제와 실제 정지 확인 뒤 다음 관측부터 새 손바닥(해제와 같은 관측은 거부) → 기동 전이면 S0, 기동 뒤에는 S1 | R-12 | test_fsm_recline·test_install |
 | S-28 | 전이 | S1\~S3·S7\~S10 | 생존 신호 0.4 s 누락 → S6 정지 → 외장 전원 하강(S0에서는 S0 유지) | R-18 | test_heartbeat·test_hold |
 | S-29 | 전이 | S6 | 쉬는 자세 도착 + 재연결 + 새 손바닥 → S1 | R-18 | test_hold·test_fist |
 | S-30 | 전이 | S6 | 엔코더 확인 의무가 남음 → 하강하지 않고 버팀 "관절 위치를 확인하세요", 확인 + 새 손바닥으로 S1 | R-18 | test_safety_counterexamples |
