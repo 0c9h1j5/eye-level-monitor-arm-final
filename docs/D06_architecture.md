@@ -36,14 +36,14 @@ flowchart LR
 
 | 번호 | 보내는 쪽 → 받는 쪽 | 데이터 | 형식·단위 | 언제 |
 |---|---|---|---|---|
-| 01 | 카메라·모의 입력 → 감지 | 화면 위 영상 또는 쉬는 자세의 받침 앞 영상, 대본의 눈·시선·손바닥(판단 시험에서는 손바닥·주먹을 감지 단계 없이 직접 입력) | 영상(설계), 눈 좌표 m·시선 단위벡터·승인·고정 bool(모의) | 50걸음(0.1 s)마다 사람 상태 갱신 |
+| 01 | 카메라·모의 입력 → 감지 | 화면 위 영상 또는 쉬는 자세의 받침 앞 영상, 대본의 눈·시선·어깨·손바닥·확인(판단 시험에서는 손바닥·주먹을 감지 단계 없이 직접 입력) | 영상(설계), 눈 좌표 m·시선 단위벡터·승인·고정 bool(모의) | 50걸음(0.1 s)마다 사람 상태 갱신 |
 | 02 | 감지 → 판단 | 사람 상태(새 손바닥과 새 주먹), 자세 변화·고개 내밂·숙임·자리 비움 | `PersonState`(m·s·단위벡터·bool, `fist_new`는 새로 보인 한 관측만 참인 모의 입력. [카메라 인식 미구현](D06-4_drive_sensor_bom_plan.md#사람을-알아보는-방법)), `PostureEvents`: bool 4개 | 50걸음마다 |
 | 03 | 거리 센서·형상 모델 → 안전 | 물건·책상, 사람 최단 거리 | `Clearances`: m | 매 걸음(2 ms) |
 | 04 | 안전 → 판단 | 간격 위반·회복, 엔코더 이상, 충돌, 정지 입력(PC에서 USB로 받음) | `Observation` bool | 매 걸음 |
 | 05 | 사용자 PC → 안전 | 생존 신호 수신 시각 | `last_heartbeat_s`: s | 주기 송신, 0.4 s 누락이면 단절 |
 | 06 | 전원 감시 → 판단 | 외장·보조전원 상태, 용량 점검 결과 | `external_power`·`reserve_power`·`reserve_ok`: bool | 매 걸음, 기동·매일 점검 |
-| 07 | 받침·단락 감시 → 판단 | 쉬는 자세 도착, 받침 무전원 지지, J2·J3·J4 단락 전환 | `at_rest`·`rest_supported`·`brake_shorted`: bool(기본 미확인. `rest_supported`는 받침 패드 접촉 스위치, 나머지 측정 수단 미정) | 매 걸음 |
-| 08 | 판단 → 행동 | 상태·동작(hold·plan·move·retreat·descend·power_off·unpowered)·메시지·경고음 | `Command` | 매 판단 걸음 |
+| 07 | 받침·단락 감시 → 판단 | 쉬는 자세 도착, 받침 무전원 지지, J2·J3·J4 단락 전환 | `at_rest`·`rest_supported`·`brake_shorted`: bool(도착은 엔코더, 지지는 받침 패드 접촉 스위치로 판단하며 단락 응답 계측은 미정) | 매 걸음 |
+| 08 | 판단 → 행동 | 상태·동작(hold·plan·move·retreat·descend·short(안착 후 단락)·short_brake(대기 한도 제동)·power_off·unpowered)·메시지·경고음 | `Command` | 매 판단 걸음 |
 | 09 | 행동 → 판단 | 이동 계획 결과와 목표 관절각 | `MovePlan`: "ok"·"no_solution"·"torque"·"blocked", rad | 승인 뒤 계획 때 |
 | 10 | 행동 → 구동기 | 6축 관절 명령 | 6축 rad | 매 걸음 |
 | 11 | 모든 층 → 기록 | 상태·사건·판정 | 사건 JSONL, 명령·추적·채점 CSV | 사건·표본·시험마다(`logging/logger.py`, `run.py` 구현) |
@@ -65,10 +65,10 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  CAM["화면 위 일체형 카메라"] --> PC["사용자 PC<br/>인식·판단·알림"]
-  BCAM["받침 앞 카메라"] --> PC
-  PC -->|"USB 오디오"| SPK["받침 스피커 2개"]
-  PC <-->|"USB 한 가닥<br/>목표·생존 신호·정지 입력·상태"| HUB["받침 USB 허브"]
+  CAM["화면 위 일체형 카메라"] --> HUB["받침 USB 허브"]
+  BCAM["받침 앞 카메라"] --> HUB
+  HUB --> AMP["USB 오디오·앰프"] --> SPK["받침 스피커 2개"]
+  PC["사용자 PC<br/>인식·판단·알림"] <-->|"USB 영상·오디오·목표·생존 신호·정지 입력·상태"| HUB
   HUB --> MCU["제어 보드 + 워치독 MCU"]
   TOF["거리 센서 2개<br/>VL53L7CX"] --> MCU
   MCU --> DRV["J1~J6 구동기"]

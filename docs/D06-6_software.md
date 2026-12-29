@@ -21,8 +21,9 @@ D06-6 · 소프트웨어 구조 · 9일차 · 작성 최현준(개발) · 검토
 
 ```mermaid
 flowchart LR
- A["대본·read_person"] -->|"PersonState 10 Hz"| O["Observation"]
- B["대본의 자세·정지·연결"] -->|"PostureEvents·bool·s"| O
+ A["대본의 눈·어깨"] --> R["read_person"] -->|"PersonState 10 Hz"| O["Observation"]
+ R --> M1["PostureMonitor"] -->|"PostureEvents"| O
+ B["손바닥·정지·연결 입력"] --> O
  O -->|"2 ms"| F["Fsm.step"]
  F -->|"Command"| P["plan_move·plan_route·plan_descent"]
  P -->|"MovePlan"| O
@@ -39,12 +40,12 @@ flowchart LR
 
 | 층 | 파일 | 함수·자료형 | 입력(단위) | 출력(단위) | 상태 | 시험 | 명세 |
 |---|---|---|---|---|---|---|---|
-| 감지 | perception/perception.py | `read_person(model, data, inputs)` | MuJoCo 모델·상태, 모의 입력(시각·눈·시선·어깨·손바닥·확인). 쉬는 자세의 받침 앞 카메라 입력은 아직 없음 | `PersonState`(m) | 구현(대본 입력) | test_run.py | 없음 |
-| 감지 | perception/posture.py | `PostureMonitor.__init__(reference)`·`update(person, t)`·`set_reference(person)`·`suppress(person)` | 사람 상태(m), 시각(s) | `PostureEvents`(자세 변화·고개 내밂·자리 비움·숙이기) | 미구현 | 없음 | [perception_posture](spec/perception_posture.md) |
+| 감지 | perception/perception.py | `read_person(model, data, inputs)` | MuJoCo 모델·상태, 모의 입력(시각·눈·시선·어깨·손바닥·확인). 쉬는 자세의 받침 앞 카메라 입력은 아직 없음 | `PersonState`(m) | 구현(대본 입력) | test_run.py 간접 | [U-01](spec/perception_read.md) |
+| 감지 | perception/posture.py | `PostureMonitor.__init__(reference)`·`update(person, t)`·`set_reference(person)`·`suppress(person)` | 사람 상태(m), 시각(s) | `PostureEvents`(자세 변화·고개 내밂·자리 비움·숙이기) | 구현 | test_posture_monitor.py | [perception_posture](spec/perception_posture.md) |
 | 감지 | perception/posture.py | `LeanDetector.__init__(seated)`·`update(person, t)` | 앉기 사람 상태(m), 사람 상태(m), 시각(s) | 숙이기 여부(bool) | 구현 | test_lean_warning.py | [perception_posture](spec/perception_posture.md) |
 | 판단 | decision/fsm.py | `Fsm.step(obs)` | `Observation`(손바닥·주먹은 `person.palm_new`·`person.fist_new`) | `Command`(상태·행동·문구·전원·기한 s·휴식 목표 °) | 구현 | test_fsm_recline.py, test_fsm_interlock.py, test_lean_warning.py, test_hold.py, test_install.py, [test_fist.py](../tests/fsm/test_fist.py) | [decision_fsm](spec/decision_fsm.md) |
 | 행동 | control/target.py | `screen_target(eye, gaze, distance)` | 눈 위치(m), 시선 단위벡터, 눈–화면 거리(m) | 화면 가운데(m), 회전행렬 3×3 | 구현 | test_ik.py | [control_target](spec/control_target.md) |
-| 행동 | control/ik.py | `solve(position, rotation, q0, bounds_deg)` | 화면 목표(m)·회전행렬, 시작 관절각 6개(rad), 관절 범위(°) | 관절각 6개(rad), 관절 범위(°) 또는 None | 구현(옆면 사슬, 위치 2 mm) | test_ik.py | [control_ik](spec/control_ik.md) |
+| 행동 | control/ik.py | `solve(position, rotation, q0, bounds_deg)` | 화면 목표(m)·회전행렬, 시작 관절각 6개(rad), 관절 범위(°) | 관절각 6개(rad) 또는 None | 구현(옆면 사슬, 위치 2 mm) | test_ik.py | [control_ik](spec/control_ik.md) |
 | 행동 | control/motion.py | `time_profile(duration_s)` | 이동 시간(s) | 시각(s)·진행률 배열 | 구현 | test_motion.py | [control_motion](spec/control_motion.md) |
 | 행동 | control/motion.py | `interlock_waypoints(q_from, q_goal, segment_ok)` | 출발·목표 관절각(rad), 구간 판정 함수 | 지날 자세들(rad, 마지막이 목표) 또는 None | 구현 | test_interlock.py, test_fsm_interlock.py | [control_motion](spec/control_motion.md) |
 | 행동 | control/motion.py | `plan_move(q_from, eye, gaze, segment_ok, ratio_fn, distances)` | 출발 관절각(rad), 눈 위치(m), 시선 단위벡터, 구간 판정·정지 토크 비율 함수, 후보 거리(m) | `MovePlan` | 구현(plan_route로 구간·정지 토크 검사) | test_run.py, test_path_stop.py | [control_motion](spec/control_motion.md) |
@@ -73,12 +74,12 @@ flowchart LR
 | 기록 | logging/logger.py | `log_event(path, t, event)`·`write_result(path, row)` | 파일 경로, 시각(s), 사건·결과(dict) | JSON 한 줄, CSV 한 줄 | 구현 | test_run.py | [logging_logger](spec/logging_logger.md) |
 | 연결 | io/pc.py | `PCLink.receive(t)` | 보드 수신 시각(s) | 없음(`last_heartbeat_s`에 저장) | 구현 | test_heartbeat.py | [io_pc](spec/io_pc.md) |
 | 연결 | io/notify.py | `show_popup(kind, text)`·`heartbeat(t, stop_input_ok)` | 알림 종류·문구, 시각(s), 정지 입력 정상(bool) | 팝업 요청, 생존 신호 | 구현(통합 실행용, 실제 PC 화면 없음) | test_run.py | [io_notify](spec/io_notify.md) |
-| 연결 | io/sim.py | `ArmSim`·`StopTorqueModel` | 관절 명령(rad), 관절각·속도 | 최소 장면 한 걸음, 정지 토크 비율 | 구현(메시 없는 최소 장면) | test_run.py, test_path_stop.py | [root_run](spec/root_run.md) |
-| 루트 | interfaces.py | `PersonState`·`PostureEvents`·`Clearances`·`MovePlan`·`SelfCheck`·`Observation`·`Command` | 층 사이 자료(m, s, rad) | — | 구현 | test_hold.py, test_install.py, test_fsm_interlock.py | [root_interfaces](spec/root_interfaces.md) |
+| 연결 | io/sim.py | `ArmSim`·`StopTorqueModel` | 관절 명령(rad), 관절각·속도 | 최소 장면 한 걸음, 정지 토크 비율 | 구현(메시 없는 최소 장면) | test_run.py, test_path_stop.py | [T-33·32](spec/io_sim.md) |
+| 루트 | interfaces.py | `PersonState`·`PostureEvents`·`Clearances`·`MovePlan`·`SelfCheck`·`Observation`·`Command`·`ReturnCheck`(자세별 최소 거리 m, 충돌·연동 위반 표본 수, 시간 s) | 층 사이 자료(m, s, rad) | — | 구현 | test_hold.py, test_install.py, test_fsm_interlock.py | [root_interfaces](spec/root_interfaces.md) |
 | 루트 | config.py | `load_config(path)` | 설정 파일 경로 또는 생략 | 설정 사전 | 구현 | test_power.py | [root_config](spec/root_config.md) |
-| 루트 | run.py | `main()`·`run(out_dir, script, return_check)`·`score(trace, sc, out)` | 출력 폴더, 대본, 복귀 판정 함수. 채점에는 추적 표본·시나리오·출력 경로 | 기록(events·command·trace·score) | 구현(대본 실행) | test_run.py | [root_run](spec/root_run.md) |
+| 루트 | run.py | `main()`·`run(out_dir, script=None, return_check=None, *, seed=0, logs=None)`·`score(trace, sc, out)` | 출력 폴더, 대본, 복귀 판정 함수. 채점에는 추적 표본·시나리오·출력 경로 | 채점 행과 실행 기록 | 구현(대본 실행) | test_run.py | [root_run](spec/root_run.md) |
 
-`run.py`의 [통합 명세](spec/root_run.md)는 `io/sim.py`도 설명한다. 후자의 독립 명세는 없다. 미구현 함수는 안전 층의 거리 계산 2개와 엔코더 이상 판정, PostureMonitor 메서드 4개다.
+[모의 입력](spec/perception_read.md)과 [최소 장면·정지 토크](spec/io_sim.md)는 따로 점검했다. 안전 층의 간격 계산 두 함수와 엔코더 이상 판정은 미구현이다.
 
 ## 변경 이력
 

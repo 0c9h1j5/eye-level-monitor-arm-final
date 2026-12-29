@@ -1,7 +1,7 @@
 # 코드 명세 — perception/posture.py
 
 > 작성 최현준 · 검토 최현준
-> 상태 초안 · 근거 D03 ②③, D06-6 모듈 표, D06-5 전이표, D04 U-02·U-03
+> 상태 초안 · 근거 D03 ② R-04·06·13, D06-6 모듈 표, D06-5 전이표, D04 U-02·U-03
 
 `PostureMonitor`가 최초 등록 기준의 `LeanDetector`를 소유한다. [U-02 시험](../../tests/unit/test_posture_monitor.py)으로 경계를 확인한다.
 
@@ -9,9 +9,9 @@
 
 | 함수 | 입력 | 출력 | 근거 |
 |---|---|---|---|
-| `PostureMonitor.__init__(reference)` | 기준 자세의 사람 상태(m) | 객체 | D03 ②③ |
+| `PostureMonitor.__init__(reference)` | 기준 자세의 사람 상태(m) | 객체 | D03 ② R-04·06·13 |
 | `PostureMonitor.update(person, t)` | 사람 상태(m), 시각(s) | `PostureEvents`(자세 변화·고개 내밂·자리 비움·숙이기) | R-04, R-06, D06-5 |
-| `PostureMonitor.set_reference(person)` | 도착한 때의 사람 상태(m) | 기준 자세 교체, 억제 해제 | D06-5 TR-20 |
+| `PostureMonitor.set_reference(person)` | 도착한 때의 사람 상태(m) | 기준 자세 교체, 억제 해제 | D06-5 S-19 |
 | `PostureMonitor.suppress(person)` | 무응답·시간 초과 때의 어깨(m) | 30 mm 안에서는 다시 묻지 않음 | D06-5(같은 자세) |
 | `LeanDetector.__init__(seated)` | 등록한 앉기 사람 상태(m) | 객체 (기준은 바꾸지 않는다) | R-13 |
 | `LeanDetector.update(person, t)` | 사람 상태(m), 시각(s) | 숙이기이면 True | R-13, D06-6 |
@@ -24,7 +24,7 @@
 | R2 | 어깨가 기준에서 30 mm 안인데 눈만 앞으로 50 mm 넘게 나온 상태가 10 s 이어지면 `head_forward` | D03 R-06 | test_head_and_absence |
 | R3 | 얼굴이 1 s 넘게 안 보이면 `absent` | D03 판정 기준 | test_head_and_absence |
 | R4 | `suppress` 뒤에는 그 어깨에서 30 mm 안이면 다시 묻지 않고, 벗어나거나 `set_reference`를 하면 해제한다 | D06-5 이전 판의 같은 자세 억제 | test_suppress_and_arrival |
-| R5 | `set_reference`는 도착(TR-20) 때 기준 자세를 지금 자세로 바꾼다 | D06-5 TR-20 | test_suppress_and_arrival |
+| R5 | `set_reference`는 도착(S-19) 때 기준 자세를 지금 자세로 바꾼다 | D06-5 S-19 | test_suppress_and_arrival |
 | R6 | `LeanDetector`는 앞으로 80 mm 초과가 3.0 s 이어지는 동안만 True를 반환한다. 중간에 끊기면 시간을 다시 센다. | D03 R-13 | `test_threshold_and_interrupted_lean` |
 | R7 | 어깨 높이가 등록한 앉은 높이보다 150 mm 넘게 높으면 서 있는 것으로 보고 경고하지 않고 시간도 다시 센다 | D03 R-13 제안 | `test_standing_forward_80mm_for_3s_gives_no_warning`, `test_standing_plus_360mm_forward_100mm_3s_gives_no_warning`, `test_upper_limit_boundary_and_standing_up_midway_resets_timer` |
 | R8 | 아래쪽 높이 제한을 두지 않는다 (앉은 높이 -150 mm, -0.50 m 아래에서도 경고한다) | D03 R-13 | `test_seated_minus_150mm_forward_100mm_3s_warns`, `test_no_lower_height_limit` |

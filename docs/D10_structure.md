@@ -84,7 +84,23 @@
 | 통합 `integration/` | test_interlock_routes.py | 정전 복귀 230경로가 J3 운전 상한과 관절 연동에 막히지 않음 |
 | 통합 `integration/` | test_path_stop.py | 계획 경로 정지 토크 검사(최종 외형 질량 MuJoCo 모델), J3 운전 하한과 되돌림 |
 | 통합 `integration/` | test_install.py | 기동 자기 점검과 첫 승인 |
-| 시스템 `system/` | test_run.py | 통합 실행 한 장면(`python -m eye_level_arm.run`)과 같은 기록의 R-01·02·03·11·15 채점. D04의 30회 평가는 아직 |
+| fsm/ | test_descent.py | 하강 전이 |
+| fsm/ | test_fist.py | 주먹 고정 |
+| fsm/ | test_fsm_invariants.py | 상태 불변 조건 |
+| fsm/ | test_return_gate.py | 복귀 승인 |
+| fsm/ | test_review2_counterexamples.py | 2차 검토 반례 |
+| fsm/ | test_review3_counterexamples.py | 3차 검토 반례 |
+| integration/ | test_demo_steps.py | 데모 단계 |
+| integration/ | test_eval_gap.py | 평가 간격 |
+| integration/ | test_final_scene.py | 최종 장면 |
+| integration/ | test_power_loss_clearance.py | 정전 간격 |
+| integration/ | test_scene_person.py | 장면 사람 |
+| unit/ | test_ik.py | 역기구학 |
+| unit/ | test_posture_monitor.py | 자세 변화 |
+| unit/ | test_return_route.py | 복귀 순서 |
+| unit/ | test_search_scripts.py | 탐색 스크립트 |
+| unit/ | test_step_bodies.py | STEP 부품 |
+| 시스템 `system/` | test_run.py | T-33 대본 채점 R-01·02·03·11·12·14·15·18. R-25 전체는 미판정. [30판과 간격 재생](D12_eval.md) |
 
 ## 폴더 트리
 
@@ -148,6 +164,7 @@ eye-level-monitor-arm/
 │     │  └─ install.py
 │     ├─ safety/
 │     │  ├─ __init__.py
+│     │  ├─ return_route.py
 │     │  └─ safety.py
 │     ├─ logging/
 │     │  ├─ __init__.py
@@ -180,7 +197,8 @@ eye-level-monitor-arm/
 │     ├─ final_v14/
 │     └─ generated/
 ├─ scripts/
-│  └─ final_v14/
+│  ├─ final/
+│  └─ history/final_v14/
 ├─ blender/
 ├─ logs/
 └─ results/
@@ -190,5 +208,5 @@ eye-level-monitor-arm/
 
 ## 통합할 때 확인할 것
 
-- 장면을 직접 인자로 받던 미구현 함수는 관측값으로 바꾼 뒤 연결한다. `run.py`의 반복 실행과 실제 USB, 정지 피드백, 하강 궤적은 아직 연결하지 않았다.
+- 모의 반복 실행과 정지 피드백, PC 단절 하강을 연결했다. 실제 USB 통신과 정전 입력은 대본에 없다.
 - 회귀 모델의 질량·센서와 최종 사양 값([final_spec.md](final_spec.md))은 별도로 관리한다. [장면 전환 범위](D07_scene.md)를 따른다.

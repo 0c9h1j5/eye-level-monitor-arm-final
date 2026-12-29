@@ -8,14 +8,14 @@
 | 함수 | 입력 | 출력 | 근거 |
 |---|---|---|---|
 | show_popup | 알림 종류·문구 | PC 팝업 요청 | D03 R-17·D06-6 |
-| heartbeat | 시각(s) | 보낼 생존 신호 | D03 R-18·D06-6 |
+| heartbeat | 시각(s)과 정지 입력 상태(stop_input_ok) | 보낼 생존 신호 | D03 R-18·D06-6 |
 
 ## 규칙
 
 | 번호 | 코드가 지킬 것 | 근거 | 테스트 |
 |---|---|---|---|
-| 1 | PC 알림과 생존 신호는 알림 내용과 시각을 인자로 받는다. | D03 R-17·18, D06-6 | 없음 (빈 틀) |
-| 2 | show_popup은 통합 실행에서 화면 대신 목록(SHOWN)에 남긴다. heartbeat는 시각과 정지 입력 장치 상태(`stop_input_ok`)를 싣는다. | D03 R-17·18, decision_fsm 23 | test_run.py |
+| 1 | PC 알림은 목록에 넣고 생존 신호는 모의 값으로 보낸다. | D03 R-18·11(PC 연결 구성 R-17) | test_run.py |
+| 2 | show_popup은 통합 실행에서 화면 대신 목록(SHOWN)에 남긴다. heartbeat는 시각과 정지 입력 장치 상태(`stop_input_ok`)를 싣는다. | D03 R-18·11, decision_fsm 23 | test_run.py |
 
 ## 설정값
 

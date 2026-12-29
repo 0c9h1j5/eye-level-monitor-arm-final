@@ -5,7 +5,8 @@
 | 규칙 | 확인한 코드 | 시험 | 결과 |
 |---|---|---|---|
 | 1 | time_profile | test_motion.py | 통과 |
-| 2 | plan_move, joint_command, alignment_error | 없음 | 장면 형식 인자를 제거했다. 계산은 미구현이다. |
+| 초기 점검 2 | plan_move, joint_command, alignment_error | 없음 | 장면 형식 인자를 제거했다. 계산은 미구현이다. |
+| 현재 2 | 계획·명령·정렬 | test_run.py | 통합 실행에서 사용 |
 | 3 | interlock_waypoints | test_interlock.py | 직선 통과 시 목표만, 기대기 → 쉬기는 J4 0°로 먼저 내림, min 값이 막히면 표의 최소 상한(0°)까지 내림, 끝점이 어기면 None. 대표 자세 20개 전환 모두 계획됨 |
 | 4 | trapezoid_duration | test_trapezoid.py·test_pose_routes.py | 앉기 → 기대기 5.28125 s(삼각 5.5625), 앉기 → 영상 각 서기 6.00 s(삼각 7.00), 쉬기 → 앉기 5.00 s(같음), 움직임 없으면 0 s |
 | 5 | trapezoid_progress | test_trapezoid.py·test_pose_routes.py | 단조 증가, 관절 속도·가속 한도 이하(가장 빠듯한 관절이 한도에 닿음). 영상 눈 기준 진입 3.790 s·5.040 s |

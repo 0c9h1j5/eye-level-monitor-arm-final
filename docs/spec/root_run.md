@@ -1,13 +1,16 @@
 # 코드 명세 — run.py (통합 실행)
 
 > 작성 최현준 · 개정 검토 대기
-> 상태 초안 · 근거 D06-6 한 걸음 순서, D03 R-01·02·03·11·15·18·25
+> 상태 초안 · 근거 D06-6 한 걸음 순서, D03 R-01·02·03·11·12·14·15·18(R-25는 일부 실행, 전체 미판정)
+
+[U-01 모의 입력](perception_read.md)과 [T-33 최소 장면·T-32 정지 토크](io_sim.md)를 사용한다.
 
 ## 함수
 
 | 함수 | 입력 | 출력 | 근거 |
 |---|---|---|---|
-| run(out_dir, script=None, return_check=None, *, seed=0, logs=None) | 결과 폴더 | 채점 행 목록(그리고 events.jsonl·trace.csv·score.csv) | D06-6 |
+| run(out_dir, script=None, return_check=None, *, seed=0, logs=None) | 결과 폴더, 대본, 복귀 검사 함수, 시드, 로그 위치 | 채점 행 목록(그리고 events.jsonl·trace.csv·score.csv) | D06-6 |
+| score(trace, sc, out) | 추적값, 대본, 사건 기록이 있는 출력 폴더 | 요구별 채점 행 | D04 T-33 |
 | main | `--out`, `--seed`, `--logs`, `--first` | 채점 행 출력 | — |
 
 ## 규칙
