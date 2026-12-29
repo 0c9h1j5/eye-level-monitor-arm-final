@@ -1,6 +1,6 @@
 # D06-6 소프트웨어 구조
 
-D06-6 · 소프트웨어 구조 · 9일차 · 작성 최현준(개발) · 검토 담당 QA(대기) · 상태 작성 · v2.5 · 2026-12-28
+D06-6 · 소프트웨어 구조 · 9일차 · 작성 최현준(개발) · 검토 담당 QA(대기) · 상태 작성 · v2.6 · 2026-12-29
 
 ## 한 걸음의 순서
 
@@ -9,9 +9,9 @@ D06-6 · 소프트웨어 구조 · 9일차 · 작성 최현준(개발) · 검토
 | 층 | 입력과 출력 | 실행 위치 |
 |---|---|---|
 | io | USB 수신 시각, 카메라·센서·전원 상태를 관측으로 바꾼다. | PC·보드 경계 |
-| perception | 눈과 양쪽 어깨, 손바닥에서 자세 사건을 읽는다. | 사용자 PC |
+| perception | 눈과 양쪽 어깨로 자세를 읽고 손바닥 신호를 전달한다. 주먹은 판단 시험에서 직접 넣는다. | 사용자 PC |
 | safety | 생존 신호 경과 시간·간격·충돌·전원 이상을 감시한다. | 제어 보드 |
-| decision | 제안·승인을 판단한다. 보드는 정지·하강·차단을 우선 적용한다. | PC 판단과 보드 비상 전이를 시뮬레이션에서 함께 표현 |
+| decision | 제안·승인과 주먹 고정, 새 손바닥에 따른 재개를 판단한다. 보드는 정지·하강·차단을 우선 적용한다. | PC 판단과 보드 비상 전이를 시뮬레이션에서 함께 표현 |
 | control | 정상 목표의 경로와 휴식 자세 명령을 구분한다. | PC 계획·보드 구동 |
 | logging | 모든 층의 사건과 시험 결과를 기록한다. | 사용자 PC |
 
@@ -39,10 +39,10 @@ flowchart LR
 
 | 층 | 파일 | 함수·자료형 | 입력(단위) | 출력(단위) | 상태 | 시험 | 명세 |
 |---|---|---|---|---|---|---|---|
-| 감지 | perception/perception.py | `read_person(model, data, inputs)` | MuJoCo 모델·상태, 시험 입력(손바닥·정지 입력·확인·물건 치움). 쉬는 자세의 받침 앞 카메라 입력은 아직 없음 | `PersonState`(m) | 구현(대본 입력) | test_run.py | 없음 |
+| 감지 | perception/perception.py | `read_person(model, data, inputs)` | MuJoCo 모델·상태, 모의 입력(시각·눈·시선·어깨·손바닥·확인). 쉬는 자세의 받침 앞 카메라 입력은 아직 없음 | `PersonState`(m) | 구현(대본 입력) | test_run.py | 없음 |
 | 감지 | perception/posture.py | `PostureMonitor.__init__(reference)`·`update(person, t)`·`set_reference(person)`·`suppress(person)` | 사람 상태(m), 시각(s) | `PostureEvents`(자세 변화·고개 내밂·자리 비움·숙이기) | 미구현 | 없음 | [perception_posture](spec/perception_posture.md) |
 | 감지 | perception/posture.py | `LeanDetector.__init__(seated)`·`update(person, t)` | 앉기 사람 상태(m), 사람 상태(m), 시각(s) | 숙이기 여부(bool) | 구현 | test_lean_warning.py | [perception_posture](spec/perception_posture.md) |
-| 판단 | decision/fsm.py | `Fsm.step(obs)` | `Observation` | `Command`(상태·행동·문구·전원·기한 s·휴식 목표 °) | 구현 | test_fsm_recline.py, test_fsm_interlock.py, test_lean_warning.py, test_hold.py, test_install.py | [decision_fsm](spec/decision_fsm.md) |
+| 판단 | decision/fsm.py | `Fsm.step(obs)` | `Observation`(손바닥·주먹은 `person.palm_new`·`person.fist_new`) | `Command`(상태·행동·문구·전원·기한 s·휴식 목표 °) | 구현 | test_fsm_recline.py, test_fsm_interlock.py, test_lean_warning.py, test_hold.py, test_install.py, [test_fist.py](../tests/fsm/test_fist.py) | [decision_fsm](spec/decision_fsm.md) |
 | 행동 | control/target.py | `screen_target(eye, gaze, distance)` | 눈 위치(m), 시선 단위벡터, 눈–화면 거리(m) | 화면 가운데(m), 회전행렬 3×3 | 구현 | test_ik.py | [control_target](spec/control_target.md) |
 | 행동 | control/ik.py | `solve(position, rotation, q0, bounds_deg)` | 화면 목표(m)·회전행렬, 시작 관절각 6개(rad), 관절 범위(°) | 관절각 6개(rad), 관절 범위(°) 또는 None | 구현(옆면 사슬, 위치 2 mm) | test_ik.py | [control_ik](spec/control_ik.md) |
 | 행동 | control/motion.py | `time_profile(duration_s)` | 이동 시간(s) | 시각(s)·진행률 배열 | 구현 | test_motion.py | [control_motion](spec/control_motion.md) |
@@ -82,6 +82,7 @@ flowchart LR
 
 ## 변경 이력
 
+- v2.6 (2026-12-29) 주먹 고정과 새 손바닥으로 재개하는 판단 시험을 대본 입력과 구분했다.
 - v2.5 (2026-12-28) 쉬기 전환 변경과 하강 재검사 결과를 반영했다.
 - v2.4 (2026-12-28) 하강 함수와 시험 반영.
 - v2.3 (2026-12-28) [1~9일차 개정 내용](reference/history/revision_20261228.md) 반영.
@@ -89,4 +90,29 @@ flowchart LR
 - v2.2 (2026-12-22) 공개 전 재검수 반영: 모듈 표 현황(구현된 계획·명령·기록·실행), 통합 실행의 실행 주기.
 - v2.1 (2026-12-22) 함수 단위 모듈 표를 넣었다. 이름·인자는 코드, 입력·출력·단위는 모듈 명세, 시험은 시험 파일과 대조했다.
 - v2.0 (2026-12-22) 문서 정리: 작업 판 이름과 값의 변천을 본문에서 빼고 최종 값과 [최종 사양 기준표](final_spec.md) 링크로 맞췄다.
+
+<details>
+<summary>정리 전 판 (v1.0~v1.17)</summary>
+
+- v1.17 (2026-12-17) 새 소프트웨어 구조와 이전 설계를 분리했다.
+- v1.16 (2026-12-16) 받침 내장 PC와 정전 하강 등 새 설계와 구현의 차이를 적었다.
+- v1.15 (2026-12-15) 장착 잠금과 제어 감시를 넣고 전이를 60 → 63개로 늘렸다.
+- v1.14 (2026-12-15) 숙이기 범위를 앉은 높이 ±100 mm → 위로 150 mm 이내로 바꾸고 하한을 없앴다.
+- v1.13 (2026-12-15) 이동 결과에서 거리 줄임을 빼고 숙이기 판정에 앉은 높이를 넣었다.
+- v1.12 (2026-12-15) 뒷벽 감시를 빼고 이동 시간을 4초로 통일했다.
+- v1.11 (2026-12-15) 등록한 앉기 높이와 경고음 요청을 전달하도록 했다.
+- v1.10 (2026-12-15) 상태 기계의 기준 전이를 58 → 60개로 늘렸다.
+- v1.9 (2026-12-14) 설치 10단계 → 9단계 개편에 맞춰 장착 위치 이동과 체결 확인 순서를 고쳤다.
+- v1.8 (2026-12-14) 벽이 있는 설치에서만 벽 간격을 보도록 했다.
+- v1.7 (2026-12-14) 외형 4차에 맞춰 웹캠 1대 → 카메라 2대로 바꾸고 감속 계획을 고쳤다.
+- v1.6 (2026-12-11) 벽 근처 감속을 계획하는 함수를 추가해 31 → 32개가 됐다.
+- v1.5 (2026-12-11) 감지 여유를 0.16 → 0.60초, 단절 판정을 0.8 → 0.4초로 바꿨다.
+- v1.4 (2026-12-09) 브레이크를 J2·J3에 한정하고 장착 감시를 더해 함수를 28 → 31개로 늘렸다.
+- v1.3 (2026-12-09) 브레이크 명령과 유지 여부를 검사하는 함수를 제안했다.
+- v1.2 (2026-12-09) 간격 변화와 조임 상태를 읽고 0.8초 동안 생존 신호가 없으면 단절로 보도록 했다.
+- v1.1 (2026-12-08) 설치 안내를 부하 읽기와 나사 조절로 바꾸고 알림·연결 감시를 넣었다.
+- v1.0 (2026-12-07) 소프트웨어 모듈별 책임과 함수 입출력을 정리했다.
+
+</details>
+
 - 이전 판과 바뀐 기록은 [기록](reference/history/D06-6_software_history.md)에 있다.
