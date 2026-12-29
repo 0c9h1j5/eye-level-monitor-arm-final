@@ -6,7 +6,7 @@
 
 *최종 외형 렌더(J2 축 239 mm, 전체 높이 815 mm). 렌더는 STEP을 메시로 바꿔 만든 그림이다. [현재 배색](docs/cmf.md#최종-색)은 브러시드 그래파이트 몸체와 실버 관절, 검정 고정부와 패드다.*
 
-[11일차 통합 기록](docs/integration.md) · [시드 0 무음 영상](docs/demo/demo_0.mp4) · [상태와 거리 그림](docs/demo/timeline_0.png) · [재생법](docs/demo/README.md)
+[11일차 통합 기록](docs/integration.md) · [시드 0 무음 영상](docs/demo/demo_0.mp4) · [영상별 기능과 코드](docs/demo/README.md#저장소-영상-안내) · [상태와 거리 그림](docs/demo/timeline_0.png) · [재생법](docs/demo/README.md)
 
 ## 대본으로 돌려 본 것
 

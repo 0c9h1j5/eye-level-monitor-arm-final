@@ -33,47 +33,67 @@ def table(path):
 
 
 def captions(rows):
-    """표본 번호로 시각을 맞춘다. 정지 입력과 정지 해제 자막은 잠시 겹친다."""
-    labels = {"recline": "기댐", "stand": "일어섬", "sit": "다시 앉음"}
-    cues = {}
-    for i, (prev, row) in enumerate(zip(rows, rows[1:]), 1):
-        if prev["posture"] != row["posture"]:
-            cues[i] = labels[row["posture"]]
-        if prev["button"] == "0" and row["button"] == "1":
-            cues[i] = "정지 입력"
-        if prev["link"] == "1" and row["link"] == "0":
-            loss = i
-            cues[i] = "PC 끊김"
-    events = map(json.loads, (DATA / "events.jsonl").read_text(encoding="utf-8").splitlines())
-    for event in events:
-        if event.get("palm"):
-            i = round(event["t"] * FPS)
-            cues[i] = "손바닥, 정지 풀림" if rows[i-1]["state"] == "S9" else "손바닥"
+    """시드 0의 사건 시각은 그대로 두고 짧은 두 구간만 다음 동작과 묶는다."""
+    events = [json.loads(line) for line in (DATA / "events.jsonl").read_text(encoding="utf-8").splitlines()]
+    palms = [round(e["t"] * FPS) for e in events if e.get("palm")]
+    changes = [i for i in range(1, len(rows)) if rows[i]["posture"] != rows[i-1]["posture"]]
+    button = next(i for i, row in enumerate(rows) if row["button"] == "1")
+    loss = next(i for i, row in enumerate(rows) if row["link"] == "0")
     rest = next(r for r in table(DATA / "score.csv") if "쉬는 자세 도착" in r["item"])
     arrival = loss + round(float(rest["value"]) * FPS)
-    cues[arrival] = "쉬는 자세 도착"
-    return sorted(cues.items()), arrival + 37
+    if (palms, changes, button, loss, arrival) != ([10, 435, 510], [120, 250, 380, 460], 420, 530, 713):
+        raise ValueError("시드 0의 사건 시각이 달라졌습니다. 설명을 다시 확인하세요.")
+    cues = [
+        (0, "접힌 상태에서 출발해요", "기다리다가 1초에 손바닥 신호를 받고 움직여요"),
+        (25, "화면이 눈앞으로 와요", "눈과의 거리 50~70cm, 눈높이 오차 ±3cm를 목표로 관절 각도를 계산해요"),
+        (61, "앉은 눈높이에 맞췄어요", "화면을 멈추고 눈과 어깨 위치가 바뀌는지 살펴요"),
+        (120, "의자에 기대기 시작해요", "눈과 어깨가 움직이는 동안 기다렸다가 새 자세를 1초 유지하면 따라가요"),
+        (145, "기댄 자세에 맞춰 화면을 옮겨요", "눈 위치와 시선 방향으로 화면을 놓을 곳과 기울기를 계산해요"),
+        (199, "기댄 자세에 맞췄어요", "화면을 멈추고 다음 자세 변화를 기다려요"),
+        (250, "자리에서 일어나요", "25.1초에 미리 저장한 서기 눈높이를 향해 출발해요"),
+        (275, "서 있는 눈높이를 다시 확인해요", "새 눈 위치로 다시 계산해도 목표 관절 각도는 같아요"),
+        (295, "서 있을 때도 눈높이에 맞췄어요", "눈과 화면 사이 거리는 약 54cm예요"),
+        (380, "다시 앉아요", "앉은 자세를 1초 유지하면 화면이 따라가요"),
+        (405, "앉은 눈높이로 화면을 내려요", "40.5초에 새 눈높이에 맞춰 출발해요"),
+        (420, "이동 중 정지를 눌렀어요", "0.5초 만에 멈춰요 (기준 1초 이내)"),
+        (435, "손바닥으로 정지를 풀었어요", "바로 움직이지 않고 “맞출까요?”라고 다시 물어요"),
+        (460, "기댔지만 화면은 그대로예요", "다시 승인을 받을 때까지 기다려요"),
+        (510, "손바닥을 한 번 더 보였어요", "승인을 받아 기댄 자세에 맞춰 다시 움직여요"),
+        (530, "PC 연결이 끊겼어요", "신호가 끊긴 걸 감지해 0.8초 만에 멈춰요"),
+        (545, "화면을 천천히 내려요", "외장 전원으로 움직여요. PC 연결이 끊긴 때부터 복귀까지 18.3초가 걸려요"),
+        (713, "쉬는 자세에 도착했어요", "다시 쓰려면 정지와 PC 재연결을 확인한 뒤 손바닥으로 승인해야 해요"),
+    ]
+    count = 75 * FPS
+    starts = [cue[0] for cue in cues] + [count]
+    if starts[0] != 0 or any(b - a < 1.5 * FPS for a, b in zip(starts, starts[1:])):
+        raise ValueError("모든 설명은 1.5초 이상 보여야 합니다.")
+    return cues, count
 
 
 def annotate(frame, row, i, cues):
     draw = ImageDraw.Draw(frame)
     state = row["state"]
     name, color = STATES[state]
-    draw.rounded_rectangle((14, 12, 574, 94), 12, "#10293f")
-    draw.rounded_rectangle((25, 23, 210, 83), 8, color)
-    draw.text((117, 53), f"{name}  {state}", "white", font(27), anchor="mm")
+    draw.rounded_rectangle((14, 12, 464, 76), 12, "#10293f")
+    draw.rounded_rectangle((21, 19, 170, 69), 8, color)
+    draw.text((96, 44), f"{name}  {state}", "white", font(24), anchor="mm")
     for x, label, value in (
-        (252, "시드", "0"), (343, "시각", row["t"] + "초"),
-        (483, "눈–화면 거리", f'{float(row["dist_m"])*1000:.1f} mm'),
+        (202, "시드", "0"), (278, "시각", row["t"] + "초"),
+        (395, "눈–화면 거리", f'{float(row["dist_m"])*1000:.1f} mm'),
     ):
-        draw.text((x, 34), label, "#bfdbec", font(19), anchor="mm")
-        draw.text((x, 66), value, "white", font(26), anchor="mm")
-    active = [label for start, label in cues if start <= i < start + 25]
-    for j, label in enumerate(reversed(active)):
-        y = 650 - j * 80
-        draw.rounded_rectangle((32, y-35, 318, y+35), 12, "#10293f")
-        draw.rectangle((48, y-16, 53, y+16), "#67ecce")
-        draw.text((180, y), label, "white", font(34), anchor="mm")
+        draw.text((x, 29), label, "#bfdbec", font(19), anchor="mm")
+        draw.text((x, 56), value, "white", font(24), anchor="mm")
+    # 장면 전체를 위에 두고 아래 여백에만 설명을 넣는다.
+    canvas = Image.new("RGB", SIZE, "#10293f")
+    canvas.paste(frame, (112, 0))
+    draw = ImageDraw.Draw(canvas)
+    _, title, detail = next(cue for cue in reversed(cues) if cue[0] <= i)
+    notice = "시뮬레이션 · 사람 위치와 손 신호는 모의 입력"
+    draw.rectangle((32, 615, 38, 699), "#67ecce")
+    draw.text((58, 637), title, "white", font(41), anchor="lm")
+    draw.text((58, 684), detail, "#d8ebf5", font(31), anchor="lm")
+    draw.text((1240, 637), notice, "#80e7d5", font(23), anchor="rm")
+    return canvas
 
 
 def timeline(rows, path):
@@ -117,7 +137,7 @@ def edit(source, out):
     target = out / "demo_0.mp4"
     if source.resolve() == target.resolve():
         raise ValueError("원본과 출력 경로를 분리하세요.")
-    reader = ffmpeg.read_frames(str(source), output_params=["-vf", "scale=1280:720"])
+    reader = ffmpeg.read_frames(str(source), output_params=["-vf", "scale=1056:594"])
     meta = next(reader)
     if meta["fps"] != FPS or meta["source_size"] != (960, 540) or meta["duration"] < 120:
         raise ValueError("시드 0 원본 영상이 필요합니다.")
@@ -126,8 +146,8 @@ def edit(source, out):
     writer.send(None)
     try:
         for i in range(count):
-            frame = Image.frombytes("RGB", SIZE, next(reader))
-            annotate(frame, rows[i], i, cues)
+            frame = Image.frombytes("RGB", (1056, 594), next(reader))
+            frame = annotate(frame, rows[i], i, cues)
             writer.send(frame.tobytes())
     finally:
         writer.close()
