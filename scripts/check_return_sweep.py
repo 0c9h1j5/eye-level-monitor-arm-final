@@ -45,7 +45,7 @@ def grid(j3_min):
             yield [0.0, j2, float(j3), j4, j5, j6]
 
 
-def routes_under_current_rules():
+def routes_under_current_rules(previous=False):
     """230경로의 출발 자세 가운데 지금 운전 규칙(여섯 축 규칙)을 지키는 것과 그 최장 시간."""
     from eye_level_arm.safety.safety import normal_goal, six_axis_ok
     idx = crp.valid_routes()
@@ -53,13 +53,17 @@ def routes_under_current_rules():
     for i in idx:
         route = crp.ROUTES["routes"][i]
         start = crp.waypoints(route)[0]
-        if normal_goal(start) and six_axis_ok(start):
+        if normal_goal(start, returning=previous) and six_axis_ok(start):
             keep.append((crp.timing(route)[0], int(i)))
     return len(idx), keep
 
 
 def main():
+    n, before = routes_under_current_rules(previous=True)
+    print(f"이전 운전 규칙 안 {len(before)}개 최장 {max(before)[0]:.2f} s")
     n, keep = routes_under_current_rules()
+    print(f"운전 범위 밖 출발 {n-len(keep)}개 포함 전체 {n}개 최장 "
+          f"{max(crp.timing(crp.ROUTES['routes'][i])[0] for i in crp.valid_routes()):.2f} s")
     t, i = max(keep)
     print(f"230경로 중 새 운전 규칙 안 {len(keep)}개(밖 {n - len(keep)}개), 그 가운데 최장 {t:.2f} s(경로 {i})")
     for name, lo in (("전 기구 범위", J["j3_min_deg"]), ("J3 운전 범위", J["j3_operating_min_deg"])):

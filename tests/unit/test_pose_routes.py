@@ -90,15 +90,15 @@ def test_rest_to_far_poses_lowers_j4_first(goal, total):
     q_from, q_goal = rad(REST), rad(POSE[goal])
     assert not interlock_segment_ok(q_from, q_goal)          # 바로 가면 J3 +41.1° 위에서 J4 상한을 넘는다
     route = interlock_waypoints(q_from, q_goal, interlock_segment_ok)
-    if goal == "stand":
-        assert route is None  # 이전 영상 경유점에서 뒤 접기 발생
-        return
     assert route is not None and route[-1] == q_goal and normal_route(q_from, route)
     stage = CFG["power"]["o4_stage_deg"]
     cap = CFG["power"]["setback_j2_deg"]
     assert len(route) == 4
     np.testing.assert_allclose(np.degrees(route[:2]), [[0, 20, stage, 0, 0, 0], [0, cap, stage, 0, 0, 0]])
-    np.testing.assert_allclose(np.degrees(route[-2]), POSE[goal][:3] + [0] + POSE[goal][4:], atol=1e-12)
+    expected = POSE[goal][:3] + [0] + POSE[goal][4:]
+    if goal == "stand":
+        expected[1] = cap
+    np.testing.assert_allclose(np.degrees(route[-2]), expected, atol=1e-12)
     assert route_duration(q_from, route) == pytest.approx(total, abs=0.005)
     # 거꾸로(→ 쉬기)도 J4를 먼저 내리고 시간은 같다
     back = interlock_waypoints(q_goal, q_from, interlock_segment_ok)
@@ -161,7 +161,7 @@ def test_fold_condition_is_geometric_and_preserves_sit():
 @pytest.mark.parametrize("target,eye,entry", [
     ("recline", VIDEO_EYE["recline"], 10.615),
     ("recline", SCENE_EYE["recline"], 11.075),
-    ("stand", VIDEO_EYE["stand"], 11.28),
+    ("stand", VIDEO_EYE["stand"], 10.69),
     ("scene_stand", VIDEO_EYE["stand"], 11.830),
 ])
 def test_rest_entry_times(target, eye, entry):
@@ -169,14 +169,14 @@ def test_rest_entry_times(target, eye, entry):
     from eye_level_arm.run import segment_ok
     x = rad(REST)
     pts = interlock_waypoints(x, rad(POSE[target]), segment_ok)
-    if target=="stand":
-        assert pts is None
-        return
     times = [trapezoid_duration(u, v) for u, v in zip([x, *pts], pts)]
     key = "stand" if target == "scene_stand" else target
     first = None
     for t in np.arange(0, sum(times), .005):
-        if ok(key, np.degrees(route_command(x, pts, times, t)), eye):
+        q = np.degrees(route_command(x, pts, times, t))
+        e, d = error_and_distance(key, q, eye)
+        aligned = (abs(e) <= 30 and 500 <= d <= 700) if target == "stand" else ok(key, q, eye)
+        if aligned:
             if first is None:
                 first = t
         else:

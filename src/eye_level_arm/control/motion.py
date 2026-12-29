@@ -154,6 +154,10 @@ def interlock_waypoints(q_from, q_goal, segment_ok):
                       (*extended[:3], 0., 0., 0.), extended):
             if point != path[-1]:
                 path.append(point)
+        # J4만 내리면 화면이 뒤로 접힐 때는 경유각까지 J2를 함께 물린다.
+        from eye_level_arm.safety.safety import front_margin_mm
+        if len(path) >= 3 and front_margin_mm(path[-2]) <= 0:
+            path[-2] = (extended[0], SETBACK, extended[2], 0., 0., 0.)
         if reverse:
             path.reverse()
         return tuple(path[1:]) if all(segment_ok(a, b) for a, b in zip(path, path[1:])) else None

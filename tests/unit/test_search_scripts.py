@@ -20,4 +20,6 @@ def test_return_sweep_includes_operating_floor():
                          capture_output=True, text=True, timeout=600)
     assert out.returncode == 0, out.stderr[-2000:]
     assert "28.12" in out.stdout                 # −85° 경계를 넣은 최장(이전 10° 격자는 28.04)
-    assert "230경로 중 새 운전 규칙 안 101개" in out.stdout and "27.70" in out.stdout
+    assert "이전 운전 규칙 안 101개" in out.stdout and "27.70" in out.stdout
+    assert "230경로 중 새 운전 규칙 안 55개" in out.stdout and "27.60" in out.stdout
+    assert "운전 범위 밖 출발 175개 포함 전체 230개 최장 27.83" in out.stdout
