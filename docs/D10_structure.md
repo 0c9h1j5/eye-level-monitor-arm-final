@@ -1,6 +1,6 @@
 # D10 구조 대응표 — 눈높이 자동 모니터암
 
-10일차 · 작성 개발 · QA 검토 대기 · 상태 작성 · v1.3 · 2026-12-29
+10일차 · 작성 개발 · QA 검토 대기 · 상태 작성 · v1.4 · 2026-12-29
 
 04 Development · 근거 [D06 시스템 구조](D06_architecture.md)(블록도·인터페이스 표), [D06-6 소프트웨어 구조서](D06-6_software.md#모듈-표)(함수 단위 모듈 표), [D09](D09_development.md), [D06-3](D06-3_mechanism.md), [D08](D08_risk.md), [D04](D04_tests.md) · 이 표대로 폴더를 만든다.
 
@@ -53,7 +53,7 @@
 
 ## 시험 파일 배정
 
-아래 표는 `tests/`의 시험 파일 50개를 모았다.
+아래 표는 `tests/`의 시험 파일 55개를 모았다.
 
 이전 장면의 계산 회귀 시험은 최종 외형 모델의 성능 판정에 쓰지 않는다.
 
@@ -109,6 +109,11 @@
 | 단위 `unit/` | test_recheck.py | 복귀 경로 재검사 |
 | 통합 `integration/` | test_outage_refusal.py | 정전 하강 거부와 대기 시간 |
 | 시스템 `system/` | test_run.py | T-33 대본 채점 R-01·02·03·11·12·14·15·18. R-25 전체는 미판정. [30판과 간격 재생](D12_eval.md) |
+| 판단 `fsm/` | test_initial_fault.py | 정전·기동 첫 과부하 |
+| 판단 `fsm/` | test_pulses.py | 단발 신호 순서와 기동·정전·정상 추종 |
+| 통합 `integration/` | test_reserve_stop.py | 잔여 이동 감속과 다음 자세까지 재출발 금지 |
+| 통합 `integration/` | test_leg_anchor.py | 키·자세에 따른 골반·무릎 연결 |
+| 시스템 `system/` | test_sit_grid.py | 55곳 양방향 전환 |
 
 ## 폴더 트리
 
@@ -226,6 +231,8 @@ eye-level-monitor-arm/
 - 회귀 모델의 질량·센서와 최종 사양 값([final_spec.md](final_spec.md))은 별도로 관리한다. [장면 전환 범위](D07_scene.md)를 따른다.
 
 ## 변경 이력
+
+- v1.4 (2026-12-29) 시험 파일 다섯 개를 표에 추가했다.
 
 - v1.3 (2026-12-29) [공개 전 검수와 재시험](D13_checks.md)에 맞춰 장면 검사와 설정 파일을 등록했다.
 

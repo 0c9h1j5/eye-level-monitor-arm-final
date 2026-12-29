@@ -21,3 +21,5 @@ MovePlan.reason으로 대체안 설명 전달. [하강과 경로 시험](../../t
 ## 공개 전 재시험
 
 Command.finish_move의 기본값은 거짓이며 정상 맞춤 완료만 참이다. test_reserve_stop으로 명령을 확인했다. [결과](../D13_checks.md)
+
+test_reserve_stop에서 잔여 이동 표시(finishing)가 판단부까지 전달되는지 부족 경고와 재출발 여부로 확인한다.

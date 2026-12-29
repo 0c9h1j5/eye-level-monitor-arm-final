@@ -1,0 +1,48 @@
+{"t": 0.0, "note": "정전 복귀 확인 생략", "reason": "목표 하강 계획은 검사하며 별도 사람 간격·충돌 판정 함수가 없다"}
+{"t": 0.0, "button": false, "stopped": true}
+{"t": 0.0, "state": "S1", "action": "hold", "message": null, "target": null}
+{"t": 0.5, "state": "S2", "action": "hold", "message": "맞출까요?", "target": null}
+{"t": 1.0, "palm": true}
+{"t": 1.0, "state": "S3", "action": "plan", "message": null, "target": null}
+{"t": 1.002, "eye": [0.0, -0.7608484701692703, 0.4839718693910759], "gaze": [0.0, 1.0, 0.0], "from_rad": [0.0, 0.3490658503988659, 0.9878563566287906, 0.0, 0.0, 0.0], "goal_rad": [0.0, -0.6108652381980153, 0.8203047484373349, -0.13962634015954636, 0.0, 0.0], "drop_mm": 0.0, "plan": "ok", "reason": null, "goal_deg": [0.0, -35.0, 47.0, -8.0, 0.0, 0.0], "durations_s": [4.999999999999999], "joint_speed_deg_s": 0.0}
+{"t": 1.134, "button": false, "stopped": false}
+{"t": 5.76, "state": "S1", "action": "hold", "message": null, "target": null}
+{"t": 6.06, "button": false, "stopped": true}
+{"t": 14.5, "state": "S3", "action": "plan", "message": null, "target": "measured"}
+{"t": 14.502, "eye": [0.0, -1.0462458581432517, 0.18777027654492762], "gaze": [0.0, 0.848048096156426, 0.5299192642332049], "from_rad": [0.0, -0.6108652381980153, 0.8203047484373349, -0.13962634015954636, 0.0, 0.0], "goal_rad": [0.0, 0.3490658503988659, -0.4276056667386107, 0.6370451769779303, 0.0, 0.0], "drop_mm": 0.0, "plan": "ok", "reason": null, "goal_deg": [0.0, 20.0, -24.5, 36.5, 0.0, 0.0], "durations_s": [5.28125], "joint_speed_deg_s": 0.0}
+{"t": 14.624, "button": false, "stopped": false}
+{"t": 19.39, "state": "S1", "action": "hold", "message": null, "target": null}
+{"t": 19.858, "button": false, "stopped": true}
+{"t": 25.1, "state": "S3", "action": "plan", "message": null, "target": "stored"}
+{"t": 25.102, "eye": [0.0, -0.80789, 0.84553], "gaze": [0.0, 1.0, 0.0], "from_rad": [0.0, 0.3490658503988659, -0.4276056667386107, 0.6370451769779303, 0.0, 0.0], "goal_rad": [0.0, -0.10471975511965978, -0.7417649320975901, 0.8377580409572782, 0.0, 0.0], "drop_mm": 50.0, "plan": "ok", "reason": null, "goal_deg": [0.0, -6.0, -42.5, 48.0, 0.0, 0.0], "durations_s": [3.4377582547616425], "joint_speed_deg_s": 0.0}
+{"t": 25.238, "button": false, "stopped": false}
+{"t": 27.864, "button": false, "stopped": true}
+{"t": 27.864, "eye": [0.0, -0.8082829554799552, 0.84553], "gaze": [0.0, 1.0, 0.0], "from_rad": [0.0, -0.033526273437718475, -0.6924771370870176, 0.8062686163671873, 0.0, 0.0], "goal_rad": [0.0, -0.10471975511965978, -0.7417649320975901, 0.8377580409572782, 0.0, 0.0], "drop_mm": 50.0, "plan": "ok", "reason": null, "goal_deg": [0.0, -6.0, -42.5, 48.0, 0.0, 0.0], "durations_s": [1.3616644275593506], "joint_speed_deg_s": 0.495}
+{"t": 27.976, "button": false, "stopped": false}
+{"t": 29.28, "button": false, "stopped": true}
+{"t": 29.28, "state": "S1", "action": "hold", "message": null, "target": null}
+{"t": 40.5, "state": "S3", "action": "plan", "message": null, "target": "measured"}
+{"t": 40.502, "eye": [0.0, -0.7613089763143718, 0.48368355529941626], "gaze": [0.0, 1.0, 0.0], "from_rad": [0.0, -0.10471975511965978, -0.7417649320975901, 0.8377580409572782, 0.0, 0.0], "goal_rad": [0.0, -0.6108652381980153, 0.8203047484373349, -0.13962634015954636, 0.0, 0.0], "drop_mm": 0.0, "plan": "ok", "reason": null, "goal_deg": [0.0, -35.0, 47.0, -8.0, 0.0, 0.0], "durations_s": [6.0], "joint_speed_deg_s": 0.0}
+{"t": 40.624, "button": false, "stopped": false}
+{"t": 42.0, "button": true, "stopped": false}
+{"t": 42.0, "state": "S9", "action": "hold", "message": null, "target": null}
+{"t": 42.42, "button": true, "stopped": true}
+{"t": 42.5, "button": false, "stopped": true}
+{"t": 43.5, "palm": true}
+{"t": 43.5, "state": "S1", "action": "hold", "message": null, "target": null}
+{"t": 43.502, "state": "S2", "action": "hold", "message": "맞출까요?", "target": null}
+{"t": 51.0, "palm": true}
+{"t": 51.0, "state": "S3", "action": "plan", "message": null, "target": null}
+{"t": 51.002, "eye": [0.0, -1.0467117979555918, 0.1874612966694373], "gaze": [0.0, 0.848048096156426, 0.5299192642332049], "from_rad": [0.0, -0.17603015839158462, -0.5216862737238939, 0.7000551932597738, 0.0, 0.0], "goal_rad": [0.0, 0.3490658503988659, -0.4276056667386107, 0.6370451769779303, 0.0, 0.0], "drop_mm": 0.0, "plan": "ok", "reason": null, "goal_deg": [0.0, 20.0, -24.5, 36.5, 0.0, 0.0], "durations_s": [3.698020670996432], "joint_speed_deg_s": 0.0}
+{"t": 51.136, "button": false, "stopped": false}
+{"t": 53.4, "state": "S6", "action": "hold", "message": null, "target": null}
+{"t": 53.788, "button": false, "stopped": true}
+{"t": 53.788, "descend_plan": "ok", "reason": null, "durations_s": [5.291566253585667, 8.889304264517529, 2.1320071635561044, 1.7000000000000017, 1.0]}
+{"t": 53.944, "button": false, "stopped": false}
+{"t": 59.108, "button": false, "stopped": true}
+{"t": 59.188, "button": false, "stopped": false}
+{"t": 68.062, "button": false, "stopped": true}
+{"t": 68.104, "button": false, "stopped": false}
+{"t": 70.158, "button": false, "stopped": true}
+{"t": 70.45, "button": false, "stopped": false}
+{"t": 71.65, "button": false, "stopped": true}
