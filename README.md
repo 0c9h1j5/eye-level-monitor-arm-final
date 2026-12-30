@@ -4,7 +4,7 @@
 
 ## 버전별로 보기
 
-| 버전 | 브랜치 | 한 일 | 날짜 |
+| 버전 | 브랜치 또는 태그 | 한 일 | 날짜 |
 |---|---|---|---|
 | 0.1.0 | [`v0.1.0-first-submission`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.1.0-first-submission) | 첫 제출본. 6축 팔 V3와 1~6일차 문서 | 11/26~12/2 |
 | 0.2.0 | [`v0.2.0-restart-day1-6`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.2.0-restart-day1-6) | 범위를 줄여 다시 시작. 1~6일차 문서와 새 팔 모델 | 12/2~12/3 |
@@ -15,12 +15,13 @@
 | 0.7.0 | [`v0.7.0-final-design`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.7.0-final-design) | 최종 설계, 정전 때 내려오기, 따라가기 | 12/22~12/23 |
 | 0.8.0 | [`v0.8.0-day1-9-review`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.8.0-day1-9-review) | 1~9일차 검토, 화면 2.5 kg, 최종 높이 | 12/28~12/29 |
 | 0.9.0 | [`v0.9.0-day11-demo`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.9.0-day11-demo) | 그래파이트·실버 색, 주먹 정지, 11일차 데모 | 12/29 |
-| 1.0.0 | [`main`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/main) | 현재 모델, 12일차 평가와 13일차 결함 수정 | 12/30 |
+| 1.0.0 | [`v1.0.0`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v1.0.0) | 현재 모델, 12일차 평가와 13일차 결함 수정 | 12/30 |
+| 1.0.1 | [`main`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/main) | 10분 발표 PDF와 3쪽 사용 영상 추가 | 12/30 |
 
 [버전별 변경 기록](CHANGELOG.md) · [13일차 수정과 재시험 결과](docs/D13_final.md)
 
-**옛 버전 보는 법** — 표에서 브랜치를 열거나, 전체를 받은 뒤(약 840 MB) `git switch --detach v0.9.0`처럼 원하는 태그로 이동한다.
-현재 버전만 받으려면 `git clone --single-branch https://github.com/0c9h1j5/eye-level-monitor-arm-final.git`을 쓴다(약 325 MB).
+**옛 버전 보는 법** — 표에서 브랜치나 태그를 열거나, 전체를 받은 뒤(약 907 MB) `git switch --detach v0.9.0`처럼 원하는 태그로 이동한다.
+현재 버전만 받으려면 `git clone --single-branch https://github.com/0c9h1j5/eye-level-monitor-arm-final.git`을 쓴다(약 392 MB).
 
 ![최종 외형 렌더(최종 높이와 그래파이트·실버 배색)](docs/img/final/portfolio/front_hero_43.png)
 
@@ -130,6 +131,6 @@ uv run python -m eye_level_arm.run --seed 0 --out results/new --logs results/new
 
 ## 더 보기
 
-[1~9일차 발표자료(흑백 판 PDF·사용 영상)](발표자료/README.md) · [문서 지도와 일차별 문서](docs/README.md) · [최종 사양 기준표](docs/final_spec.md) · [모델](models/final/README.md) · [설정](config/arm.toml) · [구조 대응표](docs/D10_structure.md) · [작업 규칙](CONTRIBUTING.md)
+[10분 발표 PDF](발표자료/monitor-arm-presentation-10min.pdf) · [3쪽 사용 영상](발표자료/monitor-arm-usage.mp4) · [영상 설명과 1~9일차 흑백 판](발표자료/README.md) · [문서 지도와 일차별 문서](docs/README.md) · [최종 사양 기준표](docs/final_spec.md) · [모델](models/final/README.md) · [설정](config/arm.toml) · [구조 대응표](docs/D10_structure.md) · [작업 규칙](CONTRIBUTING.md)
 
 시험은 판단·안전 논리의 회귀 시험이며 제품 검증이 아니다.
