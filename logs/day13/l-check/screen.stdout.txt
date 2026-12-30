@@ -1,0 +1,8 @@
+('edge', 'recline', 0) Counter({'keep': 4077}) max entry 4.725
+('edge', 'recline', 1) Counter({'refused': 93, 'keep': 33, 'replan': 3}) max entry 3.54
+('edge', 'sit', 0) Counter({'keep': 4077}) max entry 5.3
+('edge', 'sit', 1) Counter({'refused': 93, 'keep': 36}) max entry 5.87
+('grid', 'recline', 0) Counter({'keep': 2353}) max entry 4.12
+('grid', 'recline', 1) Counter({'refused': 21, 'keep': 19, 'replan': 4}) max entry 3.535
+('grid', 'sit', 0) Counter({'keep': 2353}) max entry 5.27
+('grid', 'sit', 1) Counter({'keep': 23, 'refused': 21}) max entry 5.86

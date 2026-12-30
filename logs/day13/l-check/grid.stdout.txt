@@ -1,0 +1,20 @@
+sit 216 refused ['sit_184_0_20.zip', 'sit_185_0_10.zip', 'sit_185_0_20.zip'] failed []
+longest entry (5.7, 'sit_185_0_1.zip')
+max plan ms 1402.3985000094399 over 100 ms 205
+item min mm 44.01831275923836 warning runs/samples 0 0 contacts 0
+person min mm 291.2525317631594 warning runs/samples 0 0 contacts 0
+recline 90 refused ['recline_185.0_0_10.zip', 'recline_185.0_0_20.zip'] failed []
+longest entry (4.6, 'recline_150.0_0_1.zip')
+max plan ms 525.5047000246122 over 100 ms 70
+item min mm 44.01831275923836 warning runs/samples 0 0 contacts 0
+person min mm 180.5346320002808 warning runs/samples 1 1 contacts 0
+wide 48 refused ['sit_185_0_30.zip', 'sit_185_0_40.zip'] failed ['sit_155_0_30.zip', 'sit_155_0_40.zip', 'sit_160_0_30.zip', 'sit_160_0_40.zip', 'sit_165_0_-40.zip', 'sit_165_0_30.zip', 'sit_165_0_40.zip', 'sit_170_0_-40.zip', 'sit_170_0_-30.zip', 'sit_170_0_30.zip', 'sit_170_0_40.zip']
+longest entry (7.3, 'sit_170_0_40.zip')
+max plan ms 134.6858999459073 over 100 ms 16
+item min mm 44.01831275923836 warning runs/samples 0 0 contacts 0
+person min mm 291.2525317631594 warning runs/samples 0 0 contacts 0
+combined 1 refused [] failed []
+longest entry (5.1, 'recline_150_20_-20.zip')
+max plan ms 80.69740002974868 over 100 ms 0
+item min mm 44.01831275923836 warning runs/samples 0 0 contacts 0
+person min mm 184.6026881331841 warning runs/samples 1 2 contacts 0
