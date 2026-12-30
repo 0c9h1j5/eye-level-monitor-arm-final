@@ -15,12 +15,12 @@
 | 0.7.0 | [`v0.7.0-final-design`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.7.0-final-design) | 최종 설계, 정전 때 내려오기, 따라가기 | 12/22~12/23 |
 | 0.8.0 | [`v0.8.0-day1-9-review`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.8.0-day1-9-review) | 1~9일차 검토, 화면 2.5 kg, 최종 높이 | 12/28~12/29 |
 | 0.9.0 | [`v0.9.0-day11-demo`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.9.0-day11-demo) | 그래파이트·실버 색, 주먹 정지, 11일차 데모 | 12/29 |
-| 1.0.0 | [`main`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/main) | 현재 모델, 12일차 평가와 13일차 결함 수정 | 공개 준비 중 |
+| 1.0.0 | [`main`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/main) | 현재 모델, 12일차 평가와 13일차 결함 수정 | 12/30 |
 
 [버전별 변경 기록](CHANGELOG.md) · [13일차 수정과 재시험 결과](docs/D13_final.md)
 
-**옛 버전 보는 법** — 표에서 브랜치를 열거나, 전체를 받은 뒤(약 700 MB) `git switch --detach v0.9.0`처럼 원하는 태그로 이동한다.
-현재 버전만 받으려면 `git clone --single-branch https://github.com/0c9h1j5/eye-level-monitor-arm-final.git`을 쓴다(약 210 MB).
+**옛 버전 보는 법** — 표에서 브랜치를 열거나, 전체를 받은 뒤(약 840 MB) `git switch --detach v0.9.0`처럼 원하는 태그로 이동한다.
+현재 버전만 받으려면 `git clone --single-branch https://github.com/0c9h1j5/eye-level-monitor-arm-final.git`을 쓴다(약 325 MB).
 
 ![최종 외형 렌더(최종 높이와 그래파이트·실버 배색)](docs/img/final/portfolio/front_hero_43.png)
 
