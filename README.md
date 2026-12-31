@@ -1,22 +1,25 @@
 # 눈높이 자동 모니터암
 
+v1.0.2 · 2026-12-31 · [변경 이력](CHANGELOG.md#102)
+
 6축 모니터암의 외형 설계, 경로·토크·전원 계산, 제어·안전 논리와 MuJoCo 최소 통합 실행이다. 실물과 [카메라 인식은 아직 없다](docs/D06-4_drive_sensor_bom_plan.md#사람을-알아보는-방법). 대본으로 눈 위치·손바닥·정지 입력을 넣어 세 자세 이동, PC 정지 입력, PC 연결 끊김을 재생한다. 정전은 별도 통합 시험에도 주입했다. 실행 중 사람과의 거리 감시는 구현하지 않았다.
 
 ## 버전별로 보기
 
 | 버전 | 브랜치 또는 태그 | 한 일 | 날짜 |
 |---|---|---|---|
-| 0.1.0 | [`v0.1.0-first-submission`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.1.0-first-submission) | 첫 제출본. 6축 팔 V3와 1~6일차 문서 | 11/26~12/2 |
-| 0.2.0 | [`v0.2.0-restart-day1-6`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.2.0-restart-day1-6) | 범위를 줄여 다시 시작. 1~6일차 문서와 새 팔 모델 | 12/2~12/3 |
+| 0.1.0 | [`v0.1.0-first-submission`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.1.0-first-submission) | 첫 제출본. 6축 팔 V3와 1\~6일차 문서 | 11/26\~12/2 |
+| 0.2.0 | [`v0.2.0-restart-day1-6`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.2.0-restart-day1-6) | 범위를 줄여 다시 시작. 1\~6일차 문서와 새 팔 모델 | 12/2\~12/3 |
 | 0.3.0 | [`v0.3.0-drive-sensors`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.3.0-drive-sensors) | 모터 힘 계산, 부품표, 센서 | 12/7 |
 | 0.4.0 | [`v0.4.0-safety-exterior4`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.4.0-safety-exterior4) | 외형 4차, 위험 평가, 뒷벽 조건 삭제, 안전 감시 | 12/15 |
 | 0.5.0 | [`v0.5.0-repo-structure`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.5.0-repo-structure) | 10일차 표준 폴더 구조 | 12/17 |
-| 0.6.0 | [`v0.6.0-exterior14-docs`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.6.0-exterior14-docs) | 최종 외형에 맞춰 1~8일차 문서 정리 | 12/22 |
-| 0.7.0 | [`v0.7.0-final-design`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.7.0-final-design) | 최종 설계, 정전 때 내려오기, 따라가기 | 12/22~12/23 |
-| 0.8.0 | [`v0.8.0-day1-9-review`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.8.0-day1-9-review) | 1~9일차 검토, 화면 2.5 kg, 최종 높이 | 12/28~12/29 |
+| 0.6.0 | [`v0.6.0-exterior14-docs`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.6.0-exterior14-docs) | 최종 외형에 맞춰 1\~8일차 문서 정리 | 12/22 |
+| 0.7.0 | [`v0.7.0-final-design`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.7.0-final-design) | 최종 설계, 정전 때 내려오기, 따라가기 | 12/22\~12/23 |
+| 0.8.0 | [`v0.8.0-day1-9-review`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.8.0-day1-9-review) | 1\~9일차 검토, 화면 2.5 kg, 최종 높이 | 12/28\~12/29 |
 | 0.9.0 | [`v0.9.0-day11-demo`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.9.0-day11-demo) | 그래파이트·실버 색, 주먹 정지, 11일차 데모 | 12/29 |
 | 1.0.0 | [`v1.0.0`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v1.0.0) | 현재 모델, 12일차 평가와 13일차 결함 수정 | 12/30 |
-| 1.0.1 | [`main`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/main) | 10분 발표 PDF와 3쪽 사용 영상 추가 | 12/30 |
+| 1.0.1 | [`v1.0.1`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v1.0.1) | 10분 발표 PDF와 3쪽 사용 영상 추가 | 12/30 |
+| 1.0.2 | 이 판 | 판정 조건과 과업·동작 표, 코드 위치 안내 추가 | 12/31 |
 
 [버전별 변경 기록](CHANGELOG.md) · [13일차 수정과 재시험 결과](docs/D13_final.md)
 
@@ -33,7 +36,7 @@
 
 [평가 보고](docs/D12_eval.md) · [결과 그림](docs/img/generated/eval30/results.png) · [결함](docs/D12-1_defects.md) · [30판 결과](logs/eval_v09/results.csv) · [시드별 압축 파일](logs/eval_v09/)
 
-시드 100~129 중 기존 채점은 25/30, 사람·책상·물건의 표본 간격을 더해도 25/30이다. 5판에서 서기 면 오차가 10°를 넘었다. 간격은 실행 뒤 0.1초마다 단순 형상으로 재어 안전 요구 전체는 미판정이다. 12일차 25/30 재현에는 [당시 코드](docs/D12_eval.md) `43d1e94`가 필요하다.
+시드 100\~129 중 기존 채점은 25/30, 사람·책상·물건의 표본 간격을 더해도 25/30이다. 5판에서 서기 면 오차가 10°를 넘었다. 간격은 실행 뒤 0.1초마다 단순 형상으로 재어 안전 요구 전체는 미판정이다. 12일차 25/30 재현에는 [당시 코드](docs/D12_eval.md) `43d1e94`가 필요하다.
 
 ## 13일차 60회 평가
 
@@ -43,11 +46,11 @@
 
 이전 [상승 중 접근과 서기 보정](docs/D13_checks.md#k01k03-서기-접근과-진입)을 수정했다. 두 출발 자세에서 같은 규칙으로 서기를 계획하고, 접근하면 멈춰 자세가 1초 안정될 때까지 기다린다. 169.6 cm는 4.6초에 진입했다. 170 cm에서 선 눈이 등록보다 40 mm 높을 때는 7.3초로 기한을 넘겼다. [L01 수정 전 Windows 재검증](docs/D13_checks.md#서기-계획-windows-재검증)에서 `b44d7dd`의 전체 시험 893개가 통과했다. [기본 대본](logs/day13/k-recheck/episodes/results.csv)과 [앉기 출발](logs/day13/k-recheck/sit-stand/results.csv)은 각각 60/60판이 통과했다. 내림을 50 mm로 고정하면 각각 51/60, 0 mm로 고정하면 각각 0/60이다.
 
-[추가 355판](logs/day13/k-recheck/standing/results.csv) 중 337판이 통과했다. 7판은 내림 한도로 거부했고, 등록 높이와 30~40 mm 차이 나는 11판은 6초를 넘겼다. 서기 계획은 최장 12.7771 ms로 계산 예산 100 ms 안에 들었다. 10 Hz 표본에서 접촉과 간격 위반은 없었지만 접근 예측 경고가 남았다. 실시간 대응과 실물 충돌은 미판정이다.
+[추가 355판](logs/day13/k-recheck/standing/results.csv) 중 337판이 통과했다. 7판은 내림 한도로 거부했고, 등록 높이와 30\~40 mm 차이 나는 11판은 6초를 넘겼다. 서기 계획은 최장 12.7771 ms로 계산 예산 100 ms 안에 들었다. 10 Hz 표본에서 접촉과 간격 위반은 없었지만 접근 예측 경고가 남았다. 실시간 대응과 실물 충돌은 미판정이다.
 
 수정 전 Windows `c0ab0a6`에서 [기본 대본](logs/day13/wrist/episodes/results.csv)과 [앉기 → 서기 대본](logs/day13/wrist/sit-stand/results.csv)은 각각 **60/60판**을 통과했다. 기본 대본은 8개 요구, 앉기 출발은 거리·높이·진입·면 각 4개 요구를 채점했다. 같은 궤적에서 내림을 50 mm로 고정하면 두 대본 모두 51/60, 내림이 없으면 1/60이다.
 
-[수정 전 앉기 출발](logs/day13/direct/sit-stand/results.csv)은 56/60이었다. 손목 회전을 줄인 뒤 기한을 넘겼던 네 판이 4.9~5.7초에 진입했다. 영향을 받은 여덟 판의 면 오차는 0.5°에서 8°로 늘었다. [손목 수정 당시 두 대본의 결과와 한계](docs/D13_checks.md#j01-손목-이동-수정-후-windows-검증)에 최소 간격과 예측 경고를 함께 기록했다. 10 Hz 표본 접촉은 0건이며 충돌과 실시간 대응은 미판정이다.
+[수정 전 앉기 출발](logs/day13/direct/sit-stand/results.csv)은 56/60이었다. 손목 회전을 줄인 뒤 기한을 넘겼던 네 판이 4.9\~5.7초에 진입했다. 영향을 받은 여덟 판의 면 오차는 0.5°에서 8°로 늘었다. [손목 수정 당시 두 대본의 결과와 한계](docs/D13_checks.md#j01-손목-이동-수정-후-windows-검증)에 최소 간격과 예측 경고를 함께 기록했다. 10 Hz 표본 접촉은 0건이며 충돌과 실시간 대응은 미판정이다.
 
 시드 100\~129와 키 150\~185 cm의 시드 200\~229를 사용한다. 기본 대본은 `uv run python scripts/eval30.py --day13 --jobs 4 --out results/basic`, 별도 25초 대본은 `uv run python scripts/eval30.py --day13 --sit-stand --jobs 4 --out results/stand`로 새 폴더에 기록한다. 기본 대본의 R-18은 단절 후 정지와 쉬기 도착까지만 확인했다. 재연결 뒤 새 손바닥 전까지의 정지는 미판정이다.
 
@@ -79,6 +82,21 @@
 - 알려진 한계: 관측이 0.1 s보다 띄엄띄엄 오면 정전 대기 예산(4.0 s)을 마지막 간격만큼 넘을 수 있다.
 - 알려진 한계: 연결 끊김 뒤 하강은 대본 세 가지로만 확인했고, 무작위 순서 시험은 상태 기계만 돌린다.
 
+## 코드가 모여 있는 곳
+
+카메라 인식은 아직 구현하지 않았다. 지금은 대본으로 넣은 눈과 어깨 위치로 자세를 판단한다. [판정 조건](docs/D03_requirements.md#임무와-판정-조건)과 [과업 순서](docs/D06-1_functions.md#임무--과업--동작)에 해당하는 코드는 [src/eye_level_arm/](src/eye_level_arm/)에 있다.
+
+| 하는 일 | 파일 |
+|---|---|
+| 기동 점검 결과 확인 | [control/install.py](src/eye_level_arm/control/install.py) |
+| 자세 변화 판단 | [perception/posture.py](src/eye_level_arm/perception/posture.py) |
+| 승인·출발·정지·대기 결정 | [decision/fsm.py](src/eye_level_arm/decision/fsm.py) |
+| 화면 목표·관절각 계산과 경로 계획 | [control/target.py](src/eye_level_arm/control/target.py) · [control/ik.py](src/eye_level_arm/control/ik.py) · [control/motion.py](src/eye_level_arm/control/motion.py) |
+| 간격 입력·연결·전원·관절 범위 검사 | [safety/safety.py](src/eye_level_arm/safety/safety.py) |
+| 성공·실패·안전 중단 판정 | [logging/judge.py](src/eye_level_arm/logging/judge.py) |
+| 대본 실행과 기울기 등 항목별 채점 | [run.py](src/eye_level_arm/run.py) |
+| 거리·시간·간격 등 기준값 설정 | 저장소 루트의 [config/arm.toml](config/arm.toml) |
+
 ## 실행
 
 > **기본 실행은 Git이 추적하는 `logs/results.csv`에 한 행을 추가하고 해당 시드 상태표를 덮어쓴다.** 아래처럼 두 출력 경로를 함께 지정한다. `-dirty`는 실행 시작 때 src·config·models·scenes·pyproject.toml·uv.lock만 검사한다. 표시가 없어도 실행 중 변경과 설치 환경은 확인할 수 없다.
@@ -106,10 +124,10 @@ uv run python -m eye_level_arm.run --seed 0 --out results/new --logs results/new
 
 | 항목 | 값 | 상태 |
 |---|---|---|
-| 눈–화면 거리 | 0.50~0.70 m | 요구 |
+| 눈–화면 거리 | 0.50\~0.70 m | 요구 |
 | 화면 중심의 기준선 오차 | ±30 mm. 앉기는 눈높이, 기대기는 시선, 서기는 눈 아래 기본 50 mm(앉기·기대기 출발 높이 여유 최대 10 mm 포함, 총 내림 최대 150 mm) | [R-02](docs/D03_requirements.md) |
 | 화면 | 2.5 kg 이하 일체형 | 요구 |
-| J3 운전 범위 | −85°~+56.6°(기구 −164.2°~+58.5°) | 확정 |
+| J3 운전 범위 | −85°\~+56.6°(기구 −164.2°\~+58.5°) | 확정 |
 | J2 5 s 이동 토크 여유 | 22.7 %(전류 한도 대비) | 계산 |
 | 정지 감속 | 150 ms | 사양 |
 | 정전 복귀 기한 | 하강 시작부터 30초. 정전 중 버티는 시간은 합계 4초까지 | 설계 |
@@ -123,7 +141,7 @@ uv run python -m eye_level_arm.run --seed 0 --out results/new --logs results/new
 | 현재 하강 확인 범위 | [13일차](docs/D13_final.md)에 과거 230개 출발 중 100개를 승인했다. 세로 화면 4개를 더한 104개의 전원을 계산했다. 실물 안착은 미확인이다. |
 | 화면 아래 두 센서 사이 근거리 빈틈(50 mm에서 약 248 mm) | 남은 위험 |
 | 따라가기의 잘못 알아챔·옆 사람·아이·반려동물 | 위험 늘어남, 인식 미구현 |
-| 걸쇠 축력(같은 5.55 N·m에 1,233~3,030 N) | 상판별 시험 전 |
+| 걸쇠 축력(같은 5.55 N·m에 1,233\~3,030 N) | 상판별 시험 전 |
 | 정전 중 막혀 4 s를 넘으면 지지 수단 없음(단락 제동으로 천천히 내려앉음) | 남은 위험 |
 | 실제 정지 전류·발열·하중 | 실물 시험 전 |
 
@@ -131,6 +149,6 @@ uv run python -m eye_level_arm.run --seed 0 --out results/new --logs results/new
 
 ## 더 보기
 
-[10분 발표 PDF](발표자료/monitor-arm-presentation-10min.pdf) · [3쪽 사용 영상](발표자료/monitor-arm-usage.mp4) · [영상 설명과 1~9일차 흑백 판](발표자료/README.md) · [문서 지도와 일차별 문서](docs/README.md) · [최종 사양 기준표](docs/final_spec.md) · [모델](models/final/README.md) · [설정](config/arm.toml) · [구조 대응표](docs/D10_structure.md) · [작업 규칙](CONTRIBUTING.md)
+[10분 발표 PDF](발표자료/monitor-arm-presentation-10min.pdf) · [3쪽 사용 영상](발표자료/monitor-arm-usage.mp4) · [영상 설명과 1\~9일차 흑백 판](발표자료/README.md) · [문서 지도와 일차별 문서](docs/README.md) · [최종 사양 기준표](docs/final_spec.md) · [모델](models/final/README.md) · [설정](config/arm.toml) · [구조 대응표](docs/D10_structure.md) · [작업 규칙](CONTRIBUTING.md)
 
 시험은 판단·안전 논리의 회귀 시험이며 제품 검증이 아니다.
