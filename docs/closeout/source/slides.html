@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모니터암의 손짓 인식과 관절 제어</title><!--CSS-->
+<body class="deck">
+<article class="intro"><div class="inside"><div class="label">새싹 팀프로젝트　 /　 1.1.0 검토안</div>
+<h1>눈높이 모니터암<br>명령과 실제 움직임</h1><p>손짓 · 눈 정렬 · 가상 깊이 · 모의 관절 제어</p></div>
+<footer>Windows 모의 시험　 /　 실물과 개인 카메라 미사용</footer></article>
+<article hidden><div class="inside"><h2>주먹이 보인 뒤 모의 관절이 멈추기까지</h2>
+<p>기본 모델은 주먹을 놓쳤지만, 접힌 손가락을 보고 정지를 요청했다.</p><div id="timeline"></div>
+<p>주먹 등장 후 정지까지 <strong>308 ms</strong>가 걸렸고 화면은 약 <strong>3.12 mm</strong> 더 움직였다.</p></div>
+<footer>공개 사진 합성 1건과 MuJoCo 관절 피드백, 전송 지연 40 ms 가정. 실제 추론 지연과 실물 제동거리는 미측정.</footer></article>
+<article hidden><div class="inside"><h2>승인과 정지는 서로 다른 조건을 쓴다</h2>
+<p><code>Signals.update</code>는 한 손의 손가락 네 개가 펴지고 손바닥 점수가 0.8 이상이면 0.3초간 확인한다. 0.55 이상 0.8 미만이면 0.7초간 확인한다.</p>
+<p><code>Replay.tick</code>은 정지키와 주먹을 먼저 처리한다. 정지 뒤 손을 계속 들고 있어도 다시 출발하지 않는다.</p>
+<p><code>Fsm.step</code>이 이동을 승인하면 <code>Executor</code>가 목표각을 만들고 <code>ArmSim</code>이 매 2 ms마다 관절각과 속도를 돌려준다.</p>
+</div><footer>검토안의 영상 판단과 기존 v1.0.2 제어 코드</footer></article>
+<article hidden><div class="inside"><h2>주먹과 일상 동작을 따로 확인했다</h2><div id="actions"></div>
+<p>타자 영상 오정지 1 → 0건. 주먹 사진 누락은 수정 전후 0건이었다. 컵은 손 미검출로 제외했다.</p>
+</div><footer>회귀용 사진 3장과 타자 영상 1편, 독립 사진 2장. 연속적인 실제 주먹과 컵 쥐기 영상의 검출률은 미측정.</footer></article>
+<article hidden><div class="inside"><h2>눈동자만 움직일 때 화면 목표의 흔들림</h2>
+<div class="focus">8.67 mm에서 1.16 mm로</div>
+<p>홍채를 좌우로 2픽셀씩 움직인 모의 관측 30개에서 눈 위치의 좌우 표준편차를 비교했다. 깜박일 때는 눈꼬리만 사용했다.</p>
+<p><code>Mount.screen</code>은 촬영 때의 관절각과 렌즈의 하향 18°를 반영한다. <code>locate</code>는 깊이가 없으면 거리 계산을 거부한다.</p>
+</div><footer>광축 깊이 0.78 m의 모의 관측. 고개 기울기와 안구 회전은 구분해 처리했다.</footer></article>
+<article hidden><div class="inside"><h2>경로에 물체가 들어오면 감속한다</h2>
+<p>가상 깊이에서 추정한 컵과 키보드의 중심 오차는 각각 1.95 mm와 2.45 mm였다.</p>
+<div id="runs"></div></div><footer>MuJoCo 깊이와 모의 관절. 급진입 때 간격 하한이 0 mm여서 충돌 가능성이 남는다.</footer></article>
+<article hidden><div class="inside"><h2>깊이 경고가 빨라도 충돌 여부는 미판정이다</h2>
+<div id="dynamic"></div><p>화면 이동은 회귀 조건에서 6.54 → 5.80 mm, 독립 조건에서 11.47 → 8.46 mm로 줄었다. 네 조건 모두 감지 전과 제동 중 간격 하한이 0이었다.</p>
+</div><footer>깊이 경고가 영상보다 먼저 도착하는 모의 조건. 정지 시각은 재생 시작 기준이다.</footer></article>
+<article hidden><div class="inside"><h2>기대기에서 앉을 때 최저 거리는 27 cm였다</h2>
+<p>키 155 cm 모의 사용자가 25초에 자세를 바꿨다. 아래는 구간별 눈과 화면 중심의 최단 거리다.</p>
+<div id="distance"></div><p>별도 후퇴 시험에서 2초에 명령을 끝낸 뒤에도 관절은 계속 움직였다. 2.1초에 정지 기준을 만족한 뒤에도 J2가 0.02577° 더 움직였다.</p></div>
+<footer>기존 제어 대본의 10 Hz 기록. 후퇴 시험은 키 150 cm.</footer></article>
+<article hidden><div class="inside"><h2>제어기마다 정착과 복귀 결과가 달랐다</h2>
+<div id="tracking"></div>
+<p>기존 방식은 0.362초, PD는 0.194초, PID는 0.168초에 정착했다. P는 3초 안에 정착하지 못했다. PID는 복귀 때 관절 한계를 넘었다.</p>
+</div><footer>MuJoCo 모의 관절 · 같은 계단 입력과 부하, 2 ms 주기, 감쇠 계수 교체. 정착 허용대는 전 축 ±0.05°.</footer></article>
+<article hidden><div class="inside"><h2>기존 대본과 새 인식 시험은 따로 채점했다</h2>
+<div id="baseline"></div>
+<p>기존 규칙은 1초간 연속으로 조건을 충족한 구간의 첫 진입을 본다. 기한이 적용되는 구간은 6초 이내여야 한다.</p>
+<p><span id="regression"></span> 실제 영상의 얼굴·양 어깨 동시 유효는 0/965다. RGB-D·실시간·실물은 미측정이며 모델 전체 이용 조건은 미확인이다.</p></div>
+<footer>Windows 전용 환경 · 기존 대본은 인식기를 거치지 않음 · 두 대본의 평가 항목은 다름</footer></article>
+<article hidden><div class="inside"><h2>후퇴가 막히면 두 번의 새 승인을 기다린다</h2>
+<p>기대기 자세에서 장애물을 치워도 자동으로 출발하지 않았다. 수정 전에는 다시 승인해도 후퇴할 수 없었다.</p>
+<table><thead><tr><th>시간</th><th>수정 후 동작</th><th>J2</th><th>화면 중심 Y</th></tr></thead><tbody>
+<tr><td>0.700초</td><td>경로 차단</td><td>20.00°</td><td>−494.50 mm</td></tr>
+<tr><td>2.000초</td><td>새 손바닥으로 정지 해제</td><td>20.00°</td><td>−494.50 mm</td></tr>
+<tr><td>3.100초</td><td>다음 손바닥으로 후퇴 시작</td><td>20.00°</td><td>−494.50 mm</td></tr>
+<tr><td>5.100초</td><td>2초 후 유지 명령</td><td>11.29°</td><td>−427.45 mm</td></tr>
+</tbody></table>
+<p>5.194초에 정지 기준에 들어간 뒤에도 6초까지 J2가 0.032653° 더 감소했다.</p></div>
+<footer>MuJoCo 단일 사례 · 명령과 같은 시각의 적분 전 표본 · 기존 대본의 J2 변화 −0.02577°와 별개</footer></article>
+<article hidden><div class="inside"><h2>유지 명령 94 ms 뒤에 정지 기준을 충족했다</h2>
+<div id="retry"></div>
+<p>3.100초에 출발한 한 사례다. 5.100초부터 2 ms마다 관찰했다. 5.192초에는 0.507°/s였고 5.194초에 0.497°/s로 낮아졌다.</p></div>
+<footer>정지 기준은 모든 축의 절대 속도가 0.5°/s 미만인 첫 표본이다. 완전 정지 시각은 아니다.</footer></article>
+<article hidden><div class="inside"><h2>다시 막힌 두 사례를 9.500초까지 연장했다</h2>
+<p>장애물이 남은 경우와 200 ms 지난 지도가 도착한 경우 모두 3.100초의 후퇴 요청을 차단했다. 지연과 역순 수신, 영상 시각 불일치가 겹쳤다.</p>
+<div id="extension"></div>
+<p>4.300초에 정지를 풀고 5.400초에 새로 승인했다. 6초 이후에도 손바닥과 장애물 없는 지도를 유지했다.</p></div>
+<footer>이전 6초 표본과 일치 · 모의 입력 10 Hz · 관절 확인 2 ms · 그래프 10 ms</footer></article>
+<article hidden><div class="inside"><h2>두 사례 모두 정지 기준을 2.006초 유지했다</h2>
+<div id="endpoints"></div>
+<p>유지 명령 94 ms 뒤인 7.494초에 정지 기준에 들어갔다. 9.500초까지 새 이동 명령이나 속도 기준 재초과는 없었다.</p></div>
+<footer>두 사례의 측정값이 같아 한 번만 표시 · 최대 오차는 여섯 관절의 목표 대비 절대 오차 중 최댓값</footer></article>
+<article hidden><div class="inside"><h2>목표각과 실제 관절각을 대조했다</h2>
+<div id="axes"></div>
+<p class="note">마지막 명령 오차 0.0000256°를 수정했다. 화면 중심 Y 변화는 목표와 실제 모두 약 67.74 mm였다. 정지 기준 뒤에도 화면은 <span id="tail"></span> mm 더 움직였다.</p></div>
+<footer>추가 이동은 모의 위치 서보의 수렴 구간 · 후퇴 2초와 정지 기준은 유지</footer></article>
+<article hidden><div class="inside"><h2>급진입 상자와 화면판을 별도로 대조했다</h2>
+<p class="note">원래 장면은 접촉 미판정이다. 별도 대조에서 상자는 A 1.460초, B 1.710초에 즉시 나타나 2.400초 직전까지 고정됐다. 제어가 끝난 뒤에만 형상을 비교했다.</p>
+<div id="geometry"></div><p class="note" id="geometry-note"></p></div>
+<footer>2 ms마다 최소 간격을 채점 · 표본 사이와 팔 전체의 충돌 배제 불가 · 실제 접촉력 미측정</footer></article>
+<nav><button id="prev">이전</button><span id="page"></span><button id="next">다음</button></nav>
+<!--JS-->
+<script>
+const pages=[...document.querySelectorAll('article')];let active=0;
+function show(k){active=Math.max(0,Math.min(pages.length-1,k));pages.forEach((p,i)=>p.hidden=i!==active);
+$('prev').disabled=!active;$('next').disabled=active===pages.length-1;$('page').textContent=(active+1)+' / '+pages.length;}
+$('prev').onclick=()=>show(active-1);$('next').onclick=()=>show(active+1);
+onkeydown=e=>{if(e.key==='ArrowLeft')show(active-1);if(e.key==='ArrowRight')show(active+1)};show(0);
+</script></body></html>

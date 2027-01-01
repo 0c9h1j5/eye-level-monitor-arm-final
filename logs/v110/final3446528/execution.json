@@ -1,0 +1,50 @@
+{
+  "revision": "3446528cade3fb57a394ffa682d639e2341e0d72",
+  "manifest_sha256": "aa879fff273631d1a79116cee638b712cdea03239fa370c7ffdb0ce03aa6d450",
+  "commands": {
+    "pytest": [
+      "-m",
+      "pytest",
+      "-n",
+      "6",
+      "-q",
+      "--durations=10",
+      "--ignore=tests/integration/test_retest.py",
+      "--ignore=tests/integration/test_v110.py",
+      "--ignore=tests/integration/test_v110_replay.py",
+      "--junitxml=results\\final3446528\\pytest.xml"
+    ],
+    "basic": [
+      "scripts/eval30.py",
+      "--day13",
+      "--jobs",
+      "3",
+      "--out",
+      "results\\final3446528\\basic"
+    ],
+    "stand": [
+      "scripts/eval30.py",
+      "--day13",
+      "--jobs",
+      "3",
+      "--out",
+      "results\\final3446528\\stand",
+      "--sit-stand"
+    ]
+  },
+  "exit": {
+    "stand": 0,
+    "pytest": 0,
+    "basic": 0
+  },
+  "elapsed_s": {
+    "stand": 1205.0,
+    "pytest": 2309.5,
+    "basic": 2926.39
+  },
+  "pids": {
+    "pytest": 9864,
+    "basic": 18488,
+    "stand": 20332
+  }
+}

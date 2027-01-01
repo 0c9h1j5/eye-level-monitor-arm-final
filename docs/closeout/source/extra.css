@@ -1,0 +1,14 @@
+html{scroll-behavior:smooth}main>header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+main>nav{justify-content:flex-start;flex-wrap:wrap;margin:1.4rem 0 3rem;font-weight:bold}
+main>header span,small{color:#506863}main section{scroll-margin-top:1.4rem}
+main section h3{margin:2.2em 0 .25em}main section p{margin:.8em 0}
+main .lead{font-weight:600;line-height:1.55}main h1{line-height:1.16}
+.source{font-size:.85em;color:#405752}main .evidence{padding-left:1.2em;border-left:4px solid #007462}
+article .inside>p{max-width:44em}article footer{width:88%}
+article .inside>.note{font-size:.88em;color:#30564d}
+article.intro{background:#103d36;color:#fff}
+.intro h1{font-size:2.85em;margin:.8em 0 .65em;line-height:1.24}
+.intro .label{color:#b5ebce;font-size:.86em;font-weight:bold}
+.intro footer{color:#c1ded5}
+.deck #extension svg{max-height:11.5em}
+@media(max-width:700px){main{margin:2em auto}main>p{font-size:1.05em}main>nav{font-size:.92em;gap:.75em}td,th{padding:.4em .18em}main table{font-size:11px}main section{margin-top:1.5em}svg{font-size:21px}}

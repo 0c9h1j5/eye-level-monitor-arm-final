@@ -1,0 +1,7 @@
+False 349 0.08268195452893273 [[0.0, 'S1', 'hold', 'clear', False, False], [0.002, 'S2', 'hold', 'clear', False, False], [0.7, 'S3', 'plan', 'route', True, False], [0.702, 'S9', 'hold', 'route_stop', False, False]] 1.2913135032877513e-20 1.5051426564722014e-22
+.True 349 0.05570246160310125 [[0.0, 'S1', 'hold', 'clear', False, False], [0.002, 'S2', 'hold', 'clear', False, False], [0.7, 'S10', 'hold', 'retreat', True, False], [0.702, 'S9', 'hold', 'route_stop', False, False]] 6.470948819087922e-21 7.719860719047288e-21
+.False 350 0.08268195452893273 [[0.0, 'S1', 'hold', 'clear', False, False], [0.002, 'S2', 'hold', 'clear', False, False], [0.7, 'S3', 'plan', 'route', True, False], [0.702, 'S9', 'hold', 'route_stop', False, False]] 1.2913135032877513e-20 1.5051426564722014e-22
+.True 350 0.05570246160310125 [[0.0, 'S1', 'hold', 'clear', False, False], [0.002, 'S2', 'hold', 'clear', False, False], [0.7, 'S10', 'hold', 'retreat', True, False], [0.702, 'S9', 'hold', 'route_stop', False, False]] 6.470948819087922e-21 7.719860719047288e-21
+..........reapproval [[0.0, 'S1', 'hold', 'clear', False, False], [0.002, 'S2', 'hold', 'clear', False, False], [0.7, 'S3', 'plan', 'route', True, False], [0.702, 'S9', 'hold', 'route_stop', False, False], [2.0, 'S1', 'hold', 'clear', True, False]] 1.2913135032877513e-20 1.5051426564722014e-22
+.
+14 passed in 16.70s

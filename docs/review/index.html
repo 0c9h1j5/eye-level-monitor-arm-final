@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>눈높이 모니터암 연구 기록</title><link rel="stylesheet" href="style.css">
+<body><main><header>새싹 팀프로젝트　 /　 1.1.0 검토안 <a href="slides.html">발표 보기 ↗</a></header>
+<h1>모니터암은 언제 멈췄나</h1>
+<p>공개 사진을 조합한 영상에서 1.50초에 주먹이 등장했다. 기본 모델은 주먹을 놓쳤지만 접힌 손가락을 보고 정지를 요청했다. 모의 관절이 정지 기준을 만족한 시점은 1.808초였다.</p>
+<section><h2>관절 속도와 정지 명령</h2>
+<div id="timeline"></div>
+<p>세로축은 10 ms마다 기록한 여섯 관절 중 가장 빠른 속도다. 세로선은 주먹 등장, 정지 명령, 정지 판정 시점이다. 실제 카메라 지연과 실물 제동거리는 측정하지 않았다.</p>
+<p><a href="../../logs/v110/composite.json">합성 입력 기록</a>　<a href="../../logs/v110/composite_initial.json">첫 합성 실패 기록</a>　<a href="../D14_review.md">입력과 자료 출처</a></p></section>
+<section><h2>주먹과 일상 동작</h2><div id="actions"></div>
+<p>타자 영상 오정지가 1건에서 0건으로 줄었다. 회귀 주먹 사진 2장과 독립 주먹 사진 1장의 누락은 수정 전후 모두 0건이었다. 독립 타자 사진 1장에서도 두 방식 모두 멈추지 않았다. 한 동작에서 여러 프레임이 연속으로 검출돼도 한 번으로 센다. 검출이 전혀 없을 때는 오정지가 없더라도 손을 제대로 봤다고 할 수 없다. 사진과 동영상은 같은 비율로 합치지 않았다.</p>
+<a href="../../logs/v110/actions.json">동작 단위 원자료</a></section>
+<section><h2>깊이와 모의 관절을 연결한 시험</h2>
+<div id="runs"></div><p>빈 지도와 오래된 신호에서는 정지한 뒤 다시 출발하지 않았다. 정지 판정 뒤에도 화면은 0.23 mm가량 이동했다. 급진입 물체의 간격 하한 0 mm는 접촉 가능성을 배제할 수 없다는 뜻이다.</p></section>
+<section><h2>급진입 때 깊이 경고를 먼저 받으면</h2><div id="dynamic"></div>
+<p>정지 시각은 모의 시계 기준이다. 별도 깊이를 먼저 받으면 회귀 조건에서 6.54 → 5.80 mm, 독립 조건에서 11.47 → 8.46 mm로 이동량이 줄었다. 감지 전과 제동 중 모두 간격 하한이 0이라 충돌 여부는 미판정이다. 사람의 눈과 양 어깨 상자만 50 mm 기준으로 확인했다.</p></section>
+<section><h2>제어기별 각도 오차</h2>
+<label>구간 <select id="phase"><option value="step">계단 목표</option><option value="return">복귀</option></select></label>
+<div id="tracking"></div><div id="metrics"></div><p>같은 질량과 2 ms 주기에서 네 방식을 비교했다. 정착은 이후 계속해서 모든 관절 오차가 0.05° 이하인 첫 시점이다. 모든 방식이 동적 토크 제한 38.5 N·m에 닿았다.</p>
+<a href="../../logs/v110/review.json">제어기와 모의 시험 원자료</a></section>
+<section><h2>막힌 후퇴를 다시 요청하면</h2>
+<p>기대기 자세를 유지한 모의 시험 1건이다. 0.700초에 후퇴가 차단되고 0.800초에 장애물이 없는 새 지도를 받았다. 2.000초에 새 손바닥으로 정지를 풀었다. 수정 전에는 3.100초에 다시 승인해도 움직이지 않았다. 수정 후에는 이때부터 5.100초까지 후퇴해 화면 중심 Y가 −494.50 mm에서 −427.45 mm로 변했다.</p>
+<div id="retry"></div>
+<p>5.100초 유지 명령에서 94 ms가 지난 5.194초에 전 축 속도가 처음 0.5°/s 미만이 됐다. 이후에도 6초까지 J2가 0.032646° 더 감소했다. 아래 기존 대본과 초기 조건 및 표본 주기가 다르다.</p>
+<p>별도 두 시험에서는 3.100초에 장애물이 남아 있거나 200 ms 지난 지도가 들어와 후퇴가 차단됐다. 3.200초에 새 지도를 받았지만 재출발하지 않았다. 4.300초 새 승인으로 정지를 풀고 5.400초 다음 승인으로 후퇴했다. 오래된 지도는 수신 순서와 촬영 순서가 달랐고 영상과도 어긋나 지연만의 영향은 분리하지 못했다.</p>
+<p>두 시험 모두 재출발 0.6초 뒤인 6.000초에 관찰을 끝냈다. 당시 S10(후퇴 중)으로 가장 빠른 축은 6.386°/s였다. 후퇴 완료와 정지는 확인하지 않았다. 위 그래프는 3.100초에 출발한 한 사례만 보여 준다.</p>
+<p>두 반례를 포함한 <a href="../../logs/v110/retry/all.txt">Windows 통합 시험 70건</a>이 통과했다. 통합 시험과 기존 대본은 따로 평가했다.</p>
+<p><a href="../../logs/v110/retry/red.txt">수정 전</a>　<a href="../../logs/v110/retry/final.txt">수정 후 궤적</a>　<a href="../D20_file_replay.md">입력과 판정 방법</a></p></section>
+<section><h2>기존 평가와 구간별 거리</h2><div id="baseline"></div><div id="distance"></div>
+<p>fd7f111에서 기존 시험 907개와 두 대본 각 60판이 모두 통과했다. 3446528과 대조해 시험별 판정, 두 CSV와 120개 ZIP 내부 파일이 일치했다. 기존 150 cm 대본에서 후퇴 2초 종료 후 정지 기준에 들어간 뒤에도 J2가 0.02577° 더 감소했다. 표는 서기 목표를 높이에 맞춰 내린 기존 방식의 평가다. 155 cm 사용자가 기대기에서 앉기로 전환한 별도 사례에서는 눈과 화면 중심이 약 27 cm까지 가까워졌다. 끝점 점수만으로 전환 중 거리를 판단할 수 없다.</p>
+<p><a href="../../logs/v110/finalfd7f111/execution.json">명령과 종료 코드</a>　<a href="../../logs/v110/finalfd7f111/basic.csv">기본 대본 60판</a>　<a href="../../logs/v110/finalfd7f111/stand.csv">앉기 출발 60판</a>　<a href="../../logs/v110/finalfd7f111/comparison.json">재시험 대조</a>　<a href="../D19_review.md">재현 방법과 한계</a></p></section>
+<p>공개 영상 두 편에서 얼굴·양 어깨 동시 유효 0/965. 실제 RGB-D, 전신 간격, 실시간 지연과 실물은 미측정이다. 전체 모델 이용 조건은 미확인이다.</p></main><script src="data.js"></script><script src="charts.js"></script></body></html>

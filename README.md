@@ -1,8 +1,54 @@
 # 눈높이 자동 모니터암
 
-v1.0.2 · 2026-12-31 · [변경 이력](CHANGELOG.md#102)
+## 1.1.0 · 파일 인식과 모의 관절 제어
 
-6축 모니터암의 외형 설계, 경로·토크·전원 계산, 제어·안전 논리와 MuJoCo 최소 통합 실행이다. 실물과 [카메라 인식은 아직 없다](docs/D06-4_drive_sensor_bom_plan.md#사람을-알아보는-방법). 대본으로 눈 위치·손바닥·정지 입력을 넣어 세 자세 이동, PC 정지 입력, PC 연결 끊김을 재생한다. 정전은 별도 통합 시험에도 주입했다. 실행 중 사람과의 거리 감시는 구현하지 않았다.
+[입력 준비와 원본 없는 시험](docs/RELEASE_110.md) · [변경 기록](CHANGELOG.md#110) · [손 탐색 비교](docs/D23_search.md)
+
+실제 파일에서 손과 눈을 읽고 가상 깊이와 결합하는 연구용 경로다. 기본 대본은 그대로 실행된다. 실시간 동작이나 실물 안전을 검증하지 않았다. PID는 복귀 중 관절 한도를 넘어 기본 제어기를 유지했다.
+
+[독립 HTML](docs/search-timing/results.html) · [발표 PDF](docs/search-timing/presentation.pdf) · [10분 대본](docs/search-timing/script.txt) · [D23 재현과 채택 판단](docs/D23_search.md) · [같은 구간 비교표](logs/v110/search/comparison.csv)
+
+자동 탐색은 컵 잡기와 손 내림 각 한 건에서 불필요한 정지를 줄였지만, 다른 구도의 주먹을 놓치고 손바닥 승인도 막았다. 기존 동작을 유지했다.
+
+## 이전 실제 영상 진단과 네 기능 발표
+
+[독립 HTML](docs/brief/results.html) · [발표 PDF](docs/brief/presentation.pdf) · [10분 대본](docs/brief/script.txt) · [D22 입력과 재현](docs/D22_rgb.md) · [영상별 로그](logs/v110/rgb/)
+
+기존 965개 표본 모두 얼굴이 검출되지 않았다. 별도 정면 수어는 503/511개에서 얼굴과 양 어깨를 함께 검출했다. 컵을 든 영상에서 오정지 신호 1건이 나왔다. 실제 RGB와 가상 깊이를 결합한 모의 결과는 실측 거리와 구분했다. 아래는 이전 발표와 검증 기록이다.
+
+## 1.1.0 후퇴 종료와 급진입 검증
+
+[첨부용 단일 HTML](docs/closeout/results.html) · [발표 PDF 16장](docs/closeout/presentation.pdf) · [대본](docs/closeout/script.txt) · [D21 재현과 원자료](docs/D21_closeout.md)
+
+`3f54517`에서 [후퇴의 마지막 목표 전달](src/eye_level_arm/review/loop.py)을 수정했다. 두 모의 재시도 모두 후퇴 시작 2초에 유지 명령을 받았고, 94 ms 뒤 정지 기준에 들어가 2.006초간 유지했다. 그동안 화면 중심은 0.282 mm 더 움직였다. 원래 급진입 장면의 접촉 여부는 미판정이다. 별도 채점 장면에서는 상자가 나타난 첫 표본부터 화면판과 겹쳤다.
+
+Windows 전용 환경에서 [기존 907건과 두 대본 각 60판](logs/v110/closeout/regression/comparison.json), [통합 73건](logs/v110/closeout/integration.txt)이 통과했다.
+
+## 1.1.0 이전 로컬 검토안
+
+[결과 페이지](docs/review/index.html) · [발표 보강본](docs/review/slides.html) · [대본](docs/review/script.md) · [측정 파일](logs/v110)
+
+Windows에서 `fd7f111`의 [기존 시험 907개와 두 대본 각 60판](logs/v110/finalfd7f111/comparison.json), [별도 통합 시험 70개](logs/v110/retry/all.txt)가 모두 통과했다. [두 후퇴 재시도 반례](docs/D20_file_replay.md)는 재출발 0.6초 뒤까지 관찰해 후퇴 완료와 정지는 확인하지 못했다.
+
+HTML은 내려받은 저장소에서 직접 연다. 발표는 좌우 방향키로 넘긴다. 아래 검토안은 Windows 전용 폴더에서 공개 파일과 MuJoCo를 사용한다. 개인 카메라와 실물 구동기는 사용하지 않는다.
+
+| 순서 | 설명 | 실제 코드 |
+|---|---|---|
+| [D14](docs/D14_review.md) | 기준 구조, 공개 자료, 개발과 시험 분리 | [다운로드와 해시](scripts/review_assets.py) |
+| [D15](docs/D15_review.md) | 손바닥 승인과 주먹 정지 | [손 신호](src/eye_level_arm/review/vision.py), [동작별 평가](scripts/review_actions.py) |
+| [D16](docs/D16_review.md) | 렌즈, 촬영 각도와 깊이, 홍채와 고개 | [좌표 변환](src/eye_level_arm/review/vision.py) |
+| [D17](docs/D17_review.md) | 가상 깊이와 경로 간격 | [점유 추정](src/eye_level_arm/review/depth.py) |
+| [D18](docs/D18_review.md) | 기존 위치 서보와 P, PD, PID | [제어기](src/eye_level_arm/review/servo.py) |
+| [D19](docs/D19_review.md) | 시험 명령, 비교표와 한계 | [판단과 명령](src/eye_level_arm/review/loop.py), [재생](scripts/review_replay.py) |
+| [D20](docs/D20_file_replay.md) | 파일 서기 등록, 별도 깊이 경고, 정지 궤적 | [재생기](scripts/review_replay.py), [영상 시험](scripts/review_file_trials.py), [궤적 대조](scripts/review_file_check.py) |
+
+[검수 반례와 재시험](tests/integration/test_retest.py)에서 자세 전환과 경고, 정지 후 재승인 시 엔코더와 화면 이동을 확인했다. [동작 비교](logs/v110/actions.json)에서 타자 영상 오정지는 1건에서 0건으로 줄었다. [급진입 비교](docs/D17_review.md)에서 깊이 입력을 앞당겨 추가 이동은 줄었지만 간격 하한이 0이라 충돌 여부는 미판정이다. [검증 기록](logs/v110/audit.json)에서 미측정과 기준 충족을 구분했다.
+
+Windows의 새 프로젝트 전용 복사본에서 PowerShell로 `./scripts/review_windows.ps1`을 실행한다. [D19](docs/D19_review.md)에 기능별 개별 명령이 있다. 기존 발표와 아래 기준 실행은 그대로 보존했다.
+
+## 기준판 v1.0.2 · 2026-12-31 · [변경 이력](CHANGELOG.md#102)
+
+6축 모니터암의 외형 설계, 경로·토크·전원 계산, 제어·안전 논리와 MuJoCo 최소 통합 실행이다. 기준판의 기본 대본에는 실물과 [카메라 인식이 없다](docs/D06-4_drive_sensor_bom_plan.md#사람을-알아보는-방법). 대본으로 눈 위치·손바닥·정지 입력을 넣어 세 자세 이동, PC 정지 입력, PC 연결 끊김을 재생한다. 정전은 별도 통합 시험에도 주입했다. 실행 중 사람과의 거리 감시는 구현하지 않았다.
 
 ## 버전별로 보기
 
@@ -19,7 +65,8 @@ v1.0.2 · 2026-12-31 · [변경 이력](CHANGELOG.md#102)
 | 0.9.0 | [`v0.9.0-day11-demo`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v0.9.0-day11-demo) | 그래파이트·실버 색, 주먹 정지, 11일차 데모 | 12/29 |
 | 1.0.0 | [`v1.0.0`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v1.0.0) | 현재 모델, 12일차 평가와 13일차 결함 수정 | 12/30 |
 | 1.0.1 | [`v1.0.1`](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v1.0.1) | 10분 발표 PDF와 3쪽 사용 영상 추가 | 12/30 |
-| 1.0.2 | 이 판 | 판정 조건과 과업·동작 표, 코드 위치 안내 추가 | 12/31 |
+| 1.0.2 | [v1.0.2](https://github.com/0c9h1j5/eye-level-monitor-arm-final/tree/v1.0.2) | 판정 조건과 과업·동작 표, 코드 위치 안내 추가 | 12/31 |
+| 1.1.0 | 이 판 | 파일 기반 손·눈 인식, 가상 깊이와 제어기 비교 | 공개 후보 |
 
 [버전별 변경 기록](CHANGELOG.md) · [13일차 수정과 재시험 결과](docs/D13_final.md)
 
@@ -73,6 +120,8 @@ v1.0.2 · 2026-12-31 · [변경 이력](CHANGELOG.md#102)
 
 ## 아직 없는 것
 
+아래 목록은 v1.0.2 기본 대본 기준이다. 1.1.0의 별도 파일 입력 경로와 한계는 [시험 안내](docs/RELEASE_110.md)를 참고한다.
+
 - 카메라 인식(사람 상태는 대본 값), 받침 카메라로 쉬는 자세에서 기동.
 - 실행 중 사람·물건과의 간격 계산(`clearances`)과 근접 구역 감속, 최종 메시 장면에서의 실시간 제어. 정지 자세와 계획 경로는 최종 장면에서 계산했고, 최소 장면에서 제어한 동작을 최종 장면에서 재생했다.
 - 별도 실시간 사람 간격 판정 함수. 등록표와 표 밖 J1 회전의 고정 장면 검사는 적용한다. 기록의 “정전 복귀 확인 생략”은 별도 함수가 없다는 뜻이다.
@@ -118,7 +167,7 @@ uv run python -m eye_level_arm.run --seed 0 --out results/new --logs results/new
 | 이동 중 PC 정지 입력부터 정지(R-11) | 0.420 s | 합격(1 s 안) |
 | 이동 중 PC 연결 끊김부터 정지(R-18) | 0.8 s | 합격(1 s 안) |
 | 간격·고개 내밂·숙임·정전·충돌(R-06·08·10·13·19·22) | — | 미판정(이 대본에서 다루지 않음) |
-| 회귀 시험 | `uv run pytest -q` | [Windows 11 검증](docs/D13_checks.md#l01-windows-검증과-전환-중-거리) 907개 통과 |
+| 기준판 회귀 시험 | [1.1.0 시험 구분](docs/RELEASE_110.md) | [Windows 11 검증](docs/D13_checks.md#l01-windows-검증과-전환-중-거리) 907개 통과 |
 
 ## 핵심 수치
 

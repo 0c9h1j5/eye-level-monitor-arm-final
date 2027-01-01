@@ -1,0 +1,29 @@
+python.exe : I0000 00:00:1798748694.435831   18900 hand_gesture_recognizer_graph.cc:257] Custom gesture classifier is n
+ot defined.
+[shell invocation omitted]
+    + CategoryInfo          : NotSpecified: (I0000 00:00:179...is not defined.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1798748694.490224    2552 inference_feedback_manager.cc:121] Feedback manager requires a model with a singl
+e signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798748694.527821   17324 inference_feedback_manager.cc:121] Feedback manager requires a model with a singl
+e signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798748694.530064    5368 inference_feedback_manager.cc:121] Feedback manager requires a model with a singl
+e signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798748694.530462    5368 inference_feedback_manager.cc:121] Feedback manager requires a model with a singl
+e signature inference. Disabling support for feedback tensors.
+W0000 00:00:1798748698.343213   18680 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is
+ only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+palm 50
+lower 7
+fist 41
+palm2 14
+miss 13
+transition 21
+holdout 9
+cup 65
+signA 21
+signB 15
+signS 18
+typing 769

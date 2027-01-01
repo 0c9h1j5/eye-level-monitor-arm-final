@@ -1,0 +1,164 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>눈높이 모니터암의 영상 인식과 관절 제어</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1280px;font-family:"Malgun Gothic",sans-serif;background:#fff;color:#142f30;word-break:keep-all}article{background:#f6f7f1;position:relative;padding:5% 6%;margin:0 0 18px;font-size:clamp(18px,2vw,26px);line-height:1.52}article:first-child{color:white;background:#103d36;padding-block:12%}h1{font-size:2.65em;line-height:1.26}h2{font-size:1.78em;line-height:1.22;letter-spacing:-.045em;margin:0 0 .7em}b,strong,code{color:#006f61}code{font:inherit;font-weight:bold;overflow-wrap:anywhere}p{margin:.76em 0}footer{color:#47675e;font-size:.72em;margin-top:2em;overflow-wrap:anywhere}article:first-child footer{color:#daefe8}table{width:100%;border-collapse:collapse;font-size:.9em;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid #baccc4;text-align:right;padding:.42em .25em}th{text-align:right;color:#34594f}td:first-child,th:first-child{text-align:left}.chart{display:grid;grid-template-columns:20% 55% 25%;gap:12px 0;align-items:center}.chart i{display:block;background:#067668;height:1.2em}.chart span{padding-left:1em;font-weight:bold}em{color:#a3441c;font-style:normal;font-weight:bold}.formula{font-size:1.18em;color:#006f61;font-weight:bold}figure{overflow:auto;margin:0}small{font-size:.8em}
+@media(max-width:700px){table{font-size:15px;white-space:nowrap}.chart{grid-template-columns:24% 44% 32%;font-size:15px}h2{font-size:1.46em}h1{font-size:2em}}
+@page{size:1280px 720px;margin:0}@media print{body{width:1280px}article{margin:0;height:720px;break-after:page;padding:52px 70px;font-size:25px;line-height:1.46}article:last-child{break-after:auto}footer{position:absolute;bottom:30px;left:74px;right:74px;margin:0;font-size:18px}figure{overflow:visible}*{-webkit-print-color-adjust:exact}}
+</style><body>
+<article><small>새싹 팀프로젝트　 /　 1.1.0 검토안</small><h1>눈높이 모니터암<br>영상 인식과 관절 제어</h1>
+<p>손짓으로 이동을 승인하면 화면은 어디까지 움직일까?</p>
+<footer>공개 영상 분석과 Windows MuJoCo 모의 시험　 /　 개인 카메라와 실물 구동기 미사용</footer></article>
+<article><h2>손바닥은 얼마나 오래 보여야 할까?</h2>
+<p>OpenCV가 영상 파일을 RGB로 바꾼다. MediaPipe Gesture Recognizer가 손 모양과 점수, 손 관절 21개를 돌려준다.</p>
+<figure><table><tr><th>한 손만 보일 때</th><th>연속 유지 조건</th><th>10 Hz에서 걸리는 시간</th></tr>
+<tr><td>손바닥 점수 0.80 이상</td><td>0.29초 이상</td><td>약 0.3초</td></tr>
+<tr><td>0.55 이상, 0.80 미만 포함</td><td>0.69초 이상</td><td>약 0.7초</td></tr>
+<tr><td>0.55 미만 또는 두 손</td><td>승인 차단</td><td>다시 확인</td></tr></table></figure>
+<p>엄지를 뺀 네 손가락 모두 손목에서 끝까지의 거리가 중간 관절까지 거리의 <b>1.18배</b>를 넘어야 한다. 한 번 승인하면 손을 계속 펴도 다시 승인하지 않는다.</p>
+<footer>review/vision.py　 video, observation, count_extended, Signals.update　 /　 처음에는 0.19초 이상 손이 없거나 중립 동작이 필요하다.</footer></article>
+<article><h2>주먹은 승인 대기 중에도 정지를 요청한다</h2>
+<p><b>기본 판정</b>　Closed_Fist 점수가 0.45 이상이거나, 이 분류에서 편 손가락이 0개면 곧바로 정지를 요청한다.</p>
+<p><b>예외 판정</b>　분류가 None이고 편 손가락이 없을 때는 네 손끝이 모두 중간 관절보다 손목에 가깝거나 직전 후보가 있어야 한다.</p>
+<p>타자 영상 1편에서 오정지가 <em>1건에서 0건</em>으로 줄었다. 별도 타자 사진 1장은 전후 0건이었다. 주먹 사진 3장도 수정 전후 모두 정지했다.</p>
+<p>컵 사진은 손 검출에 실패해 오정지 평가에서 뺐다. 사진만으로 실제 동작의 누락률을 알 수 없다.</p>
+<footer>vision.py　 Signals.update　 /　 손끝 거리 비율 0.95 미만 또는 0.16초 이내의 후보. 주먹 사진은 회귀 2장, 독립 1장이다.</footer></article>
+<article><h2>손바닥을 찾고도 출발을 막은 이유</h2>
+<p>매번 화면 전체를 보고, 불확실하면 손 주변을 확대했다. 손을 놓치면 직전 위치나 겹치는 네 구역을 다시 봤다. 표는 같은 시각의 <b>해당 손 모양 분류 수</b>다.</p>
+<figure><table><tr><th>가위바위보 영상</th><th>표본 수</th><th>원본</th><th>고정 확대</th><th>자동 탐색</th></tr>
+<tr><td>손바닥 10.8~14.8초</td><td>40</td><td>0</td><td>39</td><td>40</td></tr>
+<tr><td>주먹 17.3~20.4초</td><td>31</td><td>0</td><td>30</td><td>17</td></tr>
+<tr><td>다른 구도 주먹 30.9~31.9초</td><td>10</td><td>0</td><td>0</td><td>0</td></tr></table></figure>
+<p>자동은 첫 구간 원래 속도 50프레임 모두 복수 후보라 승인이 없었다. 같은 손을 두 번 봤는지, 두 사람이 손을 들었는지 몰라 한 손으로 합치지 않았다. <b>타자 오정지 신호도 생겨 원본 방식을 유지했다.</b></p>
+<footer>D23　 review_search.py · Search.run　 /　 약 10 Hz 발췌. 고정은 오른쪽 영역을 90° 돌려 2배 확대한 개발 조건이다.</footer></article>
+<article><h2>손바닥을 내릴 때 정지가 먼저 걸렸다</h2>
+<p>고정 확대 시험의 이동량은 정지 명령부터 관절 정지 기준 진입까지 잰 화면 중심의 누적 거리다. 첫 장면은 뚜렷한 주먹이 보이기 전에 손을 내리던 중 정지했다.</p>
+<figure><table><tr><th>혼합 재생 조건</th><th>승인</th><th>정지 요청</th><th>관절 정지 기준</th><th>정지 명령부터 이동</th></tr>
+<tr><td>실제 손바닥부터</td><td>2.130초</td><td>5.360초</td><td>5.784초</td><td>16.26 mm</td></tr>
+<tr><td>별도 모의 출발과 실제 주먹</td><td>0.740초</td><td>1.402초</td><td>1.722초</td><td>4.31 mm</td></tr></table></figure>
+<p>별도 시험에서는 원본 17.281초의 주먹을 검출했다. 첫 시험의 앞선 정지를 주먹 성공으로 세지 않았다. 연결 시각을 맞추기 전에는 두 시험 모두 시간 초과로 먼저 멈췄다.</p>
+<p>별도 재생에서 자동은 손 내림 오정지를 막았다. 컵 잡기는 원본과 자동 모두 65개 중 62개에서 손을 찾았고, 오정지는 1건에서 0건이 됐다.</p>
+<footer>review_sync_clip.py　 원본 12.38 fps 유지, 가상 전달 40 ms. 시간은 각 모의 실행 기준이며 실제 기기 지연은 미측정이다.</footer></article>
+
+<article><h2>기존 두 주먹 시험의 정지 시각이 다른 이유</h2>
+<p>두 이동량 모두 주먹 등장부터 잰 화면 중심의 누적 거리다. 5쪽과 달리 정지 명령을 전달하기까지 40 ms 동안의 움직임도 포함한다.</p>
+<figure><table><tr><th>시험 입력</th><th>주먹 등장</th><th>정지 명령</th><th>정지 기준 진입</th><th>주먹 등장부터 이동</th></tr>
+<tr><td>사진 합성</td><td>1.500초</td><td>1.540초</td><td>1.808초</td><td>3.12 mm</td></tr>
+<tr><td>모의 손 특징</td><td>1.460초</td><td>1.500초</td><td>1.840초</td><td>6.54 mm</td></tr></table></figure>
+<p>사진 합성은 10 ms 간격이라 이동량의 마지막 표본이 1.800초다. 모의 손 특징은 2 ms 간격으로 1.840초까지 쟀다. 관절 속도와 감속 시작 위치가 달라 두 결과로 인식 성능을 비교할 수 없다.</p>
+<footer>review_replay.py와 review_trials.py　 /　 전달 지연 40 ms 가정. 모든 축의 절대 각속도가 0.5°/s 아래로 내려갈 때를 읽었다.</footer></article>
+<article><h2>기존 965개 표본에서 얼굴을 검출하지 못했다</h2>
+<p>MediaPipe Face Landmarker와 Pose Landmarker로 같은 화면을 분석했다.</p>
+<figure><table><tr><th>영상</th><th>전체</th><th>얼굴 1개</th><th>두 홍채</th><th>왼쪽 어깨</th><th>오른쪽 어깨</th><th>동시</th><th>실측 목표</th></tr>
+<tr><td>가위바위보</td><td>478</td><td>0</td><td>0</td><td>318</td><td>318</td><td>0</td><td>0</td></tr>
+<tr><td>뉴스 그래픽</td><td>487</td><td>0</td><td>0</td><td>3</td><td>3</td><td>0</td><td>0</td></tr>
+<tr><td>스쿼트</td><td>282</td><td>1</td><td>1</td><td>282</td><td>282</td><td>1</td><td>0</td></tr>
+<tr><td>정면 수어</td><td>511</td><td>503</td><td>503</td><td>511</td><td>511</td><td>503</td><td>0</td></tr><tr><td>카페</td><td>106</td><td>93</td><td>93</td><td>106</td><td>106</td><td>93</td><td>0</td></tr></table></figure>
+<p>수어 RGB에 가상 깊이 0.78 m를 더해 20개 모두 목표를 계산했다. 첫 표본을 고정한 혼합 시험에서 9.002초의 기준점 대비 오차는 좌우 −41.95 mm, 앞뒤 −80.01 mm, 높이 +0.007 mm였다. 실측 거리는 없다.</p>
+<footer>review_rgb.py, review_mixed.py　 /　 얼굴과 자세 각각 1개, 양 어깨 가시성 각각 0.6 이상. 혼합 시험 기준점은 눈에서 600 mm 앞이다.</footer></article>
+
+<article><h2>눈동자만 돌릴 때는 화면을 덜 움직인다</h2>
+<p>Face Landmarker에서 양쪽 홍채 중심 468번과 473번을 읽는다. 두 눈의 안팎 눈꼬리로 구한 기준점에서 홍채 중점까지의 변위는 15%만 반영한다. 깜박임 점수가 0.5를 넘으면 기준점만 쓴다.</p>
+<p><b>눈 위치의 좌우 흔들림</b>　표준편차, 모의 관측 30개</p>
+<div class="chart">보정 전<i style="width:96.33%;background:#a3441c"></i><span>8.67 mm</span>보정 후<i style="width:12.89%"></i><span>1.16 mm</span></div>
+<p>고개 방향은 얼굴 회전 행렬로 구한다. 위로 20°를 넘으면 기대기 방향 32°를 쓰며, 실제 응시점을 추정하지 않는다.</p>
+<footer>review/vision.py　 features, locate　 /　 깊이 0.78 m, 홍채만 좌우 2픽셀 이동, 다섯 번에 한 번 깜박임</footer></article>
+<article><h2>화면 위 렌즈에서 본 눈은 어디에 있을까?</h2>
+<p>세로 해상도를 H, 세로 화각을 θ로 두면 f = H / (2 tan(θ/2))다. 영상 중심에서 픽셀 차이가 Δu, Δv이고 광축 깊이가 Z라면 카메라 좌표는 다음과 같다.</p>
+<p class="formula">(Z × Δu / f,　Z × Δv / f,　Z)</p>
+<p>화면 렌즈는 아래로 <b>18°</b> 기울어 있다. 촬영 시각의 여섯 관절각으로 화면 방향을 구하고, 화면 중심에서 렌즈까지의 차이 (0, −2.6, 191.5) mm도 함께 회전시켜 받침 좌표로 옮긴다.</p>
+<figure><svg viewBox="0 0 1100 120" width="100%" role="img" aria-label="화면을 옆에서 본 렌즈와 광축의 위치 관계. 길이는 실제 비례가 아니다."><g stroke="#006f61" stroke-width="4" fill="none"><path d="M150 16V110 M150 18H414" stroke-dasharray="8 6"/><path d="M150 18L414 104"/><circle cx="150" cy="18" r="7" fill="#006f61"/><circle cx="150" cy="100" r="6"/><path d="M259 18A109 109 0 0 1 254 52"/></g><g font-size="23" fill="#142f30"><text x="74" y="26">렌즈</text><text x="28" y="108">화면 중심</text><text x="278" y="47">18°</text><text x="428" y="109">광축</text><text x="428" y="26">패널 정면</text><text x="655" y="65">옆에서 본 위치 관계 (축척 생략)</text></g></svg></figure>
+<p>받침 카메라는 위로 약 15.8°를 본다. 두 카메라의 기준점과 방향이 다르므로 같은 픽셀끼리 깊이를 복사할 수 없다.</p>
+<footer>vision.py　 Camera.world, Mount.screen　 /　 loop.py　 Replay.ingest는 화면 영상과 관절 기록의 시각 차이를 5 ms까지 허용한다.</footer></article>
+<article><h2>앉은 자세에서 화면 중심은 8.50 mm 높았다</h2>
+<p>받침 카메라를 모의한 640 × 360 영상에서 두 눈 (312, 131)과 (327, 131)의 중점은 (319.5, 131)이다. 깊이를 780 mm로 두고 수평으로 600 mm 앞을 기준으로 삼았다.</p>
+<figure><table><tr><th>받침 기준 좌표</th><th>좌우 X (mm)</th><th>앞뒤 Y (mm)</th><th>높이 Z (mm)</th></tr>
+<tr><td>두 눈 중점</td><td>0.00</td><td>−767.42</td><td>484.07</td></tr>
+<tr><td>시선 위 기준점</td><td>0.00</td><td>−167.42</td><td>484.07</td></tr>
+<tr><td>계획한 화면 중심</td><td>0.00</td><td>−172.02</td><td>492.57</td></tr>
+<tr><td>9.000초 모의 관절 피드백</td><td>0.00</td><td>−172.02</td><td>492.57</td></tr></table></figure>
+<p>계획 위치에는 도달했다. 눈과 화면 사이 직선거리는 595.46 mm였다. 기대기는 시선 방향을 기울이고, 서기는 기구 한도에 따라 높이를 낮춘다.</p>
+<footer>control/target.py　 screen_target, motion.py　 plan_move, io/sim.py　 ArmSim.screen　 /　 완전 모의 입력, 적분 직전 표본</footer></article>
+<article><h2>깊이 영상에서 책상을 먼저 찾는다</h2>
+<p>MuJoCo의 가상 카메라가 1.2 m 위에서 아래를 본다. 320 × 240 픽셀의 깊이를 앞서 설명한 방식으로 3차원 점으로 바꾼다.</p>
+<p><b>책상면</b>　관심 영역 높이의 중앙값을 구한다. 그 높이에서 ±5 mm 안에 점이 55% 이상 있어야 수평 책상으로 인정한다.</p>
+<p><b>물체</b>　책상면보다 7 mm 넘게 높은 점을 SciPy로 묶는다. 상자의 아래를 책상까지 채우고 전 방향으로 6 mm 더 넓힌다.</p>
+<figure><table><tr><th>모의 물체</th><th>X 범위 (mm)</th><th>Y 범위 (mm)</th><th>중심 오차</th></tr><tr><td>컵</td><td>194 ~ 283</td><td>−384 ~ −294</td><td>1.95 mm</td></tr><tr><td>키보드</td><td>−226 ~ 126</td><td>−481 ~ −354</td><td>2.45 mm</td></tr></table></figure>
+<footer>review/depth.py　 render, estimate, scipy.ndimage.label　 /　 가상 배치 좌표는 오차 채점에만 사용했다.</footer></article>
+<article><h2>물체를 발견하면 이동 경로를 다시 검사한다</h2>
+<p>현재 관절각에서 목표까지 잘게 나눠 팔과 화면을 감싼 여섯 상자를 움직인다. 각 지점에서 추정 물체와의 간격 하한을 구한다.</p>
+<p class="formula">필요한 간격 55 mm = 기존 40 mm + 여유 15 mm</p>
+<p>경로가 막히면 감속을 요청한다. 깊이가 없거나 150 ms보다 오래됐을 때도 정지한다. 새 깊이가 돌아와도 승인 없이 다시 움직이지 않는다.</p>
+<p>급진입 모의 사례에서는 경고를 앞당겨도 간격 하한이 <em>0 mm</em>였다. 이 하한만으로 접촉 여부를 판정할 수 없다.</p>
+<footer>depth.py　 Map.route_gap, loop.py　 Replay.tick, run.py　 Executor.stop　 /　 연속 충돌 검사와 실제 전신 간격은 미측정</footer></article>
+<article><h2>관절에 힘을 얼마나 줄까?</h2>
+<p>MuJoCo의 기본 위치 서보에는 이미 속도 감쇠가 있다. 비교할 때는 기존 감쇠 계수를 교체했다. 관절마다 2 ms에 한 번씩 오차를 갱신한다.</p>
+<figure><table><tr><th>역할</th><th>J2의 PID 토크 항 (N·m)</th><th>출력에 주는 영향</th></tr>
+<tr><td>P, 현재 오차</td><td>3,000 × e</td><td>멀수록 강하게 당긴다</td></tr>
+<tr><td>I, 누적 오차</td><td>1,200 × I</td><td>계속 남는 오차를 보탠다</td></tr>
+<tr><td>D, 측정 속도</td><td>−165 × 각속도</td><td>움직이는 방향에 제동을 건다</td></tr></table></figure>
+<p>e는 목표각에서 측정각을 뺀 값이다. J2가 정지한 상태에서 목표를 2° 높이면 P만으로 약 104.7 N·m를 요구한다. 모의 출력은 <b>38.5 N·m</b>로 제한한다.</p>
+<footer>review/servo.py　 Servo.__init__, Servo.step　 /　 각도 단위 rad, 속도 rad/s. 기존 J2의 감쇠 계수는 300이다.</footer></article>
+<article><h2>출력 한계에 닿으면 적분을 멈춘다</h2>
+<p class="formula">I후보 = I이전 + 0.002 × e<br>u후보 = 3,000 × e + 1,200 × I후보 − 165 × 측정 속도</p>
+<p>J2에서 |u후보|가 38.5보다 작거나 e × u후보가 음수일 때만 후보를 저장한다. 출력 한계에서 같은 방향으로 오차를 계속 쌓지 않기 위해서다.</p>
+<p>저장한 I를 써서 위치 서보에 <b>목표각 + 1,200 × I / 3,000</b>을 넣는다. 기본 서보의 비례 항이 적분 보정량을 토크로 바꾼다.</p>
+<p>정지 유지와 복귀 시험 시작 때는 누적값을 지운다. P 시험은 속도 감쇠를 0으로, PD 시험은 적분 계수를 0으로 둔다.</p>
+<footer>servo.py　 Servo.step, reset, compare　 /　 J2 예시. 모든 축에서 같은 적분 허용 조건을 각자의 토크 한계에 적용했다.</footer></article>
+<article><h2>PID는 빨랐지만 복귀 중 관절 한계를 넘었다</h2>
+<p>같은 모의 부하에서 J2, J3, J4를 각각 +2°, −2°, +1° 바꿨다. 전 축 오차가 ±0.05° 안에 계속 머문 첫 시각을 비교했다.</p>
+<p><b>계단 목표 정착 시간</b>　P는 3초 안에 정착하지 못했다.</p>
+<div class="chart">기존<i style="width:90.5%"></i><span>362 ms</span>PD<i style="width:48.5%"></i><span>194 ms</span>PID<i style="width:42%;background:#a3441c"></i><span>168 ms</span></div>
+<p>복귀 때도 정착 시간은 같았다. 하지만 1,500개 복귀 표본 중 PID는 <em>1,396개</em>, P는 753개에서 기구 범위를 벗어났다. 기존과 PD는 0개였다.</p>
+<p>한 경로만 시험했기 때문에 기존 제어기를 유지했다. PD는 다른 부하에서 추가 검증할 후보다.</p>
+<footer>servo.py　 compare　 /　 각 구간 3초, 2 ms 간격. 기계적 스토퍼가 없는 모델의 표본 수이며 사고 횟수가 아니다.</footer></article>
+<article><h2>실제 영상과 모의시험에서 확인한 범위</h2>
+<p>영상에서 손 모양과 인체 특징을 읽었다. 화면 이동과 정지 거리는 가상 깊이와 모의 관절로 검증했다. 실제 동기 RGB-D나 실시간 추론 지연, 실물 제동거리는 측정하지 않았다.</p>
+<p><b>기존 시험 907건, 통합 73건, 두 대본 각 60판 통과</b></p>
+<p>기존 대본은 인식기를 거치지 않는다. 6초 안에 조건을 만족하고 1초 유지하는 기존 판정은 그대로다. 155 cm 모의 사례는 자세가 바뀌는 도중 눈과 화면이 약 27 cm까지 가까워졌다.</p>
+<p>실물에 적용하기 전에 동기 깊이와 전신 간격을 다시 검증해야 한다. 모델 전체의 재배포 조건도 미확인이다.</p>
+<footer>기존 Windows 실행 3f54517, 자료 46bd9c2　 /　 이번 영상 진단에서 구동 코드와 정책은 바꾸지 않았다.</footer></article>
+<article><h2>부록 A　후퇴 명령과 관절 정지의 차이</h2>
+<p>재승인 때 장애물이 남거나 오래된 지도가 들어온 두 사례 모두 출발을 막았다. 경로가 비어도 재출발하지 않았다. 정지를 해제하고 새로 승인한 뒤의 두 궤적은 같았다.</p>
+<figure><table><tr><th>시각</th><th>동작</th><th>최대 각속도</th><th>최대 목표 오차</th></tr>
+<tr><td>5.400초</td><td>후퇴 재출발</td><td>0.001°/s 미만</td><td>12.800°</td></tr>
+<tr><td>7.400초</td><td>2초 후 유지 명령</td><td>1.296°/s</td><td>0.126°</td></tr>
+<tr><td>7.494초</td><td>정지 기준 진입</td><td>0.497°/s</td><td>0.048°</td></tr>
+<tr><td>9.500초</td><td>관찰 종료</td><td>0.001°/s 미만</td><td>0.001° 미만</td></tr></table></figure>
+<p>정지 기준에 들기까지 94 ms 더 걸렸다. 이후 2.006초 동안 새 출발은 없었지만 화면이 목표에 수렴하며 0.282 mm 더 움직였다.</p>
+<footer>D21　 review_closeout.py　 /　 후퇴 2초에 유지 명령을 내린다. 정지 기준 진입은 별도 기록한다. 두 모의 사례의 2.094초는 실물 정지 보장이 아니다.</footer></article>
+<article><h2>부록 B　급진입 상자와 화면판의 최소 간격</h2>
+<p>원래 깊이 입력에는 독립적인 연속 위치 기록이 없어 충돌 여부가 미판정이다. 별도 대조에서는 상자가 A 1.460초, B 1.710초에 즉시 나타난 뒤 고정된다고 가정했다.</p>
+<figure><table><tr><th>장면과 지도</th><th>명령 전 최소 간격</th><th>제동 중 최소 간격</th><th>겹친 표본 / 전체</th></tr>
+<tr><td>A 기본</td><td>0 mm</td><td>0 mm</td><td>470 / 470</td></tr>
+<tr><td>A 별도 경고</td><td>0 mm</td><td>0 mm</td><td>470 / 470</td></tr>
+<tr><td>B 기본</td><td>0 mm</td><td>0 mm</td><td>345 / 345</td></tr>
+<tr><td>B 별도 경고</td><td>0 mm</td><td>0 mm</td><td>345 / 345</td></tr></table></figure>
+<p>제어가 끝난 뒤 형상을 비교하니 첫 표본부터 두 상자가 겹쳤다. 간격 0 외에 분리축 검사로도 겹침을 확인했다.</p>
+<footer>D21　 2 ms마다 채점. 표본 사이의 접촉과 팔 전체의 충돌 가능성은 배제할 수 없다. 접촉력은 미측정이다.</footer></article>
+<article><h2>부록 C　손을 다시 찾는 데 든 시간</h2>
+<p>주먹 구간 17.1~20.4초, 원래 속도 41프레임이다. 첫 표본부터 명령과 관절 정지 기준까지 잰 누적 시간이다. <b>추론 시간은 별도 측정</b>해 모의 시계에는 넣지 않았다.</p>
+<figure><table><tr><th>방식</th><th>호출 수</th><th>처리 시간 P95</th><th>명령 / 정지</th><th>첫 입력부터 이동</th></tr>
+<tr><td>원본</td><td>41</td><td>204 ms</td><td>2302 / 2748 ms</td><td>178.78 mm</td></tr>
+<tr><td>고정</td><td>41</td><td>158 ms</td><td>202 / 522 ms</td><td>8.29 mm</td></tr>
+<tr><td>자동</td><td>125</td><td>706 ms</td><td>202 / 522 ms</td><td>8.29 mm</td></tr></table></figure>
+<p>원본은 보조 규칙으로 뒤늦게 멈췄다. 자동은 보조 규칙으로 일찍 멈췄지만, 처리 시간 상위 5%의 경계가 706 ms였다. 150 ms 입력 유효시간을 지킨다는 근거가 없다.</p>
+<footer>D23　 Windows에서 한 차례 순차 실행. 실제 손 영상에 가상 눈·깊이와 40 ms 전달 시간을 적용했다.</footer></article>
+<article><h2>부록 D　컵을 쥔 손과 주먹을 구분할 수 있을까?</h2>
+<p>자동은 분류가 불확실할 때만 네 손끝이 접히고 엄지 끝이 약지 뿌리 가까이에 있어야 정지한다. 두 손 경쟁 검사는 이미 이동 중인 모의 관절에 손바닥과 주먹을 함께 넣었다. 주먹과 별도 정지키는 즉시 처리했다.</p>
+<figure><table><tr><th>한 동작씩 따로 재생</th><th>원본</th><th>고정</th><th>자동</th></tr>
+<tr><td>손 내림 7프레임</td><td>조기 정지</td><td>조기 정지</td><td>정지 없음</td></tr>
+<tr><td>컵 잡기 65프레임</td><td>오정지</td><td>손 미검출</td><td>정지 없음</td></tr>
+<tr><td>다른 구도 주먹 13프레임</td><td>누락</td><td>누락</td><td>누락</td></tr>
+<tr><td>별도 구간 주먹 9프레임</td><td>누락</td><td>누락</td><td>누락</td></tr></table></figure>
+<p>주먹 두 구간은 모두 손 미검출이었다. 전환부터 보면 고정과 자동의 <b>영상 신호 시각은 30.524초</b>다. 모의 첫 입력은 1.200초, 정지 요청은 1.322초, 정지 기준 진입은 1.630초다.</p>
+<footer>D23　 같은 게임의 34초 구간은 조정에 쓰지 않았다. 인물과 환경이 독립된 검증은 아니다. 컵은 별도 카페 영상이다.</footer></article>
+<article><h2>부록 E　별도 수어 영상과 타자 영상</h2>
+<p>가나 수어 S는 규칙을 정하는 데 쓰지 않았다. 손은 고정 영역 밖에 있었다. <b>수어 S에는 정지 의도 정답이 없다.</b></p>
+<figure><table><tr><th>수어 S 18프레임</th><th>손 검출</th><th>주먹 분류</th><th>정지 신호</th></tr>
+<tr><td>원본</td><td>18</td><td>17</td><td>18</td></tr>
+<tr><td>고정</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>자동</td><td>18</td><td>17</td><td>17</td></tr></table></figure>
+<p>원본과 자동 모두 첫 입력 후 40 ms에 정지를 요청했고 332 ms에 정지 기준에 들어갔다. 화면은 첫 입력부터 3.73 mm 움직였다.</p>
+<p>타자 769개 표본의 오정지 신호는 원본 0프레임, 고정은 7프레임, 자동은 1프레임이다. 고정과 자동은 각각 1동작이며 시간 초과로 이미 멈춰 추가 제동은 없었다.</p>
+<footer>D23　 f82e122　 /　 기존 영상의 별도 구간이다. 원본 영상이나 모델 파일은 첨부하지 않았다.</footer></article>
+</body></html>

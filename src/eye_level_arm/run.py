@@ -211,14 +211,14 @@ class Tracking:
         direction = None
         rise = person.eye[2] - self.seated_z if self.seated_z is not None else 0.
         limit = standing["recline_rise_m" if self.from_recline else "sit_rise_m"]
-        returning = (self.from_recline and self.rising and
+        returning = (self.stored is not None and self.from_recline and self.rising and
                      person.eye[1] <= self.stored[0][1] + standing["recline_rise_m"])
         closing = dz < -threshold or (dy > threshold and not returning)
         if held >= CFG["follow"]["approach_hold_s"]:
             self.approached = self.rising = False
         elif closing and (following or (self.rising and (not self.from_recline or rise > limit))):
             self.approached = True
-        if self.rising and moving and rise > limit and not self.approached:
+        if self.stored is not None and self.rising and moving and rise > limit and not self.approached:
             guess = plan_move(q if command is None else command, *self.stored, segment_ok, ratio)
             if guess.result == "ok":
                 direction = any(toward(q, guess.q_goal, x) for x in (person.eye, here))

@@ -1,0 +1,6 @@
+blocked held samples 1004 path after threshold (mm) 0.28158677135010635
+stale held samples 1004 path after threshold (mm) 0.28158677135010635
+object_main samples 470 overlaps 470
+object_fast samples 470 overlaps 470
+late_main samples 345 overlaps 345
+late_fast samples 345 overlaps 345

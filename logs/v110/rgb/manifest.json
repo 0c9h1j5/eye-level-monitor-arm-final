@@ -1,0 +1,180 @@
+{
+  "collected_utc": "2026-12-31T20:18:01.642312+00:00",
+  "runtime_base": "46bd9c251ae3754436dfc6bc7450f372189e45b6",
+  "evidence_commit": "d8a54b2bf98e83469e10d984cd08a67af53ba1ec",
+  "scope": "Retrospective hashes of surviving Windows files only. Commands normalized from run notes. Earlier script variants were not hashed at execution.",
+  "sha256": {
+    "results/assets/abc.webm": "fe1e673df3cd854aaea3214a6c2bb51344ec120a4162a024e5a752d698fa0d27",
+    "results/assets/cafe.mp4": "6d6fa88dc8efb2e7955af90efd5ad05b50b688a861fb25e3040eb1cace487055",
+    "results/assets/coffee.webm": "8ec9c0b030f6df28fcf48f615b3e89086fd490342f5f1b350f5d61c8e23d3b5c",
+    "results/assets/face.task": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+    "results/assets/game.webm": "4d5fec8680b67ee63ae118ab58abf55d53c20a87c1d8e56dda83e484a0e95e17",
+    "results/assets/gesture.task": "97952348cf6a6a4915c2ea1496b4b37ebabc50cbbf80571435643c455f2b0482",
+    "results/assets/news.webm": "adce80e61fa9043116d687bc8f223a9083c63dbdb7b821238331e14d4ee48b25",
+    "results/assets/pose.task": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+    "results/assets/squat.webm": "18c66dcb8323d14a8e0197ea4f379e609b068d9b2cd2233d8b60d8fa5d26fb02",
+    "results/d22/abc.json": "093ca5167596b5bdd6816ffbf180cc5d9edd8c0c89f0d2377041725e4e84b87e",
+    "results/d22/cafe.json": "a55fa176cd1a2f3c71260de93b852fbf5b677cceda172489e75c213adfa8e507",
+    "results/d22/coffee.json": "3e9d9478eafc7b250b52b6b66597f4da91bc8a802e2684fece744a866bab25bf",
+    "results/d22/eye.json": "831408cca3927100e6fce7c646f9d5d5c62f44b93c24e50786d5129893892b1b",
+    "results/d22/game.json": "f1b7d4f90e5b18b66a8e229c5e04233945d39838b71b3904f95cf4af94143b3e",
+    "results/d22/hand.json": "51b63dfe6a44c52994e27caf813a2bb79a609fca0abac9459cf7511c5a3b1f99",
+    "results/d22/mixed.json": "c2d0c6e061ecaa54c4c98307606fcf6d30d3c7d08b066a09b0a7bbf4ea7665ec",
+    "results/d22/native.json": "3c1750501e63eaf4226960cd4875cad74132e0d7595fe88dad13c6b291ebb4a2",
+    "results/d22/news.json": "241403cd7dea3ae76f704b01cb12deb62b032975389a9853752054989237311c",
+    "results/d22/squat.json": "01b3f585d8b055a9f6bdfc8d343ee62ac2ef30c56818b93d33090cbfeca81394",
+    "results/d22/sync.json": "496ac4f85c8fd522a540c948cba7afb67b3b181efa14869e9ec499adc5adc9b1",
+    "scripts/review_assets.py": "c2faba94a513238317f2bae293402566a30292007509a50ab0fdfca8b1ec3cf0",
+    "scripts/review_hand_clip.py": "62d7b66062d645c77cf51ddac0d7b70ad8d499a92148d9949133e54e9f4ba2a0",
+    "scripts/review_mixed.py": "69e1f5ef30f8931099873887e176de058a6c3b0494345de12dff820f8f3aee24",
+    "scripts/review_rgb.py": "a6ddafe94fb8fe76cb56a935f298939d270f6da70f33f5b2515796a48f023dc7",
+    "scripts/review_rgb_path.py": "a2923f0e3a7bd753fa4bb883105434c79f417d8007725297c5b3020a56a4e771",
+    "scripts/review_sync_clip.py": "32b36026bc002b46191aa1128d2e6bdbb4972adfbd284a0dcc0e166e33d9e499",
+    "scripts/review_trials.py": "2d37cfbacee8f0d3e318e8e99f940d249aa30beb864c7f65217c1166a4671411",
+    "src/eye_level_arm/review/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/eye_level_arm/review/depth.py": "bc989cc76c68f452352b93bda035b636b577d7c32194392acfad7a779d85f3f8",
+    "src/eye_level_arm/review/loop.py": "903341a38cf34775e8221c7aa70355ae5dfd1193fe90eaa5d878760d676cdcac",
+    "src/eye_level_arm/review/servo.py": "24472a85f01ae47fb906b7d25bbffac81f5bfd5e657280fcc11e3199dbc3f850",
+    "src/eye_level_arm/review/vision.py": "723918f1a505ea32e69dc6a0e58f499594f2b55a4512ee4e6292021fa7b6a97b"
+  },
+  "calls": [
+    {
+      "command": "python scripts/review_rgb.py game news abc coffee",
+      "conditions": "Full frame, nominal 10 Hz, no depth",
+      "scripts": [
+        "scripts/review_rgb.py"
+      ],
+      "inputs": [
+        "results/assets/game.webm",
+        "results/assets/news.webm",
+        "results/assets/abc.webm",
+        "results/assets/coffee.webm",
+        "results/assets/gesture.task",
+        "results/assets/face.task",
+        "results/assets/pose.task"
+      ],
+      "outputs": [
+        "results/d22/game.json",
+        "results/d22/news.json",
+        "results/d22/abc.json",
+        "results/d22/coffee.json"
+      ],
+      "snapshot_sha256": "db6d80962361bb5699c29aa737ae5325b5cce3717f02e2a77304aa0832122d8c"
+    },
+    {
+      "command": "python scripts/review_rgb.py squat",
+      "conditions": "Full frame, nominal 10 Hz, no depth",
+      "scripts": [
+        "scripts/review_rgb.py"
+      ],
+      "inputs": [
+        "results/assets/squat.webm",
+        "results/assets/gesture.task",
+        "results/assets/face.task",
+        "results/assets/pose.task"
+      ],
+      "outputs": [
+        "results/d22/squat.json"
+      ],
+      "snapshot_sha256": "3c73ceeb90498f63665dcd3242e8715623870bde53d86350a2256978bd5a2804"
+    },
+    {
+      "command": "python scripts/review_rgb.py cafe",
+      "conditions": "Full frame, nominal 10 Hz, no depth",
+      "scripts": [
+        "scripts/review_rgb.py"
+      ],
+      "inputs": [
+        "results/assets/cafe.mp4",
+        "results/assets/gesture.task",
+        "results/assets/face.task",
+        "results/assets/pose.task"
+      ],
+      "outputs": [
+        "results/d22/cafe.json"
+      ],
+      "snapshot_sha256": "178aa073997f7e51b41f56dcd4c3e69df169ae1b13f38d9adfffb405cfdc8772"
+    },
+    {
+      "command": "python scripts/review_rgb_path.py",
+      "conditions": "Synthetic fixture, pre-tick 4500, 9.000 s",
+      "scripts": [
+        "scripts/review_rgb_path.py",
+        "scripts/review_rgb.py"
+      ],
+      "inputs": [],
+      "outputs": [
+        "results/d22/eye.json"
+      ],
+      "snapshot_sha256": "1ee2910081753b87e15685a3e9b78df8936d8f9775d1a4c64f7eef8b47d6d29c"
+    },
+    {
+      "command": "python scripts/review_hand_clip.py",
+      "conditions": "Fixed ROI 9-40 s, nominal 10 Hz",
+      "scripts": [
+        "scripts/review_hand_clip.py",
+        "scripts/review_rgb.py",
+        "scripts/review_rgb_path.py"
+      ],
+      "inputs": [
+        "results/assets/game.webm",
+        "results/assets/gesture.task"
+      ],
+      "outputs": [
+        "results/d22/hand.json"
+      ],
+      "snapshot_sha256": "d1c9a08f06c6bcd4c44f9e01b184ee73950ec3cf3096cbabda878922681c0430"
+    },
+    {
+      "command": "python scripts/review_hand_clip.py --native",
+      "conditions": "Fixed ROI 9-40 s, native fps",
+      "scripts": [
+        "scripts/review_hand_clip.py",
+        "scripts/review_rgb.py",
+        "scripts/review_rgb_path.py"
+      ],
+      "inputs": [
+        "results/assets/game.webm",
+        "results/assets/gesture.task"
+      ],
+      "outputs": [
+        "results/d22/native.json"
+      ],
+      "snapshot_sha256": "0c8a6c9827b435ccd28b4ae5bdbd1ab3499a68d6fad7d341eb365f38d4bb850c"
+    },
+    {
+      "command": "python scripts/review_sync_clip.py",
+      "conditions": "First recorded input at sim 1.200 s; 40 ms delay",
+      "scripts": [
+        "scripts/review_sync_clip.py",
+        "scripts/review_rgb.py",
+        "scripts/review_rgb_path.py"
+      ],
+      "inputs": [
+        "results/d22/native.json"
+      ],
+      "outputs": [
+        "results/d22/sync.json"
+      ],
+      "snapshot_sha256": "a612347bf9867527903ccbf26673801e6b8a8187fce97541d3e9349ee99ac246"
+    },
+    {
+      "command": "python scripts/review_mixed.py",
+      "conditions": "First valid sample fixed, 45 deg, 0.78 m synthetic depth, post 4501 ticks, 9.002 s",
+      "scripts": [
+        "scripts/review_mixed.py",
+        "scripts/review_rgb.py"
+      ],
+      "inputs": [
+        "results/assets/abc.webm",
+        "results/assets/gesture.task",
+        "results/assets/face.task",
+        "results/assets/pose.task"
+      ],
+      "outputs": [
+        "results/d22/mixed.json"
+      ],
+      "snapshot_sha256": "9f9fd28996c858e00259a42251f5f170874a369cc672f54b255e6792a2a038cc"
+    }
+  ]
+}

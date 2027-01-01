@@ -1,0 +1,42 @@
+bringing up nodes...
+bringing up nodes...
+
+FFFFF                                                                    [100%]
+================================== FAILURES ===================================
+_________________________ test_natural_stop[approach] _________________________
+[gw2] win32 -- Python 3.12.14 <project>\.venv\Scripts\python.exe
+tests\integration\test_file_path.py:41: in test_natural_stop
+    assert r["stop_command"] is not None, r["events"]
+E   AssertionError: [[0.04, 'S1', 'hold', 'clear', False, False], [0.042, 'S2', 'hold', 'clear', False, False], [0.74, 'S3', 'plan', 'clea... 'clear', False, False], [1.64, 'S1', 'hold', 'clear', False, False], [2.64, 'S3', 'plan', 'clear', False, False], ...]
+E   assert None is not None
+_________________________ test_natural_stop[shoulder] _________________________
+[gw1] win32 -- Python 3.12.14 <project>\.venv\Scripts\python.exe
+tests\integration\test_file_path.py:41: in test_natural_stop
+    assert r["stop_command"] is not None, r["events"]
+E   AssertionError: [[0.04, 'S1', 'hold', 'clear', False, False], [0.042, 'S2', 'hold', 'clear', False, False], [0.74, 'S3', 'plan', 'clea...ve', 'clear', False, False], [3.34, 'S1', 'hold', 'clear', False, False], [5.242, 'S9', 'hold', 'clear', False, False]]
+E   assert None is not None
+______________________________ test_early_alert _______________________________
+[gw1] win32 -- Python 3.12.14 <project>\.venv\Scripts\python.exe
+tests\integration\test_file_path.py:59: in test_early_alert
+    r=module.synchronized(records(tmp_path,"depth"),tmp_path,alerts=[path])
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: synchronized() got an unexpected keyword argument 'alerts'
+___________________________ test_natural_stop[head] ___________________________
+[gw0] win32 -- Python 3.12.14 <project>\.venv\Scripts\python.exe
+tests\integration\test_file_path.py:41: in test_natural_stop
+    assert r["stop_command"] is not None, r["events"]
+E   AssertionError: [[0.04, 'S1', 'hold', 'clear', False, False], [0.042, 'S2', 'hold', 'clear', False, False], [7.84, 'S3', 'plan', 'clea...', 'clear', False, False], [10.34, 'S1', 'hold', 'clear', False, False], [12.442, 'S9', 'hold', 'clear', False, False]]
+E   assert None is not None
+____________________________ test_standing_motion _____________________________
+[gw0] win32 -- Python 3.12.14 <project>\.venv\Scripts\python.exe
+tests\integration\test_file_path.py:51: in test_standing_motion
+    r=module.synchronized(records(tmp_path,"rise"),tmp_path,standing_frame=0)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: synchronized() got an unexpected keyword argument 'standing_frame'
+=========================== short test summary info ===========================
+FAILED tests/integration/test_file_path.py::test_natural_stop[approach] - Ass...
+FAILED tests/integration/test_file_path.py::test_natural_stop[shoulder] - Ass...
+FAILED tests/integration/test_file_path.py::test_early_alert - TypeError: syn...
+FAILED tests/integration/test_file_path.py::test_natural_stop[head] - Asserti...
+FAILED tests/integration/test_file_path.py::test_standing_motion - TypeError:...
+5 failed in 27.92s

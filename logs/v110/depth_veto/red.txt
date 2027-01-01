@@ -1,0 +1,56 @@
+False 349 0.08268195452893273 [[0.0, 'S1', 'hold', 'clear', False, False], [0.002, 'S2', 'hold', 'clear', False, False], [0.7, 'S3', 'plan', 'clear', True, False], [0.702, 'S3', 'move', 'clear', False, False]] 4.44040457287894 23.18412167936923
+FTrue 349 0.05570246160310125 [[0.0, 'S1', 'hold', 'clear', False, False], [0.002, 'S2', 'hold', 'clear', False, False], [0.7, 'S10', 'retreat', 'clear', True, False]] 6.449675373435564 33.16415140260348
+FFalse 350 0.08268195452893273 [[0.0, 'S1', 'hold', 'clear', False, False], [0.002, 'S2', 'hold', 'clear', False, False], [0.7, 'S3', 'plan', 'clear', True, False], [0.702, 'S3', 'move', 'clear', False, False]] 4.44040457287894 23.18412167936923
+FTrue 350 0.05570246160310125 [[0.0, 'S1', 'hold', 'clear', False, False], [0.002, 'S2', 'hold', 'clear', False, False], [0.7, 'S10', 'retreat', 'clear', True, False]] 6.449675373435564 33.16415140260348
+F
+================================== FAILURES ===================================
+__________________ test_alert_before_or_with_plan[349-False] __________________
+tests\integration\test_depth_veto.py:50: in test_alert_before_or_with_plan
+    assert np.ptp(np.degrees(q),axis=0).max()<1e-6,arm.events
+E   AssertionError: [[0.0, 'S1', 'hold', 'clear', False, False], [0.002, 'S2', 'hold', 'clear', False, False], [0.7, 'S3', 'plan', 'clear', True, False], [0.702, 'S3', 'move', 'clear', False, False]]
+E   assert np.float64(4.44040457287894) < 1e-06
+E    +  where np.float64(4.44040457287894) = <built-in method max of numpy.ndarray object at 0x000001EADD434BD0>()
+E    +    where <built-in method max of numpy.ndarray object at 0x000001EADD434BD0> = array([6.29751539e-08, 4.44040457e+00, 4.19111311e+00, 3.20032798e+00,\n       2.00817332e-09, 2.63410941e-10]).max
+E    +      where array([6.29751539e-08, 4.44040457e+00, 4.19111311e+00, 3.20032798e+00,\n       2.00817332e-09, 2.63410941e-10]) = <function ptp at 0x000001EADB59CD30>(array([[ 8.40597470e-25, -3.50000000e+01,  4.70000000e+01,\n        -8.00000000e+00, -6.55974828e-25, -2.87753055e-23],...8, -3.05595954e+01,  4.28088869e+01,\n        -1.12003280e+01, -1.67769112e-11,  4.88029660e-11]],\n      shape=(901, 6)), axis=0)
+E    +        where <function ptp at 0x000001EADB59CD30> = np.ptp
+E    +        and   array([[ 8.40597470e-25, -3.50000000e+01,  4.70000000e+01,\n        -8.00000000e+00, -6.55974828e-25, -2.87753055e-23],...8, -3.05595954e+01,  4.28088869e+01,\n        -1.12003280e+01, -1.67769112e-11,  4.88029660e-11]],\n      shape=(901, 6)) = <ufunc 'degrees'>(array([[ 1.46711935e-26, -6.10865238e-01,  8.20304748e-01,\n        -1.39626340e-01, -1.14489206e-26, -5.02223825e-25],...9, -5.33365558e-01,  7.47156025e-01,\n        -1.95482601e-01, -2.92812339e-13,  8.51772441e-13]],\n      shape=(901, 6)))
+E    +          where <ufunc 'degrees'> = np.degrees
+__________________ test_alert_before_or_with_plan[349-True] ___________________
+tests\integration\test_depth_veto.py:50: in test_alert_before_or_with_plan
+    assert np.ptp(np.degrees(q),axis=0).max()<1e-6,arm.events
+E   AssertionError: [[0.0, 'S1', 'hold', 'clear', False, False], [0.002, 'S2', 'hold', 'clear', False, False], [0.7, 'S10', 'retreat', 'clear', True, False]]
+E   assert np.float64(6.449675373435564) < 1e-06
+E    +  where np.float64(6.449675373435564) = <built-in method max of numpy.ndarray object at 0x000001EADD4B4B10>()
+E    +    where <built-in method max of numpy.ndarray object at 0x000001EADD4B4B10> = array([6.50268929e-08, 4.43463791e+00, 6.44967537e+00, 3.21703711e+00,\n       7.59590785e-09, 4.21305145e-09]).max
+E    +      where array([6.50268929e-08, 4.43463791e+00, 6.44967537e+00, 3.21703711e+00,\n       7.59590785e-09, 4.21305145e-09]) = <function ptp at 0x000001EADB59CD30>(array([[ 4.64445600e-24,  2.00000000e+01, -2.45000000e+01,\n         3.65000000e+01, -2.01606594e-23, -1.65202809e-23],...8,  1.55653621e+01, -1.80503246e+01,\n         3.97170370e+01, -5.02429284e-09, -2.98075212e-09]],\n      shape=(901, 6)), axis=0)
+E    +        where <function ptp at 0x000001EADB59CD30> = np.ptp
+E    +        and   array([[ 4.64445600e-24,  2.00000000e+01, -2.45000000e+01,\n         3.65000000e+01, -2.01606594e-23, -1.65202809e-23],...8,  1.55653621e+01, -1.80503246e+01,\n         3.97170370e+01, -5.02429284e-09, -2.98075212e-09]],\n      shape=(901, 6)) = <ufunc 'degrees'>(array([[ 8.10610492e-26,  3.49065850e-01, -4.27605667e-01,\n         6.37045177e-01, -3.51869886e-25, -2.88333295e-25],...0,  2.71666818e-01, -3.15037596e-01,\n         6.93193064e-01, -8.76904527e-11, -5.20239387e-11]],\n      shape=(901, 6)))
+E    +          where <ufunc 'degrees'> = np.degrees
+__________________ test_alert_before_or_with_plan[350-False] __________________
+tests\integration\test_depth_veto.py:50: in test_alert_before_or_with_plan
+    assert np.ptp(np.degrees(q),axis=0).max()<1e-6,arm.events
+E   AssertionError: [[0.0, 'S1', 'hold', 'clear', False, False], [0.002, 'S2', 'hold', 'clear', False, False], [0.7, 'S3', 'plan', 'clear', True, False], [0.702, 'S3', 'move', 'clear', False, False]]
+E   assert np.float64(4.44040457287894) < 1e-06
+E    +  where np.float64(4.44040457287894) = <built-in method max of numpy.ndarray object at 0x000001EADD4A9290>()
+E    +    where <built-in method max of numpy.ndarray object at 0x000001EADD4A9290> = array([6.29751539e-08, 4.44040457e+00, 4.19111311e+00, 3.20032798e+00,\n       2.00817332e-09, 2.63410941e-10]).max
+E    +      where array([6.29751539e-08, 4.44040457e+00, 4.19111311e+00, 3.20032798e+00,\n       2.00817332e-09, 2.63410941e-10]) = <function ptp at 0x000001EADB59CD30>(array([[ 8.40597470e-25, -3.50000000e+01,  4.70000000e+01,\n        -8.00000000e+00, -6.55974828e-25, -2.87753055e-23],...8, -3.05595954e+01,  4.28088869e+01,\n        -1.12003280e+01, -1.67769112e-11,  4.88029660e-11]],\n      shape=(901, 6)), axis=0)
+E    +        where <function ptp at 0x000001EADB59CD30> = np.ptp
+E    +        and   array([[ 8.40597470e-25, -3.50000000e+01,  4.70000000e+01,\n        -8.00000000e+00, -6.55974828e-25, -2.87753055e-23],...8, -3.05595954e+01,  4.28088869e+01,\n        -1.12003280e+01, -1.67769112e-11,  4.88029660e-11]],\n      shape=(901, 6)) = <ufunc 'degrees'>(array([[ 1.46711935e-26, -6.10865238e-01,  8.20304748e-01,\n        -1.39626340e-01, -1.14489206e-26, -5.02223825e-25],...9, -5.33365558e-01,  7.47156025e-01,\n        -1.95482601e-01, -2.92812339e-13,  8.51772441e-13]],\n      shape=(901, 6)))
+E    +          where <ufunc 'degrees'> = np.degrees
+__________________ test_alert_before_or_with_plan[350-True] ___________________
+tests\integration\test_depth_veto.py:50: in test_alert_before_or_with_plan
+    assert np.ptp(np.degrees(q),axis=0).max()<1e-6,arm.events
+E   AssertionError: [[0.0, 'S1', 'hold', 'clear', False, False], [0.002, 'S2', 'hold', 'clear', False, False], [0.7, 'S10', 'retreat', 'clear', True, False]]
+E   assert np.float64(6.449675373435564) < 1e-06
+E    +  where np.float64(6.449675373435564) = <built-in method max of numpy.ndarray object at 0x000001EADEC301B0>()
+E    +    where <built-in method max of numpy.ndarray object at 0x000001EADEC301B0> = array([6.50268929e-08, 4.43463791e+00, 6.44967537e+00, 3.21703711e+00,\n       7.59590785e-09, 4.21305145e-09]).max
+E    +      where array([6.50268929e-08, 4.43463791e+00, 6.44967537e+00, 3.21703711e+00,\n       7.59590785e-09, 4.21305145e-09]) = <function ptp at 0x000001EADB59CD30>(array([[ 4.64445600e-24,  2.00000000e+01, -2.45000000e+01,\n         3.65000000e+01, -2.01606594e-23, -1.65202809e-23],...8,  1.55653621e+01, -1.80503246e+01,\n         3.97170370e+01, -5.02429284e-09, -2.98075212e-09]],\n      shape=(901, 6)), axis=0)
+E    +        where <function ptp at 0x000001EADB59CD30> = np.ptp
+E    +        and   array([[ 4.64445600e-24,  2.00000000e+01, -2.45000000e+01,\n         3.65000000e+01, -2.01606594e-23, -1.65202809e-23],...8,  1.55653621e+01, -1.80503246e+01,\n         3.97170370e+01, -5.02429284e-09, -2.98075212e-09]],\n      shape=(901, 6)) = <ufunc 'degrees'>(array([[ 8.10610492e-26,  3.49065850e-01, -4.27605667e-01,\n         6.37045177e-01, -3.51869886e-25, -2.88333295e-25],...0,  2.71666818e-01, -3.15037596e-01,\n         6.93193064e-01, -8.76904527e-11, -5.20239387e-11]],\n      shape=(901, 6)))
+E    +          where <ufunc 'degrees'> = np.degrees
+=========================== short test summary info ===========================
+FAILED tests/integration/test_depth_veto.py::test_alert_before_or_with_plan[349-False]
+FAILED tests/integration/test_depth_veto.py::test_alert_before_or_with_plan[349-True]
+FAILED tests/integration/test_depth_veto.py::test_alert_before_or_with_plan[350-False]
+FAILED tests/integration/test_depth_veto.py::test_alert_before_or_with_plan[350-True]
+4 failed in 7.83s

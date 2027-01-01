@@ -1,0 +1,28 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+........................................................................ [ 31%]
+........................................................................ [ 39%]
+........................................................................ [ 47%]
+........................................................................ [ 55%]
+........................................................................ [ 63%]
+........................................................................ [ 71%]
+........................................................................ [ 79%]
+........................................................................ [ 87%]
+........................................................................ [ 95%]
+...........................................                              [100%]
+============================ slowest 10 durations =============================
+943.94s call     tests/fsm/test_fsm_invariants.py::test_invariants_hold_on_random_sequences[0.002]
+635.21s call     tests/integration/test_exterior_v4.py::test_check_paths_all_moves_pass_and_stop_distances
+476.11s call     tests/integration/test_hold.py::test_early_detection_keeps_person_gap
+416.94s call     tests/fsm/test_fsm_invariants.py::test_invariants_hold_on_random_sequences[0.1]
+339.93s call     tests/integration/test_return_paths.py::test_reserve_4s6p_passes_all_230_retimed_routes
+263.15s setup    tests/system/test_run.py::test_replanning_waits_for_joints_to_stop
+262.48s call     tests/system/test_run.py::test_tilt_failure_kept_in_episode_summary[7]
+261.58s setup    tests/system/test_run.py::test_raw_height[-30.0]
+260.27s setup    tests/system/test_run.py::test_score_matches_episode_alignment_boundaries[0.6-30.01-6.0-R-02]
+254.84s call     tests/system/test_run.py::test_second_script_press[51.5-52.0-52.2]
+907 passed in 2305.94s (0:38:25)

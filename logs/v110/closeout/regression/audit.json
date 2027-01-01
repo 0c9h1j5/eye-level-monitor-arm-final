@@ -1,0 +1,105 @@
+{
+  "basic": {
+    "passed": 60,
+    "passed_0mm": 0,
+    "passed_50mm": 51,
+    "passed_with_samples": 60,
+    "latest_stand_entry_s": 4.4
+  },
+  "stand": {
+    "passed": 60,
+    "passed_0mm": 0,
+    "passed_50mm": 51,
+    "passed_with_samples": 60,
+    "latest_stand_entry_s": 5.6
+  },
+  "clearance": {
+    "clean": {
+      "person": "margin_met",
+      "item": "margin_met"
+    },
+    "fist": {
+      "person": "margin_met",
+      "item": "margin_met"
+    },
+    "key": {
+      "person": "margin_met",
+      "item": "margin_met"
+    },
+    "object": {
+      "person": "margin_met",
+      "item": "indeterminate"
+    },
+    "old": {
+      "person": "margin_met",
+      "item": "unmeasured"
+    },
+    "missing": {
+      "person": "margin_met",
+      "item": "unmeasured"
+    },
+    "late": {
+      "person": "margin_met",
+      "item": "indeterminate"
+    },
+    "object_fast": {
+      "person": "margin_met",
+      "item": "indeterminate"
+    },
+    "late_fast": {
+      "person": "margin_met",
+      "item": "indeterminate"
+    }
+  },
+  "all_margins_verified": false,
+  "j2_change_deg": [
+    -0.053602539999999976,
+    -0.025773229999998648
+  ],
+  "actions": {
+    "regression": {
+      "base_stop": {
+        "missed": 1,
+        "false_stops": 0,
+        "unseen": 1
+      },
+      "previous_stop": {
+        "missed": 0,
+        "false_stops": 1,
+        "unseen": 1
+      },
+      "fused_stop": {
+        "missed": 0,
+        "false_stops": 0,
+        "unseen": 1
+      }
+    },
+    "independent": {
+      "base_stop": {
+        "missed": 1,
+        "false_stops": 0,
+        "unseen": 0
+      },
+      "previous_stop": {
+        "missed": 0,
+        "false_stops": 0,
+        "unseen": 0
+      },
+      "fused_stop": {
+        "missed": 0,
+        "false_stops": 0,
+        "unseen": 0
+      }
+    }
+  },
+  "recline_min_m": 0.27073985737415895,
+  "retreat_at_deadline": {
+    "t": "25.0",
+    "state": "S1",
+    "action": "hold",
+    "stopped": "0",
+    "q2_deg": "10.81148953",
+    "q3_deg": "-45.06279987",
+    "q4_deg": "47.96074403"
+  }
+}

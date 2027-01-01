@@ -1,0 +1,226 @@
+[
+  {
+    "case": "object",
+    "fast": false,
+    "onset": 1.46,
+    "item": [
+      "box",
+      [
+        0.0,
+        -0.19,
+        0.22
+      ],
+      [
+        0.07,
+        0.07,
+        0.215
+      ]
+    ],
+    "panel_half_m": [
+      0.306,
+      0.0095,
+      0.182
+    ],
+    "command": 1.5,
+    "stopped": 1.84,
+    "pre_mm": 1.1697221970251446,
+    "braking_mm": 5.373489305844532,
+    "sensor_pre_gap_mm": 0.0,
+    "sensor_braking_gap_mm": 0.0,
+    "pre": {
+      "count": 21,
+      "min_mm": 0.0,
+      "min_sat_mm": -208.7006625509633,
+      "max_sat_mm": -208.09016147150842,
+      "overlap_samples": 21,
+      "first_overlap": 1.46,
+      "near_zero_samples": 0
+    },
+    "braking": {
+      "count": 171,
+      "min_mm": 0.0,
+      "min_sat_mm": -208.09016147150842,
+      "max_sat_mm": -205.27248715708996,
+      "overlap_samples": 171,
+      "first_overlap": 1.5,
+      "near_zero_samples": 0
+    },
+    "present": {
+      "count": 470,
+      "min_mm": 0.0,
+      "min_sat_mm": -208.7006625509633,
+      "max_sat_mm": -205.16520665825072,
+      "overlap_samples": 470,
+      "first_overlap": 1.46,
+      "near_zero_samples": 0
+    }
+  },
+  {
+    "case": "object",
+    "fast": true,
+    "onset": 1.46,
+    "item": [
+      "box",
+      [
+        0.0,
+        -0.19,
+        0.22
+      ],
+      [
+        0.07,
+        0.07,
+        0.215
+      ]
+    ],
+    "panel_half_m": [
+      0.306,
+      0.0095,
+      0.182
+    ],
+    "command": 1.48,
+    "stopped": 1.818,
+    "pre_mm": 0.5760512147001321,
+    "braking_mm": 5.220233922323294,
+    "sensor_pre_gap_mm": 0.0,
+    "sensor_braking_gap_mm": 0.0,
+    "pre": {
+      "count": 11,
+      "min_mm": 0.0,
+      "min_sat_mm": -208.7006625509633,
+      "max_sat_mm": -208.3999520178061,
+      "overlap_samples": 11,
+      "first_overlap": 1.46,
+      "near_zero_samples": 0
+    },
+    "braking": {
+      "count": 170,
+      "min_mm": 0.0,
+      "min_sat_mm": -208.3999520178061,
+      "max_sat_mm": -205.66094155338433,
+      "overlap_samples": 170,
+      "first_overlap": 1.48,
+      "near_zero_samples": 0
+    },
+    "present": {
+      "count": 470,
+      "min_mm": 0.0,
+      "min_sat_mm": -208.7006625509633,
+      "max_sat_mm": -205.55410808909326,
+      "overlap_samples": 470,
+      "first_overlap": 1.46,
+      "near_zero_samples": 0
+    }
+  },
+  {
+    "case": "late",
+    "fast": false,
+    "onset": 1.71,
+    "item": [
+      "box",
+      [
+        0.0,
+        -0.31,
+        0.22
+      ],
+      [
+        0.07,
+        0.07,
+        0.215
+      ]
+    ],
+    "panel_half_m": [
+      0.306,
+      0.0095,
+      0.182
+    ],
+    "command": 1.8,
+    "stopped": 2.172,
+    "pre_mm": 3.738170882404819,
+    "braking_mm": 7.735451763527368,
+    "sensor_pre_gap_mm": 0.0,
+    "sensor_braking_gap_mm": 0.0,
+    "pre": {
+      "count": 46,
+      "min_mm": 0.0,
+      "min_sat_mm": -167.58737093361458,
+      "max_sat_mm": -167.37176667459707,
+      "overlap_samples": 46,
+      "first_overlap": 1.71,
+      "near_zero_samples": 0
+    },
+    "braking": {
+      "count": 187,
+      "min_mm": 0.0,
+      "min_sat_mm": -167.73706147446987,
+      "max_sat_mm": -167.58737093361458,
+      "overlap_samples": 187,
+      "first_overlap": 1.8,
+      "near_zero_samples": 0
+    },
+    "present": {
+      "count": 345,
+      "min_mm": 0.0,
+      "min_sat_mm": -167.73706147446987,
+      "max_sat_mm": -167.37176667459707,
+      "overlap_samples": 345,
+      "first_overlap": 1.71,
+      "near_zero_samples": 0
+    }
+  },
+  {
+    "case": "late",
+    "fast": true,
+    "onset": 1.71,
+    "item": [
+      "box",
+      [
+        0.0,
+        -0.31,
+        0.22
+      ],
+      [
+        0.07,
+        0.07,
+        0.215
+      ]
+    ],
+    "panel_half_m": [
+      0.306,
+      0.0095,
+      0.182
+    ],
+    "command": 1.74,
+    "stopped": 2.108,
+    "pre_mm": 1.2052157733587165,
+    "braking_mm": 7.2597773459094395,
+    "sensor_pre_gap_mm": 0.0,
+    "sensor_braking_gap_mm": 0.0,
+    "pre": {
+      "count": 16,
+      "min_mm": 0.0,
+      "min_sat_mm": -167.45291200002032,
+      "max_sat_mm": -167.37176667459707,
+      "overlap_samples": 16,
+      "first_overlap": 1.71,
+      "near_zero_samples": 0
+    },
+    "braking": {
+      "count": 185,
+      "min_mm": 0.0,
+      "min_sat_mm": -167.7273574238724,
+      "max_sat_mm": -167.45291200002032,
+      "overlap_samples": 185,
+      "first_overlap": 1.74,
+      "near_zero_samples": 0
+    },
+    "present": {
+      "count": 345,
+      "min_mm": 0.0,
+      "min_sat_mm": -167.7273574238724,
+      "max_sat_mm": -167.37176667459707,
+      "overlap_samples": 345,
+      "first_overlap": 1.71,
+      "near_zero_samples": 0
+    }
+  }
+]

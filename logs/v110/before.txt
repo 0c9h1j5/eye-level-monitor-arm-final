@@ -1,0 +1,54 @@
+FFFFFFF                                                                  [100%]
+================================== FAILURES ===================================
+_______________________ test_cancel_tail[head_forward] ________________________
+tests\integration\test_retest.py:28: in test_cancel_tail
+    assert not arm.finishing and not arm.started
+E   assert (not True)
+E    +  where True = <eye_level_arm.review.loop.Replay object at 0x000002417E293740>.finishing
+_____________________ test_cancel_tail[shoulder_forward] ______________________
+tests\integration\test_retest.py:28: in test_cancel_tail
+    assert not arm.finishing and not arm.started
+E   assert (not True)
+E    +  where True = <eye_level_arm.review.loop.Replay object at 0x000002417F5C18E0>.finishing
+__________________________ test_cancel_tail[closing] __________________________
+tests\integration\test_retest.py:28: in test_cancel_tail
+    assert not arm.finishing and not arm.started
+E   assert (not True)
+E    +  where True = <eye_level_arm.review.loop.Replay object at 0x000002417F687020>.finishing
+__________________________ test_cancel_tail[warning] __________________________
+tests\integration\test_retest.py:28: in test_cancel_tail
+    assert not arm.finishing and not arm.started
+E   assert (not True)
+E    +  where True = <eye_level_arm.review.loop.Replay object at 0x000002417FAD3BC0>.finishing
+___________________________ test_cancel_tail[done] ____________________________
+tests\integration\test_retest.py:28: in test_cancel_tail
+    assert not arm.finishing and not arm.started
+E   assert (not True)
+E    +  where True = <eye_level_arm.review.loop.Replay object at 0x000002417FAD1EB0>.finishing
+__________________________ test_no_assumed_standing ___________________________
+tests\integration\test_retest.py:34: in test_no_assumed_standing
+    assert arm.tracking.stored is None
+E   assert ((np.float64(0.0), np.float64(-0.767421093765136), np.float64(0.48407307364412455)), (0.0, np.float64(1.0), np.float64(0.0))) is None
+E    +  where ((np.float64(0.0), np.float64(-0.767421093765136), np.float64(0.48407307364412455)), (0.0, np.float64(1.0), np.float64(0.0))) = <eye_level_arm.run.Tracking object at 0x000002417FAD39B0>.stored
+E    +    where <eye_level_arm.run.Tracking object at 0x000002417FAD39B0> = <eye_level_arm.review.loop.Replay object at 0x000002417FAD3C80>.tracking
+_________________________ test_use_registered_target __________________________
+tests\integration\test_retest.py:48: in test_use_registered_target
+    arm.tick(.002)
+src\eye_level_arm\review\loop.py:170: in tick
+    plan = plan_move(ex.q_cmd, person.eye, person.gaze, segment_ok, self.model.ratio)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\integration\test_retest.py:44: in check
+    assert (eye,gaze) == target
+E   assert ((np.float64(...float64(0.0))) == ((0.0, -0.81,....0, 1.0, 0.0))
+E
+E     At index 0 diff: (np.float64(0.0), np.float64(-0.767421093765136), np.float64(0.48407307364412455)) != (0.0, -0.81, 0.92)
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/integration/test_retest.py::test_cancel_tail[head_forward] - ass...
+FAILED tests/integration/test_retest.py::test_cancel_tail[shoulder_forward]
+FAILED tests/integration/test_retest.py::test_cancel_tail[closing] - assert (...
+FAILED tests/integration/test_retest.py::test_cancel_tail[warning] - assert (...
+FAILED tests/integration/test_retest.py::test_cancel_tail[done] - assert (not...
+FAILED tests/integration/test_retest.py::test_no_assumed_standing - assert ((...
+FAILED tests/integration/test_retest.py::test_use_registered_target - assert ...
+7 failed in 3.31s

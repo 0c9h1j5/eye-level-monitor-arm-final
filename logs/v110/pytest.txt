@@ -1,0 +1,28 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+........................................................................ [ 31%]
+........................................................................ [ 39%]
+........................................................................ [ 47%]
+........................................................................ [ 55%]
+........................................................................ [ 63%]
+........................................................................ [ 71%]
+........................................................................ [ 79%]
+........................................................................ [ 87%]
+........................................................................ [ 95%]
+...........................................                              [100%]
+============================ slowest 10 durations =============================
+852.06s call     tests/fsm/test_fsm_invariants.py::test_invariants_hold_on_random_sequences[0.002]
+561.63s call     tests/integration/test_exterior_v4.py::test_check_paths_all_moves_pass_and_stop_distances
+561.08s call     tests/integration/test_hold.py::test_early_detection_keeps_person_gap
+428.74s call     tests/fsm/test_fsm_invariants.py::test_invariants_hold_on_random_sequences[0.1]
+320.20s call     tests/integration/test_return_paths.py::test_reserve_4s6p_passes_all_230_retimed_routes
+263.31s call     tests/system/test_run.py::test_tilt_failure_kept_in_episode_summary[7]
+257.93s setup    tests/system/test_run.py::test_alignments_pass_with_values_and_verdicts_in_separate_columns
+224.66s call     tests/system/test_run.py::test_tilt_failure_kept_in_episode_summary[9]
+220.95s call     tests/system/test_run.py::test_demo_replay_and_transition_log
+181.69s setup    tests/system/test_run.py::test_score_matches_episode_alignment_boundaries[0.5--30-6.0-None]
+907 passed in 2736.00s (0:45:36)

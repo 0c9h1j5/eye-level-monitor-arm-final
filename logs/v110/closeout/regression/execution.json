@@ -1,0 +1,52 @@
+{
+  "revision": "3f54517821ec0398dd69341fcbaf88661353f152",
+  "manifest_sha256": "0d382fdce4a2e5185da0663f64933b611da60194ca695148d24784fb5ede91ee",
+  "commands": {
+    "pytest": [
+      "-m",
+      "pytest",
+      "-n",
+      "6",
+      "-q",
+      "--durations=10",
+      "--ignore=tests/integration/test_depth_veto.py",
+      "--ignore=tests/integration/test_file_path.py",
+      "--ignore=tests/integration/test_retest.py",
+      "--ignore=tests/integration/test_v110.py",
+      "--ignore=tests/integration/test_v110_replay.py",
+      "--junitxml=results\\finish10\\pytest.xml"
+    ],
+    "basic": [
+      "scripts/eval30.py",
+      "--day13",
+      "--jobs",
+      "3",
+      "--out",
+      "results\\finish10\\basic"
+    ],
+    "stand": [
+      "scripts/eval30.py",
+      "--day13",
+      "--jobs",
+      "3",
+      "--out",
+      "results\\finish10\\stand",
+      "--sit-stand"
+    ]
+  },
+  "exit": {
+    "stand": 0,
+    "pytest": 0,
+    "basic": 0
+  },
+  "elapsed_s": {
+    "stand": 1323.09,
+    "pytest": 2440.41,
+    "basic": 2945.17
+  },
+  "pids": {
+    "pytest": 16288,
+    "basic": 12484,
+    "stand": 17816
+  }
+}
